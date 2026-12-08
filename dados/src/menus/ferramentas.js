@@ -4,6 +4,8 @@ export default async function menuFerramentas(prefix, botName = 'MeuBot', userNa
   return renderMenu(prefix, botName, userName, design, [
     {
       t: '🧰 FERRAMENTAS', i: [
+        'comousar <comando> — explica qualquer comando',
+        'menu <palavra> — procura comandos por assunto',
         'tradutor inglês | Bom dia',
         'tts <texto> — texto em áudio',
         'transcrever — responda um áudio',

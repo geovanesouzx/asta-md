@@ -1,0 +1,123 @@
+/**
+ * ★彡 ASTA MD 彡★ — TESTE AUTOMÁTICO  (npm run testar)
+ *
+ * 1) Confere se TODOS os arquivos .js do bot abrem sem erro de escrita (node --check).
+ * 2) Liga o bot numa cópia temporária (não mexe nos seus dados nem na sessão do WhatsApp)
+ *    e manda vários comandos de mentira num grupo de teste, vendo se algum dá erro.
+ *
+ * Não precisa do WhatsApp conectado. Use antes de ligar uma versão nova:
+ *     npm run testar
+ *     npm run testar -- --ver   (mostra também o que o bot respondeu)
+ */
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { spawnSync } from 'child_process';
+import { fileURLToPath, pathToFileURL } from 'url';
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url));
+const SRC = path.resolve(AQUI, '..');          // dados/src
+const RAIZ = path.resolve(SRC, '..', '..');    // pasta do bot
+const verde = (t) => `\x1b[32m${t}\x1b[0m`, vermelho = (t) => `\x1b[31m${t}\x1b[0m`, amarelo = (t) => `\x1b[33m${t}\x1b[0m`;
+let falhas = 0;
+const escrever = (...a) => process.stdout.write(a.join(' ') + '\n');
+
+/* ---------------- 1) ERROS DE ESCRITA ---------------- */
+console.log('\n🔎 1/2 — Conferindo os arquivos do bot...');
+const arquivos = [];
+(function andar(d) {
+  for (const n of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, n.name);
+    if (n.isDirectory()) { if (!/^(node_modules|database|tmp|temp|midias)$/.test(n.name)) andar(p); }
+    else if (/\.(m?js|cjs)$/.test(n.name) && n.name !== '.index-bom.js') arquivos.push(p);
+  }
+})(SRC);
+for (const f of arquivos) {
+  const r = spawnSync(process.execPath, ['--check', f], { encoding: 'utf-8' });
+  if (r.status !== 0) {
+    falhas++;
+    console.log(vermelho(`   ❌ ${path.relative(RAIZ, f)}`));
+    console.log('      ' + String(r.stderr).split('\n').filter(Boolean).slice(0, 4).join('\n      '));
+  }
+}
+if (!falhas) console.log(verde(`   ✅ ${arquivos.length} arquivos sem erro de escrita`));
+else { console.log(vermelho(`\n❌ ${falhas} arquivo(s) com erro. Corrija antes de ligar o bot.`)); process.exit(1); }
+
+/* ---------------- 2) COMANDOS DE MENTIRA ---------------- */
+escrever('\n🤖 2/2 — Testando comandos num grupo de mentira (cópia temporária, seus dados não são mexidos)...');
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'asta-teste-'));
+const copiar = (de, para) => {
+  fs.mkdirSync(para, { recursive: true });
+  for (const n of fs.readdirSync(de, { withFileTypes: true })) {
+    if (n.name === 'node_modules' || n.name === 'database' || n.name === 'logs') continue;
+    const a = path.join(de, n.name), b = path.join(para, n.name);
+    if (n.isDirectory()) copiar(a, b); else fs.copyFileSync(a, b);
+  }
+};
+copiar(path.join(RAIZ, 'dados'), path.join(TMP, 'dados'));
+fs.mkdirSync(path.join(TMP, 'dados', 'database'), { recursive: true });
+fs.copyFileSync(path.join(RAIZ, 'package.json'), path.join(TMP, 'package.json'));
+{ // no teste não abre o painel web nem usa a sessão de verdade
+  const cTeste = path.join(TMP, 'dados', 'src', 'config.json');
+  try { const c = JSON.parse(fs.readFileSync(cTeste, 'utf-8')); delete c.painelPorta; delete c.painelToken; fs.writeFileSync(cTeste, JSON.stringify(c, null, 2)); } catch { }
+}
+fs.symlinkSync(path.join(RAIZ, 'node_modules'), path.join(TMP, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
+process.chdir(TMP);
+
+// o bot escreve muita coisa no console: durante o teste só aparece o resultado
+console.log = console.info = console.warn = console.debug = console.error = () => { };
+
+// sem internet durante o teste (nenhum comando de verdade sai daqui)
+const axios = (await import('axios')).default;
+axios.defaults.adapter = async (cfg) => { throw new Error('sem internet no teste: ' + cfg.url); };
+
+const { proto } = await import('baileys');
+const handler = (await import(pathToFileURL(path.join(TMP, 'dados', 'src', 'index.js')).href)).default;
+const cfg = JSON.parse(fs.readFileSync(path.join(TMP, 'dados', 'src', 'config.json'), 'utf-8'));
+const P = cfg.prefixo || '!';
+const DONO = `${String(cfg.lidowner || '').replace(/@.*/, '') || '111111111111'}@lid`;
+const G = '120363000000000001@g.us', MEMBRO = '100000000001@lid', BOT = `${String(cfg.numerodono || '5500000000000').replace(/\D/g, '')}@s.whatsapp.net`;
+const participantes = [{ id: DONO, admin: 'superadmin' }, { id: BOT, admin: 'admin' }, { id: MEMBRO, admin: null }];
+let saida = [];
+const sock = new Proxy({
+  user: { id: BOT.replace('@', ':1@'), lid: '999999999999:1@lid' }, ws: { isOpen: true },
+  sendMessage: async (j, c) => { saida.push(c.text || c.caption || Object.keys(c)[0]); return { key: { id: 'T' + Date.now() } }; },
+  relayMessage: async (j, m) => { try { const d = proto.Message.decode(proto.Message.encode(m).finish()); const im = d.interactiveMessage || d.viewOnceMessage?.message?.interactiveMessage; saida.push(im?.body?.text || d.listMessage?.description || 'botões'); } catch { saida.push('botões'); } },
+  groupMetadata: async () => ({ id: G, subject: 'Grupo de teste', owner: DONO, participants: participantes }),
+  ev: { on() { }, off() { } }
+}, { get: (t, k) => (k in t ? t[k] : (typeof k === 'string' ? async () => ({}) : undefined)) });
+global.__nazunaSock = sock;
+
+const COMANDOS = [
+  'menu', 'menufig', 'menudown', 'menuadm', 'ping', 'regras', 'piada', 'sorte', 'caraoucoroa', 'roletarussa',
+  'minado', 'minado a1', 'vod', 'deboche', 'frasedeamor', 'euamor_pizza', 'bhaskara 1 -5 6', 'raizquadrada 144',
+  'gerarsenha 12', 'dinextenso 1250,90', 'validarcpf 52998224725', 'rankddd', 'tagme', 'mutados', 'advs',
+  'antilinkgp', 'barraprogresso', 'autobaixar', 'similaridade', 'forca', 'forca a', 'comousar figurinha',
+  'menu categorias', 'menu texto', 'menu figurinha', 'menu baixar video', 'comousar ban', 'comousar', 'comousar xyzab', 'limitecmd', 'status', 'bemvindo modelo 15', 'registromodelo 19', 'bemvindo modelo 25', 'bvpadrao 15', 'bvpadrao 31', 'bemvindo modelo 26', 'registromodelo 29', 'dependencias', 'podio', 'stexto 2 Teste', 'figsrecentes', 'apresentar', 'economia', 'ytdlp', 'tiktok', 'play', 'legendabv', 'legendabvmodelos', 'legendabvmodelos 5', 'legendabvmodelos usar 5', 'termosgrupo', 'registrogrupo', 'registrargp', 'registrargp aceito', 'gruposregistrados', 'registrogrupomodelo 3', 'desregistrargp', 'xyzqwk'
+];
+const ERRO_TEXTO = /ocorreu um erro|deu um erro|erro ao processar|is not defined|cannot read|undefined is not/i;
+let mid = 0, ok = 0;
+for (const c of COMANDOS) {
+  saida = [];
+  const antes = (global.__astaErrors || []).length;
+  let excecao = null;
+  try {
+    await handler(sock, { key: { remoteJid: G, participant: DONO, fromMe: false, id: 'TESTE' + (++mid) }, message: { conversation: P + c }, pushName: 'Teste', messageTimestamp: Math.floor(Date.now() / 1000) }, {}, new Map(), null);
+  } catch (e) { excecao = e; }
+  await new Promise(r => setTimeout(r, 250));
+  const novos = (global.__astaErrors || []).slice(antes).filter(e => !/sem internet no teste|ENOTFOUND|getaddrinfo/i.test(e.msg));
+  const textoErro = saida.find(t => ERRO_TEXTO.test(String(t)));
+  if (excecao || novos.length || textoErro) {
+    falhas++;
+    escrever(vermelho(`   ❌ ${P}${c}`));
+    escrever('      ' + String(excecao?.message || novos[0]?.msg || textoErro).split('\n').slice(0, 3).join('\n      '));
+  } else if (!saida.length) {
+    escrever(amarelo(`   ⚠️ ${P}${c} — não respondeu nada`));
+  } else ok++;
+  if (process.argv.includes('--ver')) escrever(`   ── ${P}${c}\n` + saida.map(t => '      ' + String(t).slice(0, 700).replace(/\n/g, '\n      ')).join('\n'));
+}
+escrever(falhas ? vermelho(`\n❌ ${falhas} problema(s) encontrado(s). ${ok} comando(s) ok.`) : verde(`\n✅ Tudo certo: ${ok} comandos testados sem erro.`));
+// apaga a cópia (primeiro só o ATALHO do node_modules, para nunca apagar o node_modules de verdade)
+try { const nm = path.join(TMP, 'node_modules'); try { fs.unlinkSync(nm); } catch { fs.rmdirSync(nm); } } catch { }
+try { if (!fs.existsSync(path.join(TMP, 'node_modules'))) fs.rmSync(TMP, { recursive: true, force: true }); } catch { }
+process.exit(falhas ? 1 : 0);

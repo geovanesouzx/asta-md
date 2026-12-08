@@ -314,3 +314,24 @@ export async function applyUpdate(progress = () => { }, { force = false } = {}) 
     global.__astaUpdating = false;
   }
 }
+
+/**
+ * Lê as novidades da versão nova (bloco NOVIDADES do README no GitHub) em texto simples.
+ * Devolve até `max` linhas ("• ...") ou [] se não conseguir.
+ */
+export async function novidadesRemotas(ref, max = 10) {
+  try {
+    const src = updateSource();
+    const r = await fetch(src.rawUrl(ref || src.branch, 'README.md'), { signal: AbortSignal.timeout(20_000) });
+    if (!r.ok) return [];
+    const md = await r.text();
+    const i = md.indexOf('NOVIDADES:INICIO'), j = md.indexOf('NOVIDADES:FIM');
+    if (i < 0 || j < 0) return [];
+    return md.slice(i, j).split('\n')
+      .map(l => l.trim())
+      .filter(l => /^-\s/.test(l))
+      .map(l => '• ' + l.replace(/^-\s*/, '').replace(/<[^>]+>/g, '').replace(/\*\*(.+?)\*\*/g, '*$1*').replace(/`([^`]+)`/g, '$1').replace(/\s+/g, ' ').trim())
+      .filter(l => l.length > 3)
+      .slice(0, max);
+  } catch { return []; }
+}

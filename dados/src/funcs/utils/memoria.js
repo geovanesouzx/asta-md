@@ -241,8 +241,6 @@ const saveRanking = (data) => {
 const addToRanking = (userId, attempts, timeTaken) => {
     const data = loadRanking();
     data.rankings.push({
-        odIUserId,
-        odIUserId: odIUserId,
         userId,
         attempts,
         timeTaken,

@@ -159,6 +159,13 @@ import { getInfo as gdriveGetInfo } from './funcs/utils/gdrive.js';
 import { getInfo as mediafireGetInfo } from './funcs/utils/mediafire.js';
 import { getInfo as twitterGetInfo } from './funcs/utils/twitter.js';
 import universal from './funcs/downloads/universal.js';
+import * as MOTOR from './funcs/downloads/motor.js';
+import * as CARTOES from './funcs/utils/cartoes.js';
+import * as REGGP from './funcs/utils/registroGrupo.js';
+import { LEGENDAS_BV } from './funcs/utils/legendasBV.js';
+import * as BTA from './funcs/utils/botoesAuto.js';
+import { pegarVaga, estadoFila, limparTemporarios } from './funcs/utils/filaPesada.js';
+import { salvarConfig, salvarMidia } from './utils/configSalvo.js';
 import { removeBg, upscale } from './funcs/utils/imagetools.js';
 import { loadRemover, installRemover, removeBgImage, removeBgVideo } from './funcs/utils/bgRemove.js';
 import { VIDEO_FX, VOICE_FX, parseVideoFx, parseVoiceFx, applyVideoEffect, applyVoiceEffect, freeTts } from './funcs/utils/stickerFx.js';
@@ -170,8 +177,9 @@ import * as EXX from './funcs/utils/astaExtras.js';
 import { comProgresso } from './funcs/utils/progresso.js';
 const { readJ: plusRead, writeJ: plusWrite, temEscudo, temDobro, comDobro } = PLUS;
 import { prepareClip as prepareSoundClip, makeCover as makeSoundCover, coverFromImage as soundCoverFromImage, sendSoundSticker, describeSoundSticker, parseArgs as parseSoundArgs, parseTime as parseSoundTime, setSoundLimits, SoundStickerError, clipFromAudioMessage, quotedStickerOf } from './funcs/utils/soundSticker.js';
+import { stickerToImage, areaUtil as stickerAreaUtil } from './funcs/utils/sticker.js';
 import { writeExif as writeStickerExif, convertToWebp as convertStickerWebp, trimMedia as trimStickerMedia, captionMedia as captionStickerMedia, stickerToVideo, detectBlackBars, cropBlackBars, renderCaptionPng } from './funcs/utils/sticker.js';
-import { sendButtons, quickReply, listButton, urlButton, enviarFormato, FORMATOS as BTN_FORMATOS } from './funcs/utils/buttonMenu.js';
+import { sendButtons, quickReply, listButton, urlButton, enviarFormato, FORMATOS as BTN_FORMATOS, ctxBotoes, donosDoBotao } from './funcs/utils/buttonMenu.js';
 import { recordMessage as recordGroupMessage, getStats as getGroupStats, parseDuration, formatDuration, baseId, readJson as readJsonX, writeJson as writeJsonX, DB_DIR as X_DB_DIR, makeZip, listFiles, toVoiceNote, ASTA_PATENTS, QUIZ_ANIME, parseRepeatSchedule, nextRepeatAt, describeRepeat } from './funcs/utils/extras.js';
 import { detectMessage as detectAnyMessage, isOnlyText as isOnlyTextMsg, preparePayload as prepareBroadcast, pollPayload as broadcastPoll, parsePollText, broadcastPrepared, sendPrepared as sendPreparedMsg, TYPE_LABELS as BROADCAST_LABELS, saveDetectedItem, pollItem as makePollItem, payloadFromItem, deleteItemFiles } from './funcs/utils/broadcast.js';
 import spotifyModule from './funcs/downloads/spotify.js';
@@ -559,6 +567,7 @@ if (!global.__astaErrWrap) {
     try {
       const msg = a.map(x => x instanceof Error ? (x.stack || x.message) : (typeof x === 'string' ? x : (() => { try { return JSON.stringify(x); } catch { return String(x); } })())).join(' ');
       global.__astaErrors.push({ at: Date.now(), msg: msg.slice(0, 600) });
+      try { const stE = global.__astaCtxBotoes?.getStore?.(); if (stE && !stE.erro) stE.erro = msg; } catch { }
       if (global.__astaErrors.length > 50) global.__astaErrors.shift();
       global.__astaOnError?.(msg);
     } catch { }
@@ -609,6 +618,36 @@ async function astaAjudaComandos() {
   global.__astaAjuda = mapa;
   return mapa;
 }
+async function astaItensMenus() {
+  if (global.__astaItensMenus) return global.__astaItensMenus;
+  const itens = [];
+  const menus = ['menufig.js', 'menudown.js', 'menubn.js', 'menumemb.js', 'ferramentas.js', 'alteradores.js', 'menuedits.js', 'menulogo.js', 'menurpg.js', 'menuadm.js', 'menudono.js'];
+  for (const arq of menus) {
+    try {
+      const m = await import(`./menus/${arq}`);
+      const design = { __colherAjuda: itens };
+      if (arq === 'menubn.js') await m.default('.', 'B', 'U', false, design); else await m.default('.', 'B', 'U', design);
+    } catch { }
+  }
+  const lista = [];
+  for (const { cat, item } of itens) {
+    const [parte, desc = ''] = item.split(' — ');
+    const segs = parte.split(' · ').map(x => x.trim()).filter(Boolean);
+    const nomes = segs.map(sg => sg.split(/\s+/)[0]).filter(w => w && !/^[<\[@(\d]/.test(w));
+    lista.push({ cat: String(cat).replace(/^[^\p{L}]+/u, '').trim(), uso: segs, nomes, desc: desc.trim() });
+  }
+  global.__astaItensMenus = lista;
+  return lista;
+}
+function astaListaNomes() {
+  if (!global.__astaNomesCmd) {
+    if (!global.__nazunaCmdList) global.__nazunaCmdList = [...fs.readFileSync(__filename, 'utf8').matchAll(/\bcase\s+['"]([^'"]+)['"]\s*:/g)].map(m => m[1]);
+    global.__astaNomesCmd = [...new Set([...(global.__nazunaCmdList || []), ...Object.keys(EXX.ATALHOS_EXTRAS || {}), ...(EXX.comandosPct?.() || [])])]
+      .filter(n => !n.startsWith('__') && !['brincadeirapct'].includes(n) && !/[.\s]/.test(n));
+  }
+  return global.__astaNomesCmd;
+}
+const astaSemAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const ASTA_AJUDA_DESC = {"sloff": "faz figurinha com legenda, sem o som","sefeitooff": "aplica um efeito na figurinha, sem o som","ttp": "transforma um texto em figurinha","attp": "transforma um texto em figurinha animada","qc": "cria uma figurinha de citação com o seu texto","play2": "baixa o áudio de uma música (outra fonte)","spotify": "baixa uma música do Spotify","soundcloud": "baixa uma música do SoundCloud","letra": "mostra a letra de uma música","playvid": "baixa o vídeo do YouTube","tiktok": "baixa vídeo do TikTok","instagram": "baixa post ou reels do Instagram","igstory": "baixa os stories de um perfil do Instagram","facebook": "baixa vídeo do Facebook","twitter": "baixa vídeo do Twitter/X","kwai": "baixa vídeo do Kwai","pinterest": "busca imagens no Pinterest","gdrive": "baixa um arquivo do Google Drive","mediafire": "baixa um arquivo do MediaFire","batalhanaval": "desafia alguém para uma batalha naval","dueloquiz": "desafia alguém para um duelo de perguntas","digitar": "desafia alguém para ver quem digita mais rápido","brincadeira": "pede alguém em \"brincadeira\" (relacionamento)","namorar": "pede alguém em namoro","casar": "pede alguém em casamento","shipo": "mostra a compatibilidade com alguém","trair": "trai o seu par com alguém (brincadeira)","afk": "avisa que você está ausente; quem te marcar recebe o motivo","denunciar": "denuncia um membro para os admins","tts": "transforma texto em áudio falado","hora": "mostra a hora de uma cidade","qrcode": "cria um QR Code com o texto ou link","encurtalink": "encurta um link","gerarnick": "cria nicks estilizados com o seu nome","horoscopo": "mostra o horóscopo do dia do signo","cortarvideo": "corta um trecho do vídeo","velocidade": "muda a velocidade do áudio","sell": "vende as suas ações (RPG)","dados": "aposta nos dados (RPG)","crash": "aposta no crash (RPG)","roleta": "aposta na roleta (RPG)","blackjack": "joga blackjack apostando (RPG)","corrida": "aposta numa corrida de cavalos (RPG)","duelrpg": "desafia alguém para um duelo do RPG","dismantle": "desmonta um item e ganha materiais (RPG)","adotaruser": "adota alguém na sua família (RPG)","vote": "vota em alguém (RPG)","adotar": "adota um pet do RPG","train": "treina o seu pet do RPG","evolve": "evolui o seu pet do RPG","rpgresetplayer": "zera o RPG de um jogador","ban": "remove a pessoa do grupo","ban2": "remove a pessoa do grupo (sem aviso)","promover": "deixa a pessoa admin do grupo","rebaixar": "tira o admin da pessoa","mutar": "silencia a pessoa por um tempo (as mensagens dela são apagadas)","mute": "silencia a pessoa (as mensagens dela são apagadas)","desmute": "tira o silêncio da pessoa","mute2": "silencia a pessoa (modo 2)","desmute2": "tira o silêncio da pessoa (modo 2)","adv": "dá uma advertência (3 = remoção)","rmadv": "tira uma advertência da pessoa","blockuser": "bloqueia a pessoa de usar o bot neste grupo","unblockuser": "desbloqueia a pessoa no bot","addblacklist": "coloca a pessoa na lista negra (é removida se entrar)","delblacklist": "tira a pessoa da lista negra","blockcmd": "bloqueia um comando neste grupo","unblockcmd": "desbloqueia um comando neste grupo","legendabv": "muda o texto de boas-vindas","legendasaiu": "muda o texto de saída","hidetag": "marca todo mundo sem aparecer @","nomegp": "muda o nome do grupo","descgrupo": "muda a descrição do grupo","setprefix": "muda o prefixo do bot neste grupo","anticategoria": "liga vários antis de uma vez (links, mídia, segurança ou todos)","wl.remove": "tira a pessoa da lista de liberados dos antis","addmod": "deixa a pessoa moderadora do bot no grupo","addparceria": "adiciona um parceiro (pode mandar link do grupo dele)","delautoadm": "apaga uma resposta automática","addsubdono": "adiciona um subdono do bot","delsubdono": "remove um subdono do bot","addpremium": "dá premium para a pessoa","delpremium": "tira o premium da pessoa"};
 function astaTextoAjuda(prefix, cmd, a) {
   const dicas = [];
@@ -695,6 +734,51 @@ Quem digitar *${pref}pegar* primeiro leva até *${premio}* 💰!
   if (mudou) { try { plusWrite('tesouro.json', db); } catch { } }
 }
 if (!global.__astaTesouroTimer) global.__astaTesouroTimer = setInterval(() => astaTesouroTick().catch(() => { }), 60_000);
+// ===== ENVIO DO QUE FOI BAIXADO (buffer do yt-dlp ou link direto) =====
+async function astaEnviarMidias(nazu, from, info, r, { audio = false, legenda } = {}) {
+  const itens = r.itens || [];
+  const nomeBase = String(r.titulo || r.plataforma || 'arquivo').replace(/[^\p{L}\p{N}\-. ]+/gu, '').trim().slice(0, 50) || 'arquivo';
+  const grande = (b) => Buffer.isBuffer(b) && b.length > 60 * 1048576; // vídeo grande vai como documento
+  const fonte = (it) => (it.buffer ? it.buffer : { url: it.url });
+  if (audio) {
+    const it = itens.find(i => i.type === 'audio') || itens[0];
+    if (!it) return 0;
+    let buf = it.buffer || await universal.baixarBuffer(it.url);
+    if (it.forcarAudio || (it.type !== 'audio')) buf = await universal.paraMp3(buf);
+    await nazu.sendMessage(from, grande(buf) ? { document: buf, mimetype: 'audio/mpeg', fileName: `${nomeBase}.mp3` } : { audio: buf, mimetype: 'audio/mpeg', fileName: `${nomeBase}.mp3` }, { quoted: info });
+    return 1;
+  }
+  let enviados = 0;
+  const videos = itens.filter(i => i.type === 'video'), imagens = itens.filter(i => i.type === 'image'), audios = itens.filter(i => i.type === 'audio');
+  for (const v of videos.slice(0, 5)) {
+    const cap = enviados === 0 ? [legenda, v.resolution ? `🎞️ ${v.resolution}` : ''].filter(Boolean).join('\n') || undefined : undefined;
+    if (grande(v.buffer)) await nazu.sendMessage(from, { document: v.buffer, mimetype: 'video/mp4', fileName: `${nomeBase}.mp4`, caption: cap ? `${cap}\n📦 enviado como arquivo (vídeo grande)` : '📦 enviado como arquivo (vídeo grande)' }, { quoted: info });
+    else await nazu.sendMessage(from, { video: fonte(v), mimetype: 'video/mp4', caption: cap }, { quoted: info });
+    enviados++;
+  }
+  for (const im of imagens.slice(0, 10)) {
+    await nazu.sendMessage(from, { image: fonte(im), caption: enviados === 0 ? legenda : undefined }, { quoted: info });
+    enviados++;
+  }
+  if (!enviados && audios.length) {
+    await nazu.sendMessage(from, { audio: fonte(audios[0]), mimetype: 'audio/mpeg', fileName: `${nomeBase}.mp3` }, { quoted: info });
+    enviados++;
+  }
+  return enviados;
+}
+// comandos de download que passam pelo motor novo (yt-dlp); se ele falhar, o comando antigo tenta
+const ASTA_DOWN_CMDS = {
+  play: 'busca-audio', ytmp3: 'busca-audio', play2: 'busca-audio',
+  playvid: 'busca-video', ytmp4: 'busca-video',
+  spotify: 'spotify', spotifydl: 'spotify',
+  soundcloud: 'soundcloud', soundclouddl: 'soundcloud',
+  tiktok: 'link-video', tiktokvideo: 'link-video', ttk: 'link-video', tkk: 'link-video', tiktokaudio: 'link-audio',
+  facebook: 'link-video', fb: 'link-video', fbdl: 'link-video', facebookdl: 'link-video',
+  instagram: 'link-video', igdl: 'link-video', ig: 'link-video', instavideo: 'link-video', igstory: 'link-video',
+  kwai: 'link-video', twitter: 'link-video', twitterdl: 'link-video', twt: 'link-video', x: 'link-video', xdl: 'link-video',
+  pinterest: 'link-video', pin: 'link-video'
+};
+
 // ===== MODELOS DE IMAGEM (boas-vindas !bemvindo 1 e registro !registromodelo) =====
 async function astaFotoDe(nazu, jid) {
   try {
@@ -707,15 +791,26 @@ async function astaFotoDe(nazu, jid) {
 async function astaMostrarModelos(nazu, from, info, { foto, nome, grupo, numero, registro = false, cmd, atual = 0, titulo }) {
   const BVM = await import('./funcs/utils/bvModelos.js');
   const d = { foto, nome, grupo, numero, registro };
+  if (global.__astaEconomia) {
+    await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([21, 22, 23, 24, 25, 26], d, 'Alguns modelos (modo economia)') }, { quoted: info });
+  } else {
   await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([1, 2, 3, 4, 5], d, 'Modelos 1 a 5 — só a foto') }, { quoted: info });
   await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([6, 7, 8, 9, 10], d, 'Modelos 6 a 10 — cartões') });
+  await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([11, 12, 13, 14, 15], d, 'Modelos 11 a 15 — temáticos') });
+  await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([16, 17, 18, 19, 20], d, 'Modelos 16 a 20 — temáticos') });
+  await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([21, 22, 23, 24, 25], d, 'Modelos 21 a 25 — super detalhados') });
+  await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([26, 27, 28, 29, 30], d, 'Modelos 26 a 30 — super detalhados') });
+  }
+  const MAXM = Math.max(...Object.keys(BVM.MODELOS_BV).map(Number));
   const rows = Object.entries(BVM.MODELOS_BV).map(([n, m]) => ({ title: `${n} — ${m.nome}${Number(n) === atual ? ' ✅' : ''}`, description: m.desc, id: `${cmd} ${n}` }));
   const row0 = { title: `0 — Sem modelo${!atual ? ' ✅' : ''}`, description: registro ? 'volta o cartão antigo do registro' : 'volta a imagem antiga das boas-vindas', id: `${cmd} 0` };
-  const txt = `${titulo}\n\n🖼️ Modelo atual: *${atual ? `${atual} — ${BVM.MODELOS_BV[atual].nome}` : 'nenhum'}*\n\nToque no botão e escolha o modelo 👇\nSem botões: *${cmd} <número>* (0 a 10)`;
+  const txt = `${titulo}\n\n🖼️ Modelo atual: *${atual ? `${atual} — ${BVM.MODELOS_BV[atual].nome}` : 'nenhum'}*\n\nToque no botão e escolha o modelo 👇\nSem botões: *${cmd} <número>* (0 a ${MAXM})`;
   try {
-    await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★', buttons: [listButton('🖼️ ESCOLHER MODELO', [{ title: 'Só a foto', rows: rows.slice(0, 5) }, { title: 'Cartões', rows: rows.slice(5, 10) }, { title: 'Outros', rows: [row0] }])] });
+    await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★', buttons: [listButton('🖼️ ESCOLHER MODELO', [{ title: 'Só a foto', rows: rows.slice(0, 5) }, { title: 'Cartões', rows: rows.slice(5, 10) }, { title: 'Temáticos', rows: rows.slice(10, 20) }, { title: 'Super detalhados', rows: rows.slice(20, 30) }, { title: 'Outros', rows: [row0] }])] });
   } catch { await nazu.sendMessage(from, { text: txt }); }
 }
+// ===== AUTOBAIXAR NO PRIVADO: quem ligou (por número) =====
+function astaAutoBaixarPv() { if (!global.__astaABpv) { try { global.__astaABpv = plusRead('autobaixar-pv.json', {}); } catch { global.__astaABpv = {}; } } return global.__astaABpv; }
 // ===== AUTOFIGU NO PRIVADO: quem liga, toda foto/vídeo/GIF que mandar no PV vira figurinha =====
 const astaAutoFiguPv = { db: null };
 function astaAutoFiguDb() { if (!astaAutoFiguPv.db) { astaAutoFiguPv.db = plusRead('autofigu-pv.json', { users: {} }); if (!astaAutoFiguPv.db.users) astaAutoFiguPv.db.users = {}; } return astaAutoFiguPv.db; }
@@ -826,9 +921,8 @@ async function startAstaPainel(port, token) {
   // chaves que o painel pode ligar/desligar (padrão = valor quando não existe no config)
   const CHAVES = {
     manutencao: { nome: '🛠️ Manutenção (só o dono usa)', padrao: false },
-    autoReload: { nome: '♻️ Reinício automático ao mudar arquivos', padrao: true },
     menuBotoes: { nome: '📋 Menu com botões', padrao: true },
-    avisosDono: { nome: '🔔 Avisos de erro no privado', padrao: false },
+    avisosDono: { nome: '🔔 Avisos de erro no privado', padrao: true },
     avisoAtualizacao: { nome: '🆕 Aviso de versão nova', padrao: true },
     cacheFigurinhas: { nome: '⚡ Cache de figurinhas', padrao: true }
   };
@@ -865,6 +959,22 @@ async function startAstaPainel(port, token) {
       if (url.searchParams.get('t') !== token) { res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Acesso negado'); }
       const volta = (msg) => { res.writeHead(303, { Location: `/?t=${encodeURIComponent(token)}&ok=${encodeURIComponent(msg)}` }); res.end(); };
 
+      // ---------- PRÉVIA DE MODELO (imagem) ----------
+      if (url.pathname === '/previa') {
+        const nPv = Number(url.searchParams.get('n')) || 1;
+        const BVp = await import('./funcs/utils/bvModelos.js');
+        if (!BVp.MODELOS_BV[nPv]) { res.writeHead(404); return res.end(); }
+        global.__astaPreviaCache = global.__astaPreviaCache || new Map();
+        let img = global.__astaPreviaCache.get(nPv);
+        if (!img) {
+          const cfgPv = lerCfg();
+          img = await sharp(await BVp.gerarModeloBV(nPv, { foto: null, nome: 'Novo Membro', grupo: cfgPv.nomebot || 'ASTA MD', numero: 128 })).resize(520).jpeg({ quality: 80 }).toBuffer();
+          global.__astaPreviaCache.set(nPv, img);
+        }
+        res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=3600' });
+        return res.end(img);
+      }
+
       // ---------- AÇÕES ----------
       if (req.method === 'POST' && url.pathname === '/acao') {
         const f = await lerCorpo(req);
@@ -882,8 +992,26 @@ async function startAstaPainel(port, token) {
           if (!CHAVES[k]) return volta('Opção inválida.');
           const cfg = lerCfg();
           cfg[k] = !ler(cfg, k);
-          fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+          salvarConfig(cfg);
           return volta(`${CHAVES[k].nome}: ${cfg[k] ? 'LIGADO' : 'DESLIGADO'}`);
+        }
+        if (acao === 'bvpadrao') {
+          const nBp = Number(f.get('n')) || 0;
+          const cfg = lerCfg(); cfg.bvModeloPadrao = nBp; salvarConfig(cfg);
+          return volta(nBp ? `Modelo padrão das boas-vindas: ${nBp}` : 'Modelo padrão desligado.');
+        }
+        if (acao === 'grupo') {
+          const gid = String(f.get('gid') || '');
+          if (!/^\d+(-\d+)?@g\.us$/.test(gid)) return volta('Grupo inválido.');
+          const arqG = pathz.join(GRUPOS_DIR, `${gid}.json`);
+          let gd = {}; try { gd = JSON.parse(fs.readFileSync(arqG, 'utf-8')); } catch { }
+          const ch = f.get('chave');
+          if (['bemvindo', 'bvBotoes', 'antilinkgp', 'antiporn', 'modobrincadeira'].includes(ch)) gd[ch] = !gd[ch];
+          else if (ch === 'bvModelo') { const v = f.get('valor'); if (v === 'padrao') delete gd.bvModelo; else gd.bvModelo = Math.max(0, Math.min(30, Number(v) || 0)); }
+          else return volta('Opção inválida.');
+          writeJsonFile(arqG, gd);
+          try { global.__astaInvalidarGrupo?.(gid); } catch { }
+          return volta(`Grupo atualizado: ${ch}`);
         }
         if (acao === 'reiniciar') {
           volta('Reiniciando o bot... atualize a página em uns 20 segundos.');
@@ -919,6 +1047,8 @@ section{padding:0 16px 18px}h2{font-size:15px;color:#f55;margin:14px 0 8px}pre{w
 textarea{width:100%;box-sizing:border-box;min-height:110px;background:#17171c;color:#eee;border:1px solid #333;border-radius:8px;padding:10px;font:inherit}
 button{background:#c00;color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}button.sec{background:#2a2a33}
 .tgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.tg{width:100%;display:flex;justify-content:space-between;gap:8px;background:#17171c;border:1px solid #333;text-align:left}.tg b{color:#888}.tg.on{border-color:#2e7d32}.tg.on b{color:#4caf50}
+.grp{background:#17171c;border:1px solid #2a2a33;border-radius:10px;padding:10px;margin-bottom:8px}.gn{font-weight:600}.gn small{color:#999;font-weight:400}button.mini{padding:6px 9px;font-size:12px;background:#2a2a33}button.mini.on{background:#1f7a35}
+select{background:#17171c;color:#eee;border:1px solid #333;border-radius:8px;padding:8px}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}.gal img{width:100%;border-radius:8px}figure{margin:0}figcaption{font-size:12px;color:#aaa;margin-top:4px}summary{cursor:pointer;color:#f77}
 .ok{margin:12px 16px 0;padding:10px 12px;background:#12301a;border:1px solid #2e7d32;border-radius:8px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}a{color:#f77}</style></head><body>
 <header><h1>⚔️ ${esc(cfg.nomebot || 'ASTA MD')}</h1><small>Dono: ${esc(cfg.nomedono || '')} · <a href="/?t=${T}">🔄 atualizar</a></small></header>
 ${ok ? `<div class="ok">✅ ${esc(ok)}</div>` : ''}
@@ -928,6 +1058,28 @@ ${ok ? `<div class="ok">✅ ${esc(ok)}</div>` : ''}
 <div class="row"><button>📢 Enviar para todos os grupos</button></div></form>
 ${ptm && !ptm.fim && !ptm.stop ? `<form method="post" action="/acao?t=${T}"><input type="hidden" name="acao" value="tmparar"><div class="row"><button class="sec">⏹️ Parar transmissão (${ptm.done}/${ptm.total})</button></div></form>` : ''}
 <h2>⚙️ Ligar / desligar</h2><div class="tgs">${toggles}</div>
+${await (async () => {
+  const BVg = await import('./funcs/utils/bvModelos.js');
+  const opcoesM = (sel, incluiPadrao) => `${incluiPadrao ? `<option value="padrao"${sel === 'padrao' ? ' selected' : ''}>⭐ padrão do dono</option>` : ''}<option value="0"${String(sel) === '0' ? ' selected' : ''}>0 — sem modelo</option>` + Object.entries(BVg.MODELOS_BV).map(([n, m]) => `<option value="${n}"${String(sel) === n ? ' selected' : ''}>${n} — ${esc(m.nome)}</option>`).join('');
+  let grupos = {};
+  try {
+    if (!global.__astaPainelGrupos || Date.now() - global.__astaPainelGrupos.t > 5 * 60_000) global.__astaPainelGrupos = { t: Date.now(), g: await global.__nazunaSock.groupFetchAllParticipating() };
+    grupos = global.__astaPainelGrupos.g || {};
+  } catch { }
+  const nomesCh = { bemvindo: '👋 Boas-vindas', bvBotoes: '👇 Botões BV', antilinkgp: '🔗 Antilink', antiporn: '🔞 Antiporn', modobrincadeira: '🎮 Brincadeiras' };
+  const linhas = Object.entries(grupos).sort((a, b) => String(a[1].subject).localeCompare(String(b[1].subject))).map(([gid, meta]) => {
+    let gd = {}; try { gd = JSON.parse(fs.readFileSync(pathz.join(GRUPOS_DIR, `${gid}.json`), 'utf-8')); } catch { }
+    const bt = Object.entries(nomesCh).map(([k, nm]) => `<form method="post" action="/acao?t=${T}"><input type="hidden" name="acao" value="grupo"><input type="hidden" name="gid" value="${esc(gid)}"><input type="hidden" name="chave" value="${k}"><button class="mini ${gd[k] ? 'on' : ''}">${nm}</button></form>`).join('');
+    const selM = gd.bvModelo === undefined ? 'padrao' : gd.bvModelo;
+    return `<div class="grp"><div class="gn">${esc(meta.subject || gid)} <small>${(meta.participants || []).length} membros</small></div><div class="row">${bt}
+<form method="post" action="/acao?t=${T}" class="sel"><input type="hidden" name="acao" value="grupo"><input type="hidden" name="gid" value="${esc(gid)}"><input type="hidden" name="chave" value="bvModelo"><select name="valor" onchange="this.form.submit()">${opcoesM(selM, true)}</select></form></div></div>`;
+  }).join('');
+  const galeria = Object.entries(BVg.MODELOS_BV).filter(([n]) => Number(n) >= 6).map(([n, m]) => `<figure><img loading="lazy" src="/previa?t=${T}&n=${n}" alt=""><figcaption>${n} — ${esc(m.nome)}</figcaption></figure>`).join('');
+  return `<h2>🖼️ Modelo padrão das boas-vindas</h2>
+<form method="post" action="/acao?t=${T}" class="row"><input type="hidden" name="acao" value="bvpadrao"><select name="n" onchange="this.form.submit()">${opcoesM(String(Number(cfg.bvModeloPadrao) || 0), false)}</select><noscript><button>Salvar</button></noscript></form>
+<details><summary>Ver prévia de todos os modelos</summary><div class="gal">${galeria}</div></details>
+<h2>👥 Grupos (${Object.keys(grupos).length})</h2>${linhas || '<pre>Bot desconectado ou sem grupos.</pre>'}`;
+})()}
 <h2>♻️ Bot</h2><form method="post" action="/acao?t=${T}" onsubmit="return confirm('Reiniciar o bot agora?')"><input type="hidden" name="acao" value="reiniciar"><button class="sec">♻️ Reiniciar o bot</button></form>
 <h2>Última queda</h2><pre>${st.lastDisconnect ? esc(new Date(st.lastDisconnect.at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' — código ' + st.lastDisconnect.code) : 'nenhuma'}</pre>
 <h2>Últimos erros</h2><pre>${erros.length ? erros.map(e => esc(new Date(e.at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + '  ' + e.msg.split('\n')[0])).join('\n') : 'nenhum'}</pre></section>
@@ -1432,7 +1584,7 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
   // Verificação e correção do prefixo reservado $ ao inicializar
   if (config.prefixo === '$') {
     config.prefixo = '/';
-    writeJsonFile(CONFIG_FILE, config);
+    salvarConfig(config);
 
     // Notifica o dono sobre a mudança automática
     const ownerJid = `${config.numerodono}@s.whatsapp.net`;
@@ -2239,6 +2391,34 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
       const hasMedia = (mm) => { const v = mm && Object.values(mm)[0]; return !!(v?.mediaKey?.length && (v.directPath || v.url)); };
       const chatId = info.key?.remoteJid;
 
+      // 0) FIGURINHA COM SOM chegando → guarda o som (database/figs-som.json, 7 dias) para recuperar
+      //    quando alguém responder a ela (o WhatsApp tira o som de dentro da resposta), mesmo após reiniciar
+      const FS_TTL = 7 * 24 * 60 * 60 * 1000;
+      const FS_FILE = pathz.join(__dirname, '..', 'database', 'figs-som.json');
+      if (!global.__astaFigsSom) {
+        global.__astaFigsSom = new Map();
+        try { for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(FS_FILE, 'utf-8')) || {})) if (Date.now() - v.at < FS_TTL) global.__astaFigsSom.set(k, v); } catch { }
+      }
+      const fsCache = global.__astaFigsSom;
+      const fsSave = () => {
+        clearTimeout(global.__astaFigsSomT);
+        global.__astaFigsSomT = setTimeout(() => {
+          try { const o = {}; for (const [k, v] of fsCache) if (Date.now() - v.at < FS_TTL) o[k] = v; fs.writeFileSync(FS_FILE, JSON.stringify(o)); } catch (e) { console.error('[FIG-SOM] não consegui salvar:', e.message); }
+        }, 2000);
+      };
+      {
+        const asmIn = info.message?.audioStickerMessage || (info.message?.stickerMessage?.audioMessage ? { message: { stickerMessage: info.message.stickerMessage } } : null);
+        if (asmIn?.message?.stickerMessage?.audioMessage && info.key?.id) {
+          fsCache.set(info.key.id, { asm: toJ(asmIn), at: Date.now() });
+          if (fsCache.size > 800) { const old = [...fsCache.entries()].sort((a, b) => a[1].at - b[1].at).slice(0, fsCache.size - 600); for (const [k] of old) fsCache.delete(k); }
+          fsSave();
+        }
+      }
+      // as que o próprio bot mandou também
+      if (global.__astaSoundSent?.size) {
+        for (const [k, v] of global.__astaSoundSent) if (!fsCache.has(k) && v?.audioStickerMessage) { try { fsCache.set(k, { asm: toJ(v.audioStickerMessage), at: v.at || Date.now() }); fsSave(); } catch { } }
+      }
+
       // 1) visualização única chegando → guarda a referência (não baixa nada)
       const voIn = voMedia(info.message);
       if (voIn && info.key?.id) {
@@ -2268,8 +2448,10 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
           if (qSt && !qSt.audioMessage && ctx.stanzaId) {
             const sent = global.__astaSoundSent?.get(ctx.stanzaId);
             const orig = messagesCache?.get?.(`${chatId}_${ctx.stanzaId}`)?.message;
+            const salvo = fsCache.get(ctx.stanzaId);
             const origAsm = sent?.audioStickerMessage || (orig?.audioStickerMessage?.message?.stickerMessage?.audioMessage ? orig.audioStickerMessage : null)
-              || (orig?.stickerMessage?.audioMessage ? { message: { stickerMessage: orig.stickerMessage } } : null);
+              || (orig?.stickerMessage?.audioMessage ? { message: { stickerMessage: orig.stickerMessage } } : null)
+              || (salvo ? fromJ(salvo.asm) : null);
             if (origAsm) {
               ctx.quotedMessage = { audioStickerMessage: origAsm };
               console.log('[FIG-SOM] figurinha citada sem o som — recuperei o som pela mensagem original ✅');
@@ -2362,8 +2544,10 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
       for (let i = 0; i < 3 && bm; i++) { const inner = bm.ephemeralMessage?.message || bm.deviceSentMessage?.message; if (!inner) break; bm = inner; }
       const isClick = !!(bm?.interactiveResponseMessage || bm?.templateButtonReplyMessage || bm?.buttonsResponseMessage || bm?.listResponseMessage);
       if (isClick) {
+        var __astaCliqueTexto = String(body).trim();
         const mapped = global.__astaBtnMap?.get(`${info.key?.remoteJid}|${String(body).trim()}`);
         if (mapped) body = mapped;
+        var __astaCliqueId = String(body).trim();
         console.log(`[BOTÃO] Clique recebido em ${String(info.key?.remoteJid).split('@')[0]}: "${String(body).slice(0, 60)}"`);
       }
     }
@@ -2416,6 +2600,10 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
         }
       }
     }
+
+    // ===== DONO DOS BOTÕES: a partir daqui, botões enviados ficam marcados com quem pediu =====
+    const __astaCtxBtn = { sender, from, semBotoes: false };
+    try { ctxBotoes.enterWith(__astaCtxBtn); } catch { }
 
     // ==== Helpers de Rolê (definidos fora de blocos para uso global dentro da função) ====
     function ensureRoleParticipants(roleData) {
@@ -2693,6 +2881,21 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
     body = String(body || '').replace(/[\u200B-\u200F\u2060-\u2064\uFEFF\u00AD\u180E\u202A-\u202E]/g, '');
     var isCmd = body.trim().startsWith(groupPrefix);
 
+    // ===== BOTÃO DE OUTRA PESSOA: só quem pediu o comando pode usar os botões =====
+    if (typeof __astaCliqueId !== 'undefined' && __astaCliqueId) {
+      const donosBtn = donosDoBotao(from, __astaCliqueId) || donosDoBotao(from, __astaCliqueTexto);
+      if (donosBtn && !donosBtn.has(sender)) {
+        global.__astaAvisoBtn = global.__astaAvisoBtn || new Map();
+        const kAv = `${from}|${sender}`;
+        if (Date.now() - (global.__astaAvisoBtn.get(kAv) || 0) > 30_000) {
+          global.__astaAvisoBtn.set(kAv, Date.now());
+          const donoBtn = [...donosBtn][0];
+          await nazu.sendMessage(from, { text: `🚫 @${getUserName(sender)}, esses botões são de @${getUserName(donoBtn)}.\nPeça o comando você mesmo para ter os seus.`, mentions: [sender, donoBtn] }, { quoted: info }).catch(() => { });
+        }
+        return;
+      }
+    }
+
     // Suporte para "! comando" (com espaço após o prefixo) e comando seguido de QUEBRA DE LINHA
     // (".scorte\ncima" virava "scortecima" e dava "comando não encontrado")
     const bodyWithoutPrefix = (() => {
@@ -2949,6 +3152,7 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
 
     const isBotAdmin = !isGroup || !botNumberLid ? false : idInArray(botNumberLid, groupAdmins);
     const isSimilaridade = geral.ativacoes.similaridade;
+    if (geral?.ativacoes && geral.ativacoes.sugestoes === undefined) geral.ativacoes.sugestoes = true; // sugestão de comandos ligada por padrão
 
     let isGroupAdmin = false;
     if (isGroup) {
@@ -3203,6 +3407,20 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
         console.error('Erro no AntiSpam Global:', e);
       }
     }
+    // ===== LIMITE LEVE POR PESSOA (sempre ligado; !limitecmd off desliga): no máximo 6 comandos a cada 20s =====
+    if (isCmd && !isOwnerOrSub && config.limiteCmd !== false && !String(command || '').startsWith('__')) {
+      const LC = global.__astaLimiteCmd || (global.__astaLimiteCmd = new Map());
+      const agoraLC = Date.now(), maxLC = Math.max(2, parseInt(config.limiteCmdQtd) || 6), janelaLC = 20_000;
+      const regLC = LC.get(sender) || { t: [], avisado: 0 };
+      regLC.t = regLC.t.filter(x => agoraLC - x < janelaLC);
+      if (regLC.t.length >= maxLC) {
+        const faltaLC = Math.ceil((janelaLC - (agoraLC - regLC.t[0])) / 1000);
+        if (agoraLC - regLC.avisado > janelaLC) { regLC.avisado = agoraLC; LC.set(sender, regLC); return reply(`⏳ Calma! Você mandou muitos comandos seguidos.\nEspere *${faltaLC}s* e tente de novo.`); }
+        return; // já avisou: ignora calado
+      }
+      regLC.t.push(agoraLC); LC.set(sender, regLC);
+      if (LC.size > 5000) for (const [k, v] of LC) if (!v.t.length || agoraLC - v.t[v.t.length - 1] > janelaLC) LC.delete(k);
+    }
     if (isGroup && groupData.afkUsers && groupData.afkUsers[sender]) {
       try {
         const afkReason = groupData.afkUsers[sender].reason;
@@ -3297,6 +3515,31 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
         }
       }
     }
+    const astaListaLegendasBV = async () => {
+      const txtL = `📝 *MODELOS DE LEGENDA DE BOAS-VINDAS* (${LEGENDAS_BV.length})\n\n${LEGENDAS_BV.map((m, i) => `*${i + 1}.* ${m.nome} — _${m.texto.split('\n').find(l => /\p{L}/u.test(l.replace(/#\w+#/g, ''))).replace(/[*_~`]/g, '').replace(/\s+/g, ' ').trim().replace(/#numerodele#/g, '@fulano').replace(/#nomedogp#/g, 'Grupo').replace(/#membros#/g, '50').slice(0, 42)}_`).join('\n')}\n\n👀 Ver um: ${groupPrefix}legendabvmodelos <nº>\n✅ Usar: ${groupPrefix}legendabvmodelos usar <nº>\n✍️ Escrever a sua: ${groupPrefix}legendabv <texto>\n\n🔤 *Variáveis:* #numerodele# (marca quem entrou) · #nomedogp# · #membros# · #desc#`;
+      try {
+        await sendButtons(nazu, from, { text: txtL, footer: '★彡 ASTA MD 彡★', buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '👀 VER UM MODELO', sections: [{ title: 'Modelos 1 a 15', rows: LEGENDAS_BV.slice(0, 15).map((m, i) => ({ title: `${i + 1}. ${m.nome}`, id: `${groupPrefix}legendabvmodelos ${i + 1}` })) }, { title: 'Modelos 16 a 30', rows: LEGENDAS_BV.slice(15).map((m, i) => ({ title: `${i + 16}. ${m.nome}`, id: `${groupPrefix}legendabvmodelos ${i + 16}` })) }] }) }] });
+      } catch { await reply(txtL); }
+    };
+    // ===== REGISTRO DE GRUPO OBRIGATÓRIO (!registrogrupo on) =====
+    if (isGroup && config.registroGrupo && !isOwnerOrSub && !info.key.fromMe && !isBotSender) {
+      const regGP = plusRead('grupos-registrados.json', { grupos: {} }).grupos?.[from];
+      if (!regGP) {
+        const livresGP = ['registrargp', 'registrargrupo', 'cadastrargrupo', 'cadastrargp', 'termosgrupo', 'termos', 'dono', 'criador', 'owner'];
+        if (!(isCmd && livresGP.includes(command))) {
+          if (isCmd) {
+            global.__astaRegGPAvisos = global.__astaRegGPAvisos || new Map();
+            if (Date.now() - (global.__astaRegGPAvisos.get(from) || 0) > 10 * 60_000) {
+              global.__astaRegGPAvisos.set(from, Date.now());
+              const txtGP = `🔐 *Este grupo ainda não está registrado.*\n\nPara usar o ${nomebot} aqui, um *administrador* precisa registrar o grupo e aceitar os termos de uso (leva 1 minuto).\n\n👉 Adm: toque em *📝 REGISTRAR GRUPO* ou mande ${groupPrefix}registrargp`;
+              try { await sendButtons(nazu, from, { text: txtGP, footer: '★彡 ASTA MD 彡★', buttons: [quickReply('📝 REGISTRAR GRUPO', `${groupPrefix}registrargp`), quickReply('📜 VER TERMOS', `${groupPrefix}termosgrupo`)] }); }
+              catch { await reply(txtGP); }
+            }
+          }
+          return;
+        }
+      }
+    }
     // ===== REGRAS COM ACEITE: novato só fala depois de tocar em "LI E ACEITO" =====
     if (isGroup && groupData.regrasAceite && !info.key.fromMe && !isGroupAdmin && !isOwner) {
       const dbRA = plusRead('regras-aceite.json');
@@ -3339,15 +3582,20 @@ Depois toque em ✅ LI E ACEITO (ou digite "aceito").`;
     global.__astaNotifyOwner = async (text) => {
       try {
         const c = readJsonX(CONFIG_FILE, {});
-        if (!c.avisosDono) return;
+        if (c.avisosDono === false) return; // ligado por padrão; !avisos off desliga
         await liveSock(nazu).sendMessage(`${String(c.numerodono).replace(/\D/g, '')}@s.whatsapp.net`, { text });
       } catch { }
     };
     global.__astaOnError = (msg) => {
       if (/Bad MAC|No session|decrypt|Closing session|rate-overlimit/i.test(msg)) return; // ruído normal do WhatsApp
-      if (Date.now() - (global.__astaLastErrAviso || 0) < 10 * 60_000) return;
-      global.__astaLastErrAviso = Date.now();
-      global.__astaNotifyOwner?.(`⚠️ *Erro no ${nomebot}*\n\n${String(msg).split('\n').slice(0, 4).join('\n').slice(0, 500)}\n\n📋 ${prefixo}logs mostra os últimos erros\n🔕 ${prefixo}avisos off para parar estes avisos`);
+      // de onde veio o erro (comando, quem usou, onde)
+      let ctxE = null; try { ctxE = global.__astaCtxBotoes?.getStore?.(); } catch { }
+      const chaveE = ctxE?.command || 'geral';
+      global.__astaErrAvisoCmd = global.__astaErrAvisoCmd || new Map();
+      if (Date.now() - (global.__astaErrAvisoCmd.get(chaveE) || 0) < 10 * 60_000) return; // 1 aviso por comando a cada 10 min
+      global.__astaErrAvisoCmd.set(chaveE, Date.now());
+      const ondeE = ctxE?.from ? (String(ctxE.from).endsWith('@g.us') ? `grupo ${ctxE.from.split('@')[0]}` : 'privado') : '';
+      global.__astaNotifyOwner?.(`⚠️ *Erro no ${nomebot}*${ctxE?.command ? `\n\n🧩 Comando: *${prefixo}${ctxE.command}*\n👤 Quem usou: ${String(ctxE.sender || '').split('@')[0]}\n📍 Onde: ${ondeE}` : ''}\n\n${String(msg).split('\n').slice(0, 5).join('\n').slice(0, 600)}\n\n📋 ${prefixo}logs mostra os últimos erros\n🔕 ${prefixo}avisos off para parar estes avisos`);
     };
     if (config.painelPorta && config.painelToken && !global.__astaPainel && !global.__astaPainelTried) {
       global.__astaPainelTried = true;
@@ -3955,8 +4203,11 @@ Código: *${roleCode}*`,
           return `${counts[i] === max && total ? '🏆' : '▫️'} *${o}* — ${counts[i]} voto(s) (${pct}%)\n   ${'█'.repeat(Math.round(pct / 10))}${'░'.repeat(10 - Math.round(pct / 10))}`;
         }).join('\n');
         const vencedores = vt.options.filter((_, i) => counts[i] === max);
+        let imgVt = null;
+        try { imgVt = await CARTOES.cartaoVotacao({ pergunta: vt.question, opcoes: vt.options, votos: counts, total }); } catch { }
         await sock.sendMessage(vt.group, {
-          text: `🗳️ *RESULTADO DA VOTAÇÃO*\n\n❓ ${vt.question}\n\n${linhas}\n\n👥 Total: ${total} voto(s)\n${total ? (vencedores.length > 1 ? `🤝 Empate entre: ${vencedores.join(', ')}` : `🏆 Vencedor: *${vencedores[0]}*`) : 'Ninguém votou 😢'}`
+          ...(imgVt ? { image: imgVt } : {}),
+          [imgVt ? 'caption' : 'text']: `🗳️ *RESULTADO DA VOTAÇÃO*\n\n❓ ${vt.question}\n\n${linhas}\n\n👥 Total: ${total} voto(s)\n${total ? (vencedores.length > 1 ? `🤝 Empate entre: ${vencedores.join(', ')}` : `🏆 Vencedor: *${vencedores[0]}*`) : 'Ninguém votou 😢'}`
         }).catch(() => {});
       }
       if (chV) writeJsonX(ASTA_FILES.votacoes, votacoes.filter(x => !x.done || now - x.endsAt < 864e5));
@@ -4017,6 +4268,15 @@ Código: *${roleCode}*`,
             'Hoje o dia é todo seu! Aproveite muito e conte com a gente! 🥳',
             'Parabéns! Que todos os seus sonhos se realizem, um por um! 🌟'
           ];
+          let nomeGB = '';
+          try { nomeGB = (await sock.groupMetadata(gid))?.subject || ''; } catch { }
+          for (const jB of hojeB.slice(0, 5)) {
+            try {
+              let fotoB = null; try { const uB = await sock.profilePictureUrl(jB, 'image'); const rB = await axios.get(uB, { responseType: 'arraybuffer', timeout: 15000 }); fotoB = Buffer.from(rB.data); } catch { }
+              const imgB = await CARTOES.cartaoAniversario({ foto: fotoB, nome: anivs[jB]?.nome || anivs[jB]?.pushname || `@${jB.split('@')[0]}`, grupo: nomeGB });
+              await sock.sendMessage(gid, { image: imgB, caption: `🎂 Parabéns, @${jB.split('@')[0]}! 🎉`, mentions: [jB] }).catch(() => { });
+            } catch (eCB) { console.error('[ANIVERSARIO cartão]', eCB?.message || eCB); }
+          }
           await sock.sendMessage(gid, {
             text: `🎂🎉 *FELIZ ANIVERSÁRIO!* 🎉🎂\n\n${hojeB.map(j => `@${j.split('@')[0]}`).join(', ')}\n\n${frasesB[Math.floor(Math.random() * frasesB.length)]}\n\n— ★彡 ASTA MD 彡★`,
             mentions: hojeB
@@ -4176,6 +4436,24 @@ Código: *${roleCode}*`,
         caption: `💾 *Backup dos dados do ${nomebot}*\n📅 ${d}\n📁 ${files.length} arquivos (${(zip.length / 1024 / 1024).toFixed(1)} MB)\n🔒 A sessão (qr-code) NÃO vai junto.\n\nPara restaurar: extraia por cima da pasta do bot com ele desligado.`
       });
       return { files: files.length, size: zip.length };
+    };
+    // backup COMPLETO: dados + sessão do WhatsApp + config.json + mídias (para trocar de PC sem escanear o QR)
+    global.__astaSendFullBackup = async (sock) => {
+      const skip = /(^|[\\/])(backups-sessao|qr-code-backup|qr-code-com-erro|qr-code-antes-de-restaurar-\d+|tmp|logs-comandos)([\\/]|$)|\.tmp$/i;
+      const files = listFiles(X_DB_DIR, skip).map(rel => ({ name: `dados/database/${rel}`, data: fs.readFileSync(pathz.join(X_DB_DIR, rel)) }));
+      try { files.push({ name: 'dados/src/config.json', data: fs.readFileSync(CONFIG_FILE) }); } catch { }
+      const midiasDir = pathz.join(__dirname, '..', 'midias');
+      try { for (const rel of listFiles(midiasDir, /\.tmp$/i)) files.push({ name: `dados/midias/${rel}`, data: fs.readFileSync(pathz.join(midiasDir, rel)) }); } catch { }
+      const zip = makeZip(files);
+      if (zip.length > 95 * 1024 * 1024) throw new Error(`o backup ficou com ${(zip.length / 1048576).toFixed(0)} MB, grande demais para o WhatsApp. Use o !backupdados (sem mídias/sessão).`);
+      const d = new Date().toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }).replace(' ', '_').replace(/:/g, '-').slice(0, 16);
+      const ownerJid = `${String(numerodono).replace(/\D/g, '')}@s.whatsapp.net`;
+      const temSessao = files.some(f => /database\/qr-code\/creds\.json$/.test(f.name));
+      await sock.sendMessage(ownerJid, {
+        document: zip, mimetype: 'application/zip', fileName: `asta-md-backup-completo-${d}.zip`,
+        caption: `💾 *Backup COMPLETO do ${nomebot}*\n📅 ${d.replace('_', ' ')}\n📁 ${files.length} arquivos (${(zip.length / 1048576).toFixed(1)} MB)\n\n✅ Dados dos grupos, usuários, RPG etc.\n✅ config.json\n✅ Mídias (banner do menu...)\n${temSessao ? '✅ Sessão do WhatsApp (não precisa escanear o QR de novo)' : '⚠️ Sessão não encontrada'}\n\n🔐 *NÃO mande esse arquivo para ninguém:* com ele dá para usar o WhatsApp do bot.\n\n♻️ *Para restaurar:* com o bot desligado, extraia o zip dentro da pasta do bot (por cima) e ligue.`
+      });
+      return { files: files.length, size: zip.length, temSessao };
     };
     // GP schedule using cron jobs (daily execution)
     let gpScheduleWorkerStarted = global.gpScheduleWorkerStarted || false;
@@ -5232,6 +5510,32 @@ Código: *${roleCode}*`,
           await reply(`📄 @${getUserName(sender)}, documentos não são permitidos. Você foi removido do grupo.`, { mentions: [sender] });
         }
       }
+    }
+
+    // ===== AUTOBAIXAR (!autobaixar on): mandou link de vídeo → bot pergunta com botões se quer VÍDEO ou ÁUDIO =====
+    if (!isCmd && !info.key.fromMe && budy2.includes('http')) {
+      try {
+        const abOn = isGroup ? !!groupData.autobaixar : !!(astaAutoBaixarPv()[PLUS.baseNum(sender)]);
+        if (abOn && !(isGroup && groupData.autodl)) {
+          const linkAB = (body.match(/https?:\/\/[^\s<>"']+/i) || [])[0];
+          const platAB = linkAB ? universal.detectarPlataforma(linkAB) : null;
+          global.__astaAutoBaixarVisto = global.__astaAutoBaixarVisto || new Map();
+          const kAB = `${from}|${linkAB}`;
+          if (platAB && platAB !== 'outro' && Date.now() - (global.__astaAutoBaixarVisto.get(kAB) || 0) > 60_000) {
+            global.__astaAutoBaixarVisto.set(kAB, Date.now());
+            if (global.__astaAutoBaixarVisto.size > 500) global.__astaAutoBaixarVisto.clear();
+            const txtAB = `📥 *Link do ${platAB} detectado!*\n\nQuer que eu baixe como *vídeo* ou só o *áudio* (mp3)?`;
+            try {
+              await sendButtons(nazu, from, {
+                text: txtAB, footer: '★彡 ASTA MD 彡★', quoted: info,
+                buttons: [quickReply('🎥 VÍDEO', `${prefix}baixar video ${linkAB}`), quickReply('🎧 ÁUDIO (mp3)', `${prefix}baixar audio ${linkAB}`)]
+              });
+            } catch {
+              await reply(`${txtAB}\n\n• ${prefix}baixar video ${linkAB}\n• ${prefix}baixar audio ${linkAB}`);
+            }
+          }
+        }
+      } catch (eAB) { console.error('[AUTOBAIXAR]', eAB?.message || eAB); }
     }
 
     if (isGroup && groupData.autodl && budy2.includes('http') && !isCmd) {
@@ -6520,7 +6824,7 @@ Código: *${roleCode}*`,
                 // ===== voz do Asta (opcional por grupo) =====
                 if (groupData.assistenteVoz) {
                   const falado = respAssist.resp.map(r => r?.resp).filter(t => typeof t === 'string').join('. ')
-                    .replace(/[*_~`]/g, '').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim().slice(0, 600);
+                    .replace(/[*_~`]/g, '').replace(/\s+/g, ' ').trim().replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim().slice(0, 600);
                   if (falado) {
                     tts.tts(falado, 'masculino').then(async (rv) => {
                       if (!rv?.ok) return;
@@ -7061,7 +7365,7 @@ Agora você pode usar o bot à vontade! Comece pelo ${prefix}menu ⚔️` }, { q
                   paramsMapC[p.name] = argsListC[i] || '';
                 }
               }
-              processedResponse.caption = processedResponse.caption.replace(/\{(?:args|all)\}/gi, allArgsC);
+              processedResponse.caption = processedResponse.caption.replace(/\{(?:args|all)\}/gi, argsListC.join(' '));
               processedResponse.caption = processedResponse.caption.replace(/\{(\d+)\}/g, (m, idx) => {
                 const i = parseInt(idx, 10) - 1;
                 return argsListC[i] || '';
@@ -7118,7 +7422,7 @@ Agora você pode usar o bot à vontade! Comece pelo ${prefix}menu ⚔️` }, { q
                 paramsMapExec[p.name] = argsListExec[i] || '';
               }
             }
-            content = content.replace(/\{(?:args|all)\}/gi, allArgsExec);
+            content = content.replace(/\{(?:args|all)\}/gi, argsListExec.join(' '));
             content = content.replace(/\{(\d+)\}/g, (m, idx) => {
               const i = parseInt(idx, 10) - 1;
               return argsListExec[i] || '';
@@ -7263,22 +7567,145 @@ Entre em contato com o dono do bot:
         const semNada = !String(q || '').trim() && !menc_os2 && !quotedMessageContent &&
           !['imageMessage', 'videoMessage', 'audioMessage', 'documentMessage', 'stickerMessage', 'documentWithCaptionMessage', 'audioStickerMessage', 'locationMessage', 'contactMessage', 'pollCreationMessage', 'pollCreationMessageV3'].some(k => info.message?.[k]) &&
           !info.message?.extendedTextMessage?.contextInfo?.quotedMessage;
-        if (semNada) {
+        if (semNada && !['legendabv', 'textbv', 'welcomemsg'].includes(command)) {
           const ajudaC = (await astaAjudaComandos()).get(command);
           if (ajudaC) { await reply(astaTextoAjuda(prefix, command, ajudaC)); return; }
         }
       } catch (eAj) { console.error('[AJUDA]', eAj?.message || eAj); }
     }
 
+    if (isCmd && command) { __astaCtxBtn.command = command; __astaCtxBtn.prefix = prefix; }
+    // ===== RESPOSTA DE DECISÃO (ativar/desativar, confirmar/cancelar, aceitar/recusar…): sem botões de novo =====
+    if (isCmd && command) {
+      const DECISAO = /^(on|off|ativar|desativar|ligar|desligar|confirmar|cancelar|sim|nao|não|aceitar|recusar|aceito|recuso|manter|continuar|sair|1|0)$/i;
+      const CMDS_DECISAO = ['tmconfirmar', 'tmcancelar', 'aceitoregras', 'souhumano', '__astacancelar', 'lembretefeito', 'adiarlembrete'];
+      const SEMPRE_COM_BOTOES = ['duelo', 'vod', 'pet', 'lojinha', 'menu', 'baixar', 'bemvindo', 'registromodelo', 'minado', 'forca'];
+      const a0D = String(args[0] || '').toLowerCase(), a1D = String(args[1] || '').toLowerCase();
+      const ehDecisao = CMDS_DECISAO.includes(command) || DECISAO.test(a0D) || (DECISAO.test(a1D) && !/^[01]$/.test(a1D));
+      if (ehDecisao && !SEMPRE_COM_BOTOES.includes(command)) __astaCtxBtn.semBotoes = true;
+    }
+
+    // ===== BOTÕES AUTOMÁTICOS (liga/desliga e confirmar viram botões) =====
+    let astaTgVerif = null, astaEmb = null;
+    if (isCmd && command && !command.startsWith('__')) {
+      try {
+        const tgI = BTA.toggles(() => fs.readFileSync(__filename, 'utf8')).get(command);
+        const pedTg = tgI ? BTA.pedido(args[0], tgI) : null;
+        const semArgsTg = !String(q || '').trim() && !menc_os2;
+        // liga/desliga que só inverte: sem nada → painel com ✅ ATIVAR / ❌ DESATIVAR
+        if (tgI && tgI.tipo === 'flip' && !pedTg && semArgsTg) {
+          await BTA.enviarPainel(nazu, from, info, prefix, command, BTA.lerEstado(tgI.chave, { groupData, geral }));
+          return;
+        }
+        // liga/desliga que entende argumento: traduz on/off para o jeito dele (1/0, ativar/desativar…)
+        if (tgI && tgI.tipo === 'arg' && pedTg && tgI.mapa) { args[0] = tgI.mapa[pedTg]; q = args.join(' '); }
+        const opcTg = { semDicas: __astaCtxBtn.semBotoes };
+        if (tgI && tgI.tipo === 'flip' && pedTg) { opcTg.segurar = true; astaTgVerif = { ped: pedTg }; }
+        if (tgI && tgI.tipo === 'arg' && !pedTg && semArgsTg) opcTg.anexar = command;
+        astaEmb = BTA.embrulhar(nazu, from, info, prefix, command, opcTg);
+        nazu = astaEmb.sock;
+      } catch (eBt) { console.error('[BOTÕES AUTO]', eBt?.message || eBt); }
+    }
+
+    // ===== FILA: só 2 comandos pesados (figurinha, download, efeito...) rodam ao mesmo tempo =====
+    let astaVaga = null;
+    if (isCmd && command && !isOwner) {
+      try {
+        if ((await astaTiposProgresso()).get(command)) {
+          astaVaga = await pegarVaga(async (pos) => {
+            await nazu.sendMessage(from, { text: `⏳ *Na fila* — posição ${pos}.\nTem gente usando comando pesado agora, o seu já já sai!` }, { quoted: info }).catch(() => { });
+          });
+        }
+      } catch (eF) { console.error('[FILA]', eF?.message || eF); }
+    }
+
     // ===== BARRA DE PROGRESSO: comando demorado ganha uma mensagem que o bot vai editando =====
-    if (isCmd && command && config.barraProgresso !== false) {
+    global.__astaEconomia = config.economia === true;
+    if (!global.__astaInvalidarGrupo && optimizer?.invalidateGroup) global.__astaInvalidarGrupo = (g) => optimizer.invalidateGroup(g);
+    if (isCmd && command && config.barraProgresso !== false && !global.__astaEconomia) {
       try {
         const tipoProg = (await astaTiposProgresso()).get(command);
         if (tipoProg) nazu = comProgresso(nazu, from, info, tipoProg).sock;
       } catch (eP) { console.error('[PROGRESSO]', eP?.message || eP); }
     }
 
+    let __astaRodada = 0;
+    try {
+    // ===== FIGURINHAS RECENTES DO GRUPO (!figsrecentes) =====
+    if (isGroup && info.message?.stickerMessage) {
+      const FR = global.__astaFigsRecentes || (global.__astaFigsRecentes = new Map());
+      const lsF = FR.get(from) || [];
+      lsF.push(info); if (lsF.length > 15) lsF.shift();
+      FR.set(from, lsF);
+    }
+    // ===== .s <link>: baixa o vídeo/foto do link e já faz a figurinha =====
+    if (isCmd && ['s', 'sticker', 'f', 'fig', 'figu', 'stiker'].includes(command) && /https?:\/\//i.test(String(q || '')) && !info.message?.imageMessage && !info.message?.videoMessage && !quotedMessageContent?.imageMessage && !quotedMessageContent?.videoMessage && !quotedMessageContent?.stickerMessage) {
+      try {
+        const linkS = String(q).match(/https?:\/\/\S+/)[0];
+        await reply('🎬 Baixando do link para fazer a figurinha...');
+        const rS = await universal.baixar(linkS, { audio: false });
+        if (!rS.ok) return reply(`❌ ${rS.msg}`);
+        const itS = rS.itens.find(i => i.type === 'video') || rS.itens.find(i => i.type === 'image');
+        if (!itS) return reply('❌ Esse link não tem foto nem vídeo para virar figurinha.');
+        const bufS = itS.buffer || await universal.baixarBuffer(itS.url);
+        await sendSticker(nazu, from, { sticker: bufS, author: `${pushname}`, packname: `${nomebot}`, type: itS.type === 'video' ? 'video' : 'image', maxDuration: 10 }, { quoted: info });
+        return;
+      } catch (eS) { console.error('[S LINK]', eS?.message || eS); return reply('❌ Não consegui fazer a figurinha desse link.'); }
+    }
+    // ===== DOWNLOADS PELO MOTOR NOVO (yt-dlp): !play, !tiktok, !instagram, !twitter, !spotify... =====
+    if (isCmd && ASTA_DOWN_CMDS[command]) {
+      const tipoD = ASTA_DOWN_CMDS[command];
+      const linkD = String(q || '').split(/\s+/).find(x => /^https?:\/\//i.test(x))
+        || (quotedMessageContent?.extendedTextMessage?.text || quotedMessageContent?.conversation || quotedMessageContent?.imageMessage?.caption || quotedMessageContent?.videoMessage?.caption || '').match(/https?:\/\/\S+/)?.[0];
+      const termoD = String(q || '').trim();
+      let alvoD = null, audioD = /audio$/.test(tipoD), buscaD = false;
+      if (tipoD.startsWith('busca-')) { audioD = tipoD === 'busca-audio'; alvoD = linkD || (termoD ? `ytsearch1:${termoD}` : null); buscaD = !linkD; }
+      else if (tipoD === 'soundcloud') { audioD = true; alvoD = linkD || (termoD ? `scsearch1:${termoD}` : null); buscaD = !linkD; }
+      else if (tipoD === 'spotify') {
+        audioD = true;
+        if (linkD && /spotify\./i.test(linkD)) { const nm = await MOTOR.nomeDoSpotify(linkD); alvoD = nm ? `ytsearch1:${nm} audio` : null; }
+        else alvoD = linkD || (termoD ? `ytsearch1:${termoD}` : null);
+        buscaD = !!alvoD && alvoD.startsWith('ytsearch');
+      } else alvoD = linkD || null; // os de link: sem link, o comando antigo mostra a ajuda / faz a busca
+      // !play <nome>: mostra o resultado com os botões ÁUDIO / VÍDEO (como antes)
+      if (alvoD && buscaD && command === 'play' && config.menuBotoes !== false && config.playBotoes !== false) {
+        try {
+          await reply(`🔎 Procurando no YouTube: ${termoD.slice(0, 60)}`);
+          const bY = await MOTOR.buscarYoutube(termoD);
+          if (bY.ok) {
+            const capY = `🎵 *Música Encontrada* 🎵\n\n📌 *Título:* ${bY.titulo}\n👤 *Canal:* ${bY.canal || '-'}\n⏱ *Duração:* ${MOTOR.fmtDuracao(bY.duracao) || '-'}${typeof bY.views === 'number' ? `\n👀 *Visualizações:* ${bY.views.toLocaleString('pt-BR')}` : ''}\n\nEscolha o formato abaixo 👇`;
+            try {
+              await sendButtons(nazu, from, { image: { url: bY.thumb }, text: capY, footer: `${nomebot}`, quoted: info, buttons: [quickReply('🎵 ÁUDIO', `${groupPrefix}ytmp3 ${bY.url}`), quickReply('🎬 VÍDEO', `${groupPrefix}ytmp4 ${bY.url}`), urlButton('▶️ ABRIR NO YOUTUBE', bY.url)] }, { privateBotNode: config.botoesBotNode === true });
+            } catch { await reply(`🎵 *${bY.titulo}*\n\n🎧 Áudio: ${groupPrefix}ytmp3 ${bY.url}\n🎬 Vídeo: ${groupPrefix}ytmp4 ${bY.url}`); }
+            return;
+          }
+          console.log(`[DOWNLOAD] busca do motor novo falhou: ${bY.msg} → tentando o jeito antigo`);
+        } catch (eY) { console.error('[DOWNLOAD busca]', eY?.message || eY); }
+        alvoD = null; // deixa o !play antigo tentar
+      }
+      if (alvoD) {
+        try {
+          await reply(buscaD ? `🔎 Procurando: ${termoD.slice(0, 60) || 'a música'}` : `${audioD ? '🎧' : '📥'} Baixando, aguarde um momentinho`);
+          const rD = buscaD ? await MOTOR.baixarYtdlp(alvoD, { audio: audioD, maxItens: 1 }) : await universal.baixar(alvoD, { audio: audioD });
+          if (rD.ok) {
+            const durD = MOTOR.fmtDuracao(rD.duracao);
+            const legD = [rD.titulo ? `${audioD ? '🎧' : '🎬'} *${String(rD.titulo).slice(0, 200)}*` : '', rD.autor ? `👤 ${rD.autor}` : '', durD ? `⏱️ ${durD}` : ''].filter(Boolean).join('\n');
+            if (buscaD && rD.thumb) await nazu.sendMessage(from, { image: { url: rD.thumb }, caption: `${legD}\n\n${audioD ? '🎧 Enviando o áudio...' : '🎬 Enviando o vídeo...'}` }, { quoted: info }).catch(() => { });
+            const nD = await astaEnviarMidias(nazu, from, info, rD, { audio: audioD, legenda: buscaD ? undefined : legD || undefined });
+            if (nD) return;
+          }
+          // erro que nenhum outro jeito resolve: avisa e para por aqui
+          if (/limite do WhatsApp|não existe mais|indisponível|é privado|pediu login/i.test(rD.msg || '') && !rD.semMotor) return reply(`❌ Não consegui baixar: ${rD.msg}`);
+          console.log(`[DOWNLOAD] motor novo não conseguiu (${command}): ${rD.msg || 'sem mídia'} → tentando o jeito antigo`);
+        } catch (eD) { console.error('[DOWNLOAD]', eD?.message || eD); }
+      }
+    }
+    astaLoopCmd: while (true) {
     switch (command) {
+
+      case '__astacancelar':
+        await reply('❌ Cancelado. Nada foi feito.');
+        break;
 
       case 'roles':
       case 'role.lista':
@@ -12643,7 +13070,7 @@ Entre em contato com o dono do bot:
 
         if (!tournament.active) {
           // Criar torneio
-          if (q === 'criar' && isGroupAdmins) {
+          if (q === 'criar' && isGroupAdmin) {
             tournament.active = true;
             tournament.participants = [];
             tournament.startTime = Date.now();
@@ -12676,7 +13103,7 @@ Entre em contato com o dono do bot:
         }
 
         // Iniciar torneio
-        if (q === 'iniciar' && isGroupAdmins) {
+        if (q === 'iniciar' && isGroupAdmin) {
           if (tournament.participants.length < 2) {
             return reply('❌ Precisa de pelo menos 2 participantes!');
           }
@@ -18092,7 +18519,7 @@ ${prefix}addsubbot @152656307871952`
           if (/^aviso(s)?\b/.test(subUp) || /^auto\b/.test(subUp)) {
             const liga = /\bon\b|ligar|ativar/.test(subUp), desliga = /\boff\b|desligar|desativar/.test(subUp);
             const cfgU = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
-            if (liga || desliga) { cfgU.avisoAtualizacao = liga; fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgU, null, 2)); }
+            if (liga || desliga) { cfgU.avisoAtualizacao = liga; salvarConfig(cfgU); }
             return reply(`🔔 Aviso de atualização: *${(cfgU.avisoAtualizacao ?? true) ? 'LIGADO' : 'DESLIGADO'}*\n\nQuando tiver versão nova no GitHub, o bot te avisa no privado.\n• ${prefix}atualizar aviso on / off`);
           }
           if (subUp === 'cancelar' || subUp === 'nao' || subUp === 'não') return reply('👍 Atualização cancelada. Quando quiser: ' + prefix + 'atualizar');
@@ -20031,6 +20458,10 @@ ${prefix}addsubbot @152656307871952`
               await reply(content);
             }
           } else if (processedResponse.type === 'image') {
+            // (correção: estas variáveis só existiam no caso "texto"; nos casos imagem/vídeo davam erro)
+            const argsListTest = parseArgsFromString(testArgsStr || '');
+            const paramsMapTest = {};
+            const mentionsToIncludeTest = (() => { const mj = info.message?.extendedTextMessage?.contextInfo?.mentionedJid || []; return mj.length ? mj : (menc_os2 ? [menc_os2] : []); })();
             const imageBuffer = processedResponse.buffer ? Buffer.from(processedResponse.buffer, 'base64') : null;
             if (imageBuffer) {
               let caption = processedResponse.caption || '';
@@ -20079,6 +20510,10 @@ ${prefix}addsubbot @152656307871952`
               }, { quoted: info, mentions: mentionsToIncludeTest });
             }
           } else if (processedResponse.type === 'video') {
+            // (correção: estas variáveis só existiam no caso "texto"; nos casos imagem/vídeo davam erro)
+            const argsListTest = parseArgsFromString(testArgsStr || '');
+            const paramsMapTest = {};
+            const mentionsToIncludeTest = (() => { const mj = info.message?.extendedTextMessage?.contextInfo?.mentionedJid || []; return mj.length ? mj : (menc_os2 ? [menc_os2] : []); })();
             const videoBuffer = processedResponse.buffer ? Buffer.from(processedResponse.buffer, 'base64') : null;
             if (videoBuffer) {
               let caption = processedResponse.caption || '';
@@ -20855,6 +21290,36 @@ ${prefix}addsubbot @152656307871952`
         break;
 
       // ===== DOWNLOADER UNIVERSAL: !baixar <link> (vídeo/áudio de vários apps) =====
+      case 'autobaixar':
+      case 'autobaixa':
+      case 'autolink': {
+        try {
+          const a0AB = (args[0] || '').toLowerCase();
+          if (isGroup && !isGroupAdmin) return reply('Você precisa ser adm 💔');
+          const atualAB = isGroup ? !!groupData.autobaixar : !!astaAutoBaixarPv()[PLUS.baseNum(sender)];
+          if (!['on', 'off'].includes(a0AB)) {
+            return reply(`📥 *AUTOBAIXAR:* ${atualAB ? 'ligado ✅' : 'desligado ❌'}\n\nQuando ligado, é só mandar um link de vídeo (TikTok, YouTube, Instagram, X, Facebook, Kwai, Pinterest…) que eu pergunto com botões se você quer *vídeo* ou *áudio* — sem precisar de comando.\n${isGroup ? '👥 Vale para o grupo todo.' : '👤 Vale para o seu privado.'}\n\n💡 ${prefix}autobaixar on/off`);
+          }
+          const novoAB = a0AB === 'on';
+          if (isGroup) {
+            groupData.autobaixar = novoAB;
+            writeJsonFile(buildGroupFilePath(from), groupData);
+            optimizer?.invalidateGroup?.(from);
+          } else {
+            const dbAB = astaAutoBaixarPv();
+            if (novoAB) dbAB[PLUS.baseNum(sender)] = true; else delete dbAB[PLUS.baseNum(sender)];
+            plusWrite('autobaixar-pv.json', dbAB);
+          }
+          await reply(novoAB
+            ? `✅ *Autobaixar ativado!* 📥\n\nAgora é só mandar o link que eu pergunto se você quer 🎥 *vídeo* ou 🎧 *áudio*.${isGroup && groupData.autodl ? `\n\n⚠️ O ${prefix}autodl (que baixa direto) também está ligado. Enquanto ele estiver ligado, ele tem prioridade — desligue com ${prefix}autodl off se quiser os botões.` : ''}`
+            : '❌ *Autobaixar desativado.* Links não serão mais baixados automaticamente.');
+        } catch (e) {
+          console.error('autobaixar:', e);
+          reply('Ocorreu um erro 💔');
+        }
+        break;
+      }
+
       case 'baixar':
       case 'baixarvideo':
       case 'download':
@@ -20870,14 +21335,14 @@ ${prefix}addsubbot @152656307871952`
           const link = (q || '').replace(/^(audio|áudio|mp3|som|musica|música|video|vídeo|mp4|v)\s+/i, '').trim().split(/\s+/).find(x => /^https?:\/\//i.test(x))
             || (quotedMessageContent?.extendedTextMessage?.text || quotedMessageContent?.conversation || '').match(/https?:\/\/\S+/)?.[0];
           if (!link) {
-            return reply(`📥 *BAIXAR DE VÁRIOS APPS*\n\nMande o link junto com o comando:\n• ${prefix}baixar <link>\n\nAí eu te pergunto com um botão se você quer *vídeo* ou *áudio*.\n\n✅ Funciona com: TikTok, YouTube, Instagram, Twitter/X, Facebook, Kwai, Pinterest, Reddit, Threads, Snapchat, Tumblr, Vimeo, Dailymotion, Likee, Bilibili, Twitch, SoundCloud e muitos outros.\n\n💡 Também dá pra responder uma mensagem que tenha o link e mandar só ${prefix}baixar`);
+            return reply(`📥 *BAIXAR DE VÁRIOS APPS*\n\nMande o link junto com o comando:\n• ${prefix}baixar <link>\n\nAí eu te pergunto com um botão se você quer *vídeo* ou *áudio*.\n\n✅ Funciona com mais de 1.800 sites: YouTube, TikTok, Instagram, Twitter/X, Facebook, Kwai, Pinterest, Reddit, Threads, Vimeo, Dailymotion, Bilibili, Twitch, SoundCloud e muitos outros.\n\n💡 Também dá pra responder uma mensagem que tenha o link e mandar só ${prefix}baixar`);
           }
           const plat = universal.detectarPlataforma(link);
           if (!plat) return reply('❌ Esse não parece um link válido. Ele precisa começar com http.');
 
           // ===== sem modo definido: pergunta com botões se é VÍDEO ou ÁUDIO =====
           if (!modoForcado) {
-            const txtEscolha = `📥 *Link do ${plat} recebido!*\n\nVocê quer baixar como *vídeo* ou só o *áudio* (mp3)?`;
+            const txtEscolha = `📥 *Link${plat !== 'outro' ? ` do ${plat}` : ''} recebido!*\n\nVocê quer baixar como *vídeo* ou só o *áudio* (mp3)?`;
             try {
               await sendButtons(nazu, from, {
                 text: txtEscolha,
@@ -20895,42 +21360,16 @@ ${prefix}addsubbot @152656307871952`
           }
 
           const souAudio = modoForcado === 'audio';
-          await reply(`${souAudio ? '🎧' : '📥'} Baixando do *${plat}*... aguarde um momentinho.`);
+          await reply(`${souAudio ? '🎧' : '📥'} Baixando${plat !== 'outro' ? ` do ${plat}` : ''}, aguarde um momentinho`);
           const r = await universal.baixar(link, { audio: souAudio });
           if (!r.ok) return reply(`❌ ${r.msg}`);
 
           const legenda = r.titulo ? `${souAudio ? '🎧' : '📥'} ${r.titulo}`.slice(0, 1000) : undefined;
-
-          if (souAudio) {
-            const it = r.itens[0];
-            try {
-              const buf = await universal.baixarBuffer(it.url);
-              const mp3 = it.forcarAudio ? await universal.paraMp3(buf) : buf;
-              await nazu.sendMessage(from, { audio: mp3, mimetype: 'audio/mpeg', fileName: `${(r.titulo || plat).replace(/[^\w\-. ]+/g, '').slice(0, 40) || 'audio'}.mp3` }, { quoted: info });
-            } catch (e) {
-              console.error('baixar audio:', e.message);
-              return reply('❌ Não consegui converter o áudio desse link. Tente ' + prefix + 'baixar sem "audio" para pegar o vídeo.');
-            }
-            break;
-          }
-
-          // vídeo/imagem(s)
-          const videos = r.itens.filter(i => i.type === 'video');
-          const imagens = r.itens.filter(i => i.type === 'image');
-          const audios = r.itens.filter(i => i.type === 'audio');
           let enviados = 0;
-          if (videos.length) {
-            const v = videos[0];
-            await nazu.sendMessage(from, { video: { url: v.url }, caption: [legenda, v.resolution ? `🎞️ ${v.resolution}` : ''].filter(Boolean).join('\n') || undefined }, { quoted: info });
-            enviados++;
-          }
-          for (const im of imagens.slice(0, videos.length ? 0 : 10)) {
-            await nazu.sendMessage(from, { image: { url: im.url }, caption: enviados === 0 ? legenda : undefined }, { quoted: info });
-            enviados++;
-          }
-          if (!enviados && audios.length) {
-            await nazu.sendMessage(from, { audio: { url: audios[0].url }, mimetype: 'audio/mpeg' }, { quoted: info });
-            enviados++;
+          try { enviados = await astaEnviarMidias(nazu, from, info, r, { audio: souAudio, legenda }); }
+          catch (eEnv) {
+            console.error('baixar envio:', eEnv.message);
+            return reply(souAudio ? `❌ Não consegui converter o áudio desse link. Tente ${prefix}baixar video ${link}` : '❌ Baixei, mas o WhatsApp não aceitou o arquivo. Tente de novo.');
           }
           if (!enviados) reply('❌ Esse link não tinha nenhuma mídia que eu consiga baixar.');
         } catch (e) {
@@ -22141,6 +22580,29 @@ Se não definir cores, a API usa padrão automaticamente.`
       case 'comandos':
       case 'commands':
         try {
+          // palavras do próprio menu (botões PRINCIPAL / LISTA) não são busca
+          const MENU_PALAVRAS = ['texto', 'text', 'txt', 'completo', 'lista', 'categorias', 'categoria', 'cat', 'botoes', 'botões', 'principal'];
+          if (q && q.trim() && command !== 'help' && !MENU_PALAVRAS.includes(String(args[0] || '').toLowerCase())) {
+            const termoB = astaSemAcento(q.trim());
+            const palavrasB = termoB.split(/\s+/).filter(Boolean);
+            const achados = (await astaItensMenus()).filter(it => {
+              const alvo = astaSemAcento(`${it.cat} ${it.uso.join(' ')} ${it.desc} ${ASTA_AJUDA_DESC[it.nomes[0]] || ''}`);
+              return palavrasB.every(w => alvo.includes(w));
+            });
+            if (!achados.length) {
+              const sugB = BTA.sugerir(termoB.replace(/\s+/g, ''), astaListaNomes(), 5);
+              return reply(`🔎 Não achei nenhum comando com *${q.trim()}*.${sugB.length ? `\n\nTalvez: ${sugB.map(x => `${prefix}${x.nome}`).join(', ')}` : ''}\n\nTente outra palavra (ex.: ${prefix}menu figurinha, ${prefix}menu baixar, ${prefix}menu ban).`);
+            }
+            const porCat = new Map();
+            for (const it of achados.slice(0, 40)) { if (!porCat.has(it.cat)) porCat.set(it.cat, []); porCat.get(it.cat).push(it); }
+            let txtB = `🔎 *BUSCA: ${q.trim()}* — ${achados.length} comando(s)\n`;
+            for (const [cat, its] of porCat) {
+              txtB += `\n*${cat}*\n` + its.map(it => `• ${prefix}${it.uso.join(' · ' + prefix)}${it.desc || ASTA_AJUDA_DESC[it.nomes[0]] ? `\n   ↳ ${it.desc || ASTA_AJUDA_DESC[it.nomes[0]]}` : ''}`).join('\n') + '\n';
+            }
+            if (achados.length > 40) txtB += `\n…e mais ${achados.length - 40}. Use uma palavra mais específica.`;
+            txtB += `\n💡 ${prefix}comousar <comando> mostra como usar qualquer um.`;
+            return reply(txtB.trim());
+          }
           // Verifica se o grupo tem personalização
           let customBotName = nomebot;
           let customMediaPath = null;
@@ -22308,6 +22770,102 @@ Se não definir cores, a API usa padrão automaticamente.`
           await reply(`${menuText}\n\n⚠️ *Nota*: Ocorreu um erro ao carregar a mídia do menu.`);
         }
         break;
+      case 'podio':
+      case 'pódio':
+      case 'rankimg':
+      case 'top10':
+        try {
+          if (!isGroup) return reply("Isso só pode ser usado em grupo 💔");
+          const porMsgs = /cmd|comando/i.test(args[0] || '') ? 'cmd' : /fig/i.test(args[0] || '') ? 'figu' : 'msg';
+          const membrosP = new Set(AllgroupMembers || []);
+          const listaP = (groupData.contador || []).filter(u => (u[porMsgs] || 0) > 0 && (!membrosP.size || membrosP.has(u.id))).sort((a, b) => (b[porMsgs] || 0) - (a[porMsgs] || 0)).slice(0, 10);
+          if (!listaP.length) return reply('📊 Ainda não tenho dados suficientes neste grupo.');
+          await reply('🏆 Montando o pódio...');
+          const topP = [];
+          for (const [i, u] of listaP.entries()) topP.push({ nome: u.pushname || getUserName(u.id), n: u[porMsgs] || 0, foto: i < 10 ? await astaFotoDe(nazu, u.id) : null });
+          const rot = { msg: 'msgs', cmd: 'comandos', figu: 'figurinhas' }[porMsgs];
+          const imgP = await CARTOES.cartaoPodio({ grupo: groupName, titulo: porMsgs === 'msg' ? 'RANKING DO GRUPO' : porMsgs === 'cmd' ? 'QUEM MAIS USA O BOT' : 'REIS DAS FIGURINHAS', rotulo: rot, top: topP });
+          await nazu.sendMessage(from, { image: imgP, caption: `🏆 *Top ${listaP.length}* — ${rot}\n\n${listaP.slice(0, 3).map((u, i) => `${['🥇', '🥈', '🥉'][i]} @${getUserName(u.id)}`).join('\n')}\n\n💡 ${prefix}${command} cmd · ${prefix}${command} fig`, mentions: listaP.slice(0, 3).map(u => u.id) }, { quoted: info });
+        } catch (e) { console.error('[PODIO]', e); await reply('Ocorreu um erro 💔'); }
+        break;
+      case 'stexto':
+      case 'figtexto':
+      case 'ttp3':
+        try {
+          const est1 = /^\d+$/.test(args[0] || '') ? Number(args[0]) : null;
+          const txtST = (est1 ? args.slice(1).join(' ') : q || '').trim() || String(quotedMessageContent?.conversation || quotedMessageContent?.extendedTextMessage?.text || '').trim();
+          if (!txtST) return reply(`✍️ *FIGURINHA DE TEXTO ESTILIZADA*\n\n• ${prefix}${command} <texto>  (estilo aleatório)\n• ${prefix}${command} <nº> <texto>\n\n${CARTOES.ESTILOS_TEXTO.map((e, i) => `${i + 1}. ${e.nome}`).join('\n')}\n\nEx.: ${prefix}${command} 2 Bom dia grupo`);
+          const nST = est1 || (1 + Math.floor(Math.random() * CARTOES.ESTILOS_TEXTO.length));
+          const pngST = await CARTOES.figTexto(txtST, nST);
+          await sendSticker(nazu, from, { sticker: pngST, author: `${pushname}`, packname: `${nomebot}`, type: 'image' }, { quoted: info });
+        } catch (e) { console.error('[STEXTO]', e); await reply('Ocorreu um erro 💔'); }
+        break;
+      case 'figsrecentes':
+      case 'ultimasfigs':
+      case 'packgrupo':
+        try {
+          if (!isGroup) return reply("Isso só pode ser usado em grupo 💔");
+          const lsFR = (global.__astaFigsRecentes?.get(from) || []).slice(-10);
+          if (!lsFR.length) return reply('🖼️ Ainda não vi nenhuma figurinha neste grupo desde que liguei.');
+          await reply(`🖼️ *Últimas ${lsFR.length} figurinhas do grupo:*`);
+          for (const m of lsFR) { await nazu.sendMessage(from, { forward: m }).catch(() => { }); await new Promise(r => setTimeout(r, 700)); }
+        } catch (e) { console.error('[FIGSRECENTES]', e); await reply('Ocorreu um erro 💔'); }
+        break;
+      case 'apresentar':
+      case 'apresentacao':
+      case 'apresentação':
+        await reply(`🙋 *APRESENTE-SE!*\n\nCopie, preencha e mande aqui no grupo 👇\n\n👤 Nome:\n🎂 Idade:\n📍 Cidade:\n♈ Signo:\n🎮 Hobbies:\n🎵 Música favorita:\n📺 Anime/série favorita:\n💬 Uma frase sobre você:`);
+        break;
+      case 'economia':
+      case 'modoeconomia':
+        try {
+          if (!isOwner) return reply("Este comando é apenas para o meu dono 💔");
+          const cfgE = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
+          const vE = String(args[0] || '').toLowerCase();
+          if (['on', 'off'].includes(vE)) { cfgE.economia = vE === 'on'; salvarConfig(cfgE); config.economia = cfgE.economia; global.__astaEconomia = cfgE.economia; }
+          return reply(`🔋 *MODO ECONOMIA:* ${cfgE.economia ? 'LIGADO' : 'DESLIGADO'}\n\nPara PC/celular fraco. Quando ligado:\n• só *1* comando pesado por vez (figurinha, download, efeito)\n• sem barra de progresso\n• vídeos baixados em no máximo *480p*\n• prévias de modelos com menos imagens\n\n• ${prefix}${command} on/off`);
+        } catch (e) { console.error(e); await reply('Ocorreu um erro 💔'); }
+        break;
+      case 'comousar':
+      case 'comofunciona':
+      case 'explicar':
+        try {
+          const alvoC = astaSemAcento(String(q || '').trim().replace(/^[^\p{L}\p{N}]+/u, '').split(/\s+/)[0]);
+          if (!alvoC) return reply(`📖 *COMO USAR*\n\nMande o nome de qualquer comando e eu explico pra que serve e como usar.\n\n• ${prefix}${command} figurinha\n• ${prefix}${command} baixar\n• ${prefix}${command} ban\n\n🔎 Para procurar por assunto: ${prefix}menu <palavra>`);
+          const todosC = await astaItensMenus();
+          const itC = todosC.find(it => it.nomes.some(n => astaSemAcento(n) === alvoC));
+          const ajC = (await astaAjudaComandos()).get(alvoC);
+          if (itC) {
+            const usoC = itC.uso.find(u => astaSemAcento(u.split(/\s+/)[0]) === alvoC) || itC.uso[0];
+            const outrosC = itC.nomes.filter(n => astaSemAcento(n) !== alvoC);
+            const descC = ASTA_AJUDA_DESC[alvoC] || itC.desc;
+            let tC = ajC ? astaTextoAjuda(prefix, alvoC, ajC) : `📖 *${prefix}${alvoC}*\n\n🎯 *Pra que serve:* ${descC ? descC.charAt(0).toUpperCase() + descC.slice(1) : `comando de ${itC.cat.toLowerCase()}`}\n\n✍️ *Como usar:*\n${prefix}${usoC}`;
+            tC += `\n\n📂 *Menu:* ${itC.cat}`;
+            if (outrosC.length) tC += `\n🔁 *Parecidos/atalhos:* ${outrosC.map(n => prefix + n).join(', ')}`;
+            if (/<[^>]+>|@user/.test(usoC)) tC += `\n\n_Os <...> são o que você escreve; @user é marcar a pessoa._`;
+            return reply(tC);
+          }
+          if (ajC) return reply(astaTextoAjuda(prefix, alvoC, ajC));
+          if ((astaListaNomes()).includes(alvoC)) return reply(`📖 *${prefix}${alvoC}*\n\nEsse comando existe, mas não está em nenhum menu. Mande só *${prefix}${alvoC}* que ele mesmo explica o que precisa.`);
+          const porAssuntoC = todosC.filter(it => astaSemAcento(`${it.cat} ${it.uso.join(' ')} ${it.desc}`).includes(alvoC));
+          if (porAssuntoC.length) return reply(`📖 *${alvoC}* não é um comando, mas achei estes sobre isso:\n\n${porAssuntoC.slice(0, 10).map(it => `• ${prefix}${it.uso[0]}${it.desc ? ` — ${it.desc}` : ''}`).join('\n')}${porAssuntoC.length > 10 ? `\n\n…e mais ${porAssuntoC.length - 10}: ${prefix}menu ${alvoC}` : ''}\n\n💡 ${prefix}${command} <comando> explica um deles.`);
+          const sugC = BTA.sugerir(alvoC, astaListaNomes(), 5);
+          return reply(`❓ Não conheço o comando *${prefix}${alvoC}*.${sugC.length ? `\n\n🔎 Você quis dizer: ${sugC.map(x => `${prefix}${x.nome} (${x.p}%)`).join(', ')}` : ''}`);
+        } catch (e) {
+          console.error('Erro no comousar:', e);
+          await reply('Ocorreu um erro 💔');
+        }
+        break;
+      case 'limitecmd':
+        try {
+          if (!isOwner) return reply('Somente o dono pode usar este comando.');
+          const cfgL = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
+          const vL = String(args[0] || '').toLowerCase();
+          if (['on', 'off'].includes(vL)) { cfgL.limiteCmd = vL === 'on'; salvarConfig(cfgL); config.limiteCmd = cfgL.limiteCmd; }
+          else if (/^\d+$/.test(vL) && +vL >= 2 && +vL <= 30) { cfgL.limiteCmd = true; cfgL.limiteCmdQtd = +vL; salvarConfig(cfgL); config.limiteCmd = true; config.limiteCmdQtd = +vL; }
+          return reply(`🚦 *LIMITE DE COMANDOS POR PESSOA:* ${cfgL.limiteCmd === false ? 'DESLIGADO' : 'LIGADO'}\n\nCada pessoa pode mandar no máximo *${cfgL.limiteCmdQtd || 6} comandos a cada 20 segundos*. Passou disso, o bot pede pra esperar (dono e subdonos não têm limite).\n\n• ${prefix}${command} on/off\n• ${prefix}${command} 10  (muda a quantidade)`);
+        } catch (e) { console.error(e); await reply('Ocorreu um erro 💔'); }
+        break;
       case 'status':
       case 'saude':
       case 'saúde':
@@ -22334,6 +22892,9 @@ Se não definir cores, a API usa padrão automaticamente.`
           const ld = st.lastDisconnect;
           const div = loadDonoDivulgacao();
           const tmRun = global.__tmRunning;
+          const filaSt = estadoFila();
+          const errosHora = (global.__astaErrors || []).filter(e => Date.now() - (e.at || e.t || 0) < 3600_000).length;
+          const cpuPct = Math.min(100, Math.round((os.loadavg()[0] || 0) / (os.cpus().length || 1) * 100)) || (await new Promise(r => { const a = process.cpuUsage(); setTimeout(() => { const b = process.cpuUsage(a); r(Math.round((b.user + b.system) / 1000 / 500 * 100)); }, 500); }));
           const errRate = qs.totalProcessed ? ((qs.totalErrors || 0) / qs.totalProcessed * 100).toFixed(1) : '0.0';
           const txt =
             `📊 *STATUS DO ${nomebot}*\n\n` +
@@ -22341,14 +22902,22 @@ Se não definir cores, a API usa padrão automaticamente.`
             `• Bot ligado há: ${fmtDur(Date.now() - (st.startedAt || Date.now() - process.uptime() * 1000))}\n` +
             `• Conectado há: ${fmtDur(st.connectedAt ? Date.now() - st.connectedAt : 0)}\n` +
             `• Reconexões: ${st.reconnects || 0}\n` +
-            `• Última queda: ${ld ? `${quando(ld.at)} (código ${ld.code ?? '?'})` : 'nenhuma'}\n\n` +
+            `• Última queda: ${ld ? `${quando(ld.at)} (código ${ld.code ?? '?'})` : 'nenhuma'}\n` +
+            `• Versão do WhatsApp Web: ${st.versaoWA ? `${st.versaoWA.v} (${st.versaoWA.fonte})` : '—'}\n` +
+            (() => { try { const hq = JSON.parse(fs.readFileSync(pathz.join(DATABASE_DIR, 'quedas-por-hora.json'), 'utf-8')); const soma = {}; for (const d of Object.keys(hq).sort().slice(-7)) for (const [h, n] of Object.entries(hq[d])) soma[h] = (soma[h] || 0) + n; const top = Object.entries(soma).sort((a, b) => b[1] - a[1]).slice(0, 3); const tot = Object.values(soma).reduce((a, b) => a + b, 0); return tot ? `• Quedas em 7 dias: ${tot} — mais às ${top.map(([h, n]) => `${String(h).padStart(2, '0')}h (${n})`).join(', ')}\n` : ''; } catch { return ''; } })() +
+            ((st.quedas || []).length > 1 ? `• Quedas recentes: ${(st.quedas || []).slice(-5).reverse().map(x => `${new Date(x.at).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })} (${x.code})`).join(', ')}\n` : '') +
+            `\n` +
             `📨 *Mensagens*\n` +
             `• Processadas: ${qs.totalProcessed || 0} | Erros: ${qs.totalErrors || 0} (${errRate}%)\n` +
             `• Na fila agora: ${global.__astaQueue?.queue?.length ?? 0} | Em execução: ${global.__astaQueue?.activeWorkers ?? 0}\n` +
-            `• Lentas (>timeout): ${qs.slowMessages || 0}\n\n` +
+            `• Lentas (>timeout): ${qs.slowMessages || 0}\n` +
+            `• Comandos pesados: ${filaSt.rodando}/${filaSt.max} rodando, ${filaSt.esperando} na fila (maior fila: ${filaSt.maiorFila}, feitos: ${filaSt.feitos})\n` +
+            `• Erros de comando na última hora: ${errosHora}\n\n` +
             `💻 *Sistema*\n` +
             `• Memória do bot: ${fmtMB(mem.rss)} (heap ${fmtMB(mem.heapUsed)})\n` +
-            `• Memória livre da máquina: ${fmtMB(os.freemem())} de ${fmtMB(os.totalmem())}\n` +
+            `• Memória livre da máquina: ${fmtMB(os.freemem())} de ${fmtMB(os.totalmem())}\n` +            `• Uso do processador: ${cpuPct}%\n` +
+            `• Motor de download: ${MOTOR.estadoMotor().pronto ? `yt-dlp ${MOTOR.estadoMotor().versao}` : 'ainda não carregado'}\n` +
+            `• Temporários apagados: ${filaSt.limpos} (última limpeza: ${filaSt.ultimaLimpeza ? quando(filaSt.ultimaLimpeza) : 'ainda não'})\n` +
             `• Node ${process.version} | Baileys ${baileysV} | ${os.platform()}\n\n` +
             `🗂️ *Rotinas*\n` +
             `• Backup da sessão: ${ultimoBackup}\n` +
@@ -22599,12 +23168,12 @@ Se não definir cores, a API usa padrão automaticamente.`
           const stV = RSMv?.audioStickerMessage?.message?.stickerMessage || RSMv?.stickerMessage;
           if (!stV) return reply(`💡 Responda uma *figurinha animada* com ${prefix}${command}\n(figurinha parada: use ${prefix}toimg)`);
           const webpV = await getFileBuffer(stV, 'sticker');
-          let audioV = null;
-          if (stV.audioMessage) { try { audioV = await getFileBuffer(stV.audioMessage, 'audio'); } catch { } }
+          let audioV = null, erroSomV = '';
+          if (stV.audioMessage) { try { audioV = await getFileBuffer(stV.audioMessage, 'audio'); } catch (eA) { erroSomV = eA?.message || 'erro'; console.error('[TOVIDEO] não consegui baixar o som:', erroSomV); } }
           const metaV = await sharp(webpV, { animated: true }).metadata();
           if ((metaV.pages || 1) < 2) return reply(`🖼️ Essa figurinha não é animada. Use ${prefix}toimg`);
           const outV = await stickerToVideo(webpV, audioV);
-          await nazu.sendMessage(from, { video: outV.video, mimetype: 'video/mp4', caption: `🎬 Figurinha → vídeo${audioV ? ' (com o som)' : ''}` }, { quoted: info });
+          await nazu.sendMessage(from, { video: outV.video, mimetype: 'video/mp4', caption: `🎬 Figurinha → vídeo${audioV ? ' (com o som) 🔊' : stV.audioMessage ? `\n⚠️ Essa figurinha tem som, mas o WhatsApp não deixou baixar (${erroSomV.slice(0, 60)}). Tente de novo.` : '\n🔇 Essa figurinha não tem som (ou o bot não estava ligado quando ela foi enviada).'}` }, { quoted: info });
         } catch (e) {
           console.error('[TOVIDEO]', e);
           await reply("❌ Não consegui converter essa figurinha.");
@@ -22822,7 +23391,7 @@ Se não definir cores, a API usa padrão automaticamente.`
           if (!['on', 'off'].includes(v)) return reply(`🛠️ *Modo manutenção:* ${cfgM.manutencao ? 'LIGADO' : 'desligado'}\nCom ele ligado, só você (e subdonos) usam comandos; os outros recebem um aviso.\n\n💡 ${prefix}${command} on [motivo]\n💡 ${prefix}${command} off`);
           cfgM.manutencao = v === 'on';
           if (v === 'on') cfgM.manutencaoMotivo = args.slice(1).join(' ').trim() || 'Estou recebendo melhorias.';
-          fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgM, null, 2));
+          salvarConfig(cfgM);
           await reply(v === 'on' ? `🛠️ Manutenção LIGADA.\nMotivo: ${cfgM.manutencaoMotivo}` : '✅ Manutenção desligada. Todos podem usar o bot de novo.');
         } catch (e) {
           console.error(e);
@@ -22838,7 +23407,7 @@ Se não definir cores, a API usa padrão automaticamente.`
           if (!a0) return reply(`📢 *Canal do !tm:* ${cfgC.tmCanal ? `${cfgC.tmCanalNome || ''} (${cfgC.tmCanal})` : 'nenhum'}\n\nCom um canal configurado, a prévia do ${prefix}tm ganha o botão *📢 GRUPOS + CANAL* (texto, foto, vídeo e GIF).\n\n💡 ${prefix}tmcanal <link do canal>\n💡 ${prefix}tmcanal <id>@newsletter\n💡 ${prefix}tmcanal off\n⚠️ O número do bot precisa ser administrador do canal.`);
           if (a0.toLowerCase() === 'off') {
             delete cfgC.tmCanal; delete cfgC.tmCanalNome;
-            fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgC, null, 2));
+            salvarConfig(cfgC);
             return reply('✅ Canal removido do !tm.');
           }
           let canalId = null, canalNome = '';
@@ -22853,7 +23422,7 @@ Se não definir cores, a API usa padrão automaticamente.`
             if (!canalId) return reply('❌ Não encontrei esse canal. Confira o link.');
           }
           cfgC.tmCanal = canalId; cfgC.tmCanalNome = canalNome;
-          fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgC, null, 2));
+          salvarConfig(cfgC);
           await reply(`✅ Canal configurado: ${canalNome || canalId}\nAgora a prévia do ${prefix}tm mostra o botão 📢 GRUPOS + CANAL.`);
         } catch (e) {
           console.error(e);
@@ -22861,6 +23430,18 @@ Se não definir cores, a API usa padrão automaticamente.`
         }
         break;
 
+      case 'backup':
+      case 'backupcompleto':
+        try {
+          if (!isOwner) return reply("Este comando é apenas para o meu dono 💔");
+          await reply('💾 Gerando o backup COMPLETO (dados + sessão + config + mídias)...\nVou mandar no seu privado.');
+          const rB = await global.__astaSendFullBackup(nazu);
+          if (from !== `${String(numerodono).replace(/\D/g, '')}@s.whatsapp.net`) await reply(`✅ Enviado no seu privado: ${rB.files} arquivos, ${(rB.size / 1048576).toFixed(1)} MB.`);
+        } catch (e) {
+          console.error('[BACKUP COMPLETO]', e);
+          await reply(`❌ Não consegui gerar o backup: ${e?.message || e}`);
+        }
+        break;
       case 'backupdados':
       case 'backupsemanal':
         try {
@@ -22870,7 +23451,7 @@ Se não definir cores, a API usa padrão automaticamente.`
             const v = (args[0] || '').toLowerCase();
             if (!['on', 'off'].includes(v)) return reply(`💾 *Backup semanal:* ${cfgB.backupSemanal === false ? 'desligado ❌' : 'ligado ✅'} (domingo às 03:00, no seu privado)\n\n💡 ${prefix}backupsemanal on/off\n💡 ${prefix}backupdados — enviar agora`);
             cfgB.backupSemanal = v === 'on';
-            fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgB, null, 2));
+            salvarConfig(cfgB);
             return reply(`✅ Backup semanal ${v === 'on' ? 'ligado' : 'desligado'}.`);
           }
           await reply('💾 Gerando o backup dos dados (sem a sessão)...');
@@ -22904,9 +23485,9 @@ Se não definir cores, a API usa padrão automaticamente.`
           if (!isOwner) return reply("Este comando é apenas para o meu dono 💔");
           const cfgAv = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
           const v = (args[0] || '').toLowerCase();
-          if (!['on', 'off'].includes(v)) return reply(`🔔 *Avisos no seu privado:* ${cfgAv.avisosDono ? 'ligados ✅' : 'desligados ❌'}\nQuando ligados, o bot te avisa se der erro em algum comando (no máximo 1 aviso a cada 10 min) ou se reconectar várias vezes seguidas.\n\n💡 ${prefix}avisos on/off`);
+          if (!['on', 'off'].includes(v)) return reply(`🔔 *Avisos no seu privado:* ${cfgAv.avisosDono !== false ? 'ligados ✅' : 'desligados ❌'}\nQuando ligados, o bot te avisa se der erro em algum comando (no máximo 1 aviso a cada 10 min) ou se reconectar várias vezes seguidas.\n\n💡 ${prefix}avisos on/off`);
           cfgAv.avisosDono = v === 'on';
-          fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgAv, null, 2));
+          salvarConfig(cfgAv);
           await reply(`✅ Avisos ${v === 'on' ? 'ligados 🔔' : 'desligados 🔕'}.`);
         } catch (e) {
           console.error(e);
@@ -22921,7 +23502,7 @@ Se não definir cores, a API usa padrão automaticamente.`
           const v = (args[0] || '').toLowerCase();
           if (v === 'off') {
             delete cfgP.painelPorta; delete cfgP.painelToken;
-            fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgP, null, 2));
+            salvarConfig(cfgP);
             await startAstaPainel(0, null);
             return reply('✅ Painel web desligado.');
           }
@@ -22930,7 +23511,7 @@ Se não definir cores, a API usa padrão automaticamente.`
           const token = crypto.randomBytes(12).toString('hex');
           await startAstaPainel(porta, token);
           cfgP.painelPorta = porta; cfgP.painelToken = token;
-          fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgP, null, 2));
+          salvarConfig(cfgP);
           await reply(`✅ Painel ligado!\n\n🖥️ No computador do bot:\nhttp://localhost:${porta}/?t=${token}\n\n📱 De outro aparelho na mesma rede: troque "localhost" pelo IP do computador.\n🔒 Não compartilhe este link (ele é a senha). ${prefix}painelweb on gera uma senha nova.`);
         } catch (e) {
           console.error('[PAINEL]', e);
@@ -23031,7 +23612,7 @@ Se não definir cores, a API usa padrão automaticamente.`
           if (!isGroup) return reply("Isso só pode ser usado em grupo 💔");
           if (!isGroupAdmin) return reply("Você precisa ser adm 💔");
           const v = (args[0] || '').toLowerCase();
-          if (!['on', 'off'].includes(v)) return reply(`👋 *Botões nas boas-vindas:* ${groupData.bvBotoes ? 'ligados ✅' : 'desligados ❌'}\nDepois da mensagem de boas-vindas, o bot manda os botões 📜 REGRAS e 📋 MENU.\n\n💡 ${prefix}${command} on/off\n(as boas-vindas precisam estar ativadas)`);
+          if (!['on', 'off'].includes(v)) return reply(`👋 *Botões nas boas-vindas:* ${groupData.bvBotoes ? 'ligados ✅' : 'desligados ❌'}\nDepois da mensagem de boas-vindas, o bot manda os botões 📜 REGRAS, 📋 MENU e 🙋 APRESENTE-SE.\n\n💡 ${prefix}${command} on/off\n(as boas-vindas precisam estar ativadas)`);
           groupData.bvBotoes = v === 'on';
           writeJsonFile(groupFile, groupData);
           optimizer.invalidateGroup(from);
@@ -23087,23 +23668,13 @@ Se não definir cores, a API usa padrão automaticamente.`
             top.forEach(([u, n], i) => { txt += `${medalhas[i]} @${getUserName(u)} — ${n} msgs\n`; });
           }
           txt += `\n💡 ${prefix}${command} semana — últimos 7 dias`;
-          await reply(txt, { mentions: top.map(([u]) => u) });
-        } catch (e) {
-          console.error(e);
-          await reply("Ocorreu um erro 💔");
-        }
-        break;
-
-      case 'autoreload':
-      case 'autoreiniciar':
-        try {
-          if (!isOwner) return reply("Este comando é apenas para o meu dono 💔");
-          const cfgAr = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
-          const v = (args[0] || '').toLowerCase();
-          if (!['on', 'off'].includes(v)) return reply(`♻️ *Reinício automático:* ${cfgAr.autoReload === false ? 'desligado ❌' : 'ligado ✅'}\n\nQuando algum arquivo .js do bot é alterado (ex.: ao extrair uma atualização), o bot reinicia sozinho para aplicar as novas funções.\n\n💡 ${prefix}autoreload on/off`);
-          cfgAr.autoReload = v === 'on';
-          fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgAr, null, 2));
-          return reply(`✅ Reinício automático ${v === 'on' ? 'ligado' : 'desligado'}.`);
+          try {
+            const nomesR = new Map((groupData.contador || []).map(u => [u.id, u.pushname]));
+            const topR = [];
+            for (const [u, n] of top.slice(0, 3)) topR.push({ nome: nomesR.get(u) || getUserName(u), n, foto: await astaFotoDe(nazu, u) });
+            const imgR = await CARTOES.cartaoResumo({ grupo: groupName, periodo: semana ? 'SEMANA' : 'HOJE', total: st.total, pessoas: Object.keys(st.users).length, pico, joins: st.joins, leaves: st.leaves, horas: st.hours, top: topR });
+            await nazu.sendMessage(from, { image: imgR, caption: txt, mentions: top.map(([u]) => u) }, { quoted: info });
+          } catch (eR) { console.error('[RESUMO IMG]', eR?.message || eR); await reply(txt, { mentions: top.map(([u]) => u) }); }
         } catch (e) {
           console.error(e);
           await reply("Ocorreu um erro 💔");
@@ -23117,13 +23688,13 @@ Se não definir cores, a API usa padrão automaticamente.`
           if (!isOwner) return reply("Este comando é apenas para o meu dono 💔");
           const cfgFps = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
           const v0 = cfgFps.figFps;
-          const ate30 = cfgFps.fig30AteSeg ?? 15;
-          const atual = (v0 === undefined || v0 === null || v0 === 'qualidade') ? `padrão — 30 fps até ${ate30}s, depois nítido` : (v0 === 0 || v0 === 'auto') ? 'automático (equilíbrio)' : `${v0} fps fixo`;
+          const ate30 = cfgFps.fig30AteSeg ?? 0;
+          const atual = (v0 === undefined || v0 === null || v0 === 'qualidade') ? (ate30 ? `30 fps até ${ate30}s, depois nítido` : 'padrão — nitidez primeiro (512px)') : (v0 === 0 || v0 === 'auto') ? 'automático (equilíbrio)' : `${v0} fps fixo`;
           const arg = (args[0] || '').toLowerCase();
           if (!arg) {
             return reply(
               `🎞️ *FIGURINHAS ANIMADAS*\n\nModo atual: *${atual}*\n\n` +
-              `• ${prefix}figfps qualidade → *padrão*: 30 fps até ${ate30}s sem pixelar; vídeos maiores ficam nítidos com menos quadros\n` +
+              `• ${prefix}figfps qualidade → *padrão*: sempre 512px nítida; se o vídeo for pesado, usa menos quadros por segundo em vez de pixelar\n` +
               `• ${prefix}figfps ate <seg> → muda esse limite dos 30 fps (ex.: ${prefix}figfps ate 10)\n` +
               `• ${prefix}figfps auto → equilíbrio entre nitidez e fluidez\n` +
               `• ${prefix}figfps 30 (ou 24/20) → sempre fluida; vídeos longos ficam pixelados\n\n` +
@@ -23135,7 +23706,7 @@ Se não definir cores, a API usa padrão automaticamente.`
             if (!Number.isFinite(segs) || segs < 0 || segs > 30) return reply(`💡 ${prefix}figfps ate <segundos> (0 a 30)\nEx.: ${prefix}figfps ate 15 → vídeos de até 15s sempre a 30 fps`);
             cfgFps.fig30AteSeg = segs;
             if (cfgFps.figFps !== undefined && cfgFps.figFps !== 'qualidade') cfgFps.figFps = 'qualidade';
-            fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgFps, null, 2));
+            salvarConfig(cfgFps);
             return reply(`✅ Vídeos de até *${segs}s* saem sempre a *30 fps* (sem pixelar). Acima disso: modo nítido.`);
           }
           let novo;
@@ -23146,7 +23717,7 @@ Se não definir cores, a API usa padrão automaticamente.`
             if (!Number.isFinite(novo) || novo < 10 || novo > 30) return reply(`❌ Use: ${prefix}figfps qualidade | auto | 10 a 30`);
           }
           cfgFps.figFps = novo;
-          fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgFps, null, 2));
+          salvarConfig(cfgFps);
           await reply(`✅ Figurinhas animadas: *${novo === 'qualidade' ? 'modo qualidade (nítida)' : novo === 0 ? 'automático' : novo + ' fps fixo'}*`);
         } catch (e) {
           console.error(e);
@@ -23177,7 +23748,7 @@ Se não definir cores, a API usa padrão automaticamente.`
               `💡 ${prefix}menu texto → menu completo em texto`
             );
           }
-          fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgBtn, null, 2));
+          salvarConfig(cfgBtn);
           config.menuBotoes = cfgBtn.menuBotoes;
           config.botoesBotNode = cfgBtn.botoesBotNode;
           await reply(`✅ Configuração salva!\n• Botões: ${cfgBtn.menuBotoes !== false ? 'ativados' : 'desativados'}\n• Modo privado: ${cfgBtn.botoesBotNode === true ? 'ativado' : 'desativado'}`);
@@ -24237,7 +24808,8 @@ Precisa de ajuda? Entre em contato:
             return reply("Este comando é apenas para o meu dono 💔");
           }
 
-          geral.ativacoes.similaridade = !geral.ativacoes.similaridade;
+          geral.ativacoes.sugestoes = !geral.ativacoes.sugestoes;
+          geral.ativacoes.similaridade = geral.ativacoes.sugestoes;
 
           fs.writeFileSync(
             DATABASE_DIR + '/global.json',
@@ -24246,9 +24818,9 @@ Precisa de ajuda? Entre em contato:
           );
 
           await reply(
-            `✅ Similaridade ${geral.ativacoes.similaridade ? 'ativada' : 'desativada'}! O bot agora ${geral.ativacoes.similaridade
-              ? 'informa sobre comandos parecidos.'
-              : 'não informa sobre comandos parecidos.'
+            `✅ Sugestão de comandos ${geral.ativacoes.sugestoes ? 'ativada' : 'desativada'}! ${geral.ativacoes.sugestoes
+              ? 'Quando alguém errar um comando, eu mostro os 5 mais parecidos com a % de chance.'
+              : 'Quando alguém errar um comando, eu só aviso que ele não existe.'
             }`
           );
         } catch (e) {
@@ -24524,7 +25096,7 @@ Precisa de ajuda? Entre em contato:
           const v = (args[0] || '').toLowerCase();
           if (!['on', 'off'].includes(v)) return reply(`🔎 Prévia do !tm: ${cfgP.tmPrevia === false ? 'desativada' : 'ativada'}\n💡 ${prefix}tmprevia on/off`);
           cfgP.tmPrevia = v === 'on';
-          fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgP, null, 2));
+          salvarConfig(cfgP);
           return reply(`✅ Prévia do !tm ${v === 'on' ? 'ativada' : 'desativada'}.`);
         } catch (e) {
           console.error(e);
@@ -25212,7 +25784,7 @@ Precisa de ajuda? Entre em contato:
 
           let config = JSON.parse(fs.readFileSync(CONFIG_FILE));
           config.prefixo = newPrefix;
-          writeJsonFile(CONFIG_FILE, config);
+          salvarConfig(config);
 
           // Se não foi convertido, envia mensagem normal
           if (newPrefix !== '/') {
@@ -25252,7 +25824,7 @@ Precisa de ajuda? Entre em contato:
 
           config.nomedono = novoNome;
 
-          writeJsonFile(CONFIG_FILE, config);
+          salvarConfig(config);
 
           await reply(
             `✅ Nome do dono alterado com sucesso para:\n👑 ${novoNome}`
@@ -25288,7 +25860,7 @@ Precisa de ajuda? Entre em contato:
           if (!q) return reply(`Por favor, digite o novo número do dono.\nExemplo: ${prefix}${command} +553285076326`);
           let config = JSON.parse(fs.readFileSync(CONFIG_FILE));
           config.numerodono = q;
-          writeJsonFile(CONFIG_FILE, config);
+          salvarConfig(config);
           await reply(`Número do dono salvo\n\nAgora pelo número do novo dono\n- utilize o comando ${prefix}verificardono\n- Para gerar o lid e terminar a configuração!`);
         } catch (e) {
           console.error(e);
@@ -25334,7 +25906,7 @@ Precisa de ajuda? Entre em contato:
 
           config.lidowner = lid
 
-          fs.writeFileSync(configPath, JSON.stringify(config, null, 2))
+          salvarConfig(config)
 
           reply(`✅ LID atualizado com sucesso:\n${lid}`)
 
@@ -25367,7 +25939,7 @@ ${prefix}${command} 1a0b5879-bc22-4f4a
 
           config.apikey_vex = q;
 
-          writeJsonFile(CONFIG_FILE, config);
+          salvarConfig(config);
 
           await reply(`✅ Apikey alterada com sucesso para "${q}"!
 
@@ -25389,7 +25961,7 @@ ${prefix}${command} 1a0b5879-bc22-4f4a
           if (!q) return reply(`Por favor, digite o novo nome do bot.\nExemplo: ${prefix}${command} ASTA MD`);
           let config = JSON.parse(fs.readFileSync(CONFIG_FILE));
           config.nomebot = q;
-          writeJsonFile(CONFIG_FILE, config);
+          salvarConfig(config);
           await reply(`Nome do bot alterado com sucesso para "${q}"!`);
         } catch (e) {
           console.error(e);
@@ -25410,7 +25982,7 @@ ${prefix}${command} 1a0b5879-bc22-4f4a
           if (!boij && !boij2) return reply(`Marque uma imagem ou um vídeo, com o comando: ${prefix + command} (mencionando a mídia)`);
           var isVideo2 = !!boij;
           var buffer = await getFileBuffer(isVideo2 ? boij : boij2, isVideo2 ? 'video' : 'image');
-          fs.writeFileSync(__dirname + '/../midias/menu.' + (isVideo2 ? 'mp4' : 'jpg'), buffer);
+          salvarMidia('menu.' + (isVideo2 ? 'mp4' : 'jpg'), buffer);
           await reply('✅ Mídia do menu atualizada com sucesso.');
         } catch (e) {
           console.error(e);
@@ -27884,7 +28456,7 @@ ${prefix}togglecmdvip premium_ia off`);
       case 'diagnosticrpg':
       case 'repairdb':
       case 'fixdb': {
-        if (!isOwner && !isCreator) return reply('⚠️ Apenas o dono pode usar este comando!');
+        if (!isOwner) return reply('⚠️ Apenas o dono pode usar este comando!');
 
         try {
           const econ = loadEconomy();
@@ -28006,6 +28578,7 @@ ${prefix}togglecmdvip premium_ia off`);
         try {
           var buff;
           buff = await getFileBuffer(quotedStickerMsg, 'sticker');
+          try { buff = await stickerToImage(buff); } catch (eTi) { console.error('[TOIMG recorte]', eTi?.message); }
           await nazu.sendMessage(from, {
             image: buff
           }, {
@@ -28047,18 +28620,8 @@ ${prefix}togglecmdvip premium_ia off`);
 
             fs.writeFileSync(inputWebp, stickerBuffer);
 
-            await sharp(stickerBuffer, {
-              animated: true
-            })
-              .gif({
-                loop: 0,
-                effort: 3
-              })
-              .toFile(outputGif);
-
-            await execAsync(
-              `ffmpeg -i "${outputGif}" -movflags faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -y "${outputMp4}"`
-            );
+            const vGif = await stickerToVideo(stickerBuffer, null);
+            fs.writeFileSync(outputMp4, vGif.video);
 
             await nazu.sendMessage(from, {
               video: fs.readFileSync(outputMp4),
@@ -29734,7 +30297,7 @@ break;
           if (!isOwner) return reply('🚫 Só o dono.');
           const v = String(args[0] || '').toLowerCase();
           const cfgR = loadJsonFile(CONFIG_FILE, {});
-          if (['on', 'ligar', 'off', 'desligar'].includes(v)) { cfgR.registroPv = ['on', 'ligar'].includes(v); fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgR, null, 2)); }
+          if (['on', 'ligar', 'off', 'desligar'].includes(v)) { cfgR.registroPv = ['on', 'ligar'].includes(v); salvarConfig(cfgR); }
           const tot = Object.keys(plusRead('registros.json', { users: {} }).users || {}).length;
           return reply(`🔐 *REGISTRO NO PRIVADO:* ${cfgR.registroPv ? 'LIGADO' : 'DESLIGADO'}\n👥 Registrados: ${tot}\n\nLigado: quem não tem registro só consegue usar ${prefix}registrar e ${prefix}dono no privado.\n(Grupos, dono e subdonos não precisam de registro.)\n\n• ${prefix}registropv on/off\n• ${prefix}registrados [busca]\n• ${prefix}desregistrar @fulano ou número\n• ${prefix}registromodelo → modelo da imagem do registro`);
         } catch (e) { console.error(e); }
@@ -29778,7 +30341,7 @@ break;
           const nomeG = (g) => todos[g]?.subject || g;
           const parados = Object.keys(todos).filter(g => !d[g].manter && astaDiasParado(d[g], agora) >= diasGI).sort((a, b) => astaDiasParado(d[b], agora) - astaDiasParado(d[a], agora));
           const alvoGI = (x) => { const v = String(x || ''); if (v.endsWith('@g.us')) return v; const n = parseInt(v, 10); return n > 0 ? parados[n - 1] : null; };
-          const salvarCfg = () => fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgGI, null, 2));
+          const salvarCfg = () => salvarConfig(cfgGI);
           const sair = async (g) => {
             await nazu.sendMessage(g, { text: `👋 Estou saindo porque este grupo ficou *${astaDiasParado(d[g], agora)} dias* sem mensagens.\nPara me chamar de volta, fale com o meu dono: wa.me/${String(numerodono).replace(/\D/g, '')}` }).catch(() => { });
             await new Promise(r => setTimeout(r, 1200));
@@ -29894,7 +30457,7 @@ break;
           if (!isOwner) return reply('🚫 Só o dono.');
           const f = String(args[0] || '').toUpperCase();
           const cfgF = loadJsonFile(CONFIG_FILE, {});
-          if (BTN_FORMATOS[f]) { cfgF.botoesFormato = f; fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgF, null, 2)); global.__astaBotoesFormato = f; }
+          if (BTN_FORMATOS[f]) { cfgF.botoesFormato = f; salvarConfig(cfgF); global.__astaBotoesFormato = f; }
           const atual = String(cfgF.botoesFormato || 'AUTO').toUpperCase();
           return reply(`🔘 *FORMATO DOS BOTÕES:* ${atual} — ${BTN_FORMATOS[atual] || ''}\n\n${Object.entries(BTN_FORMATOS).map(([k, v]) => `${k === atual ? '👉' : '▫️'} *${k}* — ${v}`).join('\n')}\n\n• ${prefix}${command} AUTO → padrão (B + F, os que apareceram no iPhone)\n• ${prefix}${command} A → o formato de antes\n• ${prefix}testebotoes 5575... → descobre qual formato chega num celular`);
         } catch (e) { console.error(e); }
@@ -29906,7 +30469,7 @@ break;
           if (!isOwner) return reply('🚫 Só o dono.');
           const v = String(args[0] || '').toLowerCase();
           const cfgP = loadJsonFile(CONFIG_FILE, {});
-          if (['on', 'off'].includes(v)) { cfgP.barraProgresso = v === 'on'; fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgP, null, 2)); }
+          if (['on', 'off'].includes(v)) { cfgP.barraProgresso = v === 'on'; salvarConfig(cfgP); }
           return reply(`📊 *BARRA DE PROGRESSO:* ${cfgP.barraProgresso === false ? 'DESLIGADA' : 'LIGADA'}\n\nNos comandos que demoram (figurinhas, downloads, efeitos, logos, edições...), o bot manda uma barra que vai sendo editada: fazendo → enviando → enviada.\n\n• ${prefix}${command} on/off`);
         } catch (e) { console.error(e); }
         break;
@@ -31933,7 +32496,7 @@ A mensagem será enviada todos os dias às ${normalizedTime} (horário de São P
             // Se for mídia marcada, baixa primeiro
             if (isQuotedImage || isQuotedVideo || isQuotedAudio || isQuotedDocument || isQuotedDocW || isQuotedSticker) {
               try {
-                const buffer = await downloadContentBuffer(quotedMsg,
+                const buffer = await getFileBuffer(rsm4.imageMessage || rsm4.videoMessage || rsm4.audioMessage || rsm4.stickerMessage || rsm4.documentMessage || rsm4.documentWithCaptionMessage?.message?.documentMessage,
                   isQuotedImage ? 'image' :
                     isQuotedVideo ? 'video' :
                       isQuotedAudio ? 'audio' :
@@ -32773,6 +33336,8 @@ A mensagem será enviada todos os dias às ${normalizedTime} (horário de São P
           antifloodData[from] = antifloodData[from] || {
             users: {}
           };
+          // botão ✅ ATIVAR manda "on": usa o intervalo de antes (ou 5 segundos)
+          if (['on', 'ativar', 'ligar'].includes(q.toLowerCase())) q = String(antifloodData[from].interval || 5);
           if (q.toLowerCase() === 'off') {
             antifloodData[from].enabled = false;
             delete antifloodData[from].interval;
@@ -32895,15 +33460,15 @@ Exemplos:
           if (!isGroup) return reply("isso so pode ser usado em grupo 💔");
           if (!isGroupAdmin) return reply("você precisa ser adm 💔");
           const groupFilePath = buildGroupFilePath(from);
-          // ===== MODELO DA IMAGEM: !bemvindo 1 (mostra os modelos) · !bemvindo modelo <0-10> =====
+          // ===== MODELO DA IMAGEM: !bemvindo 1 (mostra os modelos) · !bemvindo modelo <0-30> =====
           const subBV = (args[0] || '').toLowerCase();
           if (['1', 'modelo', 'modelos', 'imagem', 'foto'].includes(subBV)) {
             const nBV = /^\d+$/.test(args[1] || '') ? Number(args[1]) : null;
             if (nBV === null) {
               await reply('🎨 Montando a prévia dos modelos com a sua foto...');
-              return astaMostrarModelos(nazu, from, info, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Novo membro', grupo: groupName, numero: groupMetadata?.participants?.length || 1, cmd: `${prefix}bemvindo modelo`, atual: Number(groupData.bvModelo) || 0, titulo: `👋 *MODELOS DAS BOAS-VINDAS*\n\nQuem entrar no grupo recebe a imagem com a *foto de perfil dele* e o texto do ${prefix}legendabv como legenda.` });
+              return astaMostrarModelos(nazu, from, info, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Novo membro', grupo: groupName, numero: groupMetadata?.participants?.length || 1, cmd: `${prefix}bemvindo modelo`, atual: groupData.bvModelo === undefined ? (Number(config.bvModeloPadrao) || 0) : (Number(groupData.bvModelo) || 0), titulo: `👋 *MODELOS DAS BOAS-VINDAS*\n\nQuem entrar no grupo recebe a imagem com a *foto de perfil dele* e o texto do ${prefix}legendabv como legenda.${groupData.bvModelo === undefined && Number(config.bvModeloPadrao) ? `\n\n⭐ Este grupo está usando o *modelo padrão do dono* (${config.bvModeloPadrao}). Escolha um abaixo para trocar só aqui.` : ''}` });
             }
-            if (nBV < 0 || nBV > 10) return reply(`❌ Escolha um modelo de 0 a 10.\n💡 ${prefix}bemvindo 1 → ver os modelos`);
+            if (nBV < 0 || (nBV && !(await import('./funcs/utils/bvModelos.js')).MODELOS_BV[nBV])) return reply(`❌ Escolha um modelo de 0 a 30.\n💡 ${prefix}bemvindo 1 → ver os modelos`);
             groupData.bvModelo = nBV;
             if (nBV) groupData.bemvindo = true;
             writeJsonFile(groupFilePath, groupData);
@@ -34636,6 +35201,59 @@ Marcar mina: ${prefix}minado flag b3`);
         await nazu.sendMessage(from, { text: `🔇 *MUTADOS*\n\n${tT.length ? `⏳ *Mensagens apagadas:*\n${tT.map(j => `• @${getUserName(j)}${hM(j)}`).join('\n')}\n\n` : ''}${tP.length ? `🚫 *Banido se falar:*\n${tP.map(j => `• @${getUserName(j)}`).join('\n')}` : ''}\n\n💡 ${prefix}desmutar @user`, mentions: [...tT, ...tP] }, { quoted: info });
         break;
       }
+      case 'dependencias':
+      case 'dependências':
+      case 'programas':
+        try {
+          if (!isOwner) return reply("Este comando é apenas para o meu dono 💔");
+          const DEP = await import('./utils/dependencias.js');
+          if (/^(instalar|install|reinstalar|atualizar)$/i.test(args[0] || '')) {
+            await reply('🧩 Conferindo e instalando o que faltar (confirmo tudo sozinho)... pode demorar alguns minutos.');
+            await DEP.verificarDependencias();
+            await MOTOR.atualizarYtdlp(true).catch(() => { });
+          }
+          await MOTOR.garantirYtdlp().catch(() => { });
+          const eD = DEP.estadoDependencias();
+          return reply(`🧩 *PROGRAMAS QUE O BOT USA*\n\n💻 Sistema: ${eD.sistema}\n${eD.ffmpeg ? '✅' : '❌'} *FFmpeg* — figurinhas animadas, áudios, efeitos\n${eD.ytdlp ? '✅' : '❌'} *yt-dlp* — downloads (!baixar, !play, !tiktok...)\n\nO bot instala sozinho o que faltar ao ligar, respondendo "sim" para tudo.${eD.log.length ? `\n\n📋 *Últimos passos:*\n${eD.log.map(l => `• ${l}`).join('\n')}` : ''}\n\n💡 ${prefix}${command} instalar — tenta instalar de novo agora`);
+        } catch (e) { console.error(e); await reply('Ocorreu um erro 💔'); }
+        break;
+      case 'ytdlp':
+      case 'motordownload':
+        try {
+          if (!isOwner) return reply("Este comando é apenas para o meu dono 💔");
+          if (/^(atualizar|update|-u)$/i.test(args[0] || '')) {
+            await reply('🔄 Atualizando o motor de download (yt-dlp)...');
+            await MOTOR.atualizarYtdlp(true);
+          } else await MOTOR.garantirYtdlp();
+          const stM = MOTOR.estadoMotor();
+          const temCookies = fs.existsSync(pathz.join(DATABASE_DIR, 'cookies.txt'));
+          return reply(`⚙️ *MOTOR DE DOWNLOAD*\n\n• Status: ${stM.pronto ? `✅ yt-dlp ${stM.versao}` : `❌ ${stM.ultimoErro || 'não encontrado'}`}\n• Atualiza sozinho: 1x por semana\n• Cookies (para Instagram/Facebook privado e vídeos +18): ${temCookies ? '✅ dados/database/cookies.txt' : '❌ nenhum'}\n${stM.ultimoErro && stM.pronto ? `• Último erro: ${String(stM.ultimoErro).split('\n').filter(Boolean).pop()?.slice(0, 200)}\n` : ''}\n💡 ${prefix}${command} atualizar — força a atualização agora (use quando algum site parar de baixar)`);
+        } catch (e) { console.error(e); await reply('Ocorreu um erro 💔'); }
+        break;
+      case 'bvpadrao':
+      case 'modelopadraobv':
+      case 'bemvindopadrao':
+        try {
+          if (!isOwner) return reply('🚫 Só o dono escolhe o modelo padrão das boas-vindas.');
+          const cfgBP = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
+          const nBP = /^\d+$/.test(args[0] || '') ? Number(args[0]) : null;
+          const BVP = await import('./funcs/utils/bvModelos.js');
+          if (nBP === null) {
+            await reply('🎨 Montando a prévia dos modelos com a sua foto...');
+            return astaMostrarModelos(nazu, from, info, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Novo membro', grupo: isGroup ? groupName : nomebot, numero: isGroup ? (groupMetadata?.participants?.length || 1) : 128, cmd: `${prefix}bvpadrao`, atual: Number(cfgBP.bvModeloPadrao) || 0, titulo: `⭐ *MODELO PADRÃO DAS BOAS-VINDAS*\n\nVale para *todos os grupos* que ainda não escolheram um modelo com ${prefix}bemvindo 1.\nOs grupos que já escolheram continuam com o deles.\n💡 Sem botões: ${prefix}bvpadrao <número>  ·  ${prefix}bvpadrao 0 = sem padrão` });
+          }
+          if (nBP && !BVP.MODELOS_BV[nBP]) return reply(`❌ Escolha um modelo de 0 a 30.\n💡 ${prefix}bvpadrao → ver os modelos`);
+          cfgBP.bvModeloPadrao = nBP;
+          salvarConfig(cfgBP);
+          config.bvModeloPadrao = nBP;
+          if (!nBP) return reply('✅ Modelo padrão desligado. Grupos sem modelo próprio voltam a usar a imagem antiga.');
+          const prevBP = await BVP.gerarModeloBV(nBP, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Novo membro', grupo: isGroup ? groupName : nomebot, numero: isGroup ? (groupMetadata?.participants?.length || 1) : 128 });
+          await nazu.sendMessage(from, { image: prevBP, caption: `⭐ *Modelo ${nBP} — ${BVP.MODELOS_BV[nBP].nome}* agora é o *padrão* das boas-vindas!\n\nVale para todos os grupos com boas-vindas ligadas que não escolheram um modelo próprio.\nCada adm ainda pode trocar no grupo dele com ${prefix}bemvindo 1.` }, { quoted: info });
+        } catch (e) {
+          console.error(e);
+          reply('Ocorreu um erro 💔');
+        }
+        break;
       case 'registromodelo':
       case 'modeloregistro':
         try {
@@ -34646,9 +35264,9 @@ Marcar mina: ${prefix}minado flag b3`);
             await reply('🎨 Montando a prévia dos modelos com a sua foto...');
             return astaMostrarModelos(nazu, from, info, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Usuário', grupo: nomebot, numero: '0001', registro: true, cmd: `${prefix}registromodelo`, atual: Number(cfgRM.registroModelo) || 0, titulo: `🪪 *MODELO DO REGISTRO*\n\nQuando alguém terminar o ${prefix}registrar no privado, recebe esta imagem com a *foto de perfil dele*.\n💡 Sem botões: ${prefix}registromodelo <número>` });
           }
-          if (nRM > 10) return reply(`❌ Escolha um modelo de 0 a 10.\n💡 ${prefix}registromodelo → ver os modelos`);
+          if (nRM && !(await import('./funcs/utils/bvModelos.js')).MODELOS_BV[nRM]) return reply(`❌ Escolha um modelo de 0 a 30.\n💡 ${prefix}registromodelo → ver os modelos`);
           cfgRM.registroModelo = nRM;
-          fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfgRM, null, 2));
+          salvarConfig(cfgRM);
           if (!nRM) return reply('✅ Modelo desligado. O registro volta a usar o cartão antigo.');
           const BVR = await import('./funcs/utils/bvModelos.js');
           const prevRM = await BVR.gerarModeloBV(nRM, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Usuário', grupo: nomebot, numero: '0001', registro: true });
@@ -35032,6 +35650,139 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           reply("ocorreu um erro 💔");
         }
         break;
+      case 'legendabvmodelos':
+      case 'modeloslegendabv':
+      case 'legendasbv':
+        try {
+          if (!isGroup) return reply("Isso só pode ser usado em grupo 💔");
+          const usarLB = /^(usar|aplicar|escolher)$/i.test(args[0] || '');
+          const nLB = Number(usarLB ? args[1] : args[0]);
+          if (!nLB) { await astaListaLegendasBV(); break; }
+          const mLB = LEGENDAS_BV[nLB - 1];
+          if (!mLB) return reply(`❌ Escolha um modelo de 1 a ${LEGENDAS_BV.length}.`);
+          if (usarLB) {
+            if (!isGroupAdmin && !isOwner) return reply("Você precisa ser adm 💔");
+            groupData.textbv = mLB.texto;
+            writeJsonFile(buildGroupFilePath(from), groupData);
+            try { optimizer?.invalidateGroup?.(from); } catch { }
+            return reply(`✅ *Legenda ${nLB} — ${mLB.nome}* agora é a mensagem de boas-vindas deste grupo!${groupData.bemvindo ? '' : `\n\n⚠️ As boas-vindas estão desligadas. Ligue com ${groupPrefix}bemvindo on`}`);
+          }
+          const prevLB = mLB.texto.replace(/#numerodele#/g, `@${getUserName(sender)}`).replace(/#nomedogp#/g, groupName || 'Grupo').replace(/#membros#/g, String(groupMetadata?.participants?.length || 0)).replace(/#desc#/g, (groupMetadata?.desc || 'Sem descrição').slice(0, 300));
+          const txtPrev = `👀 *Prévia — Legenda ${nLB}: ${mLB.nome}*\n━━━━━━━━━━━━━━━━━━\n\n${prevLB}\n\n━━━━━━━━━━━━━━━━━━\n💡 Para usar: ${groupPrefix}legendabvmodelos usar ${nLB}`;
+          try { await sendButtons(nazu, from, { text: txtPrev, footer: '★彡 ASTA MD 彡★', mentions: [sender], buttons: [quickReply('✅ USAR ESTA', `${groupPrefix}legendabvmodelos usar ${nLB}`), quickReply('📋 VER TODAS', `${groupPrefix}legendabvmodelos`)] }); }
+          catch { await reply(txtPrev, { mentions: [sender] }); }
+        } catch (e) { console.error('[LEGENDABV MODELOS]', e); await reply('Ocorreu um erro 💔'); }
+        break;
+      case 'registrargp':
+      case 'registrargrupo':
+      case 'cadastrargrupo':
+      case 'cadastrargp':
+        try {
+          if (!isGroup) return reply("Isso só pode ser usado em grupo 💔");
+          const dbRG = plusRead('grupos-registrados.json', { grupos: {} });
+          dbRG.grupos = dbRG.grupos || {};
+          const jaRG = dbRG.grupos[from];
+          const modeloRG = Number(config.registroGrupoModelo) || 1;
+          const dadosImg = async (r) => ({ foto: await astaFotoDe(nazu, from), nome: groupName, membros: groupMetadata?.participants?.length || 0, admins: (groupMetadata?.participants || []).filter(p => p.admin).length, quem: r.quemNome, data: new Date(r.em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }), codigo: r.codigo, bot: nomebot });
+          if (jaRG) {
+            const img = await REGGP.gerarRegistroGrupo(modeloRG, await dadosImg(jaRG)).catch(() => null);
+            const capJ = `✅ *Este grupo já está registrado!*\n\n🔖 Código: *${jaRG.codigo}*\n👤 Registrado por: @${String(jaRG.quem).split('@')[0]}\n📅 Em: ${new Date(jaRG.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}\n\n💡 Cancelar: ${groupPrefix}desregistrargp`;
+            return img ? nazu.sendMessage(from, { image: img, caption: capJ, mentions: [jaRG.quem] }, { quoted: info }) : reply(capJ, { mentions: [jaRG.quem] });
+          }
+          if (!isGroupAdmin && !isOwner) return reply('🔐 Só um *administrador* do grupo pode registrar o grupo.');
+          const acRG = String(args[0] || '').toLowerCase();
+          if (['recusar', 'recuso', 'nao', 'não', 'cancelar'].includes(acRG)) return reply('❌ Registro cancelado. Sem o registro, o bot não funciona neste grupo.');
+          if (!['aceito', 'aceitar', 'sim', 'concordo'].includes(acRG)) {
+            const termos = REGGP.TERMOS_GRUPO(nomebot, groupPrefix);
+            try { await sendButtons(nazu, from, { text: termos, footer: 'Leia antes de aceitar', buttons: [quickReply('✅ ACEITO OS TERMOS', `${groupPrefix}registrargp aceito`), quickReply('❌ RECUSAR', `${groupPrefix}registrargp recusar`)] }); }
+            catch { await reply(`${termos}\n\n👉 Para aceitar: ${groupPrefix}registrargp aceito`); }
+            break;
+          }
+          // registra
+          const codigoRG = 'GRP-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+          const regN = { nome: groupName, codigo: codigoRG, quem: sender, quemNome: pushname || getUserName(sender), em: Date.now(), membros: groupMetadata?.participants?.length || 0 };
+          dbRG.grupos[from] = regN;
+          plusWrite('grupos-registrados.json', dbRG);
+          const imgRG = await REGGP.gerarRegistroGrupo(modeloRG, await dadosImg(regN)).catch((e) => { console.error('[REG GRUPO img]', e?.message); return null; });
+          const capRG = `🎉 *GRUPO REGISTRADO COM SUCESSO!*\n\n🏠 ${groupName}\n🔖 Código: *${codigoRG}*\n👤 Registrado por: @${getUserName(sender)}\n\n✅ Termos de uso aceitos. O ${nomebot} já está liberado aqui!\n📋 Comece pelo ${groupPrefix}menu`;
+          if (imgRG) await nazu.sendMessage(from, { image: imgRG, caption: capRG, mentions: [sender] }, { quoted: info });
+          else await reply(capRG, { mentions: [sender] });
+          // avisa o dono
+          try {
+            let linkRG = '';
+            try { if (isBotAdmin) linkRG = `https://chat.whatsapp.com/${await nazu.groupInviteCode(from)}`; } catch { }
+            const adms = (groupMetadata?.participants || []).filter(p => p.admin).length;
+            const criado = groupMetadata?.creation ? new Date(groupMetadata.creation * 1000).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '-';
+            const totalRG = Object.keys(dbRG.grupos).length;
+            const txtDono = `📝 *NOVO GRUPO REGISTRADO!* (${totalRG}º)\n\n🏠 *Nome:* ${groupName}\n🆔 *ID:* ${from}\n🔗 *Link:* ${linkRG || '(o bot não é adm, sem link)'}\n👥 *Membros:* ${regN.membros} · 👮 *Adms:* ${adms}\n📅 *Grupo criado em:* ${criado}\n👑 *Criador do grupo:* ${groupMetadata?.owner ? '@' + String(groupMetadata.owner).split('@')[0] : '-'}\n\n👤 *Registrado por:* ${regN.quemNome} (@${getUserName(sender)})\n🔖 *Código:* ${codigoRG}\n🕒 *Quando:* ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}\n\n📄 *Descrição:* ${(groupMetadata?.desc || 'sem descrição').slice(0, 200)}\n\n💡 Cancelar: ${groupPrefix}desregistrargp ${from}`;
+            const donoJid = `${String(numerodono).replace(/\D/g, '')}@s.whatsapp.net`;
+            const mencoes = [sender, groupMetadata?.owner].filter(Boolean);
+            if (imgRG) await nazu.sendMessage(donoJid, { image: imgRG, caption: txtDono, mentions: mencoes });
+            else await nazu.sendMessage(donoJid, { text: txtDono, mentions: mencoes });
+          } catch (eD) { console.error('[REG GRUPO aviso dono]', eD?.message || eD); }
+        } catch (e) { console.error('[REGISTRAR GP]', e); await reply('Ocorreu um erro 💔'); }
+        break;
+      case 'termosgrupo':
+      case 'termos':
+        await reply(REGGP.TERMOS_GRUPO(nomebot, groupPrefix) + (isGroup ? `\n\n👉 Adm: ${groupPrefix}registrargp para registrar o grupo.` : ''));
+        break;
+      case 'desregistrargp':
+      case 'desregistrargrupo':
+      case 'cancelarregistrogp':
+        try {
+          const alvoDG = /@g\.us$/.test(args[0] || '') ? args[0] : (isGroup ? from : null);
+          if (!alvoDG) return reply(`💡 Use no grupo, ou (dono) ${groupPrefix}${command} <id do grupo>`);
+          if (alvoDG !== from && !isOwner) return reply('Só o dono pode cancelar o registro de outro grupo 💔');
+          if (alvoDG === from && !isGroupAdmin && !isOwner) return reply('Você precisa ser adm 💔');
+          const dbDG = plusRead('grupos-registrados.json', { grupos: {} });
+          if (!dbDG.grupos?.[alvoDG]) return reply('ℹ️ Esse grupo não está registrado.');
+          const nomeDG = dbDG.grupos[alvoDG].nome;
+          delete dbDG.grupos[alvoDG];
+          plusWrite('grupos-registrados.json', dbDG);
+          await reply(`🗑️ Registro de *${nomeDG || alvoDG}* cancelado.${config.registroGrupo ? '\n🔐 O bot deixa de funcionar lá até registrarem de novo.' : ''}`);
+        } catch (e) { console.error(e); await reply('Ocorreu um erro 💔'); }
+        break;
+      case 'registrogrupo':
+      case 'registrogp':
+        try {
+          if (!isOwner) return reply("Este comando é apenas para o meu dono 💔");
+          const cfgRGG = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
+          const vRGG = String(args[0] || '').toLowerCase();
+          if (['on', 'off', 'ligar', 'desligar'].includes(vRGG)) { cfgRGG.registroGrupo = ['on', 'ligar'].includes(vRGG); salvarConfig(cfgRGG); config.registroGrupo = cfgRGG.registroGrupo; }
+          const totRGG = Object.keys(plusRead('grupos-registrados.json', { grupos: {} }).grupos || {}).length;
+          return reply(`🔐 *REGISTRO DE GRUPOS:* ${cfgRGG.registroGrupo ? 'LIGADO' : 'DESLIGADO'}\n🏠 Grupos registrados: ${totRGG}\n\nLigado: em grupo sem registro o bot só responde ao ${groupPrefix}registrargp (adm aceita os termos de uso). A cada grupo registrado você recebe um aviso no privado com o link e as informações.\n(Dono e subdonos usam em qualquer grupo.)\n\n• ${groupPrefix}${command} on/off\n• ${groupPrefix}gruposregistrados\n• ${groupPrefix}desregistrargp <id>\n• ${groupPrefix}registrogrupomodelo → imagem do registro`);
+        } catch (e) { console.error(e); await reply('Ocorreu um erro 💔'); }
+        break;
+      case 'gruposregistrados':
+      case 'gpsregistrados':
+        try {
+          if (!isOwner) return reply("Este comando é apenas para o meu dono 💔");
+          const lsGR = Object.entries(plusRead('grupos-registrados.json', { grupos: {} }).grupos || {}).sort((a, b) => b[1].em - a[1].em);
+          if (!lsGR.length) return reply('📭 Nenhum grupo registrado ainda.');
+          return reply(`🏠 *GRUPOS REGISTRADOS (${lsGR.length})*\n\n${lsGR.slice(0, 60).map(([id, g], i) => `${i + 1}. *${g.nome || '-'}*\n   🔖 ${g.codigo} · 📅 ${new Date(g.em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })} · 👤 ${g.quemNome || '-'}\n   🆔 ${id}`).join('\n')}${lsGR.length > 60 ? `\n\n…e mais ${lsGR.length - 60}` : ''}`);
+        } catch (e) { console.error(e); await reply('Ocorreu um erro 💔'); }
+        break;
+      case 'registrogrupomodelo':
+      case 'modeloregistrogp':
+        try {
+          if (!isOwner) return reply("Este comando é apenas para o meu dono 💔");
+          const cfgRM2 = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
+          const nRM2 = Number(args[0]);
+          const dPrev = { foto: isGroup ? await astaFotoDe(nazu, from) : await astaFotoDe(nazu, sender), nome: isGroup ? groupName : 'Meu Grupo', membros: isGroup ? (groupMetadata?.participants?.length || 0) : 128, admins: isGroup ? (groupMetadata?.participants || []).filter(p => p.admin).length : 5, quem: pushname || 'Dono', data: new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }), codigo: 'GRP-ABC12', bot: nomebot };
+          if (!nRM2) {
+            await reply('🎨 Montando a prévia dos 10 modelos...');
+            await nazu.sendMessage(from, { image: await REGGP.folhaRegistroGrupo([1, 2, 3, 4, 5], dPrev, 'Registro de grupo — modelos 1 a 5') }, { quoted: info });
+            await nazu.sendMessage(from, { image: await REGGP.folhaRegistroGrupo([6, 7, 8, 9, 10], dPrev, 'Registro de grupo — modelos 6 a 10') });
+            const rowsRM2 = Object.entries(REGGP.MODELOS_REG_GRUPO).map(([n, m]) => ({ title: `${n} — ${m.nome}`, id: `${groupPrefix}registrogrupomodelo ${n}` }));
+            try { await sendButtons(nazu, from, { text: `🪪 *MODELO DO REGISTRO DE GRUPO*\nAtual: *${Number(cfgRM2.registroGrupoModelo) || 1}*\n\nEscolha abaixo ou mande ${groupPrefix}registrogrupomodelo <1-10>`, footer: '★彡 ASTA MD 彡★', buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '🎨 ESCOLHER MODELO', sections: [{ title: 'Modelos', rows: rowsRM2 }] }) }] }); }
+            catch { await reply(`💡 Escolha com ${groupPrefix}registrogrupomodelo <1-10>`); }
+            break;
+          }
+          if (!REGGP.MODELOS_REG_GRUPO[nRM2]) return reply('❌ Escolha um modelo de 1 a 10.');
+          cfgRM2.registroGrupoModelo = nRM2; salvarConfig(cfgRM2); config.registroGrupoModelo = nRM2;
+          await nazu.sendMessage(from, { image: await REGGP.gerarRegistroGrupo(nRM2, dPrev), caption: `✅ Modelo *${nRM2} — ${REGGP.MODELOS_REG_GRUPO[nRM2].nome}* escolhido para o registro de grupos!` }, { quoted: info });
+        } catch (e) { console.error('[REG GRUPO MODELO]', e); await reply('Ocorreu um erro 💔'); }
+        break;
       case 'legendabv':
       case 'textbv':
       case 'welcomemsg':
@@ -35039,7 +35790,8 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           if (!isGroup) return reply("isso so pode ser usado em grupo 💔");
           if (!isGroupAdmin) return reply("você precisa ser adm 💔");
           const groupFilePath = __dirname + `/../database/grupos/${from}.json`;
-          if (!q) return reply(`📝 *Configuração da Mensagem de Boas-Vindas*\n\nPara definir uma mensagem personalizada, digite o comando seguido do texto desejado. Você pode usar as seguintes variáveis:\n\n- *#numerodele#* → Marca o novo membro.\n- *#nomedogp#* → Nome do grupo.\n- *#desc#* → Descrição do grupo.\n- *#membros#* → Número total de membros no grupo.\n\n📌 *Exemplo:*\n${prefixo}legendabv Bem-vindo(a) #numerodele# ao grupo *#nomedogp#*! Agora somos #membros# membros. Leia a descrição: #desc#`);
+          if (!q) { await astaListaLegendasBV(); return; }
+          if (false) return reply(`📝 *Configuração da Mensagem de Boas-Vindas*\n\nPara definir uma mensagem personalizada, digite o comando seguido do texto desejado. Você pode usar as seguintes variáveis:\n\n- *#numerodele#* → Marca o novo membro.\n- *#nomedogp#* → Nome do grupo.\n- *#desc#* → Descrição do grupo.\n- *#membros#* → Número total de membros no grupo.\n\n📌 *Exemplo:*\n${prefixo}legendabv Bem-vindo(a) #numerodele# ao grupo *#nomedogp#*! Agora somos #membros# membros. Leia a descrição: #desc#`);
 
           groupData.textbv = q;
           fs.writeFileSync(groupFilePath, JSON.stringify(groupData));
@@ -36079,7 +36831,7 @@ Use ${prefix}horoscopo <signo> para ver a previsão!`);
       case 'debater':
       case 'debate':
         if (!iaExpanded) return reply("Sistema de debate temporariamente indisponível.");
-        if (!ia || !KeyCog) return reply("❌ Sistema de IA não disponível no momento.");
+        if (!ia) return reply("❌ Sistema de IA não disponível no momento.");
         if (!q) return reply(`💬 *Debater*\n\nUso: ${prefix}debater <tema>\n\nExemplo: ${prefix}debater redes sociais fazem bem ou mal`);
 
         reply("💬 Analisando argumentos...");
@@ -36104,7 +36856,7 @@ Use ${prefix}horoscopo <signo> para ver a previsão!`);
       case 'storyinteractive':
       case 'aventura':
         if (!iaExpanded) return reply("Sistema de história temporariamente indisponível.");
-        if (!ia || !KeyCog) return reply("❌ Sistema de IA não disponível no momento.");
+        if (!ia) return reply("❌ Sistema de IA não disponível no momento.");
 
         const subCmdStory = args[0]?.toLowerCase();
 
@@ -38458,7 +39210,7 @@ ${prefix}wl.add @usuario | antilink,antistatus`);
         break;
 
       case 'autohorarios':
-        if (!isOwner && !isAdmins && !isGroupAdmins) return reply('⚠️ Este comando é apenas para administradores!');
+        if (!isOwner && !isGroupAdmin) return reply('⚠️ Este comando é apenas para administradores!');
 
         try {
           const action = args[0]?.toLowerCase();
@@ -38753,26 +39505,6 @@ ${prefix}wl.add @usuario | antilink,antistatus`);
               command ||
               body.trim().slice(groupPrefix.length).split(/\s+/)[0].trim();
 
-            let ficha = "";
-
-            if (isSimilaridade) {
-              const semelhantes = searchcmdparecido(commandName);
-
-              ficha = semelhantes.length
-                ? [
-                  "╭━━〔 🔎 COMANDOS PARECIDOS 〕",
-                  ...semelhantes.map(
-                    item => `┃ ✦ ${groupPrefix}${item.nome} — ${item.porcentagem}%`
-                  ),
-                  "╰━━━━━━━━━━━━━━━━"
-                ].join("\n")
-                : [
-                  "╭━━〔 🔎 BUSCA DE COMANDOS 〕",
-                  "┃ Nenhum comando parecido encontrado.",
-                  "╰━━━━━━━━━━━━━━━━"
-                ].join("\n");
-            }
-
             const notFoundMessage = formatMessageWithFallback(
               cmdNotFoundConfig.message,
               {
@@ -38785,14 +39517,34 @@ ${prefix}wl.add @usuario | antilink,antistatus`);
               `❌ Comando não encontrado! Tente ${groupPrefix}menu para ver todos os comandos disponíveis.`
             );
 
-            try {
-              await reply(
-                isSimilaridade
-                  ? `${notFoundMessage}\n\n${ficha}`
-                  : notFoundMessage
-              );
-            } catch (error) {
-              await nazu.react("❌", { key: info.key });
+            // ===== COMANDO ERRADO → 5 comandos parecidos com a % de chance (ligado por padrão; !similaridade desliga) =====
+            const sugestoesOn = geral?.ativacoes?.sugestoes !== false;
+            let sugestoesFeitas = false;
+            if (sugestoesOn && commandName) {
+              try {
+                if (!global.__astaNomesCmd) {
+                  searchcmdparecido('x');
+                  global.__astaNomesCmd = [...new Set([
+                    ...global.__nazunaCmdList,
+                    ...Object.keys(EXX.ATALHOS_EXTRAS),
+                    ...EXX.comandosPct()
+                  ])].filter(n => !n.startsWith('__') && !['brincadeirapct'].includes(n) && !/[.\s]/.test(n));
+                }
+                const listaSug = BTA.sugerir(commandName, global.__astaNomesCmd, 5);
+                if (listaSug.length) {
+                  const descsSug = {};
+                  try { for (const x of listaSug) { const d = ASTA_AJUDA_DESC?.[x.nome]; if (d) descsSug[x.nome] = String(d).split('\n')[0]; } } catch { }
+                  await BTA.enviarSugestoes(nazu, from, info, groupPrefix, commandName, listaSug, `${notFoundMessage}`, descsSug);
+                  sugestoesFeitas = true;
+                }
+              } catch (eSug) { console.error('[SUGESTÕES]', eSug?.message || eSug); }
+            }
+            if (!sugestoesFeitas) {
+              try {
+                await reply(notFoundMessage);
+              } catch (error) {
+                await nazu.react("❌", { key: info.key });
+              }
             }
           } else {
             await nazu.react("❌", { key: info.key });
@@ -38814,8 +39566,30 @@ ${prefix}wl.add @usuario | antilink,antistatus`);
           await processAutoResponse(nazu, from, body, info);
         };
     };
+      // ===== liga/desliga pelo botão: confere se ficou do jeito pedido (senão roda de novo) =====
+      if (astaTgVerif && astaEmb && __astaRodada === 0) {
+        const estTg = BTA.estadoPeloTexto(astaEmb.textos());
+        if (estTg !== null && estTg !== (astaTgVerif.ped === 'on')) { astaEmb.descartar(); __astaRodada = 1; continue astaLoopCmd; }
+      }
+      break;
+    }
+    } finally {
+      try { if (astaEmb?.st?.buffer?.length) await astaEmb.soltar(); } catch { }
+      try { astaVaga?.liberar(); } catch { }
+    }
 
   } catch (error) {
+    // avisa quem usou o comando (o dono recebe os detalhes no privado)
+    try {
+      const stC = ctxBotoes.getStore();
+      if (stC?.command && stC.from) {
+        global.__astaErroUsuario = global.__astaErroUsuario || new Map();
+        if (Date.now() - (global.__astaErroUsuario.get(stC.from) || 0) > 60_000) {
+          global.__astaErroUsuario.set(stC.from, Date.now());
+          (global.__nazunaSock || nazu).sendMessage(stC.from, { text: `❌ Deu um erro no comando *${stC.prefix || ''}${stC.command}*. O dono já foi avisado.\nTente de novo daqui a pouco.` }, { quoted: info }).catch(() => { });
+        }
+      }
+    } catch { }
     console.error(`❌ [${msgId}] ERRO NO PROCESSAMENTO DA MENSAGEM`);
     console.error('Tipo de erro:', error.name);
     console.error('Mensagem:', error.message);

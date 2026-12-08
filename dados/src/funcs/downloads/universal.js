@@ -6,7 +6,7 @@
  * Threads, Snapchat, Tumblr, Vimeo, Dailymotion, Likee, Bilibili, Capcut,
  * Twitch (clips), SoundCloud e muitos outros.
  *
- * Motor principal: nayan-video-downloader (o mesmo já usado no !facebook do bot),
+ * Motor principal: yt-dlp (motor.js). Reserva: nayan-video-downloader (o mesmo já usado no !facebook do bot),
  * que é um "all-in-one" e cobre a maioria dos sites. Para o Pinterest, tem um
  * resolvedor próprio (lê o og:video / og:image da página).
  *
@@ -18,6 +18,7 @@ import axios from 'axios';
 import * as cheerio from 'cheerio';
 import { spawn } from 'child_process';
 import { mediaClient } from '../../utils/httpClient.js';
+import { baixarYtdlp } from './motor.js';
 
 /** Baixa a URL para um Buffer (usa o cliente de mídia do bot, com keep-alive). */
 export async function baixarBuffer(url) {
@@ -142,6 +143,19 @@ export async function baixar(url, { audio = false } = {}) {
   const hit = getC(ck);
   if (hit) return hit;
 
+  // 1º) yt-dlp: baixa de mais de 1.800 sites e é atualizado toda semana
+  let erroMotor = '';
+  try {
+    const m = await baixarYtdlp(url, { audio });
+    if (m.ok) {
+      const out = { ok: true, plataforma, titulo: m.titulo || '', autor: m.autor, duracao: m.duracao, thumb: m.thumb, itens: m.itens };
+      setC(ck, out);
+      return out;
+    }
+    erroMotor = m.msg || '';
+  } catch (e) { erroMotor = e.message; }
+
+  // 2º) outros jeitos (posts só com fotos, carrosséis do Instagram, Pinterest...)
   let res = null;
   try {
     if (plataforma === 'pinterest') {
@@ -154,7 +168,7 @@ export async function baixar(url, { audio = false } = {}) {
   } catch { res = null; }
 
   if (!res || !res.itens?.length) {
-    return { ok: false, msg: `Não consegui baixar desse link (${plataforma}). Pode ser privado, ter saído do ar, ou o site mudou. Tente outro link.` };
+    return { ok: false, msg: `Não consegui baixar desse link (${plataforma})${erroMotor ? `: ${erroMotor}` : '. Pode ser privado, ter saído do ar, ou o site mudou.'}` };
   }
 
   let itens = res.itens;

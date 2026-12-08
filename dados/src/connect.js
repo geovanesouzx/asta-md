@@ -1,4 +1,13 @@
-import { DisconnectReason, makeCacheableSignalKeyStore, makeWASocket, fetchLatestBaileysVersion, isJidBroadcast, isJidNewsletter, isJidStatusBroadcast } from 'baileys';
+import './utils/restaurarConfig.js';
+import { verificarDependencias } from './utils/dependencias.js';
+import { aplicarPatchBaileys } from './utils/patchBaileys.js';
+try { aplicarPatchBaileys(process.cwd()); } catch { } // se o bot foi ligado sem o start.js, vale a partir do próximo reinício
+// esconde o "Closing session: SessionEntry {...}" que a criptografia do WhatsApp imprime (é normal, só polui a tela)
+{
+    const ehRuidoSessao = (a) => typeof a[0] === 'string' && /^(Closing (open )?session|Closing session:|Removing old closed session|Decrypted message with closed session)/.test(a[0]);
+    for (const m of ['log', 'info', 'warn']) { const orig = console[m].bind(console); console[m] = (...a) => { if (!ehRuidoSessao(a)) orig(...a); }; }
+} // ♻️ mantém suas configurações quando você instala um zip novo por cima
+import { DisconnectReason, makeCacheableSignalKeyStore, makeWASocket, fetchLatestBaileysVersion, fetchLatestWaWebVersion, isJidBroadcast, isJidNewsletter, isJidStatusBroadcast } from 'baileys';
 import { Boom } from '@hapi/boom';
 import NodeCache from 'node-cache';
 import readline from 'readline';
@@ -240,47 +249,31 @@ async function backupSessionFolder() {
         console.error('⚠️ Falha no backup da sessão:', e.message);
     }
 }
-// ===== REINÍCIO AUTOMÁTICO: quando um arquivo .js do bot é alterado, reinicia para aplicar =====
-let codeWatcherStarted = false;
-function startCodeWatcher() {
-    if (codeWatcherStarted) return;
-    codeWatcherStarted = true;
-    const srcDir = __dirname; // dados/src
-    const ignorar = /(^|[\\/])(node_modules|database|tmp|temp|midias)([\\/]|$)|\.(bak|tmp|log)$/i;
-    const alterados = new Set();
-    let timer = null;
-    const lerAutoReload = () => {
-        try {
-            const cfg = JSON.parse(fsSync.readFileSync(path.join(srcDir, 'config.json'), 'utf-8'));
-            return cfg.autoReload !== false;
-        } catch { return true; }
-    };
+// (removido em v10.20.0: o bot não reinicia mais sozinho quando os arquivos mudam — use !reiniciar)
+
+// sessão com erro: volta a cópia mais nova que tiver (guarda a atual em qr-code-com-erro)
+async function restaurarBackupSessao(authDir) {
     try {
-        fsSync.watch(srcDir, { recursive: true }, (evento, arquivo) => {
-            if (!arquivo) return;
-            if (global.__astaUpdating) return; // o !atualizar reinicia sozinho no final
-            const nome = String(arquivo);
-            if (!/\.(m?js|cjs)$/i.test(nome) || ignorar.test(nome)) return;
-            alterados.add(nome);
-            clearTimeout(timer);
-            // espera 3s sem novas alterações (extrair um zip mexe em vários arquivos de uma vez)
-            timer = setTimeout(() => {
-                if (global.__astaUpdating || global.__astaUpdateRestarting) { alterados.clear(); return; }
-                if (!lerAutoReload()) {
-                    console.log(`♻️ Arquivos alterados (${[...alterados].join(', ')}), mas o reinício automático está desligado (!autoreload on).`);
-                    alterados.clear();
-                    return;
-                }
-                console.log(`\n♻️ Arquivos do bot alterados: ${[...alterados].slice(0, 8).join(', ')}${alterados.size > 8 ? ` e mais ${alterados.size - 8}` : ''}`);
-                console.log('♻️ Reiniciando para aplicar as novas funções...\n');
-                try { messageQueue.pause?.(); } catch { }
-                setTimeout(() => process.exit(0), 1500);
-            }, 3000);
-        });
-        console.log('👀 Reinício automático ativo: alterações nos arquivos do bot reiniciam sozinhas.');
-    } catch (e) {
-        console.warn('⚠️ Não foi possível vigiar os arquivos do bot:', e.message);
-    }
+        const db = path.join(__dirname, '..', 'database');
+        const cands = [];
+        for (const pasta of ['backups-sessao', 'qr-code-backup']) {
+            const raiz = path.join(db, pasta);
+            for (const n of await fs.readdir(raiz).catch(() => [])) {
+                const p = path.join(raiz, n);
+                const st = await fs.stat(path.join(p, 'creds.json')).catch(() => null);
+                if (st && st.size > 0) cands.push({ p, t: st.mtimeMs });
+            }
+        }
+        if (!cands.length) { console.log('⚠️ Sessão com erro e não há cópia de segurança para voltar.'); return false; }
+        cands.sort((a, b) => b.t - a.t);
+        const ruim = path.join(db, 'qr-code-com-erro');
+        await fs.rm(ruim, { recursive: true, force: true }).catch(() => { });
+        await fs.rename(authDir, ruim).catch(() => { });
+        await fs.cp(cands[0].p, authDir, { recursive: true });
+        console.log(`♻️ Sessão com erro: voltei a cópia de segurança ${path.basename(cands[0].p)} (a sessão com erro ficou em database/qr-code-com-erro).`);
+        setTimeout(() => global.__astaNotifyOwner?.(`♻️ *Sessão recuperada*\n\nA sessão do WhatsApp deu erro e eu voltei a cópia de segurança *${path.basename(cands[0].p)}*, sem precisar escanear o QR Code de novo.`), 15000);
+        return true;
+    } catch (e) { console.error('⚠️ Não consegui voltar a cópia da sessão:', e.message); return false; }
 }
 
 function startSessionBackups() {
@@ -318,7 +311,42 @@ try {
     process.exit(1);
 }
 
-const indexModule = (await import('./index.js')).default ?? (await import('./index.js'));
+// ===== CÓPIA BOA DO index.js =====
+// Se o index.js novo tiver um erro (ex.: atualização com problema), o bot liga com a última cópia
+// que funcionou (dados/src/.index-bom.js) em vez de cair, e avisa o dono quando conectar.
+async function carregarIndex() {
+    const BOM = path.join(__dirname, '.index-bom.js');
+    try {
+        const m = await import('./index.js');
+        global.__astaIndexArquivo = 'index.js';
+        return m.default ?? m;
+    } catch (e) {
+        console.error(`\n❌ O index.js está com erro e não carregou: ${e.message}`);
+        const linhaErro = String(e.stack || '').split('\n').find(l => l.includes('index.js:')) || '';
+        if (linhaErro) console.error(`   ${linhaErro.trim()}`);
+        if (fsSync.existsSync(BOM)) {
+            console.log('♻️  Ligando com a última versão que funcionou (.index-bom.js). Corrija o index.js e use !reiniciar.\n');
+            global.__astaIndexFalhou = `${e.message}${linhaErro ? `\n${linhaErro.trim()}` : ''}`;
+            global.__astaIndexArquivo = '.index-bom.js';
+            const m = await import('./.index-bom.js');
+            return m.default ?? m;
+        }
+        throw e;
+    }
+}
+function guardarIndexBom() {
+    // chamado depois de conectar com o index.js: ele funcionou, então vira a cópia boa
+    try {
+        if (global.__astaIndexArquivo !== 'index.js') return;
+        const atual = path.join(__dirname, 'index.js'), bom = path.join(__dirname, '.index-bom.js');
+        const a = fsSync.readFileSync(atual);
+        if (fsSync.existsSync(bom) && fsSync.readFileSync(bom).equals(a)) return;
+        fsSync.writeFileSync(bom, a);
+    } catch (e) { console.warn('⚠️ Não consegui guardar a cópia boa do index.js:', e.message); }
+}
+const indexModule = await carregarIndex();
+// confere/instala FFmpeg e yt-dlp em segundo plano (sem travar o bot)
+setTimeout(() => verificarDependencias().catch(e => console.error('⚠️ dependências:', e.message)), 15_000);
 
 const performanceOptimizer = new PerformanceOptimizer();
 
@@ -543,8 +571,11 @@ async function createGroupMessage(NazunaSock, groupMetadata, participants, setti
     mentions
   };
 
-  const modeloBV = Number(settings.bvModelo) || 0;
-  if (isWelcome && modeloBV >= 1 && modeloBV <= 10 && settings.photo !== false) {
+  // grupo que nunca escolheu modelo usa o modelo padrão do dono (!bvpadrao); quem escolheu 0 fica sem
+  let padraoBV = 0;
+  try { padraoBV = Number(JSON.parse(fsSync.readFileSync(path.join(__dirname, 'config.json'), 'utf-8')).bvModeloPadrao) || 0; } catch { }
+  const modeloBV = settings.bvModelo === undefined || settings.bvModelo === null ? padraoBV : (Number(settings.bvModelo) || 0);
+  if (isWelcome && modeloBV >= 1 && modeloBV <= 30 && settings.photo !== false) {
     // ===== MODELO DE IMAGEM ESCOLHIDO NO !bemvindo 1 (foto de perfil do membro + legenda do !legendabv) =====
     try {
       const { gerarModeloBV } = await import('./funcs/utils/bvModelos.js');
@@ -789,7 +820,9 @@ if (groupSettings?.x9 && inf.author && !entradaPorLink) {
                     }
 
 
-                    if (groupSettings.bemvindo) {
+                    if (groupSettings.bemvindo && global.__astaAtrasadas?.ativo) {
+                        global.__astaAtrasadas.bvPuladas = (global.__astaAtrasadas.bvPuladas || 0) + 1;
+                    } else if (groupSettings.bemvindo) {
                         console.log(`✅ Enviando welcome para ${participantNumber}`);
                         membersToWelcome.push(participant);
                     }
@@ -844,7 +877,7 @@ if (groupSettings?.x9 && inf.author && !entradaPorLink) {
                     await sendButtons(NazunaSock, from, {
                         text: '👇 Antes de tudo, dá uma olhada:',
                         footer: groupMetadata.subject || '',
-                        buttons: [quickReply('📜 REGRAS', '!regras'), quickReply('📋 MENU', '!menu')]
+                        buttons: [quickReply('📜 REGRAS', `${groupSettings.customPrefix || config.prefixo || '!'}regras`), quickReply('📋 MENU', `${groupSettings.customPrefix || config.prefixo || '!'}menu`), quickReply('🙋 APRESENTE-SE', `${groupSettings.customPrefix || config.prefixo || '!'}apresentar`)]
                     }).catch(err => console.log('⚠️ botões de boas-vindas:', err.message));
                 }
 
@@ -1478,6 +1511,7 @@ let consecutiveCloses = 0;          // quedas seguidas sem conseguir abrir
 let isStarting = false;
 let reconnectTimer = null;
 let connectWatchdog = null;
+let versionRejects = 0;
 let forbidden403Attempts = 0;
 let badSessionAttempts = 0;
 let replacedAttempts = 0;
@@ -1510,20 +1544,54 @@ const toUnixSeconds = (ts) => {
     return Number.isFinite(n) ? n : 0;
 };
 
+// ===== VERSÃO DO WHATSAPP WEB =====
+// O WhatsApp recusa (408/405/428, sem QR Code) quando o bot se apresenta com uma versão velha.
+// O fetchLatestBaileysVersion() lê a versão do GitHub do Baileys, que às vezes fica desatualizada
+// (ex.: 2.3000.1043857760). Por isso a versão agora vem, em ordem:
+//   1) config.json "versaoWhatsapp": [2, 3000, N]   (só se você quiser fixar uma)
+//   2) web.whatsapp.com (a versão oficial do momento)
+//   2b) lista de versões do WhatsApp Web (github.com/wppconnect-team/wa-version)
+//   3) a última versão que CONECTOU neste bot (dados/database/wa-versao.json)
+//   4) GitHub do Baileys
+// e usa a MAIS NOVA entre elas. Se o WhatsApp recusar, busca de novo na próxima tentativa.
+const WA_VERSION_FILE = path.join(__dirname, '..', 'database', 'wa-versao.json');
 let _cachedWAVersion = null;
+let _cachedWAVersionAt = 0;
+let _waVersionSource = '';
+function invalidarVersaoWA() { _cachedWAVersion = null; _cachedWAVersionAt = 0; }
+function salvarVersaoQueFunciona(v) {
+    try { if (Array.isArray(v)) fsSync.writeFileSync(WA_VERSION_FILE, JSON.stringify({ version: v, em: new Date().toISOString() }, null, 2)); } catch { }
+}
 async function getWAVersion() {
-    if (_cachedWAVersion) return _cachedWAVersion;
+    if (_cachedWAVersion && Date.now() - _cachedWAVersionAt < 30 * 60_000) return _cachedWAVersion;
     try {
-        const result = await Promise.race([
-            fetchLatestBaileysVersion(),
-            sleep(10_000).then(() => null)
-        ]);
-        if (Array.isArray(result?.version)) {
-            _cachedWAVersion = result.version;
+        const cfg = JSON.parse(fsSync.readFileSync(path.join(__dirname, 'config.json'), 'utf-8'));
+        if (Array.isArray(cfg.versaoWhatsapp) && cfg.versaoWhatsapp.length === 3 && cfg.versaoWhatsapp.every(Number.isFinite)) {
+            _cachedWAVersion = cfg.versaoWhatsapp; _cachedWAVersionAt = Date.now(); _waVersionSource = 'config.json';
             return _cachedWAVersion;
         }
-    } catch { /* usa a versão padrão do Baileys */ }
-    return undefined;
+    } catch { }
+    const tentar = async (fn) => {
+        try {
+            const r = await Promise.race([fn(), sleep(12_000).then(() => null)]);
+            return r?.isLatest && Array.isArray(r.version) && r.version.length === 3 ? r.version.map(Number) : null;
+        } catch { return null; }
+    };
+    // lista mantida pela comunidade (wppconnect) com a versão atual do WhatsApp Web, atualizada várias vezes ao dia
+    const wpp = async () => {
+        const { data } = await axios.get('https://raw.githubusercontent.com/wppconnect-team/wa-version/main/versions.json', { timeout: 10_000 });
+        const m = String(data?.currentVersion || '').match(/^(\d+)\.(\d+)\.(\d+)/);
+        return m ? { version: [+m[1], +m[2], +m[3]], isLatest: true } : null;
+    };
+    const [web, comunidade, gh] = await Promise.all([tentar(() => fetchLatestWaWebVersion()), tentar(wpp), tentar(() => fetchLatestBaileysVersion())]);
+    let salva = null;
+    try { const j = JSON.parse(fsSync.readFileSync(WA_VERSION_FILE, 'utf-8')); if (Array.isArray(j?.version)) salva = j.version.map(Number); } catch { }
+    const candidatos = [[web, 'web.whatsapp.com'], [comunidade, 'lista de versões do WhatsApp Web'], [salva, 'última que conectou'], [gh, 'GitHub do Baileys']].filter(([v]) => v);
+    if (!candidatos.length) return undefined; // usa a versão que vem dentro do Baileys
+    candidatos.sort((a, b) => (b[0][2] || 0) - (a[0][2] || 0));
+    [_cachedWAVersion, _waVersionSource] = candidatos[0];
+    _cachedWAVersionAt = Date.now();
+    return _cachedWAVersion;
 }
 
 function backoffDelay(attempt) {
@@ -1532,6 +1600,7 @@ function backoffDelay(attempt) {
 }
 
 function scheduleReconnect(delayMs) {
+    if (global.__astaDesligando) return; // bot desligando: não reconecta
     if (reconnectTimer) clearTimeout(reconnectTimer);
     reconnectTimer = setTimeout(() => {
         reconnectTimer = null;
@@ -1593,7 +1662,7 @@ async function createBotSocket(authDir) {
     const { state, saveCreds, backupCreds } = await useSafeMultiFileAuthState(authDir);
 
     const version = await getWAVersion();
-    if (version) console.log(`📱 Usando versão do WhatsApp: ${version.join('.')}`);
+    if (version) console.log(`📱 Usando versão do WhatsApp: ${version.join('.')}${_waVersionSource ? ` (${_waVersionSource})` : ''}`);
 
     const myGeneration = ++sockGeneration;
 
@@ -1632,6 +1701,40 @@ async function createBotSocket(authDir) {
     global.__nazunaSock = NazunaSock;
     const isCurrent = () => myGeneration === sockGeneration;
 
+    // ===== MENSAGENS ATRASADAS: o WhatsApp manda em lotes e espera o bot pedir o próximo =====
+    // O Baileys só pede o PRIMEIRO lote (offline_batch). Quando o atraso é grande, o WhatsApp para
+    // depois dele e fica esperando: o bot ficava mudo. Aqui o bot pede os próximos lotes sozinho.
+    try {
+        const contarAtrasada = (node) => {
+            const A = global.__astaAtrasadas;
+            if (!A?.ativo || !node?.attrs?.offline) return;
+            A.n++; A.ultimoItem = Date.now();
+        };
+        for (const ev of ['CB:message', 'CB:receipt', 'CB:notification', 'CB:call']) NazunaSock.ws.on(ev, (node) => { if (isCurrent()) contarAtrasada(node); });
+        NazunaSock.ws.on('CB:ib,,offline_preview', (node) => {
+            try {
+                const pv = (Array.isArray(node?.content) ? node.content : []).find(c => c?.tag === 'offline_preview');
+                const a = pv?.attrs || {};
+                const total = ['message', 'receipt', 'notification', 'call', 'appdata'].reduce((t, k) => t + (Number(a[k]) || 0), 0) || Number(a.count) || 0;
+                global.__astaOfflineTotal = total;
+                if (global.__astaAtrasadas) global.__astaAtrasadas.total = total;
+            } catch { }
+        });
+        clearInterval(global.__astaLoteTimer);
+        global.__astaLoteTimer = setInterval(async () => {
+            const A = global.__astaAtrasadas;
+            if (!A?.ativo || !isCurrent() || !isSockOpen(NazunaSock)) return;
+            const parado = Date.now() - (A.ultimoItem || A.inicio);
+            if (parado < 5000) return;
+            if (A.ultimoPedido && Date.now() - A.ultimoPedido < 8000) return;
+            A.ultimoPedido = Date.now(); A.lotes = (A.lotes || 1) + 1;
+            try {
+                await NazunaSock.sendNode({ tag: 'ib', attrs: {}, content: [{ tag: 'offline_batch', attrs: { count: '100' } }] });
+                if (A.lotes === 2 || A.lotes % 10 === 0) console.log(`📥 Pedindo o próximo lote de mensagens atrasadas ao WhatsApp (lote ${A.lotes})...`);
+            } catch (e) { if (DEBUG_MODE) console.log('[ATRASADAS] pedido de lote falhou:', e.message); }
+        }, 3000);
+    } catch (e) { console.log('[ATRASADAS] não consegui ativar o pedido de lotes:', e?.message || e); }
+
     // ===== VISUALIZAÇÃO ÚNICA: pede o arquivo ao celular principal =====
     // O WhatsApp manda para aparelhos conectados (o bot) só um aviso "<unavailable type=view_once>",
     // e o Baileys 7 descarta esse aviso sem pedir nada. Aqui o bot pede a mensagem completa ao
@@ -1655,6 +1758,7 @@ async function createBotSocket(authDir) {
                 const tipo = String(unav?.attrs?.type || '');
                 if (!unav || !/view_once/.test(tipo)) return;
                 const id = node.attrs.id;
+                if (Math.floor(Date.now() / 1000) - (Number(node.attrs.t) || 0) > 300) return; // aviso antigo (bot estava desligado)
                 if (voAsked.has(id)) return;
                 voAsked.set(id, Date.now());
                 if (voAsked.size > 300) for (const [k, t] of voAsked) { if (Date.now() - t > 3600_000 || voAsked.size > 200) voAsked.delete(k); else break; }
@@ -1894,8 +1998,12 @@ async function createBotSocket(authDir) {
 
                 if (m.type === 'append') {
                     const isJoinRequest = m.messages.some(info => info?.messageStubType === 172);
-                    if (!isJoinRequest) return;
+                    // logo depois de uma reconexão, o WhatsApp entrega o que chegou durante a queda como "append":
+                    // processa as recentes (até 3 min) para nada se perder
+                    const reconectouAgora = Date.now() - (global.__astaStats.connectedAt || 0) < 90_000;
+                    if (!isJoinRequest && !reconectouAgora) return;
                 }
+                const vistos = global.__astaMsgVistas || (global.__astaMsgVistas = new Map());
 
                 if (m.type !== 'notify' && m.type !== 'append') return;
 
@@ -1910,6 +2018,16 @@ async function createBotSocket(authDir) {
                             continue;
                         }
                     }
+                    // não processa a mesma mensagem duas vezes (notify + append)
+                    const idV = `${info?.key?.remoteJid}_${info?.key?.id}`;
+                    if (info?.key?.id) {
+                        if (vistos.has(idV)) continue;
+                        vistos.set(idV, Date.now());
+                        if (vistos.size > 6000) { const lim = Date.now() - 10 * 60_000; for (const [k, t] of vistos) { if (t < lim) vistos.delete(k); else break; } }
+                    }
+                    if (m.type === 'append' && (info?.key?.fromMe || !info?.message || nowSec - (toUnixSeconds(info?.messageTimestamp) || 0) > 180)) {
+                        if (info?.messageStubType !== 172) continue;
+                    }
                     messageQueue.add(info, processMessage).catch(() => { /* já logado na fila */ });
                 }
 
@@ -1922,6 +2040,24 @@ async function createBotSocket(authDir) {
         NazunaSock.ev.on('connection.update', async (update) => {
             if (!isCurrent()) return;
             const { connection, lastDisconnect, qr } = update;
+            // ===== MENSAGENS ATRASADAS (de quando o bot estava desligado) =====
+            if (connection === 'open' && !global.__astaAtrasadas?.fim) {
+                const A = global.__astaAtrasadas = { ativo: true, n: 0, inicio: Date.now(), bvPuladas: 0, fim: false, total: global.__astaOfflineTotal || 0 };
+                clearInterval(global.__astaAtrasadasTimer);
+                global.__astaAtrasadasTimer = setInterval(() => {
+                    if (!A.ativo) return clearInterval(global.__astaAtrasadasTimer);
+                    if (Date.now() - A.inicio > 30 * 60_000) { A.ativo = false; A.fim = true; return clearInterval(global.__astaAtrasadasTimer); } // segurança
+                    if (A.n === A.ultimoN) A.parado = (A.parado || 0) + 15; else { A.parado = 0; A.ultimoN = A.n; }
+                    if (A.n > 30 || Date.now() - A.inicio > 20_000) console.log(`⏳ Recebendo as mensagens de quando o bot estava desligado... ${A.n}${A.total ? ` de ~${A.total}` : ''} até agora (${Math.round((Date.now() - A.inicio) / 1000)}s)${A.parado >= 30 ? ' — pedindo o resto ao WhatsApp' : ''}. NÃO feche o bot: se fechar, o WhatsApp manda tudo de novo.`);
+                }, 15_000);
+            }
+            if (update.receivedPendingNotifications === true && global.__astaAtrasadas?.ativo) {
+                const A = global.__astaAtrasadas;
+                A.ativo = false; A.fim = true;
+                clearInterval(global.__astaAtrasadasTimer);
+                const seg = Math.round((Date.now() - A.inicio) / 1000);
+                if (A.n > 30 || seg > 20) console.log(`✅ Mensagens atrasadas recebidas: ${A.n} em ${seg}s${A.bvPuladas ? ` (${A.bvPuladas} boas-vindas antigas puladas)` : ''}. Bot respondendo normalmente!`);
+            }
 
             if (qr && !NazunaSock.authState.creds.registered && !codeMode) {
                 console.log('🔗 QR Code gerado para autenticação:');
@@ -1933,6 +2069,9 @@ async function createBotSocket(authDir) {
 
             if (connection === 'open') {
                 clearConnectWatchdog();
+                if (version) salvarVersaoQueFunciona(version);
+                global.__astaStats.versaoWA = version ? { v: version.join('.'), fonte: _waVersionSource || 'Baileys' } : { v: 'a do Baileys', fonte: 'Baileys' };
+                versionRejects = 0;
                 reconnectAttempts = 0;
                 consecutiveCloses = 0;
                 forbidden403Attempts = 0;
@@ -1952,8 +2091,27 @@ async function createBotSocket(authDir) {
                         setTimeout(() => global.__astaNotifyOwner?.(`📶 *Conexão instável*\n\nO bot reconectou ${rt.length} vezes nos últimos 15 minutos.\nÚltima queda: código ${global.__astaStats.lastDisconnect?.code ?? '?'}.\n\nSe continuar, confira a internet do computador/painel. ${'!'}status mostra os detalhes.`), 5000);
                     }
                 }
+                if (global.__astaStats.caiuEm) {
+                    const fora = Date.now() - global.__astaStats.caiuEm;
+                    global.__astaStats.caiuEm = null;
+                    if (fora > 2 * 60_000) {
+                        const min = Math.round(fora / 60_000);
+                        const tempoFora = min >= 60 ? `${Math.floor(min / 60)}h ${min % 60}min` : `${min} min`;
+                        setTimeout(() => global.__astaNotifyOwner?.(`📶 *Voltei!*\n\nO bot ficou *${tempoFora}* sem conexão com o WhatsApp.\nMotivo da queda: código ${global.__astaStats.lastDisconnect?.code ?? '?'}${global.__astaStats.lastDisconnect?.msg ? ` (${String(global.__astaStats.lastDisconnect.msg).slice(0, 80)})` : ''}.\n\nAs mensagens desse tempo podem não ter sido respondidas.`), 6000);
+                    }
+                }
+                if (!isFirstOpen && !global.__astaMsgOnEnviada && typeof global.__astaMsgOnPendente === 'function') setTimeout(() => global.__astaMsgOnPendente?.(), 5000);
                 startSessionBackups();
-                startCodeWatcher();
+                setTimeout(guardarIndexBom, 60_000); // 1 min ligado sem cair = index.js bom
+                if (global.__astaIndexFalhou && !global.__astaIndexAvisado) {
+                    global.__astaIndexAvisado = true;
+                    setTimeout(() => {
+                        try {
+                            const dono = `${String(config.numerodono || '').replace(/\D/g, '')}@s.whatsapp.net`;
+                            NazunaSock.sendMessage(dono, { text: `⚠️ *O index.js novo está com erro*\n\nLiguei com a última versão que funcionava, então os comandos novos ainda não estão valendo.\n\n🧩 Erro: ${String(global.__astaIndexFalhou).slice(0, 400)}\n\nCorrija (ou instale a versão de novo) e mande !reiniciar.` }).catch(() => { });
+                        } catch { }
+                    }, 8000);
+                }
                 console.log(isFirstOpen ? '🔄 Conexão aberta. Inicializando...' : '✅ Reconectado ao WhatsApp.');
 
                 try {
@@ -2010,7 +2168,11 @@ async function createBotSocket(authDir) {
                                         if (!inf.available || st2.notifiedSha === inf.sha) return;
                                         const ownerJid = buildUserId(numerodono, config);
                                         const pfx = cfgA.prefixo || '!';
-                                        await NazunaSock.sendMessage(ownerJid, { text: `🆕 *Tem atualização do ★彡 ASTA MD 彡★!*\n\n📦 Atual: *${inf.current}* → Nova: *${inf.latest}*\n📝 ${inf.message || '-'}\n\n👉 Para atualizar: *${pfx}atualizar*\n🔕 Para não receber este aviso: ${pfx}atualizar aviso off` });
+                                        const novs = await (upd.novidadesRemotas ? upd.novidadesRemotas(inf.tarRef || inf.sha, 10) : []);
+                                        const txtUp = `🆕 *Tem atualização do ★彡 ASTA MD 彡★!*\n\n📦 Atual: *${inf.current}* → Nova: *${inf.latest}*\n${novs.length ? `\n✨ *O que mudou:*\n${novs.join('\n')}\n` : `📝 ${inf.message || '-'}\n`}\n👉 Toque em *ATUALIZAR* ou mande *${pfx}atualizar*`;
+                                        try {
+                                            await sendButtons(NazunaSock, ownerJid, { text: txtUp.slice(0, 3800), footer: '★彡 ASTA MD 彡★', buttons: [quickReply('⬆️ ATUALIZAR AGORA', `${pfx}atualizar`), quickReply('🔕 NÃO AVISAR MAIS', `${pfx}atualizar aviso off`)] });
+                                        } catch { await NazunaSock.sendMessage(ownerJid, { text: `${txtUp}\n🔕 Para não receber este aviso: ${pfx}atualizar aviso off` }); }
                                         upd.writeState({ notifiedSha: inf.sha });
                                         console.log(`🆕 Atualização disponível: ${inf.current} -> ${inf.latest} (${inf.shortSha})`);
                                     } catch (e) { if (DEBUG_MODE) console.log('[ATUALIZAR] verificação falhou:', e.message); }
@@ -2029,17 +2191,27 @@ async function createBotSocket(authDir) {
                             const msgBotOnConfig = loadMsgBotOn();
                             if (msgBotOnConfig.enabled) {
                                 if (ownerMsgTimer) clearTimeout(ownerMsgTimer);
-                                ownerMsgTimer = setTimeout(async () => {
+                                const enviarMsgOn = async (tentativa = 1) => {
                                     ownerMsgTimer = null;
-                                    if (!isSockOpen(NazunaSock)) return;
+                                    if (global.__astaMsgOnEnviada) return;
+                                    const skOn = currentSock || NazunaSock;
+                                    global.__astaMsgOnPendente = () => enviarMsgOn(1);
+                                    if (!isSockOpen(skOn)) {
+                                        // a conexão caiu bem agora: tenta de novo quando voltar (até 5 vezes)
+                                        if (tentativa < 5) ownerMsgTimer = setTimeout(() => enviarMsgOn(tentativa + 1), 15_000);
+                                        return;
+                                    }
                                     try {
                                         const ownerJid = buildUserId(numerodono, config);
-                                        await NazunaSock.sendMessage(ownerJid, { text: msgBotOnConfig.message });
+                                        await skOn.sendMessage(ownerJid, { text: msgBotOnConfig.message });
+                                        global.__astaMsgOnEnviada = true; global.__astaMsgOnPendente = null;
                                         console.log('✅ Mensagem de inicialização enviada para o dono');
                                     } catch (sendError) {
-                                        console.error('❌ Erro ao enviar mensagem de inicialização:', sendError.message);
+                                        if (tentativa < 5) ownerMsgTimer = setTimeout(() => enviarMsgOn(tentativa + 1), 15_000);
+                                        else console.error('❌ Erro ao enviar mensagem de inicialização:', sendError?.message || sendError);
                                     }
-                                }, 3000);
+                                };
+                                ownerMsgTimer = setTimeout(() => enviarMsgOn(1), 3000);
                             } else {
                                 console.log('ℹ️ Mensagem de inicialização desativada');
                             }
@@ -2078,6 +2250,21 @@ async function createBotSocket(authDir) {
                 clearConnectWatchdog();
                 const reason = new Boom(lastDisconnect?.error)?.output?.statusCode;
                 global.__astaStats.lastDisconnect = { at: Date.now(), code: reason, msg: lastDisconnect?.error?.message || '' };
+                if (NazunaSock.user || global.__astaStats.connectedAt) {
+                    const qd = (global.__astaStats.quedas = global.__astaStats.quedas || []);
+                    if (!global.__astaStats.caiuEm) global.__astaStats.caiuEm = Date.now();
+                    qd.push({ at: Date.now(), code: reason ?? '-', msg: String(lastDisconnect?.error?.message || '').slice(0, 80) });
+                    try {
+                        const hQ = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hour12: false })) % 24;
+                        const arqQ = path.join(__dirname, '..', 'database', 'quedas-por-hora.json');
+                        let hist = {}; try { hist = JSON.parse(fsSync.readFileSync(arqQ, 'utf-8')); } catch { }
+                        const dia = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+                        hist[dia] = hist[dia] || {}; hist[dia][hQ] = (hist[dia][hQ] || 0) + 1;
+                        for (const d of Object.keys(hist).sort().slice(0, -14)) delete hist[d]; // guarda 14 dias
+                        fsSync.writeFileSync(arqQ, JSON.stringify(hist));
+                    } catch { }
+                    if (qd.length > 10) qd.splice(0, qd.length - 10);
+                }
                 const reasonMessage = {
                     [DisconnectReason.loggedOut]: 'Deslogado do WhatsApp',
                     403: 'Acesso proibido (Forbidden)',
@@ -2099,6 +2286,19 @@ async function createBotSocket(authDir) {
                 // este socket morreu: tira os listeners para não acumular
                 try { NazunaSock.ev.removeAllListeners(); } catch { }
                 if (currentSock === NazunaSock) currentSock = null;
+
+                // 405/408/428 antes de abrir (geralmente sem aparecer QR Code) = o WhatsApp recusou a
+                // versão. Busca a versão de novo na próxima tentativa.
+                if ([405, 408, 428].includes(reason) && !NazunaSock.user) {
+                    invalidarVersaoWA();
+                    versionRejects++;
+                    const semNet = /ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|getaddrinfo/i.test(String(lastDisconnect?.error?.message || ''));
+                    if (versionRejects === 3 && !semNet) {
+                        console.log('⚠️ O WhatsApp está recusando a conexão antes do QR Code. Costuma ser:');
+                        console.log('   • internet bloqueando o web.whatsapp.com (troque de rede/desligue VPN ou proxy), ou');
+                        console.log('   • versão do WhatsApp Web velha. Dá para fixar uma no config.json: "versaoWhatsapp": [2, 3000, NÚMERO]');
+                    }
+                }
 
                 // 515 = normal logo após escanear o QR, reconecta na hora
                 if (reason === DisconnectReason.restartRequired) {
@@ -2161,6 +2361,10 @@ async function createBotSocket(authDir) {
                 // Agora só apaga se continuar falhando várias vezes seguidas.
                 if (reason === DisconnectReason.badSession) {
                     badSessionAttempts++;
+                    if (badSessionAttempts === 3 && !global.__astaSessaoRestaurada) {
+                        global.__astaSessaoRestaurada = true;
+                        if (await restaurarBackupSessao(authDir)) { scheduleReconnect(3000); return; }
+                    }
                     if (badSessionAttempts >= MAX_BAD_SESSION_ATTEMPTS) {
                         console.log(`❌ Sessão falhou ${badSessionAttempts}x seguidas (500). Apagando sessão para gerar novo QR Code...`);
                         await clearAuthDir(authDir);
@@ -2172,7 +2376,10 @@ async function createBotSocket(authDir) {
 
                 consecutiveCloses++;
                 const delay = backoffDelay(consecutiveCloses);
-                console.log(`❌ Conexão fechada. Código: ${reason ?? '-'} | Motivo: ${reasonMessage} → reconectando em ${Math.round(delay / 1000)}s (tentativa ${consecutiveCloses})`);
+                const detalheErro = String(lastDisconnect?.error?.message || '').slice(0, 120);
+                const semInternet = /ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|getaddrinfo/i.test(detalheErro);
+                console.log(`❌ Conexão fechada. Código: ${reason ?? '-'} | Motivo: ${semInternet ? 'sem acesso ao WhatsApp (internet/DNS)' : reasonMessage}${detalheErro && detalheErro !== reasonMessage ? ` (${detalheErro})` : ''} → reconectando em ${Math.round(delay / 1000)}s (tentativa ${consecutiveCloses})`);
+                if (semInternet && consecutiveCloses === 3) console.log('🌐 O computador não está conseguindo falar com o web.whatsapp.com. Confira a internet, desligue VPN/proxy/antivírus que bloqueie e tente de novo.');
                 scheduleReconnect(delay);
             }
         });
@@ -2235,7 +2442,8 @@ async function gracefulShutdown(signal) {
         clearTimeout(reconnectTimer);
         reconnectTimer = null;
     }
-    isReconnecting = false;
+    // (antes: "isReconnecting = false" — variável que não existia, travava o desligamento com erro)
+    global.__astaDesligando = true;
 
     let shutdownTimeout;
 

@@ -14,6 +14,8 @@ export default async function menuSticker(prefix, botName = 'MeuBot', userName =
         'ssom <link ou música> — figurinha com a música',
         'sticker2 — formato original, sem cortar',
         'autofigu — no privado: toda foto/vídeo que você mandar vira figurinha',
+        's <link> — figurinha direto do link (TikTok, Instagram...)',
+        'figsrecentes — reenvia as últimas figurinhas do grupo',
         { sub: 'VISUALIZAÇÃO ÚNICA' },
         's — também funciona em foto/vídeo/áudio de visualização única',
         'revelar — reenvia a visualização única'
@@ -44,6 +46,7 @@ export default async function menuSticker(prefix, botName = 'MeuBot', userName =
       t: '✨ CRIAR', i: [
         'emojimix 🤓/🙄 — mistura dois emojis',
         'ttp <texto> — texto em figurinha',
+        'stexto [1-8] <texto> — texto estilizado (neon, ouro, quadrinho...)',
         'attp <texto> — texto animado',
         'brat <texto> — estilo brat',
         'bratvid <texto> — brat animado',

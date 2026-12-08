@@ -6,6 +6,7 @@ import path from 'path';
 import { spawn, execSync } from 'child_process';
 import readline from 'readline/promises';
 import os from 'os';
+import { aplicarPatchBaileys } from '../utils/patchBaileys.js';
 
 const CONFIG_PATH = path.join(process.cwd(), 'dados', 'src', 'config.json');
 const NODE_MODULES_PATH = path.join(process.cwd(), 'node_modules');
@@ -265,6 +266,7 @@ function startBot(codeMode = false) {
 
   info(`📷 Iniciando com ${codeMode ? 'código de pareamento' : 'QR Code'}`);
 
+  try { aplicarPatchBaileys(process.cwd(), info); } catch { } // mensagens atrasadas não travam o bot
   botProcess = spawn('node', args, {
     stdio: 'inherit',
     env: { ...process.env, FORCE_COLOR: '1' },

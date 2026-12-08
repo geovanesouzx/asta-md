@@ -88,6 +88,8 @@ const squareCropFilter = (size, pos = 'centro') => {
   return `crop='min(iw,ih)':'min(iw,ih)':${x}:${y},scale=${size}:${size}:flags=lanczos`;
 };
 
+// tira o "chiado" do vídeo antes de comprimir: o WebP gasta muitos bytes com ruído; sem ele sobra espaço para nitidez
+const DENOISE = 'hqdn3d=1.5:1.5:3:3,';
 async function encodeAnim(tmpIn, dur, size, fps, q, forceSquare, circle = false) {
   const out = generateTempFileName('webp');
   // circle: true = redonda | 'centro'/'cima'/'baixo'/'esquerda'/'direita' = corte quadrado
@@ -101,7 +103,7 @@ async function encodeAnim(tmpIn, dur, size, fps, q, forceSquare, circle = false)
   try {
     await runFfmpeg([
       '-i', tmpIn, '-t', String(dur),
-      '-vf', `fps=${fps},${scale}`,
+      '-vf', `fps=${fps},${DENOISE}${scale}`,
       '-c:v', animEncoder(), '-lossless', '0', '-q:v', String(q),
       '-compression_level', '4', '-loop', '0', '-an', '-f', 'webp', out
     ]);
@@ -176,16 +178,16 @@ function pickAnimParams(k, fpsTarget, tried, mode = 'qualidade') {
     // qualidade: o que mais estraga figurinha é ficar pixelada, então a qualidade é a última a cair
     passes = [
       { qmin: 75, smin: 512, fmin: 20 },
-      { qmin: 70, smin: 448, fmin: 15 },
-      { qmin: 65, smin: 384, fmin: 15 },
-      { qmin: 65, smin: 320, fmin: 15 },
-      { qmin: 60, smin: 384, fmin: 12 },
-      { qmin: 55, smin: 320, fmin: 12 },
-      { qmin: 50, smin: 320, fmin: 10 },
-      { qmin: 50, smin: 288, fmin: 8 },
-      { qmin: 45, smin: 256, fmin: 8 },
-      { qmin: 38, smin: 240, fmin: 6 },
-      { qmin: 25, smin: 192, fmin: 6 },
+      { qmin: 70, smin: 512, fmin: 15 },
+      { qmin: 70, smin: 448, fmin: 12 },
+      { qmin: 65, smin: 384, fmin: 12 },
+      { qmin: 60, smin: 384, fmin: 10 },
+      { qmin: 55, smin: 352, fmin: 10 },
+      { qmin: 50, smin: 320, fmin: 8 },
+      { qmin: 45, smin: 288, fmin: 8 },
+      { qmin: 40, smin: 256, fmin: 6 },
+      { qmin: 30, smin: 224, fmin: 6 },
+      { qmin: 20, smin: 192, fmin: 6 },
       { qmin: 10, smin: 160, fmin: 6 }
     ];
   }
@@ -215,15 +217,61 @@ function readFigMode() {
   try {
     const cfg = JSON.parse(fsSync.readFileSync(path.join(__dirname, '../../config.json'), 'utf-8'));
     const v = cfg.figFps;
-    const ate30 = Math.max(0, Math.min(30, Number(cfg.fig30AteSeg ?? 15) || 0));
+    const ate30 = cfg.fig30AteSeg === undefined || cfg.fig30AteSeg === null ? 0 : Math.max(0, Math.min(30, Number(cfg.fig30AteSeg) || 0));
     if (v === undefined || v === null || v === 'qualidade') return { mode: 'qualidade', fps: 30, ate30 };
     if (v === 0 || v === '0' || v === 'auto') return { mode: 'auto', fps: 30, ate30: 0 };
     const n = Number(v);
     if (Number.isFinite(n) && n > 0) return { mode: 'fixo', fps: Math.min(30, Math.max(10, Math.round(n))) };
     return { mode: 'qualidade', fps: 30, ate30 };
   } catch {
-    return { mode: 'qualidade', fps: 30, ate30: 15 };
+    return { mode: 'qualidade', fps: 30, ate30: 0 };
   }
+}
+
+/**
+ * MODO QUALIDADE (padrão): primeiro a nitidez, depois a fluidez.
+ * Mede quanto cada quadro "pesa" naquele vídeo e calcula quantos quadros por segundo cabem no
+ * limite de ~1MB mantendo a figurinha grande e sem pixelar. Vídeo com muito movimento e longo
+ * fica com menos quadros (mais "travadinho"), mas nítido.
+ */
+async function animNitida(tmpIn, dur, fpsTarget, forceSquare, circle) {
+  // 1) mede o vídeo INTEIRO (poucos quadros por segundo) para saber quanto cada quadro "pesa".
+  //    Antes media só os 2 primeiros segundos e errava muito em vídeos que mudam depois.
+  const PROBE_FPS = dur > 12 ? 2 : 4, PROBE_SIZE = 512, PROBE_Q = 60;
+  let probe;
+  try { probe = await encodeAnim(tmpIn, dur, PROBE_SIZE, PROBE_FPS, PROBE_Q, forceSquare, circle); } catch { return null; }
+  const nProbe = Math.max(1, Math.round(dur * PROBE_FPS));
+  const porQuadro = probe.length / nProbe; // bytes por quadro a 512px q60 com poucos quadros
+  // com mais quadros por segundo, um quadro fica parecido com o anterior e custa menos (total ∝ fps^0.73)
+  const cabeFps = (size, q) => {
+    const k = porQuadro * Math.pow(size / PROBE_SIZE, 1.09) * (qFactor(q) / qFactor(PROBE_Q)) * Math.pow(PROBE_FPS, 0.27);
+    return Math.floor(Math.pow((ANIM_MAX_SIZE * 0.92) / (k * dur), 1 / 0.73));
+  };
+  // 2) prioridade: NITIDEZ. Fica em 512px com qualidade boa e baixa os quadros por segundo antes de pixelar.
+  const alto = (f) => Math.min(fpsTarget, f);
+  const niveis = [[512, 90, alto(24)], [512, 84, alto(20)], [512, 78, alto(15)], [512, 72, 12], [512, 64, 10], [512, 58, 8], [512, 52, 7], [448, 55, 7], [416, 52, 6], [384, 50, 6], [352, 48, 5], [320, 46, 5], [288, 44, 4], [256, 40, 4]];
+  for (const [size, q, fpsMin] of niveis) {
+    let fps = Math.min(fpsTarget, cabeFps(size, q));
+    if (fps < fpsMin) { if (process.env.FIG_DEBUG) console.log(`  ${size}px q${q}: só caberia ${fps}fps`); continue; }
+    for (let t = 0; t < 3 && fps >= fpsMin; t++) {
+      const buf = await encodeAnim(tmpIn, dur, size, fps, q, forceSquare, circle);
+      if (process.env.FIG_DEBUG) console.log(`  ${size}px ${fps}fps q${q} = ${(buf.length / 1024).toFixed(0)}KB`);
+      if (buf.length <= ANIM_MAX_SIZE) {
+        // sobrou muito espaço? sobe o fps (até o alvo) uma vez
+        if (buf.length < ANIM_MAX_SIZE * 0.72 && fps < fpsTarget) {
+          const fps2 = Math.min(fpsTarget, Math.floor(fps * Math.pow((ANIM_MAX_SIZE * 0.92) / buf.length, 1 / 0.73)));
+          if (fps2 > fps) {
+            const b2 = await encodeAnim(tmpIn, dur, size, fps2, q, forceSquare, circle).catch(() => null);
+            if (process.env.FIG_DEBUG && b2) console.log(`  subindo: ${size}px ${fps2}fps q${q} = ${(b2.length / 1024).toFixed(0)}KB`);
+            if (b2 && b2.length <= ANIM_MAX_SIZE) return { buf: b2, p: { size, fps: fps2, q } };
+          }
+        }
+        return { buf, p: { size, fps, q } };
+      }
+      fps = Math.floor(fps * Math.pow((ANIM_MAX_SIZE * 0.9) / buf.length, 1 / 0.73));
+    }
+  }
+  return null;
 }
 
 async function convertVideoToAnimatedWebp(tmpIn, maxDuration, forceSquare, circle = false) {
@@ -233,7 +281,16 @@ async function convertVideoToAnimatedWebp(tmpIn, maxDuration, forceSquare, circl
   const mode = (figMode.mode === 'qualidade' && dur <= (figMode.ate30 ?? 15)) ? 'fixo-hd' : figMode.mode;
   if (mode === 'fixo-hd') figMode.fps = 30;
   const fixed = mode === 'fixo' || mode === 'fixo-hd';
-  const fpsTarget = fixed ? figMode.fps : (dur <= 6 ? 30 : dur <= 10 ? 24 : mode === 'auto' ? 20 : 25);
+  const fpsTarget = fixed ? figMode.fps : mode === 'auto' ? (dur <= 6 ? 30 : dur <= 10 ? 24 : 20) : (dur <= 3 ? 30 : dur <= 6 ? 25 : dur <= 10 ? 20 : 15);
+  if (mode === 'qualidade') {
+    try {
+      const r = await animNitida(tmpIn, dur, fpsTarget, forceSquare, circle);
+      if (r) {
+        console.log(`[FIGURINHA] animada ${r.p.size}px ${r.p.fps}fps q${r.p.q} -> ${(r.buf.length / 1024).toFixed(0)}KB (${dur}s)`);
+        return r.buf;
+      }
+    } catch (e) { if (process.env.FIG_DEBUG) console.log('  animNitida falhou:', e.message); }
+  }
   const tried = new Set();
   const choose = (k) => pickAnimParams(k, fpsTarget, tried, mode);
   // 1) amostra curta em 512px para estimar quanto este vídeo "pesa" (evita várias conversões completas)
@@ -258,16 +315,15 @@ async function convertVideoToAnimatedWebp(tmpIn, maxDuration, forceSquare, circl
     if (buf.length <= ANIM_MAX_SIZE) {
       best = { buf, p };
       // sobrou espaço (menos de 80% do limite)? tenta UMA vez algo mais nítido
-      if (buf.length < ANIM_MAX_SIZE * 0.8 && attempt < 3) {
-        const up = choose(k * 1.04);
-        const nitidez = (x) => Math.min(x.q, 80) * Math.sqrt(x.size) + (x.fps >= p.fps ? 0 : -1e6);
-        const better = nitidez(up) > nitidez(p) * 1.05;
-        if (better) {
-          tried.add(`${up.size}/${up.fps}/${up.q}`);
-          const b2 = await encodeAnim(tmpIn, dur, up.size, up.fps, up.q, forceSquare, circle).catch(() => null);
-          if (process.env.FIG_DEBUG && b2) console.log(`  melhoria: ${up.size}px ${up.fps}fps q${up.q} = ${(b2.length / 1024).toFixed(0)}KB`);
-          if (b2 && b2.length <= ANIM_MAX_SIZE) best = { buf: b2, p: up };
-        }
+      for (let melhora = 0; melhora < 2 && best.buf.length < ANIM_MAX_SIZE * 0.75; melhora++) {
+        const kAtual = best.buf.length / animModel(best.p.size, best.p.fps, best.p.q);
+        const up = choose(kAtual * 1.04);
+        const nitidez = (x) => Math.min(x.q, 85) * Math.sqrt(x.size) * Math.pow(x.fps, 0.25);
+        if (!(nitidez(up) > nitidez(best.p) * 1.05)) break;
+        tried.add(`${up.size}/${up.fps}/${up.q}`);
+        const b2 = await encodeAnim(tmpIn, dur, up.size, up.fps, up.q, forceSquare, circle).catch(() => null);
+        if (process.env.FIG_DEBUG && b2) console.log(`  melhoria: ${up.size}px ${up.fps}fps q${up.q} = ${(b2.length / 1024).toFixed(0)}KB`);
+        if (b2 && b2.length <= ANIM_MAX_SIZE) best = { buf: b2, p: up }; else break;
       }
       break;
     }
@@ -313,7 +369,7 @@ async function convertToWebp(mediaBuffer, isVideo = false, forceSquare = false, 
   const st = global.__astaFigCache || (global.__astaFigCache = { hits: 0, misses: 0 });
   const crypto = await import('crypto');
   const key = crypto.createHash('sha1').update(mediaBuffer)
-    .update(JSON.stringify([isVideo, !!forceSquare, isVideo ? Number(maxDuration) : 0, opts.circle || null, opts.crop || null, isVideo ? readFigMode() : null, 'v1']))
+    .update(JSON.stringify([isVideo, !!forceSquare, isVideo ? Number(maxDuration) : 0, opts.circle || null, opts.crop || null, isVideo ? readFigMode() : null, 'v2']))
     .digest('hex');
   const file = path.join(FIG_CACHE_DIR, `${key}.webp`);
   try {
@@ -567,10 +623,19 @@ async function captionMedia(buffer, isVideo, text) {
   const tmpCap = generateTempFileName('png');
   const tmpOut = generateTempFileName('mp4');
   await fs.writeFile(tmpIn, buffer);
-  await fs.writeFile(tmpCap, cap);
+  // tamanho do vídeo (para o texto ficar da largura dele)
+  let vw = S, vh = S;
   try {
+    const pr = spawnSync('ffmpeg', ['-hide_banner', '-i', tmpIn], { encoding: 'utf8', timeout: 15000 });
+    const m = String(pr.stderr || '').match(/Video:[^\n]*?(\d{2,5})x(\d{2,5})/);
+    if (m) { const k = Math.min(S / Number(m[1]), S / Number(m[2])); vw = Math.max(2, Math.round(Number(m[1]) * k / 2) * 2); vh = Math.max(2, Math.round(Number(m[2]) * k / 2) * 2); }
+  } catch { }
+  const capV = vw === S ? cap : await renderCaptionPng(text, vw);
+  await fs.writeFile(tmpCap, capV);
+  try {
+    // sem tarjas pretas: mantém o formato do vídeo e põe o texto embaixo dele
     await runFfmpeg(['-i', tmpIn, '-i', tmpCap, '-filter_complex',
-      `[0:v]scale=${S}:${S}:force_original_aspect_ratio=decrease,pad=${S}:${S}:(ow-iw)/2:(oh-ih)/2:color=black[b];[b][1:v]overlay=(W-w)/2:${top}[v]`,
+      `[0:v]scale=${vw}:${vh}[b];[b][1:v]overlay=(W-w)/2:H-h-H*0.04[v]`,
       '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-t', '60', tmpOut]);
     return await fs.readFile(tmpOut);
   } finally {
@@ -578,19 +643,77 @@ async function captionMedia(buffer, isVideo, text) {
   }
 }
 
+// ===================== TIRAR AS BORDAS =====================
+/**
+ * Acha a área "de verdade" da figurinha: corta as bordas transparentes (que viram branco/preto
+ * ao virar foto/vídeo) e as faixas pretas/brancas lisas (de vídeo que já tinha tarja).
+ * Olha TODOS os quadros (uma borda só é cortada se for borda em todos).
+ * Devolve { left, top, width, height } ou null se não tiver borda.
+ */
+async function areaUtil(webpBuffer) {
+  const img = sharp(webpBuffer, { animated: true });
+  const meta = await img.metadata();
+  const W = meta.width, H = meta.pageHeight || meta.height, pages = meta.pages || 1;
+  const raw = await img.ensureAlpha().raw().toBuffer();
+  const passo = Math.max(1, Math.floor(pages / 24)); // até ~24 quadros analisados
+  const ehBorda = (r, g, b, a) => a < 20 || (r < 22 && g < 22 && b < 22) || (r > 238 && g > 238 && b > 238);
+  const linhaBorda = (y) => { // a linha inteira é borda em todos os quadros?
+    for (let p = 0; p < pages; p += passo) {
+      let ruins = 0; const base = (p * H + y) * W * 4;
+      for (let x = 0; x < W; x += 2) { const i = base + x * 4; if (!ehBorda(raw[i], raw[i + 1], raw[i + 2], raw[i + 3])) if (++ruins > W * 0.02) return false; }
+    }
+    return true;
+  };
+  const colunaBorda = (x, y0, y1) => {
+    for (let p = 0; p < pages; p += passo) {
+      let ruins = 0;
+      for (let y = y0; y < y1; y += 2) { const i = ((p * H + y) * W + x) * 4; if (!ehBorda(raw[i], raw[i + 1], raw[i + 2], raw[i + 3])) if (++ruins > (y1 - y0) * 0.02) return false; }
+    }
+    return true;
+  };
+  let top = 0, bottom = H - 1, left = 0, right = W - 1;
+  while (top < H / 2 - 8 && linhaBorda(top)) top++;
+  while (bottom > H / 2 + 8 && linhaBorda(bottom)) bottom--;
+  while (left < W / 2 - 8 && colunaBorda(left, top, bottom + 1)) left++;
+  while (right > W / 2 + 8 && colunaBorda(right, top, bottom + 1)) right--;
+  const width = right - left + 1, height = bottom - top + 1;
+  if (width < 32 || height < 32) return null;            // quase tudo "borda": melhor não cortar
+  if (width >= W - 2 && height >= H - 2) return null;    // não tinha borda
+  return { left, top, width, height, W, H, pages };
+}
+
+/** Figurinha parada -> foto sem bordas (PNG; transparência interna vira branco). */
+async function stickerToImage(webpBuffer) {
+  const area = await areaUtil(webpBuffer).catch(() => null);
+  let img = sharp(webpBuffer, { pages: 1 });
+  if (area) img = img.extract({ left: area.left, top: area.top, width: area.width, height: area.height });
+  return img.flatten({ background: '#ffffff' }).png().toBuffer();
+}
+
 // ===================== FIGURINHA ANIMADA -> VÍDEO =====================
 /**
  * Converte webp animado em MP4 (o ffmpeg não lê webp animado, então os quadros saem pelo sharp).
  * audioBuffer opcional: som da figurinha (repete o vídeo até o fim do som).
  */
-async function stickerToVideo(webpBuffer, audioBuffer = null) {
+async function stickerToVideo(webpBuffer, audioBuffer = null, opts = {}) {
   const meta = await sharp(webpBuffer, { animated: true }).metadata();
   const pages = meta.pages || 1;
-  const w = meta.width, h = meta.pageHeight || meta.height;
+  const w0 = meta.width, h0 = meta.pageHeight || meta.height;
+  // sem bordas: corta o transparente/tarjas (senão viram faixas brancas ou pretas no vídeo)
+  const area = opts.recortar === false ? null : await areaUtil(webpBuffer).catch(() => null);
+  const w = area ? area.width : w0, h = area ? area.height : h0;
   const delays = (meta.delay && meta.delay.length ? meta.delay : [100]).map(d => (d > 0 ? d : 100));
   const avg = delays.reduce((a, b) => a + b, 0) / delays.length;
   const fps = Math.max(1, Math.min(60, Math.round(1000 / avg)));
-  const raw = await sharp(webpBuffer, { animated: true }).flatten({ background: '#ffffff' }).raw().toBuffer();
+  let raw = await sharp(webpBuffer, { animated: true }).flatten({ background: '#ffffff' }).raw().toBuffer();
+  if (area) { // recorta cada quadro
+    const out = Buffer.alloc(w * h * 3 * pages);
+    for (let p = 0; p < pages; p++) for (let y = 0; y < h; y++) {
+      const src = ((p * h0 + area.top + y) * w0 + area.left) * 3;
+      raw.copy(out, (p * h + y) * w * 3, src, src + w * 3);
+    }
+    raw = out;
+  }
   const W2 = w - (w % 2), H2 = h - (h % 2);
   const tmpRaw = generateTempFileName('rgb');
   const tmpAud = audioBuffer ? generateTempFileName('ogg') : null;
@@ -698,4 +821,4 @@ const sendSticker = async (nazu, jid, {
   return webpBuffer;
 };
 
-export { sendSticker, writeExif, convertToWebp, trimMedia, captionMedia, stickerToVideo, detectBlackBars, cropBlackBars, renderCaptionPng };
+export { stickerToImage, areaUtil, sendSticker, writeExif, convertToWebp, trimMedia, captionMedia, stickerToVideo, detectBlackBars, cropBlackBars, renderCaptionPng };

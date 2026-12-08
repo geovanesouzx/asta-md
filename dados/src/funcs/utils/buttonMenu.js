@@ -14,6 +14,54 @@
  */
 import { prepareWAMessageMedia, generateWAMessageFromContent } from 'baileys';
 import { randomBytes } from 'crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+/* ============================================================================
+ * DONO DOS BOTÕES
+ *  • cada mensagem com botões fica marcada com QUEM pediu o comando
+ *  • só essa pessoa consegue usar os botões (o index.js confere no clique)
+ *  • resposta de decisão (ativar/desativar, confirmar/cancelar, aceitar/recusar…)
+ *    sai só como texto, sem botões de novo
+ * ========================================================================== */
+export const ctxBotoes = global.__astaCtxBotoes || (global.__astaCtxBotoes = new AsyncLocalStorage());
+const DONOS = global.__astaBtnDonos || (global.__astaBtnDonos = new Map());
+const VALIDADE_DONO = 12 * 60 * 60 * 1000;
+
+function idsDosBotoes(buttons = []) {
+  const ids = [];
+  for (const b of buttons) {
+    try {
+      const pj = JSON.parse(b.buttonParamsJson);
+      if (b.name === 'quick_reply' && pj.id) ids.push([String(pj.id).trim(), pj.display_text]);
+      if (b.name === 'single_select') for (const sec of pj.sections || []) for (const r of sec.rows || []) if (r.id) ids.push([String(r.id).trim(), r.title]);
+    } catch { }
+  }
+  return ids;
+}
+// botões feitos para o grupo todo (sorteio, entrar/sair do torneio, top figurinhas): qualquer um usa
+const BOTAO_PUBLICO = /^\S*?(participar|topfig)\b|^\S+(\s+\S+)?\s+(entrar|sair)$/i;
+function registrarDono(jid, buttons, dono, mencionados = []) {
+  if (!dono) return;
+  const agora = Date.now();
+  // quem foi marcado na mensagem dos botões também pode usar (ex.: o desafiado do duelo, o alvo do !vod)
+  const extras = mencionados.length <= 10 ? mencionados : [];
+  for (const [id, texto] of idsDosBotoes(buttons)) {
+    if (BOTAO_PUBLICO.test(id)) continue;
+    for (const k of [`${jid}|${id}`, texto ? `${jid}|txt|${String(texto).trim()}` : null].filter(Boolean)) {
+      const r = DONOS.get(k);
+      if (r && agora - r.ts < VALIDADE_DONO) { r.donos.add(dono); extras.forEach(x => r.donos.add(x)); r.ts = agora; }
+      else DONOS.set(k, { donos: new Set([dono, ...extras]), ts: agora });
+    }
+  }
+  if (DONOS.size > 4000) for (const [k, v] of DONOS) { if (agora - v.ts > VALIDADE_DONO || DONOS.size > 3000) DONOS.delete(k); else break; }
+}
+/** Quem pode usar o botão com este id (ou texto) neste chat? null = qualquer um (botão sem dono) */
+export function donosDoBotao(jid, idOuTexto) {
+  const t = String(idOuTexto || '').trim();
+  const r = DONOS.get(`${jid}|${t}`) || DONOS.get(`${jid}|txt|${t}`);
+  if (!r || Date.now() - r.ts > VALIDADE_DONO) return null;
+  return r.donos;
+}
 
 const isGroupJid = (jid) => String(jid || '').endsWith('@g.us');
 
@@ -74,6 +122,16 @@ const bizNode = () => ({
 export const sendButtons = async (nazu, jid, opts, cfg = {}) => {
   const { text = '', footer = '', title = '', image, video, buttons = [], quoted, mentions } = opts;
   if (!buttons.length) throw new Error('Nenhum botão informado.');
+  const ctx = ctxBotoes.getStore();
+  // resposta de um "ativar/desativar · confirmar/cancelar · aceitar/recusar": só o texto, sem botões
+  if (ctx?.semBotoes) {
+    const corpo = [title ? `*${title}*` : '', text].filter(Boolean).join('\n\n');
+    const conteudo = image ? { image, caption: corpo } : video ? { video, caption: corpo } : { text: corpo || '✅' };
+    if (mentions?.length) conteudo.mentions = mentions;
+    return nazu.sendMessage(jid, conteudo, quoted ? { quoted } : {});
+  }
+  // marca quem pediu: só essa pessoa vai conseguir usar estes botões
+  if (ctx?.sender) registrarDono(jid, buttons, ctx.sender, Array.isArray(mentions) ? mentions : []);
   const formato = String(cfg.formato || global.__astaBotoesFormato || 'AUTO').toUpperCase();
   if (formato !== 'A') return enviarFormato(formato, nazu, jid, opts);
 

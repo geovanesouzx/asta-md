@@ -8,6 +8,10 @@ dados/logs/
 .DS_Store
 Thumbs.db
 enviar-github.bat
+# cópia automática da última versão boa do index.js
+dados/src/.index-bom.js
+# motor de download (baixado sozinho)
+dados/bin/
 node_modules/
 dados/database/
 enviar-github.bat

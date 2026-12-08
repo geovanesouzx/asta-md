@@ -1085,7 +1085,7 @@ function parseCustomCommandMeta(tokens) {
       }
       case 'placeholder': {
         // syntax: placeholder:key=value
-        const restParts = content.split(':').slice(1).join(':');
+        const restParts = contentPart.split(':').slice(1).join(':');
         const eqIndex = restParts.indexOf('=');
         if (eqIndex > -1) {
           const key = restParts.slice(0, eqIndex).trim();

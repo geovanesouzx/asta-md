@@ -735,3 +735,384 @@ v10.16.1 — !baixar COM BOTÕES
 - .baixar <link> agora pergunta com botões: 🎥 VÍDEO ou 🎧 ÁUDIO (mp3).
   Tocou no botão, o bot baixa do jeito escolhido.
 - Sem botão: .baixar video <link> · .baixar audio <link> · .baixaraudio <link>
+
+v10.17.0 — BOTÕES DE LIGAR/DESLIGAR E CONFIRMAR + SUGESTÃO DE COMANDOS
+==================================================
+- O bot lê o próprio código e acha sozinho todos os comandos de ligar/desligar (128 hoje).
+  • comando sem nada → botões ✅ ATIVAR / ❌ DESATIVAR (mostra se está ligado ou desligado quando dá)
+  • aceita on/off, 1/0, ativar/desativar, ligar/desligar e traduz para o que cada comando entende
+  • nos que só "invertem", se apertar ATIVAR com ele já ligado, o bot roda de novo por baixo e
+    deixa ligado (antes desligava)
+  • .antiflood on usa o intervalo de antes (ou 5 s)
+- Qualquer resposta com "use .comando confirmar" vira ✅ CONFIRMAR / ❌ CANCELAR, e qualquer dica
+  ".comando on/off" vira ✅ ATIVAR / ❌ DESATIVAR.
+- Comando errado → lista com os 5 mais parecidos e a % de chance de cada um (Damerau-Levenshtein +
+  bônus para quem começou a digitar), com botão de lista para usar. Ligado por padrão; .similaridade
+  liga/desliga. Arquivo novo: dados/src/funcs/utils/botoesAuto.js
+
+v10.18.0 — AUTOBAIXAR
+==================================================
+- .autobaixar on/off (atalhos .autobaixa .autolink): quando ligado, qualquer link de vídeo que
+  alguém mandar (TikTok, YouTube, Instagram, X, Facebook, Kwai, Pinterest, Reddit, Threads…)
+  faz o bot perguntar com botões: 🎥 VÍDEO ou 🎧 ÁUDIO (mp3). Tocou, ele baixa pelo .baixar.
+  • grupo: só adm liga, vale para todos · privado: cada pessoa liga para o próprio chat
+  • links de sites comuns são ignorados; o mesmo link no mesmo chat só é perguntado 1x por minuto
+  • se o .autodl antigo (baixa direto) estiver ligado no grupo, ele tem prioridade
+
+v10.19.0 — CONFIGURAÇÕES MANTIDAS AO INSTALAR O ZIP POR CIMA
+==================================================
+- Todo comando que muda o config.json agora grava também em dados/database/config-salvo.json
+  (a pasta database nunca vem nos zips). Ao ligar, o bot compara com o config.json do disco:
+  • opção que voltou ao valor que veio no zip (ou sumiu/ficou vazia) → volta a sua configuração
+  • opção que você editou na mão com um valor novo → fica a sua edição
+  • opção nova que veio na atualização → entra normalmente
+  No console aparece: "♻️ Configurações mantidas depois da atualização: ..."
+- O pacote do GitHub vem com "_configModelo": true no config.json: quem atualiza por ele mantém
+  todas as opções que já tinha (número do dono, apikey, prefixo...) e só ganha as opções novas.
+- Banner do menu (.midiamenu) também fica guardado (dados/database/midias-salvas) e volta sozinho.
+- Na primeira vez que ligar esta versão, o bot começa a acompanhar: o que já tinha sido apagado
+  antes precisa ser configurado mais uma vez.
+- Arquivos novos: dados/src/utils/configSalvo.js e dados/src/utils/restaurarConfig.js
+
+v10.19.1 — QR CODE (408) + CORREÇÕES DE ERROS
+==================================================
+QR CODE NÃO APARECIA (Código 408 em loop)
+- Causa: fetchLatestBaileysVersion() lê a versão do WhatsApp Web no GitHub do Baileys, que estava
+  velha (2.3000.1043857760). O WhatsApp recusa versões antigas (as versões "expiram" em ~2 meses)
+  e fecha a conexão com 408 antes de mandar o QR. É um problema conhecido do Baileys 7 (issues
+  #2679 e #2777 no GitHub do WhiskeySockets/Baileys).
+- Agora a versão vem da fonte mais nova entre: config.json "versaoWhatsapp" (se você fixar),
+  web.whatsapp.com (sw.js), a lista da comunidade github.com/wppconnect-team/wa-version, a última
+  versão que conectou (dados/database/wa-versao.json) e o GitHub do Baileys.
+  No dia desta correção a versão atual era 2.3000.1056643362.
+- Se o WhatsApp recusar (405/408/428 antes de conectar), a versão é buscada de novo.
+- O log mostra o motivo real: "sem acesso ao WhatsApp (internet/DNS)" quando é bloqueio de rede.
+
+OUTROS ERROS CORRIGIDOS (achados com uma checagem de variáveis que não existiam)
+- Desligar o bot (Ctrl+C) dava "isReconnecting is not defined" e não fechava direito.
+- .antitoxic dava erro em toda mensagem do grupo (variável errada "odIUserId").
+- .torneio criar, .autohorarios: checagem de adm com nome errado (isGroupAdmins/isAdmins).
+- .repairdb: usava "isCreator" que não existe.
+- .debate / .historiainterativa: usavam "KeyCog" que não existe.
+- Comando com mídia marcada (downloadContentBuffer não existia → getFileBuffer).
+- Comandos personalizados: {args}/{all} e o teste com imagem/vídeo davam erro.
+- Jogo da memória: ranking com variável errada.
+- Comando personalizado com "placeholder:" dava erro ao salvar.
+
+v10.20.0 — SEM REINÍCIO AUTOMÁTICO AO MUDAR ARQUIVOS
+==================================================
+- Removido o "vigia" de arquivos: o bot não reinicia mais sozinho quando um .js é alterado
+  (ex.: ao extrair um zip por cima). As mudanças entram quando você reiniciar: .reiniciar no
+  WhatsApp, ou fechar e abrir o bot.
+- O .atualizar continua reiniciando sozinho no final (ele mesmo pede o reinício).
+- Removidos o comando .autoreload (.autoreiniciar) e a chave "Reinício automático" do painel web.
+
+v10.21.0 — BOTÕES SÓ PARA QUEM PEDIU + RESPOSTA SEM BOTÕES
+==================================================
+- Toda mensagem com botões fica marcada com quem pediu o comando (e quem foi marcado nela).
+  Se outra pessoa tocar, o bot responde "esses botões são de @fulano" (1 aviso a cada 30 s) e
+  não executa nada. Botões de grupo (participar do sorteio, entrar/sair do torneio, top
+  figurinhas) e os que o bot manda sozinho (boas-vindas, captcha) continuam livres.
+  Digitar o comando na mão continua funcionando normalmente (cada comando confere se é adm etc.).
+- Respostas de decisão saem só como texto, sem botões de novo: on/off, ativar/desativar,
+  ligar/desligar, confirmar/cancelar, sim/não, aceitar/recusar, manter/continuar/sair.
+  (Jogos e menus que precisam de botões para continuar — duelo, verdade ou desafio, pet,
+  lojinha, menu, baixar — continuam com botões.)
+
+v10.22.0 — MAIS ESTÁVEL + BUSCA DE COMANDOS + ATUALIZADOR
+==================================================
+PROTEÇÃO CONTRA ERROS
+- Erro em qualquer comando: o dono recebe no privado qual comando, quem usou e onde
+  (1 aviso por comando a cada 10 min). Os avisos agora vêm LIGADOS (!avisos off desliga).
+- Quem usou o comando recebe "❌ Deu um erro no comando ... O dono já foi avisado".
+- index.js com erro não impede mais o bot de ligar: 1 min depois de conectar o bot guarda
+  uma cópia boa (dados/src/.index-bom.js). Se uma versão nova vier quebrada, ele liga com
+  essa cópia e te avisa no privado.
+
+FILA E LIMPEZA
+- Comandos pesados (figurinhas, downloads, efeitos, edições, logos) rodam no máximo 2 ao
+  mesmo tempo. Os outros esperam e recebem "⏳ Na fila — posição N". O dono não entra na fila.
+- A cada 30 min o bot apaga temporários com mais de 1 hora (dados/database/tmp, pasta de
+  efeitos e sobras .json.tmp).
+- (Os arquivos .json já eram gravados de forma segura: primeiro num .tmp e depois trocados.)
+
+CONEXÃO E SESSÃO
+- Se o bot ficar mais de 2 min sem conexão, ao voltar ele avisa no seu privado quanto tempo
+  ficou fora e o motivo.
+- Sessão com erro (código 500) 3 vezes seguidas: o bot volta sozinho a cópia de segurança
+  mais nova da sessão (backups-sessao / qr-code-backup), sem pedir QR Code. A sessão com
+  erro fica guardada em dados/database/qr-code-com-erro.
+- Manual (com o bot desligado):  npm run restaurar-sessao        -> volta a cópia mais nova
+                                 npm run restaurar-sessao -- 2   -> volta a cópia nº 2 da lista
+- !status agora mostra: versão do WhatsApp Web e de onde veio, quedas recentes, fila de
+  comandos pesados, erros da última hora, uso do processador e a limpeza de temporários.
+
+COMANDOS NOVOS
+- !menu <palavra>        procura comandos por assunto (ex.: !menu figurinha, !menu ban)
+- !comousar <comando>    explica pra que serve e como usar (atalhos: !comofunciona, !explicar)
+                         Se a palavra não for um comando, mostra os comandos sobre o assunto.
+- !backup                backup COMPLETO no seu privado: dados + sessão + config.json + mídias.
+                         Serve para trocar de PC sem escanear o QR. NÃO mande para ninguém.
+                         (!backupdados continua mandando só os dados, sem a sessão)
+- !limitecmd on/off      cada pessoa pode mandar no máximo 6 comandos a cada 20 s
+  !limitecmd 10          muda a quantidade (dono e subdonos não têm limite). Vem LIGADO.
+
+TESTE AUTOMÁTICO
+- npm run testar              confere todos os .js e testa 40 comandos num grupo de mentira,
+                              numa cópia temporária (não mexe nos seus dados nem na sessão).
+- npm run testar -- --ver     mostra também o que o bot respondeu.
+
+ATUALIZADOR PARA WINDOWS (atualizar.bat)
+- Arraste o zip da versão nova em cima do atualizar.bat (ou deixe o zip em Downloads e dê
+  dois cliques). Ele: desliga o bot -> extrai -> guarda a versão atual em
+  %TEMP%\asta-md-versao-anterior -> copia a nova SEM mexer em dados\database (sessão e dados)
+  nem no config.json -> instala dependências se mudaram -> roda o teste -> liga o bot.
+
+v10.23.0 — 10 MODELOS TEMÁTICOS DE BOAS-VINDAS E REGISTRO
+==================================================
+Agora são 20 modelos. Os novos (11 a 20) servem para as boas-vindas E para o registro
+(no registro os textos mudam sozinhos: "registrado", "save criado", "contrato assinado"...):
+  11 Sakura          flores de cerejeira, rosa estilo anime
+  12 Level Up        RPG gamer: moldura hexagonal dourada, barra de XP e LVL 1
+  13 Galáxia         nebulosa, estrelas, órbita e planeta com anel
+  14 Grimório        círculo mágico verde com pentagrama e detalhes dourados
+  15 Natal           neve, pisca-pisca, árvores e a foto vira um enfeite de Natal
+  16 Synthwave       retrô anos 80: sol atrás da foto, grade neon e letra cromada
+  17 Ingresso VIP    ingresso dourado com canhoto, data e número
+  18 Camisa de time  campo de futebol; a camisa leva o nome e o número do membro
+  19 Pixel 8-bit     fliperama: foto pixelada, corações, nuvens e PRESS START
+  20 Mangá           quadrinho preto e branco, linhas de velocidade e balão de fala
+- !bemvindo 1 (adm) mostra 4 folhas de prévia com a sua foto; escolha pelo botão ou
+  !bemvindo modelo <0-20>.
+- !registromodelo (dono) faz o mesmo para o registro: !registromodelo <0-20>.
+- Nomes e grupos compridos diminuem a letra sozinhos para caber.
+
+v10.24.0 — DOWNLOADS REFEITOS (yt-dlp) + MODELO PADRÃO DAS BOAS-VINDAS
+==================================================
+MOTOR DE DOWNLOAD NOVO
+- Os downloads agora usam o yt-dlp, que baixa de mais de 1.800 sites (YouTube, TikTok,
+  Instagram, Twitter/X, Facebook, Kwai, Pinterest, Reddit, Threads, Vimeo, Dailymotion,
+  Bilibili, Twitch, SoundCloud...).
+- Na primeira vez o bot baixa o yt-dlp sozinho para dados/bin (precisa de internet, ~30 MB)
+  e confere atualização 1x por semana. No Termux instale com:  pip install yt-dlp
+- Passam pelo motor novo: !baixar, !play, !play2, !ytmp3, !playvid, !ytmp4, !tiktok,
+  !tiktokaudio, !instagram, !igstory, !facebook, !twitter (!x), !kwai, !pinterest <link>,
+  !soundcloud e !spotify. Se o motor não conseguir, o jeito antigo de cada comando tenta
+  em seguida (e o !baixar ainda tenta o jeito antigo para posts só com fotos).
+- !play <nome> continua mostrando a música com os botões ÁUDIO / VÍDEO.
+- !spotify <link>: o Spotify não deixa baixar, então o bot pega o nome da música e do artista
+  e baixa o áudio pelo YouTube. !soundcloud <nome> procura no próprio SoundCloud.
+- Vídeo que não é H.264 é convertido para tocar no WhatsApp. Acima de 60 MB vai como arquivo;
+  o limite é 95 MB.
+- Instagram/Facebook privados, stories e vídeos +18 precisam de login: exporte os cookies do
+  navegador (extensão "Get cookies.txt LOCALLY") e salve como dados/database/cookies.txt.
+- !ytdlp              mostra se o motor está pronto, a versão e o último erro
+  !ytdlp atualizar    força a atualização (use quando algum site parar de baixar)
+- !status mostra a versão do motor.
+
+MODELO PADRÃO DAS BOAS-VINDAS (dono)
+- !bvpadrao              mostra os 20 modelos com a sua foto e o botão para escolher
+  !bvpadrao <1-20>       define o padrão; !bvpadrao 0 desliga
+  (atalhos: !modelopadraobv, !bemvindopadrao)
+- Vale para todos os grupos com boas-vindas ligadas que NUNCA escolheram um modelo.
+  Quem escolheu no !bemvindo 1 continua com o seu; quem escolheu 0 continua sem modelo.
+
+v10.25.0 — 10 MODELOS SUPER DETALHADOS + INSTALADOR AUTOMÁTICO
+==================================================
+MODELOS 21 A 30 (boas-vindas e registro — agora são 30)
+Inspirados nas tendências de design de 2026 (gradientes elétricos, cartas colecionáveis com
+foil, vidro fosco, bordado, colagem estilo zine, cromado), todos feitos do zero:
+  21 Cidade Neon        prédios com janelas acesas, chuva, letreiros e painel holográfico
+  22 Carta Holográfica  carta colecionável com borda foil arco-íris, LV, ATK/DEF e raridade
+  23 Vidro Fosco        vidro fosco de verdade sobre a foto, com manchas de cor elétricas
+  24 Patch Bordado      patches com ponto de cetim e costura tracejada sobre jeans
+  25 Zine Colagem       papel rasgado, fita adesiva, meio-tom e letras recortadas de revista
+  26 Capa de Revista    a foto vira capa (em pé) com manchetes, selo e código de barras
+  27 Mármore & Ouro     art déco: mármore negro com veios dourados e moldura de ouro
+  28 Aurora Boreal      cortinas de aurora, montanhas nevadas, pinheiros e lago espelhado
+  29 Terminal Hacker    chuva de código, terminal liberando o acesso e foto em verde
+  30 Ano Novo           fogos de artifício, confete, bokeh e o ano novo em destaque
+- Os textos desses modelos usam fontes de verdade (dados/midias/fontes, licença livre OFL)
+  desenhadas como curvas: ficam iguais no Windows, Termux e VPS.
+- !bemvindo 1, !registromodelo e !bvpadrao agora mostram 6 folhas de prévia (0 a 30).
+
+INSTALADOR AUTOMÁTICO
+- 15 s depois de ligar, o bot confere o FFmpeg e o yt-dlp e instala o que faltar sozinho,
+  confirmando tudo (responde "y"/"sim" a qualquer pergunta do instalador):
+    Termux  : pkg install -y ffmpeg / python  e  pip install yt-dlp
+    Windows : winget (aceita os termos sozinho) ou baixa o FFmpeg pronto do GitHub (dados/bin)
+    Linux   : apt-get / dnf / pacman / apk (precisa rodar como root ou ter sudo sem senha)
+    macOS   : brew install
+- No Termux o yt-dlp também se atualiza pelo pip 1x por semana.
+- !dependencias            mostra o que está instalado e os últimos passos
+  !dependencias instalar   tenta instalar de novo agora
+
+v10.25.1 — CORREÇÕES
+==================================================
+- Botão LISTA do !menu (que manda "!menu categorias") voltou a abrir o catálogo de categorias
+  com botões, e o botão PRINCIPAL ("!menu texto") voltou a mostrar o menu completo. A busca
+  "!menu <palavra>" da v10.22 estava tratando "categorias"/"texto" como busca. Agora essas
+  palavras (texto, completo, lista, categorias, cat, principal) sempre abrem o menu.
+- O terminal não mostra mais o bloco "Closing session: SessionEntry {...}" (mensagem normal da
+  criptografia do WhatsApp que só poluía a tela).
+- Removido o aviso "DeprecationWarning DEP0190" que aparecia ao ligar no Windows (vinha do
+  instalador automático de dependências).
+
+v10.26.0 — PÓDIO, CARTÕES EM IMAGEM, PAINEL COM GRUPOS E MAIS
+==================================================
+COMANDOS NOVOS
+- !podio            ranking dos que mais falam, em imagem de pódio com as fotos (top 10)
+  !podio cmd        quem mais usa o bot      !podio fig   quem mais manda figurinha
+  (atalhos: !pódio, !rankimg, !top10)
+- !stexto <texto>          figurinha de texto estilizada (estilo aleatório)
+  !stexto <1-8> <texto>    1 Neon · 2 Ouro · 3 Quadrinho · 4 Fofo · 5 Marcador · 6 Arco-íris
+                           7 Hacker · 8 Elegante      (atalhos: !figtexto, !ttp3)
+- !s <link>         baixa o vídeo/foto do link (pelo motor de download) e já faz a figurinha
+- !figsrecentes     reenvia as últimas 10 figurinhas mandadas no grupo (desde que o bot ligou)
+- !apresentar       modelo para o novato se apresentar (nome, idade, cidade, signo...)
+- !economia on/off  (dono) modo leve: 1 comando pesado por vez, sem barra de progresso,
+                    vídeos baixados em até 480p e prévia de modelos com menos imagens
+
+EM IMAGEM
+- !resumo agora manda um cartão com os números do dia, gráfico de mensagens por hora e o
+  top 3 com fotos (o texto vai junto na legenda).
+- O resultado das votações (!votacao) sai em imagem com barras e o vencedor destacado.
+- O parabéns automático de aniversário manda um cartão com a foto do aniversariante.
+
+PAINEL WEB (!painelweb on)
+- Lista todos os grupos com botões para ligar/desligar: boas-vindas, botões das boas-vindas,
+  antilink, antiporn e brincadeiras, e um seletor do modelo de boas-vindas de cada grupo.
+- Seletor do modelo PADRÃO e uma galeria com a prévia de todos os modelos.
+
+CONEXÃO
+- Mensagens que chegam enquanto o bot reconecta (quedas rápidas, código 428) agora são
+  processadas quando ele volta, até 3 minutos depois, sem responder a mesma mensagem 2 vezes.
+- !status mostra quantas quedas houve nos últimos 7 dias e em quais horários (o histórico fica
+  em dados/database/quedas-por-hora.json).
+- A mensagem de "bot ligado" para o dono tenta de novo (até 5 vezes) se a conexão cair.
+
+AVISO DE ATUALIZAÇÃO
+- Quando sair versão nova no GitHub, o aviso no seu privado mostra a lista do que mudou
+  (as novidades do README) e tem os botões ⬆️ ATUALIZAR AGORA e 🔕 NÃO AVISAR MAIS.
+
+BOAS-VINDAS
+- Os botões das boas-vindas (!bvbotoes on) agora usam o prefixo do grupo (antes era sempre "!")
+  e ganharam o botão 🙋 APRESENTE-SE.
+
+v10.26.1 — BOT DEMORANDO DEPOIS DE FICAR DESLIGADO
+==================================================
+O QUE ACONTECIA
+- Quando o bot fica muito tempo desligado, ao ligar o WhatsApp entrega TODAS as mensagens que
+  chegaram nesse tempo, de todos os grupos. O bot precisa abrir (descriptografar) cada uma, em
+  ordem, antes de chegar nas mensagens novas — por isso parecia travado e os comandos não
+  respondiam. Se o bot for fechado no meio, o WhatsApp manda tudo de novo na próxima vez.
+CORREÇÕES
+- O terminal agora mostra o progresso a cada 15 s:
+    ⏳ Recebendo as mensagens de quando o bot estava desligado... 850 até agora (45s)
+  e avisa quando termina:
+    ✅ Mensagens atrasadas recebidas: 1320 em 70s. Bot respondendo normalmente!
+  NÃO feche o bot enquanto aparece o ⏳.
+- Boas-vindas de quem entrou com o bot desligado são puladas durante o atraso (antes o bot
+  gerava as imagens de boas-vindas de horas atrás, deixando tudo mais lento).
+- Avisos antigos de visualização única (de mais de 5 min) não geram mais pedidos ao celular.
+- (As mensagens antigas já eram ignoradas: o bot não responde comandos de quando estava desligado.)
+
+v10.26.2 — MENSAGENS ATRASADAS TRAVANDO (BOT MUDO)
+==================================================
+- O contador "⏳ Recebendo as mensagens..." parava (ex.: 72 até agora) e o bot ficava mudo.
+  Motivo: o Baileys processa as mensagens atrasadas uma por vez; quando UMA trava (fica
+  esperando resposta do WhatsApp), todas param atrás dela e o WhatsApp não manda o resto.
+- Correção: cada mensagem atrasada tem no máximo 15 s. Se travar, aparece
+    ⚠️ [ATRASADAS] uma mensagem antiga (message de ...@g.us) travou por 15s — pulando...
+  e o bot avisa o WhatsApp e continua com as outras.
+- A correção é aplicada sozinha no Baileys (node_modules) toda vez que o bot liga pelo
+  npm start / iniciar.bat, inclusive depois de um npm install.
+- O progresso agora avisa quando uma mensagem está demorando.
+
+v10.26.3 — MENSAGENS ATRASADAS: PEDE OS PRÓXIMOS LOTES
+==================================================
+- O contador parava sempre num número (72, 37...) porque o WhatsApp entrega o atraso em
+  LOTES de 100 itens (mensagens + confirmações + avisos) e espera o aparelho pedir o próximo.
+  O Baileys só pedia o primeiro lote, então o resto nunca chegava e o bot ficava mudo.
+- Agora, quando o WhatsApp para de mandar por 5 s, o bot pede o próximo lote sozinho, até o
+  WhatsApp avisar que acabou. Aparece:
+    📥 Pedindo o próximo lote de mensagens atrasadas ao WhatsApp (lote 2)...
+    ✅ Mensagens atrasadas recebidas: ... Bot respondendo normalmente!
+- O progresso conta todos os itens atrasados e mostra o total esperado (quando o WhatsApp informa).
+- A proteção da v10.26.2 (pular uma mensagem travada após 15 s) continua valendo.
+
+v10.27.0 — FIGURINHAS ANIMADAS MAIS NÍTIDAS
+==================================================
+O LIMITE
+- O WhatsApp aceita figurinha animada de até ~1 MB. Todo o resto é decidir como gastar esse
+  1 MB: resolução (nitidez), qualidade e quadros por segundo (fluidez) × duração.
+O QUE MUDOU
+- Medição do vídeo inteiro: antes o bot media só os 2 primeiros segundos; se o resto do vídeo
+  fosse mais pesado, errava a conta, gastava várias tentativas e acabava baixando a resolução
+  (448px, 384px...). Agora mede o vídeo todo com poucos quadros e acerta de primeira.
+  Ex.: vídeo pesado de 9 s → antes 448px q65 (11 s para converter); agora 512px q58 (2 s).
+- Ordem de prioridade: 512px com qualidade alta → baixa os quadros por segundo (até 7-8 fps)
+  → só então baixa a qualidade/resolução. Vídeo curto ou leve sai em 512px, 30 fps, qualidade 90.
+- Filtro leve de ruído (hqdn3d) antes de comprimir: o WebP gasta muitos bytes com "chiado".
+- O cache de figurinhas foi renovado: figurinhas antigas (de baixa qualidade) são refeitas.
+LIMITES QUE CONTINUAM
+- Vídeo LONGO e com muito movimento (ex.: 20 s de cena cheia de detalhes) não cabe nítido em
+  1 MB. Para esses, escolha um trecho menor: !s 0:05 8  (começa em 0:05, dura 8 s).
+- Vídeo que já chega pequeno no WhatsApp (ex.: 320px) não ganha detalhe ao virar 512px.
+- !figfps continua mudando o modo (qualidade = padrão; 30 = sempre fluida, mais pixelada).
+
+v10.27.1 — SEM BORDAS BRANCAS/PRETAS
+==================================================
+- Figurinha de vídeo/foto que não é quadrada tem uma parte TRANSPARENTE em volta (para ficar
+  512x512). Ao virar foto ou vídeo, essa parte virava faixa branca (ou preta).
+- Agora !toimg, !tovideo (!tomp4, !figvideo) e !togif cortam essa parte transparente e também
+  faixas pretas/brancas lisas (tarjas que já vinham no vídeo). Uma borda só é cortada se for
+  borda em todos os quadros, então nada da imagem de verdade é perdido.
+- O mesmo vale para os comandos que refazem uma figurinha a partir de outra (legenda, efeitos,
+  som): antes o fundo transparente virava branco.
+- Legenda em vídeo (figurinha com texto): não coloca mais tarjas pretas para deixar quadrado; o
+  vídeo mantém o formato e o texto fica na parte de baixo dele.
+
+v10.27.2 — .tovideo SEM SOM
+==================================================
+- Quando você responde uma figurinha COM SOM, o WhatsApp manda dentro da resposta só a
+  figurinha, sem o som. O bot buscava o som na mensagem original guardada na memória — mas a
+  memória some quando o bot reinicia (e ele reiniciou várias vezes com as atualizações).
+- Agora o bot guarda a referência do som de toda figurinha com som que chega (e das que ele
+  mesmo manda) em dados/database/figs-som.json por 7 dias. Responder com !tovideo (ou !s, !tm,
+  take, rename...) recupera o som mesmo depois de reiniciar.
+- O !tovideo avisa na legenda: "🔊 com o som", "🔇 essa figurinha não tem som (ou o bot não
+  estava ligado quando ela foi enviada)" ou "⚠️ tem som mas o WhatsApp não deixou baixar".
+- Figurinhas com som enviadas ANTES desta versão (com o bot reiniciado depois) não têm o som
+  guardado: reenvie a figurinha no grupo e use o !tovideo nela.
+
+v10.28.0 — REGISTRO DE GRUPOS + 30 LEGENDAS DE BOAS-VINDAS
+==================================================
+REGISTRO DE GRUPOS (pode ligar e desligar)
+- !registrogrupo on/off (só o dono) — ligado: em grupo SEM registro o bot não responde ninguém
+  (só o dono e os subdonos). Quem tentar usar um comando vê um aviso (no máximo 1 a cada 10 min
+  por grupo) com os botões "📝 REGISTRAR GRUPO" e "📜 VER TERMOS".
+- !registrargp (adm) — mostra os TERMOS DE USO com os botões "✅ ACEITO OS TERMOS" e "❌ RECUSAR".
+  Sem botões: !registrargp aceito
+- Ao aceitar, o grupo recebe a IMAGEM DE REGISTRO (foto do grupo, nome, membros e adms, quem
+  registrou, data e código GRP-XXXXX).
+- O DONO recebe no privado: link do grupo (precisa o bot ser adm), nome, ID, membros, adms,
+  criador, data de criação, descrição, quem registrou, código e a mesma imagem.
+- 10 modelos de imagem SÓ PARA GRUPO: 1 Certificado, 2 Carteirinha, 3 Selo Verificado, 4 Neon,
+  5 Guilda RPG, 6 Black & Gold, 7 Minimalista, 8 Passaporte, 9 Galáxia, 10 Ingresso.
+  !registrogrupomodelo mostra a prévia de todos; !registrogrupomodelo <1-10> escolhe.
+- !gruposregistrados (dono) — lista com nome, código, data e quem registrou.
+- !desregistrargp — o adm cancela o registro do próprio grupo; o dono pode cancelar de qualquer
+  grupo com !desregistrargp <id do grupo> (o ID vem no aviso do privado).
+- !termosgrupo — mostra os termos de uso.
+- Fica salvo em dados/database/grupos-registrados.json (grupos registrados com o recurso
+  desligado continuam registrados quando você ligar).
+
+!legendabvmodelos — 30 LEGENDAS DE BOAS-VINDAS PRONTAS
+- Clássico, Simples, Regras primeiro, Festa, Anime, Gamer, RPG, Elegante, Minimalista, Fofo,
+  Formal, Engraçado, Apresente-se, Galáxia, Futebol, Música, Estudos, Trabalho, Vendas, Religioso,
+  Fitness, Cinema, Hacker, Natal, Praia, Real, Terror, Caixa, Carta, Completo.
+- !legendabvmodelos <nº> mostra a prévia com o nome do grupo e o seu @ (botão ✅ USAR ESTA).
+- !legendabvmodelos usar <nº> (adm) aplica como legenda de boas-vindas do grupo.
+- !legendabv SEM texto agora mostra essa lista (com texto continua salvando a sua legenda).
+- Atalhos: !legendasbv, !modeloslegendabv.

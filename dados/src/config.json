@@ -1,4 +1,5 @@
 {
+  "_configModelo": true,
   "nomedono": "★彡 GEOVANE MD 彡★",
   "numerodono": "5575920016995",
   "nomebot": "★彡 ASTA MD 彡★",
@@ -26,5 +27,7 @@
   "ramoAtualizacao": "main",
   "avisoAtualizacao": true,
   "intervaloAtualizacaoMin": 30,
-  "registroPv": false
+  "registroPv": false,
+  "registroGrupo": false,
+  "registroGrupoModelo": 1
 }

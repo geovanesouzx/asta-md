@@ -19,6 +19,8 @@ export default async function menuMembros(prefix, botName = 'MeuBot', userName =
         'statusgp — informações do grupo',
         'regras',
         'resumo — o que rolou no grupo hoje',
+        'podio · podio cmd · podio fig — ranking em imagem',
+        'apresentar — modelo para se apresentar',
         'resumir — resume a conversa',
         'agendados — mensagens agendadas',
         'aniversario — aniversários do grupo',
