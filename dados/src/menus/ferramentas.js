@@ -18,6 +18,8 @@ export default async function menuFerramentas(prefix, botName = 'MeuBot', userNa
         'upload — responda uma mídia',
         'verificar <link> — o link é seguro?',
         'removebg — tira o fundo da foto',
+        'hd — foto em HD (responda a foto)',
+        'fullhd — foto em Full HD (responda a foto)',
         'gerarnick <nome>',
         'revelar — abre visualização única'
       ]

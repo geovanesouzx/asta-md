@@ -6,6 +6,7 @@ export default async function menudown(prefix, botName = 'MeuBot', userName = 'U
       t: '⭐ BAIXAR DE VÁRIOS APPS', i: [
         'baixar <link> — vídeo de qualquer app',
         'baixar audio <link> — só o som (mp3)',
+        'baixar foto <link> — fotos do post na qualidade original',
         'autobaixar on/off — mandou link, eu pergunto: vídeo ou áudio'
       ]
     },

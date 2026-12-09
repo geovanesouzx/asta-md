@@ -80,12 +80,13 @@ const G = '120363000000000001@g.us', MEMBRO = '100000000001@lid', BOT = `${Strin
 const participantes = [{ id: DONO, admin: 'superadmin' }, { id: BOT, admin: 'admin' }, { id: MEMBRO, admin: null }];
 let saida = [];
 const sock = new Proxy({
-  user: { id: BOT.replace('@', ':1@'), lid: '999999999999:1@lid' }, ws: { isOpen: true },
+  user: { id: BOT.replace('@', ':1@'), lid: '999999999999:1@lid' }, ws: { isOpen: true }, __astaMidiaSegura: false,
   sendMessage: async (j, c) => { saida.push(c.text || c.caption || Object.keys(c)[0]); return { key: { id: 'T' + Date.now() } }; },
   relayMessage: async (j, m) => { try { const d = proto.Message.decode(proto.Message.encode(m).finish()); const im = d.interactiveMessage || d.viewOnceMessage?.message?.interactiveMessage; saida.push(im?.body?.text || d.listMessage?.description || 'botões'); } catch { saida.push('botões'); } },
   groupMetadata: async () => ({ id: G, subject: 'Grupo de teste', owner: DONO, participants: participantes }),
   ev: { on() { }, off() { } }
 }, { get: (t, k) => (k in t ? t[k] : (typeof k === 'string' ? async () => ({}) : undefined)) });
+(await import(pathToFileURL(path.join(TMP, 'dados', 'src', 'utils', 'midiaSegura.js')).href)).envolverEnvio(sock);
 global.__nazunaSock = sock;
 
 const COMANDOS = [
@@ -93,7 +94,7 @@ const COMANDOS = [
   'minado', 'minado a1', 'vod', 'deboche', 'frasedeamor', 'euamor_pizza', 'bhaskara 1 -5 6', 'raizquadrada 144',
   'gerarsenha 12', 'dinextenso 1250,90', 'validarcpf 52998224725', 'rankddd', 'tagme', 'mutados', 'advs',
   'antilinkgp', 'barraprogresso', 'autobaixar', 'similaridade', 'forca', 'forca a', 'comousar figurinha',
-  'menu categorias', 'menu texto', 'menu figurinha', 'menu baixar video', 'comousar ban', 'comousar', 'comousar xyzab', 'limitecmd', 'status', 'bemvindo modelo 15', 'registromodelo 19', 'bemvindo modelo 25', 'bvpadrao 15', 'bvpadrao 31', 'bemvindo modelo 26', 'registromodelo 29', 'dependencias', 'podio', 'stexto 2 Teste', 'figsrecentes', 'apresentar', 'economia', 'ytdlp', 'tiktok', 'play', 'legendabv', 'legendabvmodelos', 'legendabvmodelos 5', 'legendabvmodelos usar 5', 'termosgrupo', 'registrogrupo', 'registrargp', 'registrargp aceito', 'gruposregistrados', 'registrogrupomodelo 3', 'desregistrargp', 'xyzqwk'
+  'menu categorias', 'menu texto', 'menu figurinha', 'menu baixar video', 'comousar ban', 'comousar', 'comousar xyzab', 'limitecmd', 'status', 'bemvindo modelo 15', 'registromodelo 19', 'bemvindo modelo 25', 'bvpadrao 15', 'bvpadrao 31', 'bemvindo modelo 26', 'registromodelo 29', 'dependencias', 'podio', 'stexto 2 Teste', 'figsrecentes', 'apresentar', 'economia', 'ytdlp', 'tiktok', 'play', 'legendabv', 'legendabvmodelos', 'legendabvmodelos 5', 'legendabvmodelos usar 5', 'termosgrupo', 'registrogrupo', 'registrargp', 'registrargp aceito', 'gruposregistrados', 'registrogrupomodelo 3', 'aprovargp', 'temabot', 'menubn', 'comousar ban', 'hd', 'fullhd', 'twitter https://x.com/fulano/status/123', 'baixar https://x.com/fulano/status/123', 'baixar foto https://x.com/fulano/status/123', 'xyzqwk'
 ];
 const ERRO_TEXTO = /ocorreu um erro|deu um erro|erro ao processar|is not defined|cannot read|undefined is not/i;
 let mid = 0, ok = 0;

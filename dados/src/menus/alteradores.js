@@ -12,7 +12,7 @@ export default async function menuAlterador(prefix, botName = 'MeuBot', userName
         { g: ['videomudo', 'pretoebranco', 'sepia', 'espelhar', 'rotacionar'], n: 3 }
       ]
     },
-    { t: '🖼️ IMAGEM', i: ['rmbg — tira o fundo', 'upscale — melhora a qualidade'] },
+    { t: '🖼️ IMAGEM', i: ['rmbg — tira o fundo', 'hd — melhora a qualidade (até 1280 px)', 'fullhd — melhora em Full HD (até 1920 px)', 'upscale — melhora a qualidade'] },
     {
       t: '🎵 ÁUDIO', i: [
         'cortaraudio <início> <fim>',

@@ -12,6 +12,3 @@ enviar-github.bat
 dados/src/.index-bom.js
 # motor de download (baixado sozinho)
 dados/bin/
-node_modules/
-dados/database/
-enviar-github.bat

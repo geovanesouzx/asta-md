@@ -1116,3 +1116,112 @@ REGISTRO DE GRUPOS (pode ligar e desligar)
 - !legendabvmodelos usar <nº> (adm) aplica como legenda de boas-vindas do grupo.
 - !legendabv SEM texto agora mostra essa lista (com texto continua salvando a sua legenda).
 - Atalhos: !legendasbv, !modeloslegendabv.
+
+v10.28.1 — REGISTRO DE GRUPO EM TODO COMANDO + !tm COM 10 SEGUNDOS
+==================================================
+- Registro de grupo ligado (!registrogrupo on): em grupo sem registro, os comandos ficam
+  bloqueados para todos e CADA comando mostra o aviso com o botão "📝 REGISTRAR GRUPO".
+  (A mesma pessoa mandando comandos colados, com menos de 4 segundos entre eles, recebe um
+  aviso só — proteção para o número do bot não ser banido por flood.)
+- Quem não é adm e toca no botão (ou manda !registrargp) recebe o aviso de novo, marcado:
+  "⛔ somente administradores podem registrar o grupo".
+- !tm / !tmm e a transmissão do painel web: 10 segundos entre um grupo e outro.
+  Para mudar, edite "tmIntervaloSeg" no dados/src/config.json (em segundos).
+  A mensagem "Transmissão iniciada" mostra quanto tempo vai levar no total.
+
+v10.29.0 — REGISTRO DE GRUPO EM ANÁLISE + BOT SAI AO RECUSAR/CANCELAR + TERMINAL
+==================================================
+EM ANÁLISE (você aprova cada grupo)
+- !registrogrupo analise on/off  (o !registrogrupo sozinho mostra tudo com botões)
+- Ligado: depois que o adm toca em "ACEITO OS TERMOS", o grupo fica EM ANÁLISE e você recebe
+  no privado a foto do grupo, link, ID, membros, adms, criador, descrição e quem pediu, com os
+  botões "✅ APROVAR" e "❌ RECUSAR E SAIR".
+- Em análise: os comandos continuam bloqueados e quem tentar usar vê "registro em análise".
+- !aprovargp <id>  → libera o grupo e manda lá a imagem de registro ("aprovado pelo dono").
+- !recusargp <id> [motivo] → avisa o grupo (com o motivo) e o BOT SAI DO GRUPO.
+- !aprovargp sem nada → lista os pedidos pendentes.
+- Dono e subdonos que registram um grupo não passam pela análise.
+
+CANCELAR O REGISTRO = O BOT SAI
+- !desregistrargp no grupo (adm): pede confirmação ("✅ SIM, CANCELAR"), avisa o grupo e sai.
+  Você recebe no privado quem cancelou.
+- !desregistrargp <id> (dono): cancela de qualquer grupo e o bot sai dele.
+
+TERMINAL
+- "⏳ Recebendo as mensagens de quando o bot estava desligado... 0 de ~2" não fica mais
+  repetindo para sempre. Termina quando: o WhatsApp avisa que acabou; chegaram todas; o bot já
+  está recebendo mensagens novas e nada atrasado chega há 20 s; ou nada chega há 90 s.
+
+v10.29.1 — BRINCADEIRAS FUNCIONANDO DE NOVO
+==================================================
+- Causa: as brincadeiras (gay, burro, gostoso, corno, rankings, abraço, tapa, chute, matar...)
+  mandavam foto/GIF de links antigos (telegra.ph, uploader.nazuna, catbox...). Vários saíram do ar
+  e o envio dava erro, então o comando inteiro falhava.
+- Correção (dados/src/utils/midiaSegura.js): antes de mandar uma foto/vídeo/figurinha/áudio por
+  link, o bot baixa o arquivo (até 15 s). Link fora do ar → manda só o texto/legenda (o comando
+  funciona). O link quebrado fica marcado por 6 h para não atrasar; erro de rede só 10 min.
+  Links que funcionam ficam guardados na memória (fica mais rápido). No terminal aparece
+  "[MÍDIA] link fora do ar..." uma vez por link.
+- Vale para todos os comandos do bot e para os sub-bots.
+- !zueira dava erro (não tinha texto): corrigido. Qualquer brincadeira sem texto agora usa um
+  texto padrão em vez de dar erro.
+- Testados os 321 comandos do !menubn (marcando, sem marcar e respondendo mensagem): todos ok.
+- Lembrete: as brincadeiras só funcionam com o !modobn ligado no grupo.
+
+v10.30.0 — TEMA GRIMÓRIO (menus + respostas aleatórias)
+==================================================
+- Ligado por padrão. !temabot mostra a prévia; !temabot classico volta aos textos antigos;
+  !temabot grimorio liga de novo (fica salvo em "temaBot" no config.json).
+- MENUS: todos os menus no estilo do grimório (painel do mago com nome, saudação pela hora,
+  data/hora, prefixo, total de comandos e versão; seções ⚔️ ═══〘 TÍTULO 〙═══ ⚔️; frase final
+  sorteada). Com o Grimório ligado, o !designmenu antigo não é usado.
+- RESPOSTAS (dados/src/funcs/utils/temaGrimorio.js): erro, só dono, só adm, bot precisa ser adm,
+  só em grupo, marque alguém, brincadeiras desligadas, RPG desligado, sem moedas, aguarde,
+  indisponível, comando não encontrado, limite de comandos, sucesso, ligado/desligado.
+  Cada uma: 20 títulos + 20 textos; 6 molduras; 35 frases finais (às vezes). Nunca repete a
+  última que saiu.
+- Qualquer resposta curta de qualquer comando que comece com ✅ ❌ ⚠️ 🚫 ⛔ ℹ️ ganha moldura e
+  título sorteado (o texto original é mantido). Ban/expulsão, advertência, mute e promover/rebaixar
+  têm 20 títulos próprios. O 💔 no fim das mensagens vira ☘️.
+- Barra de progresso: 6 estilos e 20 frases por etapa. Ping, "como usar", comandos parecidos e
+  rodapés dos botões (20) no novo estilo.
+- Não mexe: textos de jogos/brincadeiras, legendas de mídia, boas-vindas e as transmissões !tm.
+
+v10.31.0 — TEMA GRIMÓRIO EM TODOS OS COMANDOS
+==================================================
+- Estilo universal (temaGrimorio.js → estilizar): toda mensagem de texto, legenda de foto/vídeo/
+  documento e texto de mensagem com botões passa pelo tema na hora de enviar.
+  • tira as bordas antigas (╭━━⊱ … ╰━━╯, │ ├─ └─ etc.);
+  • reconhece o título da mensagem e mantém todas as informações;
+  • monta de novo com: moldura (10), título do assunto (20), frase de abertura do assunto (20),
+    marcador (10) e às vezes uma frase final (35). Nunca repete a última que saiu.
+- Assuntos (escolhidos pelo comando usado, ou pelo título): música, vídeo/download, figurinha,
+  busca, jogos, economia, RPG, administração, registro, perfil, ranking, brincadeiras,
+  ferramentas, configurações e geral.
+- Continuam do jeito original: legendas de boas-vindas/saída escritas pelos adms, transmissões
+  !tm, tabuleiros (velha, minado, forca…), blocos de código e textos longos corridos (IA).
+- !temabot classico desliga tudo e volta ao visual antigo.
+
+v10.32.0 — FOTOS EM TODOS OS DOWNLOADS + MELHOR QUALIDADE + !hd / !fullhd
+==================================================
+FOTOS
+- Botões 🎥 VÍDEO · 🎧 ÁUDIO · 🖼️ FOTOS em: !baixar <link>, autobaixar, !x, !twitter, !pinterest,
+  !instagram, !tiktok, !facebook, !kwai (e atalhos). Pular os botões: !twitter foto <link>,
+  !tiktok video <link>, !baixar audio <link> etc.
+- !baixar foto <link> (ou !baixarfoto): até 20 fotos do post, no arquivo ORIGINAL:
+  X/Twitter (name=orig), Pinterest (/originals/), TikTok (posts de fotos), Instagram, Threads,
+  Reddit, Tumblr e outros (gallery-dl), e por último a imagem principal da página.
+- Programa novo: gallery-dl (dados/bin), baixado sozinho e atualizado 1x por semana.
+  Instagram/Facebook privados: use o mesmo dados/database/cookies.txt do yt-dlp.
+- Apertou VÍDEO num post que só tem fotos: o bot manda as fotos.
+
+QUALIDADE
+- Vídeo até 1080p (H.264). Se passar de 95 MB, tenta 720p e depois 480p sozinho.
+- Áudio mp3 320 kbps (no modo economia continua 480p / 128 kbps).
+
+!hd e !fullhd (responda uma foto ou figurinha parada)
+- !hd → lado maior até 1280 px · !fullhd → até 1920 px (e manda também como arquivo sem compressão).
+- IA Real-ESRGAN (dados/bin/realesrgan, ~45 MB, baixada sozinha). Precisa de placa de vídeo com
+  Vulkan (a maioria dos PCs com Windows). Sem suporte → melhoria local com o sharp
+  (aumenta com Lanczos, tira granulado, realça nitidez e cor). !hd anime usa o modelo de desenho.
+- Atalhos: !hdfoto, !fotohd, !melhorarfoto, !remini, !upscale, !full.

@@ -29,5 +29,8 @@
   "intervaloAtualizacaoMin": 30,
   "registroPv": false,
   "registroGrupo": false,
-  "registroGrupoModelo": 1
+  "registroGrupoModelo": 1,
+  "tmIntervaloSeg": 10,
+  "registroGrupoAnalise": false,
+  "temaBot": "grimorio"
 }

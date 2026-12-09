@@ -219,7 +219,10 @@ export function sugerir(digitado, nomes, qtd = 5) {
 export async function enviarSugestoes(sock, from, info, prefix, digitado, lista, cabecalho, descs = {}) {
   const barra = (p) => '▰'.repeat(Math.round(p / 10)) + '▱'.repeat(10 - Math.round(p / 10));
   const linhas = lista.map((x, i) => `${['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'][i]} *${prefix}${x.nome}* — ${x.p}%\n      ${barra(x.p)}`);
-  const txt = `${cabecalho}\n\n🔎 *Você quis dizer:*\n\n${linhas.join('\n')}\n\n👇 Toque no botão e escolha o comando`;
+  const tema = /☘️/.test(cabecalho);
+  const txt = tema
+    ? `${cabecalho}\n\n🔮 *${['Você quis dizer', 'Será que era', 'Talvez você procure', 'O grimório sugere', 'Feitiços parecidos'][Math.floor(Math.random() * 5)]}:*\n${lista.map(x => `✦ *${prefix}${x.nome}* — ${x.p}%\n   ${barra(x.p)}`).join('\n')}\n\n👇 Toque no botão e escolha o feitiço`
+    : `${cabecalho}\n\n🔎 *Você quis dizer:*\n\n${linhas.join('\n')}\n\n👇 Toque no botão e escolha o comando`;
   try {
     return await sendButtons(sock, from, {
       text: txt, footer: '★彡 ASTA MD 彡★', quoted: info,
@@ -229,6 +232,6 @@ export async function enviarSugestoes(sock, from, info, prefix, digitado, lista,
       }])]
     });
   } catch {
-    return sock.sendMessage(from, { text: txt.replace('👇 Toque no botão e escolha o comando', '') }, { quoted: info });
+    return sock.sendMessage(from, { text: txt.replace(/\n\n👇 Toque no botão e escolha o (comando|feitiço)/, '') }, { quoted: info });
   }
 }

@@ -19,6 +19,7 @@ import * as cheerio from 'cheerio';
 import { spawn } from 'child_process';
 import { mediaClient } from '../../utils/httpClient.js';
 import { baixarYtdlp } from './motor.js';
+import { baixarFotos } from './fotos.js';
 
 /** Baixa a URL para um Buffer (usa o cliente de mídia do bot, com keep-alive). */
 export async function baixarBuffer(url) {
@@ -29,7 +30,7 @@ export async function baixarBuffer(url) {
 /** Converte um buffer de vídeo/áudio em MP3 (para o !baixar audio). */
 export function paraMp3(buffer) {
   return new Promise((resolve, reject) => {
-    const p = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', 'pipe:0', '-vn', '-ac', '2', '-ar', '44100', '-b:a', '128k', '-f', 'mp3', 'pipe:1']);
+    const p = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', 'pipe:0', '-vn', '-ac', '2', '-ar', '44100', '-b:a', '320k', '-f', 'mp3', 'pipe:1']);
     const chunks = []; let err = '';
     p.stdout.on('data', (c) => chunks.push(c));
     p.stderr.on('data', (c) => (err += c));
@@ -153,6 +154,11 @@ export async function baixar(url, { audio = false } = {}) {
       return out;
     }
     erroMotor = m.msg || '';
+    // post só com fotos: baixa as fotos em qualidade original
+    if (m.soFoto && !audio) {
+      const f = await baixarFotos(url, { plataforma }).catch(() => null);
+      if (f?.ok) { const out = { ok: true, plataforma, titulo: f.titulo, autor: f.autor, itens: f.itens, soFoto: true }; setC(ck, out); return out; }
+    }
   } catch (e) { erroMotor = e.message; }
 
   // 2º) outros jeitos (posts só com fotos, carrosséis do Instagram, Pinterest...)

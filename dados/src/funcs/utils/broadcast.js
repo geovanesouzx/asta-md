@@ -246,12 +246,12 @@ export const sendPrepared = async (nazu, jid, payload, decorate = (s) => s, { me
   };
   const extra = async () => {
     const txt = payload.text ? decorate(payload.text) : '';
-    if (txt) await nazu.sendMessage(jid, { text: txt, ...men });
+    if (txt) await nazu.sendMessage(jid, { text: txt, ...men, __semTema: true });
   };
 
   switch (payload.kind) {
     case 'text':
-      await nazu.sendMessage(jid, { text: decorate(payload.text), ...men });
+      await nazu.sendMessage(jid, { text: decorate(payload.text), ...men, __semTema: true });
       return;
     case 'poll':
       await nazu.sendMessage(jid, { poll: { ...payload.poll, values: [...payload.poll.values] }, ...men });

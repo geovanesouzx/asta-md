@@ -114,7 +114,7 @@ function codecVideo(arquivo) {
 function paraMp4Compativel(arquivo) {
   // WhatsApp só toca vídeo H.264 + AAC
   const saida = arquivo.replace(/\.[^.]+$/, '') + '_wa.mp4';
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', arquivo, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p', '-vf', "scale='min(1280,iw)':-2", '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', saida], { timeout: 10 * 60_000, windowsHide: true });
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', arquivo, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', global.__astaEconomia ? '26' : '20', '-pix_fmt', 'yuv420p', '-vf', global.__astaEconomia ? "scale='min(854,iw)':-2" : "scale='min(1920,iw)':-2", '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', saida], { timeout: 10 * 60_000, windowsHide: true });
   return r.status === 0 && fs.existsSync(saida) ? saida : arquivo;
 }
 
@@ -138,7 +138,8 @@ export function explicarErro(txt = '') {
  * @param {{audio?: boolean, maxItens?: number}} opts
  * @returns {Promise<{ok:true, titulo, autor, duracao, thumb, link, itens:[{type, buffer, ext, nome}]}|{ok:false, msg}>}
  */
-export async function baixarYtdlp(alvo, { audio = false, maxItens = 10 } = {}) {
+export async function baixarYtdlp(alvo, { audio = false, maxItens = 10, _res } = {}) {
+  const resMax = _res || (global.__astaEconomia ? 480 : 1080);
   const bin = await garantirYtdlp();
   if (!bin) return { ok: false, msg: `motor de download indisponível (${E.ultimoErro || 'yt-dlp não encontrado'})`, semMotor: true };
   fs.mkdirSync(TMP_BASE, { recursive: true });
@@ -155,8 +156,8 @@ export async function baixarYtdlp(alvo, { audio = false, maxItens = 10 } = {}) {
   if (/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(alvo) || /^ytsearch/i.test(alvo)) args.push('--no-playlist');
   if (temJsRuntimes(bin)) args.push('--js-runtimes', `node:${process.execPath}`);
   if (fs.existsSync(COOKIES)) args.push('--cookies', COOKIES);
-  if (audio) args.push('-f', 'ba/b', '-x', '--audio-format', 'mp3', '--audio-quality', '128K');
-  else args.push('-f', 'bv*+ba/b', '-S', `res:${global.__astaEconomia ? 480 : 720},vcodec:h264,acodec:aac,ext:mp4:m4a`, '--merge-output-format', 'mp4');
+  if (audio) args.push('-f', 'ba/b', '-x', '--audio-format', 'mp3', '--audio-quality', global.__astaEconomia ? '128K' : '320K');
+  else args.push('-f', 'bv*+ba/b', '-S', `res:${resMax},vcodec:h264,acodec:aac,ext:mp4:m4a`, '--merge-output-format', 'mp4');
   args.push('--', alvo);
 
   try {
@@ -167,6 +168,9 @@ export async function baixarYtdlp(alvo, { audio = false, maxItens = 10 } = {}) {
     const arquivos = linhas.filter(l => l.startsWith('ASTAFILE')).map(l => l.slice(8).trim()).filter(f => f && fs.existsSync(f));
     if (!arquivos.length) {
       E.ultimoErro = r.err.slice(-400);
+      if (/No video formats found|There is no video in this|No video could be found/i.test(r.err)) return { ok: false, msg: explicarErro(r.err), soFoto: true };
+      // melhor qualidade passou do limite do WhatsApp: tenta a próxima abaixo
+      if (!audio && /max-filesize|larger than max/i.test(r.out + r.err) && resMax > 480) return baixarYtdlp(alvo, { audio, maxItens, _res: resMax >= 1080 ? 720 : 480 });
       return { ok: false, msg: explicarErro(r.err) };
     }
     const itens = [];

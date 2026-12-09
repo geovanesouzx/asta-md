@@ -1,3 +1,4 @@
+import { temaAtivo, temaCompleto, rodape } from './temaGrimorio.js';
 /**
  * MENSAGENS COM BOTÕES (native flow) para Baileys sem modificar a biblioteca.
  *
@@ -39,7 +40,7 @@ function idsDosBotoes(buttons = []) {
   return ids;
 }
 // botões feitos para o grupo todo (sorteio, entrar/sair do torneio, top figurinhas): qualquer um usa
-const BOTAO_PUBLICO = /^\S*?(participar|topfig)\b|^\S+(\s+\S+)?\s+(entrar|sair)$/i;
+const BOTAO_PUBLICO = /^\S*?(participar|topfig|registrargp|termosgrupo|aprovargp|recusargp)\b|^\S+(\s+\S+)?\s+(entrar|sair)$/i;
 function registrarDono(jid, buttons, dono, mencionados = []) {
   if (!dono) return;
   const agora = Date.now();
@@ -120,6 +121,13 @@ const bizNode = () => ({
  * @param cfg    { privateBotNode?: boolean }  nó extra <bot> em chats privados (algumas versões do app pedem)
  */
 export const sendButtons = async (nazu, jid, opts, cfg = {}) => {
+  if (temaAtivo()) {
+    try {
+      opts = { ...opts };
+      if (!opts.footer || /ASTA MD/.test(opts.footer)) opts.footer = rodape();
+      if (typeof opts.text === 'string') opts.text = temaCompleto(opts.text);
+    } catch { }
+  }
   const { text = '', footer = '', title = '', image, video, buttons = [], quoted, mentions } = opts;
   if (!buttons.length) throw new Error('Nenhum botão informado.');
   const ctx = ctxBotoes.getStore();

@@ -9,7 +9,61 @@
  *   { g: ['a', 'b', 'c'], n: 3 } -> vários comandos curtos por linha (listas grandes)
  *   { nl: true, ... }            -> só aparece fora do modo lite
  */
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { negrito, frase, temaAtivo, sortear } from '../funcs/utils/temaGrimorio.js';
+
+const PKG = (() => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'package.json'), 'utf-8')); } catch { return {}; } })();
+const SAUDACOES = {
+  madrugada: ['🌌 Madrugada mágica, mago!', '🦉 Acordado a essa hora, mago?', '🌙 Os magos da madrugada são os mais fortes!', '✨ Treinando de madrugada, hein?', '🌠 A lua está do seu lado, mago!', '🕯️ Boa madrugada, guardião do grimório!'],
+  manha: ['☀️ Bom dia, mago!', '🌅 Bom dia! Hora de treinar!', '🍞 Bom dia! Café e magia?', '🌤️ Bom dia, capitão do seu destino!', '🐓 Bom dia! O reino acordou com você.', '☘️ Bom dia! Que o trevo te guie hoje.'],
+  tarde: ['🌤️ Boa tarde, mago!', '⚔️ Boa tarde! Pronto pra missão?', '🌻 Boa tarde! A mana está cheia.', '☕ Boa tarde! Pausa pra um feitiço?', '🏰 Boa tarde, defensor do reino!', '☘️ Boa tarde! Supere seus limites.'],
+  noite: ['🌙 Boa noite, mago!', '🌌 Boa noite! As estrelas brilham pra você.', '🔥 Boa noite! A magia não dorme.', '🌠 Boa noite, guardião do grimório!', '🕯️ Boa noite! Hora dos feitiços noturnos.', '☘️ Boa noite! Nunca desista.']
+};
+function renderGrimorio(prefix, botName, userName, sections, lite, rodape) {
+  const agora = new Date();
+  const fmt = (o) => agora.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', ...o });
+  const h = Number(fmt({ hour: '2-digit', hour12: false }));
+  const per = h < 5 ? 'madrugada' : h < 12 ? 'manha' : h < 18 ? 'tarde' : 'noite';
+  const nomeBot = String(botName || 'ASTA MD').replace(/[^A-Za-zÀ-ÿ0-9 ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase() || 'ASTA MD';
+  const out = [];
+  out.push(`⠀⠀⠀☘️ ━━━━━━━━━━━━━━━ ☘️\n   ${negrito('GRIMÓRIO DE ' + nomeBot)}\n⠀⠀⠀⠀⠀☘️ ━━━━━━━━━━━━━━━ ☘️`);
+  const info = [`🧙 Nome: ${userName}`, sortear('saud_' + per, SAUDACOES[per]), `📅 ${fmt({ day: '2-digit', month: '2-digit', year: 'numeric' })} · ⏰ ${fmt({ hour: '2-digit', minute: '2-digit' })}`, `🔮 Prefixo: [ ${prefix} ]`];
+  if (PKG.astaComandos) info.push(`📜 Feitiços: ${Number(PKG.astaComandos).toLocaleString('pt-BR')}`);
+  if (PKG.version) info.push(`⚙️ Versão: v${PKG.version}`);
+  out.push(`╔═══════ ◈ ${negrito('MAGO')} ◈ ═══════╗\n${info.map(l => '║ ' + l).join('\n')}\n╚═════════════════════════╝`);
+  const vistos = new Set();
+  for (const sec of sections) {
+    if (!sec || (sec.nl && lite)) continue;
+    const linhas = [];
+    for (const it of sec.i || []) {
+      if (!it) continue;
+      if (typeof it === 'object' && it.nl && lite) continue;
+      if (typeof it === 'string') {
+        for (const c of soComandos(it)) { if (vistos.has(c)) continue; vistos.add(c); linhas.push(`  ╠ ✦ ${prefix}${c}`); }
+        continue;
+      }
+      if (it.sub) { linhas.push('  ║', `  ╠═ ${negrito(it.sub)}`); continue; }
+      if (it.c) { linhas.push(`  ╠ ✦ ${prefix}${it.c}`); continue; }
+      if (it.g) {
+        const lista = it.g.filter((x) => !(lite && typeof x === 'object' && x.nl)).map((x) => (typeof x === 'object' ? x.c : x));
+        const n = it.n || 3;
+        for (let k = 0; k < lista.length; k += n) linhas.push(`  ╠ ✦ ${lista.slice(k, k + n).map((c) => `${prefix}${c}`).join('  ')}`);
+      }
+    }
+    if (!linhas.length) continue;
+    const m = /^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u.exec(sec.t);
+    const ic = m ? m[1] : '📖', tit = m ? m[2] : sec.t;
+    out.push(`  ${ic} ═══〘 ${negrito(tit)} 〙═══ ${ic}\n  ║\n${linhas.join('\n')}\n  ║\n  ╚══════════ ☘️ ═════════`);
+  }
+  if (rodape) out.push(rodape);
+  out.push(`  ${frase()}`);
+  return out.join('\n\n');
+}
+
 export function renderMenu(prefix, botName, userName, design = {}, sections = [], { lite = false, rodape = '' } = {}) {
+  if (temaAtivo() && !Array.isArray(design?.__colherAjuda)) return renderGrimorio(prefix, botName, userName, sections, lite, rodape);
   const {
     header = `╭┈⊰ 🌸 『 *${botName}* 』\n┊Olá, #user#!\n╰─┈┈┈┈┈◜❁◞┈┈┈┈┈─╯`,
     menuTopBorder = '╭┈',

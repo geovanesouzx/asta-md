@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.28.0-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.32.0-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -39,7 +39,10 @@
 
 ## 📚 Sumário
 
-- [🆕 Novidades da Última Atualização](#-novidades-da-última-atualização)
+- [🆕 Novidades](#-novidades)
+  - [🆕 Última atualização](#-última-atualização-v10320)
+  - [📖 O novo menu](#-o-novo-menu)
+  - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
 - [📊 O Legado em Números](#-o-legado-em-números)
 - [📋 Todos os Comandos](#-todos-os-comandos)
@@ -57,25 +60,305 @@
 
 ---
 
-## 🆕 Novidades da Última Atualização
+## 🆕 Novidades
 
-<!-- NOVIDADES:INICIO (esta seção mostra só a versão mais nova; o histórico completo fica no LEIA-ME-ASTA-MD.txt) -->
+<!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.28.0-blue?style=for-the-badge" alt="v10.28.0" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.32.0-blue?style=for-the-badge" alt="v10.32.0" />
 </p>
 
+### 🆕 Última atualização (v10.32.0)
+
+- 🖼️ **Fotos em todos os downloads**: botões VÍDEO · ÁUDIO · FOTOS, fotos originais e carrosséis completos
+- 🏆 **Melhor qualidade**: vídeo até 1080p e áudio mp3 320 kbps
+- ✨ **`.hd` e `.fullhd`**: melhora a qualidade de fotos com IA (Real-ESRGAN)
+- ☘️ **Tema Grimório em todos os comandos**: respostas sempre variadas e organizadas
+
+### 📖 O novo menu
+
+```
+⠀⠀⠀☘️ ━━━━━━━━━━━━━━━ ☘️
+   𝐆𝐑𝐈𝐌𝐎́𝐑𝐈𝐎 𝐃𝐄 𝐀𝐒𝐓𝐀 𝐌𝐃
+⠀⠀⠀⠀⠀☘️ ━━━━━━━━━━━━━━━ ☘️
+
+╔═══════ ◈ 𝐌𝐀𝐆𝐎 ◈ ═══════╗
+║ 🧙 Nome: Geovane
+║ 🌙 Boa noite, mago!
+║ 📅 09/12/2026 · ⏰ 21:30
+║ 🔮 Prefixo: [ . ]
+║ 📜 Feitiços: 1.039
+║ ⚙️ Versão: v10.32.0
+╚═════════════════════════╝
+
+  ⚔️ ═══〘 𝐌𝐄𝐍𝐔 𝐏𝐑𝐈𝐍𝐂𝐈𝐏𝐀𝐋 〙═══ ⚔️
+  ║
+  ╠ ✦ .menufig
+  ╠ ✦ .menudown
+  ╠ ✦ .menubn
+  ╠ ✦ .menumemb
+  ╠ ✦ .ferramentas
+  ╠ ✦ .alteradores
+  ╠ ✦ .menuedits
+  ╠ ✦ .menulogos
+  ╠ ✦ .menurpg
+  ╠ ✦ .menuvip
+  ╠ ✦ .topcmd
+  ║
+  ╚══════════ ☘️ ═════════
+
+  🛡️ ═══〘 𝐀𝐃𝐌𝐈𝐍𝐈𝐒𝐓𝐑𝐀𝐂̧𝐀̃𝐎 〙═══ 🛡️
+  ║
+  ╠ ✦ .menuadm
+  ╠ ✦ .menudono
+  ║
+  ╚══════════ ☘️ ═════════
+
+💡 .menu → menu com botões · .dono → falar com o dono
+
+  「 ☘️ Nunca desista, esse é o meu mahō! 」
+```
+
+### 📋 Tudo o que foi adicionado, melhorado e consertado
+
 <details open>
-  <summary><strong>✨ Novidades</strong></summary>
+  <summary><strong>☘️ Tema Grimório (visual novo) (5)</strong></summary>
 
 <br>
 
-- 🔐 **Registro de grupos** (`.registrogrupo on/off`, só o dono): com ele ligado, o bot só funciona em grupos registrados. Um adm manda `.registrargp`, lê os **termos de uso** e toca em **✅ ACEITO OS TERMOS**
-- 🪪 O grupo recebe uma **imagem de registro** com foto, nome, membros, quem registrou, data e código (GRP-XXXXX). São **10 modelos** só para grupo: Certificado, Carteirinha, Selo Verificado, Neon, Guilda RPG, Black & Gold, Minimalista, Passaporte, Galáxia e Ingresso (`.registrogrupomodelo`)
-- 📩 A cada grupo registrado, o **dono recebe no privado** o link do grupo (se o bot for adm), ID, membros, adms, criador, data de criação, descrição e quem registrou
-- 📋 `.gruposregistrados` lista todos; `.desregistrargp` cancela (o adm no grupo ou o dono com o ID); `.termosgrupo` mostra os termos
-- 📝 **`.legendabvmodelos`**: 30 legendas de boas-vindas prontas (Clássico, Anime, Gamer, RPG, Fofo, Formal, Engraçado, Galáxia, Futebol, Natal, Terror…). Veja a prévia com o número e aplique com o botão **✅ USAR ESTA** ou `.legendabvmodelos usar <nº>`
-- 💡 O `.legendabv` sem texto agora mostra essas 30 legendas
+| Comando | Como funciona |
+|---|---|
+| `.menu` | Menu no estilo Grimório: painel do mago com nome, saudação, data, hora, prefixo, total de comandos e versão. |
+| Respostas aleatórias | Toda resposta sorteia moldura, título, abertura e frase final; nunca repete a última que saiu. |
+| Todos os comandos | Play, downloads, botões, registros, rankings e jogos são reorganizados no novo visual automaticamente. |
+| Barra de progresso | Seis estilos de barra e vinte frases para cada etapa: trabalhando, enviando e pronto. |
+| `.temabot` | Dono troca entre tema Grimório e Clássico, com prévia e botões. |
+
 </details>
+
+<details>
+  <summary><strong>📥 Downloads (10)</strong></summary>
+
+<br>
+
+| Comando | Como funciona |
+|---|---|
+| `.baixar <link>` | Baixa de mais de 1.800 sites; pergunta com botões: vídeo, áudio ou fotos. |
+| `.baixar foto <link>` | Baixa até 20 fotos do post no arquivo original, sem compressão. |
+| `.autobaixar on/off` | Mandou link de vídeo, o bot pergunta sozinho se quer vídeo, áudio ou fotos. |
+| `.x` `.twitter` `.pinterest` | Mostram os botões vídeo, áudio e fotos; fotos do X e Pinterest vêm originais. |
+| `.tiktok` `.instagram` `.facebook` `.kwai` | Botões vídeo, áudio e fotos; carrosséis e posts de fotos vêm completos. |
+| `.play <nome>` | Mostra a música com capa e botões ÁUDIO, VÍDEO e abrir no YouTube. |
+| `.spotify` `.soundcloud` | Spotify busca o nome e baixa pelo YouTube; SoundCloud procura no próprio site. |
+| Melhor qualidade | Vídeo até 1080p (cai sozinho se passar do limite) e áudio mp3 320 kbps. |
+| `.ytdlp` | Mostra o motor de download, versão e último erro; `.ytdlp atualizar` força atualização. |
+| `.s <link>` | Baixa o vídeo ou foto do link e já transforma em figurinha. |
+
+</details>
+
+<details>
+  <summary><strong>🖼️ Fotos em HD (3)</strong></summary>
+
+<br>
+
+| Comando | Como funciona |
+|---|---|
+| `.hd` | Responda uma foto: melhora a qualidade até 1280 px, com IA quando o PC suporta. |
+| `.fullhd` | Melhora até 1920 px e manda também como arquivo sem compressão. |
+| `.hd anime` | Usa o modelo de IA próprio para desenhos e anime. |
+
+</details>
+
+<details>
+  <summary><strong>🎨 Figurinhas (12)</strong></summary>
+
+<br>
+
+| Comando | Como funciona |
+|---|---|
+| `.s` | Figurinha nítida em 512 px; vídeo até 30 s com som; escolha trecho: `.s 0:15 10`. |
+| `.sc` `.squadrado` `.scorte` | Redonda, quadrada de verdade, ou sem tarjas pretas; todas mantêm o som. |
+| `.sfundo` `.rmbg` | Tira o fundo de fotos, vídeos e figurinhas no próprio PC. |
+| `.sl <texto>` | Figurinha com legenda estilo meme, mantendo o som do vídeo. |
+| `.stexto <1-8> <texto>` | Figurinha de texto estilizada: neon, ouro, quadrinho, fofo, arco-íris, hacker e outros. |
+| `.ssom <link>` | Figurinha animada com o som de um vídeo do TikTok ou YouTube. |
+| `.sefeito` `.svoz` `.trocarsom` `.sfala` | Efeitos de vídeo, vozes, trocar o som ou figurinha falando um texto. |
+| `.ssoff` `.scoff` `.sqoff`… | Qualquer comando com “off” no fim faz a figurinha sem som. |
+| `.toimg` `.tovideo` `.togif` | Converte figurinha sem bordas brancas ou pretas; o tovideo recupera o som. |
+| `.autofigu` | No privado, toda foto ou vídeo enviado vira figurinha automaticamente. |
+| `.figsrecentes` `.topfig` | Reenvia as últimas figurinhas do grupo ou mostra o ranking das mais mandadas. |
+| `.pack` | Junta até 30 figurinhas e reenvia todas com o mesmo nome de pacote. |
+
+</details>
+
+<details>
+  <summary><strong>👋 Boas-vindas e registro no privado (8)</strong></summary>
+
+<br>
+
+| Comando | Como funciona |
+|---|---|
+| `.bemvindo 1` | Mostra a prévia dos 30 modelos de imagem com sua foto e botão para escolher. |
+| `.legendabv` | Sem texto, mostra as 30 legendas prontas; com texto, salva a sua legenda. |
+| `.legendabvmodelos` | Trinta legendas prontas com prévia e botão ✅ USAR ESTA. |
+| `.bvpadrao <1-30>` | Dono escolhe o modelo padrão para grupos que nunca escolheram um. |
+| `.bvbotoes` | Botões REGRAS, MENU e APRESENTE-SE depois das boas-vindas. |
+| `.apresentar` | Modelo para o novato se apresentar: nome, idade, cidade, signo e mais. |
+| `.registropv on/off` | No privado, quem não tem registro só usa o bot depois de se registrar. |
+| `.registromodelo` | Dono escolhe entre 30 modelos a imagem de quem se registra. |
+
+</details>
+
+<details>
+  <summary><strong>🔐 Registro de grupos (9)</strong></summary>
+
+<br>
+
+| Comando | Como funciona |
+|---|---|
+| `.registrogrupo on/off` | Grupo sem registro fica bloqueado; todo comando mostra o botão REGISTRAR GRUPO. |
+| `.registrargp` | Adm lê os termos de uso e aceita; não-adm recebe aviso marcado. |
+| Aviso ao dono | Cada grupo registrado chega no privado do dono com link, ID, membros, adms e quem registrou. |
+| `.registrogrupo analise on` | Dono aprova ou recusa cada pedido de registro pelos botões no privado. |
+| `.aprovargp` `.recusargp` | Aprova o grupo ou recusa com motivo; ao recusar, o bot sai do grupo. |
+| `.desregistrargp` | Cancela o registro com confirmação; o bot avisa e sai do grupo. |
+| `.gruposregistrados` | Lista os grupos registrados e os pedidos em análise. |
+| `.registrogrupomodelo` | Dono escolhe entre 10 modelos a imagem do certificado do grupo. |
+| `.termosgrupo` | Mostra os termos de uso do bot para grupos. |
+
+</details>
+
+<details>
+  <summary><strong>🛡️ Administração (13)</strong></summary>
+
+<br>
+
+| Comando | Como funciona |
+|---|---|
+| `.punir @user` | Painel com botões advertir, silenciar uma hora ou banir. |
+| `.mutar @user 30m` | Silencia por tempo, apagando as mensagens da pessoa até o prazo. |
+| `.advs` `.mutados` `.rankddd` | Advertências com motivo, lista de silenciados e DDD dos membros. |
+| `.inativos [dias]` | Lista quem não fala há dias, com botão para remover. |
+| `.verificarnovato on` | Quem entra precisa tocar SOU HUMANO, senão é removido. |
+| `.regrasaceite on` | Novato só fala depois de tocar LI E ACEITO nas regras. |
+| `.antigringo` `.antiimg` `.antivideo`… | Bloqueios por país, tipo de mídia, contato e catálogo. |
+| `.antilinkpro` `.linkspermitidos` | Apaga links de sites não liberados; você escolhe a lista permitida. |
+| `.antifig limite 5` | Limita figurinhas por minuto; quem passar leva aviso ou fica silenciado. |
+| `.bangeral` | Remove todos os membros comuns, com confirmação só de adms. |
+| `.modonoturno 23:00 07:00` | Fecha e abre o grupo sozinho com mensagens de boa noite e bom dia. |
+| `.resumo` | Cartão em imagem com mensagens do dia, horário de pico e top 3. |
+| `.votacao` `.sorteiobotao` | Votação e sorteio com botões e resultado automático em imagem. |
+
+</details>
+
+<details>
+  <summary><strong>🎮 Jogos e brincadeiras (11)</strong></summary>
+
+<br>
+
+| Comando | Como funciona |
+|---|---|
+| Brincadeiras consertadas | Todas as 321 brincadeiras testadas; links de foto fora do ar não travam mais. |
+| `.duelo @user [aposta]` | Duelo de magia Black Clover com botões ataque, magia, defesa e cura. |
+| `.torneio criar 8` | Torneio de duelos com botões entrar e sair; começa sozinho quando lota. |
+| `.quizanime` `.adivinhaanime` | Quiz e imagem desfocada de anime; quem acertar primeiro ganha moedas. |
+| `.forcaanime` `.quemdisse` | Forca de anime e adivinhar quem do grupo mandou a frase. |
+| `.pet` `.lojinha` `.meuperfil` | Pet virtual, loja de títulos, cores e bônus, e cartão de perfil. |
+| `.apostacorrida` `.tesouro` | Corrida de cavalos com apostas e caça ao tesouro com baú. |
+| `.vod` `.minado` `.caraoucoroa` | Verdade ou desafio com botões, campo minado e cara ou coroa apostado. |
+| `.casar` `.casal` | Pedido com botões ACEITO/RECUSO; casal mostra dias juntos e dá moedas. |
+| `.podio` | Ranking em imagem de pódio com fotos dos que mais falam. |
+| `.euamor_*` `.interesses_*` `.saude_*` | Sessenta e nove brincadeiras de medidor com textos variados. |
+
+</details>
+
+<details>
+  <summary><strong>🧰 Ferramentas (8)</strong></summary>
+
+<br>
+
+| Comando | Como funciona |
+|---|---|
+| `.cotacao` `.dolar` `.btc` | Cotação de moedas e criptomoedas em tempo real. |
+| `.cep` `.ddd` `.feriados` | Busca endereço, região do DDD e feriados do ano. |
+| `.validarcpf` `.validarcnpj` | Confere se os dígitos de CPF ou CNPJ são válidos. |
+| `.bhaskara` `.raizquadrada` `.dinextenso` | Calcula equação, raiz e escreve valores por extenso. |
+| `.gerarsenha [tamanho]` | Gera senhas fortes só para você. |
+| `.encurtar <link>` | Encurta links pelo TinyURL. |
+| `.comousar <comando>` | Explica para que serve e como usar qualquer comando. |
+| `.menu <palavra>` | Procura comandos por assunto, como figurinha ou ban. |
+
+</details>
+
+<details>
+  <summary><strong>🧠 IA e organização (5)</strong></summary>
+
+<br>
+
+| Comando | Como funciona |
+|---|---|
+| `.assistente` | Conversa com o Asta, personalidade masculina e determinada. |
+| `.assistentevoz on` | O Asta responde também em áudio. |
+| `.resumir [n]` | A IA resume as últimas mensagens do grupo. |
+| `.agendar` | Agenda mensagens únicas ou repetidas: todo dia, dias úteis ou fim de semana. |
+| `.evento` `.lembrete` | Evento nativo do WhatsApp e lembretes com botões adiar e feito. |
+
+</details>
+
+<details>
+  <summary><strong>📡 Transmissões (5)</strong></summary>
+
+<br>
+
+| Comando | Como funciona |
+|---|---|
+| `.tm` | Envia qualquer mensagem para todos os grupos com prévia e confirmação. |
+| Intervalo de 10 s | Espera dez segundos entre grupos e mostra o tempo total estimado. |
+| `.tmm` | Igual ao tm, mas marca todos os membros sem aparecer o @. |
+| `.tmparar` `.tmexcluir` | Interrompe a transmissão ou tira um grupo da lista. |
+| `.divdono` | Agenda divulgações com mídia em rodízio, um item por dia. |
+
+</details>
+
+<details>
+  <summary><strong>👑 Dono e sistema (11)</strong></summary>
+
+<br>
+
+| Comando | Como funciona |
+|---|---|
+| `.atualizar` | Atualiza direto do GitHub mantendo sessão, dados e configurações. |
+| `enviar-github.bat` | Envia a atualização para o GitHub e bloqueia se a apikey estiver preenchida. |
+| `.backup` `.backupdados` | Backup completo com sessão ou só dos dados, no seu privado. |
+| `.status` `.logs` | Conexão, quedas, fila, memória, versão do WhatsApp e erros recentes. |
+| `.painelweb on` | Painel no navegador para controlar grupos, transmissões e modelos. |
+| `.permsub @user tm` | Libera comandos específicos para cada subdono. |
+| `.manutencao on` | Só o dono usa comandos; os outros recebem aviso. |
+| `.gruposinativos` | Avisa grupos parados e sai com sua confirmação. |
+| `.economia on/off` | Modo leve para PC fraco: menos processamento e vídeos em 480p. |
+| `.limitecmd` | Limita cada pessoa a poucos comandos seguidos, evitando flood. |
+| `.dependencias` | Mostra e instala sozinho FFmpeg, yt-dlp e demais programas. |
+
+</details>
+
+<details>
+  <summary><strong>🔧 Correções e estabilidade (9)</strong></summary>
+
+<br>
+
+| Comando | Como funciona |
+|---|---|
+| Mensagens atrasadas | Depois de muito tempo desligado, o bot pede os lotes e volta a responder rápido. |
+| Terminal limpo | O aviso de mensagens atrasadas não fica mais repetindo para sempre. |
+| Figurinhas nítidas | Mede o vídeo inteiro e prioriza 512 px antes de reduzir qualidade. |
+| Som do tovideo | O som das figurinhas fica guardado sete dias, mesmo reiniciando o bot. |
+| Mídia fora do ar | Link de foto ou GIF quebrado não derruba comando; envia só o texto. |
+| Conexão | Quedas 403, 408 e 503 tratadas com espera certa, sem apagar a sessão. |
+| Configurações mantidas | Instalar o zip por cima não apaga suas configurações nem o banner. |
+| Avisos de erro | Erro em comando chega no privado do dono com quem usou e onde. |
+| Fila de pesados | No máximo dois comandos pesados por vez; os outros aguardam na fila. |
+
+</details>
+
 <!-- NOVIDADES:FIM -->
 
 ---
@@ -98,8 +381,8 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.28.0-blue?style=flat-square) |
-| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1034_comandos_(2087_com_atalhos)-brightgreen?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.32.0-blue?style=flat-square) |
+| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1039_comandos_(2103_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |
 | 📝 Commits | ![Commits](https://img.shields.io/github/commit-activity/t/geovanesouzx/asta-md?style=flat-square&color=purple) |
@@ -121,11 +404,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 ## 📋 Todos os Comandos
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TOTAL-1034_COMANDOS-brightgreen?style=for-the-badge" alt="1034 comandos" />
-  <img src="https://img.shields.io/badge/COM_ATALHOS-2087-blue?style=for-the-badge" alt="2087 com atalhos" />
+  <img src="https://img.shields.io/badge/TOTAL-1039_COMANDOS-brightgreen?style=for-the-badge" alt="1039 comandos" />
+  <img src="https://img.shields.io/badge/COM_ATALHOS-2103-blue?style=for-the-badge" alt="2103 com atalhos" />
 </p>
 
-> 🔢 O ASTA MD tem **1.034 comandos** — ou **2.087** contando os atalhos (ex.: `.b` = `.ban`).
+> 🔢 O ASTA MD tem **1.039 comandos** — ou **2.103** contando os atalhos (ex.: `.b` = `.ban`).
 > O prefixo padrão é `.` (no seu bot pode ser outro). Mandando um comando sem nada, o bot explica pra que serve e como usar.
 
 <div align="center">
@@ -136,14 +419,14 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 | 📥 Downloads | 18 |
 | 🎮 Jogos e Brincadeiras | 388 |
 | 👥 Membros | 36 |
-| 🧰 Ferramentas | 38 |
+| 🧰 Ferramentas | 40 |
 | 🎚️ Áudio e Vídeo | 45 |
 | 🎞️ Edições | 6 |
 | 🖌️ Logos | 38 |
 | 🗡️ RPG e Economia | 123 |
 | 🛡️ Administração | 141 |
-| 👑 Dono | 160 |
-| **TOTAL** | **1034** |
+| 👑 Dono | 163 |
+| **TOTAL** | **1039** |
 
 </div>
 
@@ -184,11 +467,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 </details>
 
 <details>
-  <summary><strong>🧰 Ferramentas (38)</strong></summary>
+  <summary><strong>🧰 Ferramentas (40)</strong></summary>
 
 <br>
 
-`.comousar` · `.tradutor` · `.tts` · `.transcrever` · `.calc` · `.hora` · `.clima` · `.qrcode` · `.lerqr` · `.ssweb` · `.encurtalink` · `.upload` · `.verificar` · `.removebg` · `.gerarnick` · `.nota` · `.notas` · `.lembrete` · `.meuslembretes` · `.apagalembrete` · `.horoscopo` · `.signos` · `.estatisticas` `.cotacao` · `.dolar` · `.euro` · `.btc` · `.dinextenso` · `.bhaskara` · `.raizquadrada` · `.gerarsenha` · `.cep` · `.ddd` · `.feriados` · `.validarcpf` · `.validarcnpj` · `.encurtar` · `.tagme` ·
+`.comousar` · `.tradutor` · `.tts` · `.transcrever` · `.calc` · `.hora` · `.clima` · `.qrcode` · `.lerqr` · `.ssweb` · `.encurtalink` · `.upload` · `.verificar` · `.removebg` · `.gerarnick` · `.nota` · `.notas` · `.lembrete` · `.meuslembretes` · `.apagalembrete` · `.horoscopo` · `.signos` · `.estatisticas` `.cotacao` · `.dolar` · `.euro` · `.btc` · `.dinextenso` · `.bhaskara` · `.raizquadrada` · `.gerarsenha` · `.cep` · `.ddd` · `.feriados` · `.validarcpf` · `.validarcnpj` · `.encurtar` · `.tagme` · · `.hd` · `.fullhd`
 
 </details>
 
@@ -238,11 +521,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 </details>
 
 <details>
-  <summary><strong>👑 Dono (160)</strong></summary>
+  <summary><strong>👑 Dono (163)</strong></summary>
 
 <br>
 
-`.atualizar` · `.reiniciar` · `.status` · `.logs` · `.avisos` · `.manutencao` · `.painelweb` · `.backup` · `.bvpadrao` · `.ytdlp` · `.dependencias` · `.economia` · `.backupdados` · `.backupsemanal` · `.limitecmd` · `.instalarfundo` · `.figfps` · `.menubotoes` · `.testebotoes` · `.formatobotoes` · `.tutorial` · `.addsubdono` · `.delsubdono` · `.listasubdonos` · `.permsub` · `.registropv` · `.registromodelo` · `.registrados` · `.desregistrar` · `.addpremium` · `.delpremium` · `.listprem` · `.resetgold` · `.tm` · `.tmm` · `.tmparar` · `.tmexcluir` · `.tmincluir` · `.tmexcluidos` · `.tmprevia` · `.tmcanal` · `.tmavisos` · `.tmconfig` · `.tm2` · `.statustm` · `.inscrevertm` · `.divdono` · `.divdonomidia` · `.prefixo` · `.nomebot` · `.nomedono` · `.numerodono` · `.fotobot` · `.fotomenu` · `.videomenu` · `.audiomenu` · `.lermais` · `.configcmdnotfound` · `.setcmdmsg` · `.personalizargrupo` · `.designmenu` · `.resetdesign` · `.setheader` · `.settitulo` · `.setitem` · `.setborda` · `.setbordameio` · `.setbordafim` · `.setseparador` · `.setpersonalidade` · `.criarpers` · `.novapers` · `.addauto` · `.addautomidia` · `.listauto` · `.delauto` · `.addreact` · `.listreact` · `.delreact` · `.addnopref` · `.listnopref` · `.delnopref` · `.addcmd` · `.addcmdmidia` · `.listcmd` · `.delcmd` · `.testcmd` · `.addcmd-subdono` · `.removecmd-subdono` · `.listcmd-subdono` · `.addalias` · `.listalias` · `.delalias` · `.addblackglobal` · `.listblackglobal` · `.rmblackglobal` · `.cmdlimitar` · `.cmddeslimitar` · `.cmdlimites` · `.modoaluguel` · `.addaluguel` · `.gerarcod` · `.listaraluguel` · `.listaluguel` · `.infoaluguel` · `.estenderaluguel` · `.removeraluguel` · `.limparaluguel` · `.dayfree` · `.setdiv` · `.divulgar` · `.addindicacao` · `.delindicacao` · `.topindica` · `.addsubbot` · `.removesubbot` · `.listarsubbots` · `.conectarsubbot` · `.gerarcodigo` · `.addcmdvip` · `.removecmdvip` · `.listcmdvip` · `.togglecmdvip` · `.statsvip` · `.infovip` · `.menuvip` · `.entrar` · `.sairgp` · `.gruposinativos` · `.seradm` · `.sermembro` · `.listagp` · `.bangp` · `.unbangp` · `.listbangp` · `.blockcmdg` · `.unblockcmdg` · `.blockuserg` · `.unblockuserg` · `.listblocks` · `.antibanmarcar` · `.antipv` · `.antipv2` · `.antipv3` · `.antipv4` · `.antipvmsg` · `.antispamcmd` · `.modoliteglobal` · `.msgprefix` · `.viewmsg` · `.cases` · `.getcase` · `.iaclear` · `.limpardb` · `.limparrankg` · `.reviverqr` · `.nuke` · `.registrogrupo` · `.gruposregistrados` · `.registrogrupomodelo`
+`.atualizar` · `.reiniciar` · `.status` · `.logs` · `.avisos` · `.manutencao` · `.painelweb` · `.backup` · `.bvpadrao` · `.ytdlp` · `.dependencias` · `.economia` · `.backupdados` · `.backupsemanal` · `.limitecmd` · `.instalarfundo` · `.figfps` · `.menubotoes` · `.testebotoes` · `.formatobotoes` · `.tutorial` · `.addsubdono` · `.delsubdono` · `.listasubdonos` · `.permsub` · `.registropv` · `.registromodelo` · `.registrados` · `.desregistrar` · `.addpremium` · `.delpremium` · `.listprem` · `.resetgold` · `.tm` · `.tmm` · `.tmparar` · `.tmexcluir` · `.tmincluir` · `.tmexcluidos` · `.tmprevia` · `.tmcanal` · `.tmavisos` · `.tmconfig` · `.tm2` · `.statustm` · `.inscrevertm` · `.divdono` · `.divdonomidia` · `.prefixo` · `.nomebot` · `.nomedono` · `.numerodono` · `.fotobot` · `.fotomenu` · `.videomenu` · `.audiomenu` · `.lermais` · `.configcmdnotfound` · `.setcmdmsg` · `.personalizargrupo` · `.designmenu` · `.resetdesign` · `.setheader` · `.settitulo` · `.setitem` · `.setborda` · `.setbordameio` · `.setbordafim` · `.setseparador` · `.setpersonalidade` · `.criarpers` · `.novapers` · `.addauto` · `.addautomidia` · `.listauto` · `.delauto` · `.addreact` · `.listreact` · `.delreact` · `.addnopref` · `.listnopref` · `.delnopref` · `.addcmd` · `.addcmdmidia` · `.listcmd` · `.delcmd` · `.testcmd` · `.addcmd-subdono` · `.removecmd-subdono` · `.listcmd-subdono` · `.addalias` · `.listalias` · `.delalias` · `.addblackglobal` · `.listblackglobal` · `.rmblackglobal` · `.cmdlimitar` · `.cmddeslimitar` · `.cmdlimites` · `.modoaluguel` · `.addaluguel` · `.gerarcod` · `.listaraluguel` · `.listaluguel` · `.infoaluguel` · `.estenderaluguel` · `.removeraluguel` · `.limparaluguel` · `.dayfree` · `.setdiv` · `.divulgar` · `.addindicacao` · `.delindicacao` · `.topindica` · `.addsubbot` · `.removesubbot` · `.listarsubbots` · `.conectarsubbot` · `.gerarcodigo` · `.addcmdvip` · `.removecmdvip` · `.listcmdvip` · `.togglecmdvip` · `.statsvip` · `.infovip` · `.menuvip` · `.entrar` · `.sairgp` · `.gruposinativos` · `.seradm` · `.sermembro` · `.listagp` · `.bangp` · `.unbangp` · `.listbangp` · `.blockcmdg` · `.unblockcmdg` · `.blockuserg` · `.unblockuserg` · `.listblocks` · `.antibanmarcar` · `.antipv` · `.antipv2` · `.antipv3` · `.antipv4` · `.antipvmsg` · `.antispamcmd` · `.modoliteglobal` · `.msgprefix` · `.viewmsg` · `.cases` · `.getcase` · `.iaclear` · `.limpardb` · `.limparrankg` · `.reviverqr` · `.nuke` · `.registrogrupo` · `.gruposregistrados` · `.registrogrupomodelo` · `.aprovargp` · `.recusargp` · `.temabot`
 
 </details>
 

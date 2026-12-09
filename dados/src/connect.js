@@ -31,6 +31,7 @@ import CaptchaIndex from './utils/captchaIndex.js';
 import { useSafeMultiFileAuthState } from './utils/authState.js';
 import { sendButtons, quickReply } from './funcs/utils/buttonMenu.js';
 import { recordJoin, recordLeave } from './funcs/utils/extras.js';
+import { envolverEnvio } from './utils/midiaSegura.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const modules = await import('./funcs/exports.js');
@@ -570,6 +571,8 @@ async function createGroupMessage(NazunaSock, groupMetadata, participants, setti
     text,
     mentions
   };
+  // legenda escrita pelos adms (!legendabv / modelos) vai do jeito que eles escreveram
+  if (settings.textbv || (!isWelcome && (settings.exit?.text || globalJson.exit?.text))) message.__semTema = true;
 
   // grupo que nunca escolheu modelo usa o modelo padrão do dono (!bvpadrao); quem escolheu 0 fica sem
   let padraoBV = 0;
@@ -866,7 +869,7 @@ if (groupSettings?.x9 && inf.author && !entradaPorLink) {
                     const defaultText2 = "╭━━━⊱ 🌟 *BEM-VINDO(A/S)!* 🌟 ⊱━━━╮\n│\n│ 👤 #numerodele#\n│\n│ 🏠 Grupo: *#nomedogp#*\n│ 👥 Membros: *#membros#*\n│\n╰━━━━━━━━━━━━━━━━━━━━━━━━╯\n\n✨ *Seja bem-vindo(a/s) ao grupo!* ✨";
                     const chosenText2 = groupSettings.textbv2 || defaultText2;
                     const text2 = formatMessageText(chosenText2, replacements);
-                    await NazunaSock.sendMessage(from, { text: text2, mentions });
+                    await NazunaSock.sendMessage(from, { text: text2, mentions, ...(groupSettings.textbv2 ? { __semTema: true } : {}) });
                 }
 
                 const ficaram = inf.participants.filter(p => !membersToRemove.includes(p));
@@ -1697,6 +1700,7 @@ async function createBotSocket(authDir) {
         cachedGroupMetadata: async (jid) => groupMetadataCache.get(jid)
     });
 
+    envolverEnvio(NazunaSock); // link de foto/vídeo fora do ar não derruba mais o comando
     currentSock = NazunaSock;
     global.__nazunaSock = NazunaSock;
     const isCurrent = () => myGeneration === sockGeneration;
@@ -1707,9 +1711,13 @@ async function createBotSocket(authDir) {
     try {
         const contarAtrasada = (node) => {
             const A = global.__astaAtrasadas;
-            if (!A?.ativo || !node?.attrs?.offline) return;
+            if (!A?.ativo) return;
+            if (!node?.attrs?.offline) { A.aoVivo = Date.now(); return; } // mensagem nova (ao vivo)
             A.n++; A.ultimoItem = Date.now();
+            if (A.total && A.n >= A.total) global.__astaFimAtrasadas?.('todas');
         };
+        // o WhatsApp avisa com <ib><offline/></ib> quando terminou de mandar as atrasadas
+        NazunaSock.ws.on('CB:ib,,offline', () => { if (isCurrent()) global.__astaFimAtrasadas?.('servidor'); });
         for (const ev of ['CB:message', 'CB:receipt', 'CB:notification', 'CB:call']) NazunaSock.ws.on(ev, (node) => { if (isCurrent()) contarAtrasada(node); });
         NazunaSock.ws.on('CB:ib,,offline_preview', (node) => {
             try {
@@ -1725,6 +1733,8 @@ async function createBotSocket(authDir) {
             const A = global.__astaAtrasadas;
             if (!A?.ativo || !isCurrent() || !isSockOpen(NazunaSock)) return;
             const parado = Date.now() - (A.ultimoItem || A.inicio);
+            // já chegam mensagens novas e nada atrasado há 20 s, ou nada atrasado há 90 s: acabou
+            if ((A.aoVivo && parado > 20_000) || parado > 90_000) return global.__astaFimAtrasadas?.('parado');
             if (parado < 5000) return;
             if (A.ultimoPedido && Date.now() - A.ultimoPedido < 8000) return;
             A.ultimoPedido = Date.now(); A.lotes = (A.lotes || 1) + 1;
@@ -2048,16 +2058,18 @@ async function createBotSocket(authDir) {
                     if (!A.ativo) return clearInterval(global.__astaAtrasadasTimer);
                     if (Date.now() - A.inicio > 30 * 60_000) { A.ativo = false; A.fim = true; return clearInterval(global.__astaAtrasadasTimer); } // segurança
                     if (A.n === A.ultimoN) A.parado = (A.parado || 0) + 15; else { A.parado = 0; A.ultimoN = A.n; }
-                    if (A.n > 30 || Date.now() - A.inicio > 20_000) console.log(`⏳ Recebendo as mensagens de quando o bot estava desligado... ${A.n}${A.total ? ` de ~${A.total}` : ''} até agora (${Math.round((Date.now() - A.inicio) / 1000)}s)${A.parado >= 30 ? ' — pedindo o resto ao WhatsApp' : ''}. NÃO feche o bot: se fechar, o WhatsApp manda tudo de novo.`);
+                    if ((A.n > 30 || Date.now() - A.inicio > 20_000) && !(A.aoVivo && A.parado >= 15)) console.log(`⏳ Recebendo as mensagens de quando o bot estava desligado... ${A.n}${A.total ? ` de ~${A.total}` : ''} até agora (${Math.round((Date.now() - A.inicio) / 1000)}s)${A.parado >= 30 ? ' — pedindo o resto ao WhatsApp' : ''}. NÃO feche o bot: se fechar, o WhatsApp manda tudo de novo.`);
                 }, 15_000);
             }
-            if (update.receivedPendingNotifications === true && global.__astaAtrasadas?.ativo) {
+            global.__astaFimAtrasadas = () => {
                 const A = global.__astaAtrasadas;
+                if (!A?.ativo) return;
                 A.ativo = false; A.fim = true;
                 clearInterval(global.__astaAtrasadasTimer);
                 const seg = Math.round((Date.now() - A.inicio) / 1000);
-                if (A.n > 30 || seg > 20) console.log(`✅ Mensagens atrasadas recebidas: ${A.n} em ${seg}s${A.bvPuladas ? ` (${A.bvPuladas} boas-vindas antigas puladas)` : ''}. Bot respondendo normalmente!`);
-            }
+                if (A.n > 30 || seg > 20) console.log(`✅ Mensagens atrasadas: ${A.n ? `${A.n} recebida(s) em ${seg}s` : 'nenhuma pendente'}${A.bvPuladas ? ` (${A.bvPuladas} boas-vindas antigas puladas)` : ''}. Bot respondendo normalmente!`);
+            };
+            if (update.receivedPendingNotifications === true && global.__astaAtrasadas?.ativo) global.__astaFimAtrasadas('baileys');
 
             if (qr && !NazunaSock.authState.creds.registered && !codeMode) {
                 console.log('🔗 QR Code gerado para autenticação:');

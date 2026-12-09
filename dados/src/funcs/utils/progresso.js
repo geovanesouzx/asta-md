@@ -12,6 +12,7 @@
  *  • se o comando responde com erro (❌ / ⚠️), a barra vira a mensagem de erro.
  */
 
+import { sessaoBarra, temaAtivo, temaTexto } from './temaGrimorio.js';
 const BARRA = (p) => { const n = Math.max(0, Math.min(10, Math.round(p / 10))); return `[${'▰'.repeat(n)}${'▱'.repeat(10 - n)}] ${Math.round(p)}%`; };
 
 export const TIPOS = {
@@ -53,7 +54,8 @@ export function comProgresso(real, from, info, tipo = 'outro', { atrasoMs = 1500
     });
     return st.fila;
   };
-  const texto = () => `${st.etapa}...\n${BARRA(st.pct)}`;
+  const ses = temaAtivo() ? sessaoBarra() : null;
+  const texto = () => (ses ? ses.render(st.pct, `${st.etapa}...`, st.etapa === '📤 Enviando' ? 'enviando' : 'trabalhando') : `${st.etapa}...\n${BARRA(st.pct)}`);
   const editar = (forcar = false) => {
     if (st.fim && !forcar) return;
     // depois de 10 atualizações, edita a cada 5 s (download longo não fica editando sem parar)
@@ -106,7 +108,7 @@ export function comProgresso(real, from, info, tipo = 'outro', { atrasoMs = 1500
   const enviada = () => {
     if (!st.iniciada) { st.fim = true; clearTimeout(st.timer); return; }
     st.pct = 100;
-    return finalizar(`${T.fim}\n${BARRA(100)}`);
+    return finalizar(ses ? ses.render(100, T.fim.replace(/^✅\s*/, ''), 'pronto') : `${T.fim}\n${BARRA(100)}`);
   };
 
   const sendMessage = async (jid, content, opts) => {
@@ -121,7 +123,7 @@ export function comProgresso(real, from, info, tipo = 'outro', { atrasoMs = 1500
       }
       // erro: a barra vira o erro
       if (ERRO.test(t) && st.iniciada) {
-        await finalizar(t);
+        await finalizar(temaTexto(t));
         return { key: st.key };
       }
       // outro texto qualquer: o comando terminou sem mídia → tira a barra
