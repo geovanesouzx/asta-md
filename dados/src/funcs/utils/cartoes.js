@@ -17,7 +17,7 @@ async function avatar(foto, tam, nome = '', cor = '#7c3aed') {
   let base = null;
   if (foto) { try { base = await sharp(foto).resize(tam, tam, { fit: 'cover' }).png().toBuffer(); } catch { } }
   if (!base) {
-    const ini = limpar(nome, 30).split(' ').filter(p => /\p{L}/u.test(p)).slice(0, 2).map(p => p.match(/\p{L}/u)[0]).join('').toUpperCase() || '?';
+    const ini = limpar(nome, 30).split(' ').filter(p => /\p{L}/u.test(p)).slice(0, 2).map(p => (p.match(/\p{L}/u)?.[0] || '')).join('').toUpperCase() || '?';
     base = await sharp(Buffer.from(svgDoc(tam, tam, `<rect width="${tam}" height="${tam}" fill="${cor}"/>${X(ini, tam / 2, tam * 0.66, { fonte: 'poppinsBold', tam: tam * 0.42, cor: '#fff', ancora: 'middle' })}`))).png().toBuffer();
   }
   return sharp(base).composite([{ input: Buffer.from(svgDoc(tam, tam, `<circle cx="${tam / 2}" cy="${tam / 2}" r="${tam / 2}" fill="#fff"/>`)), blend: 'dest-in' }]).png().toBuffer();

@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.37.1-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.37.2-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -43,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10371)
+  - [🆕 Última atualização](#-última-atualização-v10372)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -67,11 +67,12 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.37.1-blue?style=for-the-badge" alt="v10.37.1" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.37.2-blue?style=for-the-badge" alt="v10.37.2" />
 </p>
 
-### 🆕 Última atualização (v10.37.1)
+### 🆕 Última atualização (v10.37.2)
 
+- 🐞 **Correções**: erro em mensagens com códigos/links (ex.: abcdef12) e backup da economia no Windows
 - ⚡ **Aviso de atualização na hora**: o bot confere o GitHub a cada 1 segundo (antes eram 2 minutos)
 - 🔒 **`.block`**: bloqueia alguém de usar o bot por tempo (minutos a anos, ou permanente), com botões e o número em qualquer formato
 - 📋 **`.bloqueados`** e **`.desblock`**: lista com o tempo que falta e botão para liberar
@@ -441,7 +442,7 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.37.1-blue?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.37.2-blue?style=flat-square) |
 | 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1084_comandos_(2200_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |

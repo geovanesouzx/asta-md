@@ -39,7 +39,7 @@ async function fotoForma(foto, tam, nome, cor, forma) {
   let base = null;
   if (foto) { try { base = await sharp(foto).resize(tam, tam, { fit: 'cover' }).png().toBuffer(); } catch { } }
   if (!base) {
-    const ini = limpar(nome, 30).split(' ').filter(p => /\p{L}/u.test(p)).slice(0, 2).map(p => p.match(/\p{L}/u)[0]).join('').toUpperCase() || 'G';
+    const ini = limpar(nome, 30).split(' ').filter(p => /\p{L}/u.test(p)).slice(0, 2).map(p => (p.match(/\p{L}/u)?.[0] || '')).join('').toUpperCase() || 'G';
     base = await sharp(Buffer.from(svgDoc(tam, tam, `<rect width="${tam}" height="${tam}" fill="${cor}"/>${X(ini, tam / 2, tam * 0.65, { fonte: 'montserratBlack', tam: tam * 0.4, cor: '#fff', ancora: 'middle' })}`))).png().toBuffer();
   }
   const mask = forma === 'circulo' ? `<circle cx="${tam / 2}" cy="${tam / 2}" r="${tam / 2}" fill="#fff"/>` : `<rect width="${tam}" height="${tam}" rx="${forma === 'quadrado' ? 8 : tam * 0.16}" fill="#fff"/>`;

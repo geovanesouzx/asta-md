@@ -1393,3 +1393,13 @@ v10.37.1 — AVISO DE ATUALIZAÇÃO A CADA 1 SEGUNDO
   Se o GitHub reclamar de excesso de consultas, o bot espera 1 minuto e volta sozinho.
 - config.json: "intervaloAtualizacaoSeg": 1 (quem ainda tem 120, o padrão antigo, passa a usar 1).
 - Os exemplos de número do !block agora usam um número fictício.
+
+v10.37.2 — CORRIGIDO ERRO "READING '0'" + CORRIGIDO BACKUP NO WINDOWS + LOGS MAIS CLAROS
+==================================================
+- Mensagem no grupo com um "código" de 8 letras/números em minúsculo (ex.: abcdef12, pedaço de
+  link com hash) quebrava o processamento: "Cannot read properties of null (reading '0')". Corrigido.
+- Backup da economia (e de outros arquivos) no Windows tentava criar a pasta "C:\C:\Users\...".
+  Agora usa o caminho certo: dados/database/backups.
+- Outros 5 pontos com o mesmo tipo de risco (null[0]) foram blindados.
+- !logs: cada erro agora aparece numa linha só, com o arquivo:linha onde aconteceu e o começo
+  da mensagem que causou (antes eram 4 linhas sem dizer onde).

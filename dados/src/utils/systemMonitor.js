@@ -48,7 +48,7 @@ class SystemMonitor {
             
             const getMemValue = (key) => {
                 const line = lines.find(l => l.startsWith(key));
-                return line ? parseInt(line.match(/\d+/)[0]) : 0;
+                return line ? parseInt(line.match(/\d+/)?.[0] || '0') : 0;
             };
 
             const memTotal = getMemValue('MemTotal');

@@ -1,5 +1,6 @@
 import fs from 'fs';
 import pathz from 'path';
+import { fileURLToPath } from 'url';
 
 // Cache global de JID → LID em memória (para acesso rápido)
 let jidLidMemoryCache = new Map();
@@ -517,7 +518,8 @@ setInterval(() => {
 // SISTEMA DE SEGURANÇA JSON - Proteção contra corrupção de dados
 // ═══════════════════════════════════════════════════════════════════
 
-const BACKUP_DIR = pathz.join(pathz.dirname(pathz.dirname(pathz.dirname(import.meta.url.replace('file://', '')))), 'database', 'backups');
+// fileURLToPath: no Windows o import.meta.url é file:///C:/..., e o replace antigo virava "C:\\C:\\..."
+const BACKUP_DIR = pathz.join(pathz.dirname(pathz.dirname(pathz.dirname(fileURLToPath(import.meta.url)))), 'database', 'backups');
 
 /**
  * Cria backup de um arquivo antes de modificá-lo

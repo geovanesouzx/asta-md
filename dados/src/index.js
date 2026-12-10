@@ -3714,7 +3714,7 @@ Depois toque em ✅ LI E ACEITO (ou digite "aceito").`;
 
 
     if (isGroup && !isCmd && body && /\b[A-F0-9]{8}\b/.test(body.toUpperCase())) {
-      const potentialCode = body.match(/\b[A-F0-9]{8}\b/)[0].toUpperCase();
+      const potentialCode = body.toUpperCase().match(/\b[A-F0-9]{8}\b/)[0];
       const validation = validateActivationCode(potentialCode);
       if (validation.valid) {
         try {
@@ -7872,12 +7872,13 @@ Entre em contato com o dono do bot:
     }
     // ===== histórico de downloads (!meusdownloads) =====
     if (isCmd && /https?:\/\//.test(String(q || '')) && ['baixar', 'download', 'dl', 'tiktok', 'tt', 'instagram', 'ig', 'twitter', 'x', 'facebook', 'fb', 'kwai', 'pinterest', 'play', 'ytmp3', 'ytmp4', 'playvid', 'baixaraudio', 'cortar', 'playlist'].includes(command)) {
-      try { const hd = plusRead('meusdownloads.json', {}); const l = hd[sender] || []; const lk = String(q).match(/https?:\/\/\S+/)[0]; hd[sender] = [{ link: lk, cmd: command, em: Date.now() }, ...l.filter(x => x.link !== lk)].slice(0, 5); plusWrite('meusdownloads.json', hd); } catch { }
+      try { const hd = plusRead('meusdownloads.json', {}); const l = hd[sender] || []; const lk = String(q).match(/https?:\/\/\S+/)?.[0]; if (!lk) throw 0; hd[sender] = [{ link: lk, cmd: command, em: Date.now() }, ...l.filter(x => x.link !== lk)].slice(0, 5); plusWrite('meusdownloads.json', hd); } catch { }
     }
     // ===== .s <link>: baixa o vídeo/foto do link e já faz a figurinha =====
     if (isCmd && ['s', 'sticker', 'f', 'fig', 'figu', 'stiker'].includes(command) && /https?:\/\//i.test(String(q || '')) && !info.message?.imageMessage && !info.message?.videoMessage && !quotedMessageContent?.imageMessage && !quotedMessageContent?.videoMessage && !quotedMessageContent?.stickerMessage) {
       try {
-        const linkS = String(q).match(/https?:\/\/\S+/)[0];
+        const linkS = String(q).match(/https?:\/\/\S+/)?.[0];
+        if (!linkS) return reply('❓ Não achei o link. Mande assim: .s https://...');
         await reply('🎬 Baixando do link para fazer a figurinha...');
         const rS = await universal.baixar(linkS, { audio: false });
         if (!rS.ok) return reply(`❌ ${rS.msg}`);
@@ -40762,10 +40763,13 @@ ${prefix}wl.add @usuario | antilink,antistatus`);
         }
       }
     } catch { }
-    console.error(`❌ [${msgId}] ERRO NO PROCESSAMENTO DA MENSAGEM`);
-    console.error('Tipo de erro:', error.name);
-    console.error('Mensagem:', error.message);
-    console.error('Stack trace:', error.stack);
+    // uma linha só no .logs: tipo, mensagem, ONDE deu (arquivo:linha) e o texto que causou
+    let ondeErr = '';
+    try { ondeErr = (String(error?.stack || '').split('\n').find(l => /dados[\\/]src/.test(l) && !/node_modules/.test(l)) || '').trim().replace(/^at\s+/, '').replace(/.*dados[\\/]src[\\/]/, '').replace(/\)$/, ''); } catch { }
+    let txtErr = '';
+    try { const mm = info?.message || {}; txtErr = String(mm.conversation || mm.extendedTextMessage?.text || mm.imageMessage?.caption || mm.videoMessage?.caption || Object.keys(mm)[0] || '').replace(/\s+/g, ' ').slice(0, 60); } catch { }
+    console.error(`❌ [${msgId}] ${error?.name || 'Erro'}: ${error?.message} — em ${ondeErr || '?'} — msg: "${txtErr}"`);
+    console.log('Stack trace:', error?.stack);
   };
 };
 

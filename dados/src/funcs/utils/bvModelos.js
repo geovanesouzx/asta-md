@@ -44,7 +44,7 @@ export const MODELOS_BV = {
 async function fotoBase(foto, tam, nome, cor = '#7c3aed') {
   if (foto) { try { return await sharp(foto).resize(tam, tam, { fit: 'cover' }).png().toBuffer(); } catch { } }
   // sem foto: iniciais do nome; se o "nome" for só número, um bonequinho
-  const ini = limpar(nome, 30).split(' ').filter((p) => /\p{L}/u.test(p)).slice(0, 2).map((p) => p.match(/\p{L}/u)[0]).join('').toUpperCase();
+  const ini = limpar(nome, 30).split(' ').filter((p) => /\p{L}/u.test(p)).slice(0, 2).map((p) => (p.match(/\p{L}/u)?.[0] || '')).join('').toUpperCase();
   const dentro = ini
     ? `<text x="50%" y="54%" font-family="${FONTE}" font-size="${Math.round(tam * 0.42)}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="middle">${esc(ini)}</text>`
     : `<g fill="#fff" opacity=".9"><circle cx="${tam / 2}" cy="${tam * 0.38}" r="${tam * 0.17}"/><path d="M${tam * 0.18} ${tam} C${tam * 0.2} ${tam * 0.66} ${tam * 0.36} ${tam * 0.6} ${tam / 2} ${tam * 0.6} C${tam * 0.64} ${tam * 0.6} ${tam * 0.8} ${tam * 0.66} ${tam * 0.82} ${tam} Z"/></g>`;
