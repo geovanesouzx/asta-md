@@ -1501,3 +1501,14 @@ ATALHOS
 - 309 atalhos novos, que só valem quando o nome não é de outro comando:
   .m/.help/.ajuda → menu · .tocar/.musica → play · .figu/.stk → s · .fx → efeito · .wall → wallpaper
   .mfig/.mdown/.madm/.mdono... → menus · .dl/.vimeo/.twitch/.reddit... → baixar · e muitos outros.
+
+v10.41.0 — 20 MODELOS PROFISSIONAIS DE REGISTRO + REGISTRO DE MEMBRO COM 50 MODELOS + REGISTRO DE GRUPO COM 30 MODELOS
+==================================================
+- 20 modelos novos e caprichados para o registro: Credencial, Passaporte, Certificado, Black Card,
+  Ingresso VIP, Crachá, Suíço, Vidro Aurora, Dossiê, Diploma, Capa de Revista, Polaroid, Terminal,
+  Carta Lendária, Mangá, Mármore & Ouro, Synthwave, Cartão de Embarque, Jornal e Medalha de Honra.
+- O cartão aparece por cima da própria foto de perfil (desfocada), com sombra, brilho e textura.
+- !registromodelo → modelos 31 a 50 são os novos (membro). Ex.: !registromodelo 35
+- !registrogrupomodelo → modelos 11 a 30 são os novos (grupo). Ex.: !registrogrupomodelo 15
+- Correção: os modelos 11 a 30 do !registromodelo agora também saem na imagem de quem conclui o registro
+  (antes só os de 1 a 10 apareciam).

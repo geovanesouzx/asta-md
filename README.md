@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.40.0-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.41.0-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -43,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10400)
+  - [🆕 Última atualização](#-última-atualização-v10410)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -67,10 +67,15 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.40.0-blue?style=for-the-badge" alt="v10.40.0" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.41.0-blue?style=for-the-badge" alt="v10.41.0" />
 </p>
 
-### 🆕 Última atualização (v10.40.0)
+### 🆕 Última atualização (v10.41.0)
+
+- 🪪 **20 modelos profissionais de registro**: credencial, passaporte, certificado, black card, ingresso VIP, crachá, capa de revista, cartão de embarque, medalha e mais. O cartão aparece por cima da foto de perfil desfocada, com sombra e brilho
+- 👤 **`.registromodelo`**: agora 50 modelos (31 a 50 são os profissionais)
+- 👥 **`.registrogrupomodelo`**: agora 30 modelos (11 a 30 são os profissionais)
+- 🐞 Os modelos 11 a 30 do `.registromodelo` agora também saem na imagem de quem termina o registro
 
 - 🧹 **Sem repetição**: os 6.648 comandos variados viraram **223 comandos com opção** (ex.: `.scor azul`, `.efeito bass 10`, `.fecharas 22:30`). Sem a opção, o comando mostra a lista
 - 📜 **Menus organizados**: um comando embaixo do outro em todos os menus
@@ -241,7 +246,7 @@
 | `.bvbotoes` | Botões REGRAS, MENU e APRESENTE-SE depois das boas-vindas. |
 | `.apresentar` | Modelo para o novato se apresentar: nome, idade, cidade, signo e mais. |
 | `.registropv on/off` | No privado, quem não tem registro só usa o bot depois de se registrar. |
-| `.registromodelo` | Dono escolhe entre 30 modelos a imagem de quem se registra. |
+| `.registromodelo` | Dono escolhe entre 50 modelos a imagem de quem se registra (31 a 50 profissionais). |
 
 </details>
 
@@ -259,7 +264,7 @@
 | `.aprovargp` `.recusargp` | Aprova o grupo ou recusa com motivo; ao recusar, o bot sai do grupo. |
 | `.desregistrargp` | Cancela o registro com confirmação; o bot avisa e sai do grupo. |
 | `.gruposregistrados` | Lista os grupos registrados e os pedidos em análise. |
-| `.registrogrupomodelo` | Dono escolhe entre 10 modelos a imagem do certificado do grupo. |
+| `.registrogrupomodelo` | Dono escolhe entre 30 modelos a imagem do certificado do grupo (11 a 30 profissionais). |
 | `.termosgrupo` | Mostra os termos de uso do bot para grupos. |
 | `.registrogrupo dias <n>` | O registro vence depois de X dias e um adm precisa renovar. |
 
@@ -454,7 +459,7 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.40.0-blue?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.41.0-blue?style=flat-square) |
 | 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1419_comandos_(2847_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |

@@ -806,11 +806,25 @@ async function astaFotoDe(nazu, jid) {
     return Buffer.from(data);
   } catch { return null; }
 }
-async function astaMostrarModelos(nazu, from, info, { foto, nome, grupo, numero, registro = false, saida = false, cmd, atual = 0, titulo }) {
+// Registro de grupo: 1-10 = modelos antigos · 11-30 = modelos profissionais (registroPro 1-20)
+async function astaRegGrupoGerar(n, d) {
+  n = Number(n) || 1;
+  if (n >= 11 && n <= 30) return (await import('./funcs/utils/registroPro.js')).gerarRegistroPro(n - 10, { ...d, tipo: 'grupo' });
+  return (await import('./funcs/utils/registroGrupo.js')).gerarRegistroGrupo(n, d);
+}
+async function astaRegGrupoNome(n) {
+  n = Number(n) || 1;
+  if (n >= 11 && n <= 30) return (await import('./funcs/utils/registroPro.js')).MODELOS_PRO[n - 10]?.nome;
+  return (await import('./funcs/utils/registroGrupo.js')).MODELOS_REG_GRUPO[n]?.nome;
+}
+async function astaMostrarModelos(nazu, from, info, { foto, nome, grupo, numero, registro = false, saida = false, cmd, atual = 0, titulo, pro = false }) {
   const BVM = await import('./funcs/utils/bvModelos.js');
+  const RPM = pro ? await import('./funcs/utils/registroPro.js') : null;
+  const dPro = { tipo: 'user', foto, nome, numero: String(numero || '0001'), bot: grupo };
   const d = { foto, nome, grupo, numero, registro, saida };
   if (global.__astaEconomia) {
     await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([21, 22, 23, 24, 25, 26], d, 'Alguns modelos (modo economia)') }, { quoted: info });
+    if (pro) await nazu.sendMessage(from, { image: await RPM.folhaRegistroPro([1, 4, 8, 11, 16, 20], dPro, 'Alguns modelos profissionais (modo economia)', 30) });
   } else {
   await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([1, 2, 3, 4, 5], d, 'Modelos 1 a 5 — só a foto') }, { quoted: info });
   await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([6, 7, 8, 9, 10], d, 'Modelos 6 a 10 — cartões') });
@@ -818,13 +832,19 @@ async function astaMostrarModelos(nazu, from, info, { foto, nome, grupo, numero,
   await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([16, 17, 18, 19, 20], d, 'Modelos 16 a 20 — temáticos') });
   await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([21, 22, 23, 24, 25], d, 'Modelos 21 a 25 — super detalhados') });
   await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([26, 27, 28, 29, 30], d, 'Modelos 26 a 30 — super detalhados') });
+  if (pro) {
+    await nazu.sendMessage(from, { image: await RPM.folhaRegistroPro([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], dPro, 'Modelos 31 a 40 — profissionais', 30) });
+    await nazu.sendMessage(from, { image: await RPM.folhaRegistroPro([11, 12, 13, 14, 15, 16, 17, 18, 19, 20], dPro, 'Modelos 41 a 50 — profissionais', 30) });
   }
-  const MAXM = Math.max(...Object.keys(BVM.MODELOS_BV).map(Number));
+  }
+  const nomeDe = (n) => (n >= 31 && RPM?.MODELOS_PRO[n - 30]?.nome) || BVM.MODELOS_BV[n]?.nome || '?';
+  const MAXM = pro ? 50 : Math.max(...Object.keys(BVM.MODELOS_BV).map(Number));
   const rows = Object.entries(BVM.MODELOS_BV).map(([n, m]) => ({ title: `${n} — ${m.nome}${Number(n) === atual ? ' ✅' : ''}`, description: m.desc, id: `${cmd} ${n}` }));
+  const rowsPro = pro ? Object.entries(RPM.MODELOS_PRO).map(([n, m]) => ({ title: `${Number(n) + 30} — ${m.nome}${Number(n) + 30 === atual ? ' ✅' : ''}`, description: 'registro profissional', id: `${cmd} ${Number(n) + 30}` })) : [];
   const row0 = { title: `0 — Sem modelo${!atual ? ' ✅' : ''}`, description: saida ? 'volta a mensagem de saída normal' : registro ? 'volta o cartão antigo do registro' : 'volta a imagem antiga das boas-vindas', id: `${cmd} 0` };
-  const txt = `${titulo}\n\n🖼️ Modelo atual: *${atual ? `${atual} — ${BVM.MODELOS_BV[atual].nome}` : 'nenhum'}*\n\nToque no botão e escolha o modelo 👇\nSem botões: *${cmd} <número>* (0 a ${MAXM})`;
+  const txt = `${titulo}\n\n🖼️ Modelo atual: *${atual ? `${atual} — ${nomeDe(atual)}` : 'nenhum'}*\n\nToque no botão e escolha o modelo 👇\nSem botões: *${cmd} <número>* (0 a ${MAXM})`;
   try {
-    await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★', buttons: [listButton('🖼️ ESCOLHER MODELO', [{ title: 'Só a foto', rows: rows.slice(0, 5) }, { title: 'Cartões', rows: rows.slice(5, 10) }, { title: 'Temáticos', rows: rows.slice(10, 20) }, { title: 'Super detalhados', rows: rows.slice(20, 30) }, { title: 'Outros', rows: [row0] }])] });
+    await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★', buttons: [listButton('🖼️ ESCOLHER MODELO', [{ title: 'Só a foto', rows: rows.slice(0, 5) }, { title: 'Cartões', rows: rows.slice(5, 10) }, { title: 'Temáticos', rows: rows.slice(10, 20) }, { title: 'Super detalhados', rows: rows.slice(20, 30) }, ...(pro ? [{ title: 'Profissionais (31-40)', rows: rowsPro.slice(0, 10) }, { title: 'Profissionais (41-50)', rows: rowsPro.slice(10, 20) }] : []), { title: 'Outros', rows: [row0] }])] });
   } catch { await nazu.sendMessage(from, { text: txt }); }
 }
 // ===== AUTOBAIXAR NO PRIVADO: quem ligou (por número) =====
@@ -3574,7 +3594,7 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
     const astaDonoJid = () => `${String(numerodono).replace(/\D/g, '')}@s.whatsapp.net`;
     const astaRegDB = () => { const d = plusRead('grupos-registrados.json', { grupos: {} }); d.grupos = d.grupos || {}; d.pendentes = d.pendentes || {}; return d; };
     const astaRegSalvar = (d) => plusWrite('grupos-registrados.json', d);
-    const astaRegGPImagem = async (gid, meta, r) => REGGP.gerarRegistroGrupo(Number(config.registroGrupoModelo) || 1, { foto: await astaFotoDe(nazu, gid), nome: meta?.subject || r.nome, membros: meta?.participants?.length || r.membros || 0, admins: (meta?.participants || []).filter(p => p.admin).length, quem: r.quemNome, data: new Date(r.aprovadoEm || r.em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }), codigo: r.codigo, bot: nomebot }).catch((e) => { console.error('[REG GRUPO img]', e?.message); return null; });
+    const astaRegGPImagem = async (gid, meta, r) => astaRegGrupoGerar(Number(config.registroGrupoModelo) || 1, { foto: await astaFotoDe(nazu, gid), nome: meta?.subject || r.nome, membros: meta?.participants?.length || r.membros || 0, admins: (meta?.participants || []).filter(p => p.admin).length, quem: r.quemNome, data: new Date(r.aprovadoEm || r.em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }), codigo: r.codigo, bot: nomebot }).catch((e) => { console.error('[REG GRUPO img]', e?.message); return null; });
     const astaRegGPTextoDono = async (gid, meta, r, titulo) => {
       let link = '';
       try { const cod = await nazu.groupInviteCode(gid); if (typeof cod === 'string' && cod) link = `https://chat.whatsapp.com/${cod}`; } catch { }
@@ -7205,7 +7225,9 @@ Nova rodada: ${prefix}adivinhaanime`, mentions: [sender] }, { quoted: info }).ca
         try {
           const fotoRC = await (async () => { try { const u = await nazu.profilePictureUrl(sender, 'image'); const { data } = await axios.get(u, { responseType: 'arraybuffer', timeout: 15000 }); return Buffer.from(data); } catch { return null; } })();
           let modRC = 0; try { modRC = Number(JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8')).registroModelo) || 0; } catch { }
-          const cardRC = (modRC >= 1 && modRC <= 10)
+          const cardRC = (modRC >= 31 && modRC <= 50)
+            ? await (await import('./funcs/utils/registroPro.js')).gerarRegistroPro(modRC - 30, { tipo: 'user', foto: fotoRC, nome: rRC.nome, numero: String(rRC.n).padStart(4, '0'), data: new Date(rRC.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }), bot: nomebot })
+            : (modRC >= 1 && modRC <= 30)
             ? await (await import('./funcs/utils/bvModelos.js')).gerarModeloBV(modRC, { foto: fotoRC, nome: rRC.nome, grupo: nomebot, numero: String(rRC.n).padStart(4, '0'), registro: true })
             : await PLUS.cartaoPerfil({ foto: fotoRC, nome: rRC.nome, titulo: 'Mago registrado', cor: 'vermelho', linhas: [['Registro', `nº ${String(rRC.n).padStart(4, '0')}`], ['Idade', `${rRC.idade} anos`], ['Desde', new Date(rRC.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })]], rodape: nomebot });
           await nazu.sendMessage(from, { image: cardRC, caption: `🎉 *REGISTRO CONCLUÍDO!*
@@ -35592,12 +35614,18 @@ Marcar mina: ${prefix}minado flag b3`);
           const nRM = /^\d+$/.test(args[0] || '') ? Number(args[0]) : null;
           if (nRM === null) {
             await reply('🎨 Montando a prévia dos modelos com a sua foto...');
-            return astaMostrarModelos(nazu, from, info, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Usuário', grupo: nomebot, numero: '0001', registro: true, cmd: `${prefix}registromodelo`, atual: Number(cfgRM.registroModelo) || 0, titulo: `🪪 *MODELO DO REGISTRO*\n\nQuando alguém terminar o ${prefix}registrar no privado, recebe esta imagem com a *foto de perfil dele*.\n💡 Sem botões: ${prefix}registromodelo <número>` });
+            return astaMostrarModelos(nazu, from, info, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Usuário', grupo: nomebot, numero: '0001', registro: true, pro: true, cmd: `${prefix}registromodelo`, atual: Number(cfgRM.registroModelo) || 0, titulo: `🪪 *MODELO DO REGISTRO*\n\nQuando alguém terminar o ${prefix}registrar no privado, recebe esta imagem com a *foto de perfil dele*.\n💡 Sem botões: ${prefix}registromodelo <número>` });
           }
-          if (nRM && !(await import('./funcs/utils/bvModelos.js')).MODELOS_BV[nRM]) return reply(`❌ Escolha um modelo de 0 a 30.\n💡 ${prefix}registromodelo → ver os modelos`);
+          if (nRM && nRM > 50 || (nRM && nRM <= 30 && !(await import('./funcs/utils/bvModelos.js')).MODELOS_BV[nRM])) return reply(`❌ Escolha um modelo de 0 a 50.\n💡 ${prefix}registromodelo → ver os modelos`);
           cfgRM.registroModelo = nRM;
           salvarConfig(cfgRM);
           if (!nRM) return reply('✅ Modelo desligado. O registro volta a usar o cartão antigo.');
+          if (nRM >= 31) {
+            const RPR = await import('./funcs/utils/registroPro.js');
+            const prevPro = await RPR.gerarRegistroPro(nRM - 30, { tipo: 'user', foto: await astaFotoDe(nazu, sender), nome: pushname || 'Usuário', numero: '0001', bot: nomebot });
+            await nazu.sendMessage(from, { image: prevPro, caption: `✅ *Modelo ${nRM} — ${RPR.MODELOS_PRO[nRM - 30].nome}* escolhido para o registro!\nPrévia com a sua foto. Quem se registrar recebe com a foto dele.` }, { quoted: info });
+            break;
+          }
           const BVR = await import('./funcs/utils/bvModelos.js');
           const prevRM = await BVR.gerarModeloBV(nRM, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Usuário', grupo: nomebot, numero: '0001', registro: true });
           await nazu.sendMessage(from, { image: prevRM, caption: `✅ *Modelo ${nRM} — ${BVR.MODELOS_BV[nRM].nome}* escolhido para o registro!\nPrévia com a sua foto. Quem se registrar recebe com a foto dele.` }, { quoted: info });
@@ -36983,17 +37011,27 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           const nRM2 = Number(args[0]);
           const dPrev = { foto: isGroup ? await astaFotoDe(nazu, from) : await astaFotoDe(nazu, sender), nome: isGroup ? groupName : 'Meu Grupo', membros: isGroup ? (groupMetadata?.participants?.length || 0) : 128, admins: isGroup ? (groupMetadata?.participants || []).filter(p => p.admin).length : 5, quem: pushname || 'Dono', data: new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }), codigo: 'GRP-ABC12', bot: nomebot };
           if (!nRM2) {
-            await reply('🎨 Montando a prévia dos 10 modelos...');
-            await nazu.sendMessage(from, { image: await REGGP.folhaRegistroGrupo([1, 2, 3, 4, 5], dPrev, 'Registro de grupo — modelos 1 a 5') }, { quoted: info });
-            await nazu.sendMessage(from, { image: await REGGP.folhaRegistroGrupo([6, 7, 8, 9, 10], dPrev, 'Registro de grupo — modelos 6 a 10') });
-            const rowsRM2 = Object.entries(REGGP.MODELOS_REG_GRUPO).map(([n, m]) => ({ title: `${n} — ${m.nome}`, id: `${groupPrefix}registrogrupomodelo ${n}` }));
-            try { await sendButtons(nazu, from, { text: `🪪 *MODELO DO REGISTRO DE GRUPO*\nAtual: *${Number(cfgRM2.registroGrupoModelo) || 1}*\n\nEscolha abaixo ou mande ${groupPrefix}registrogrupomodelo <1-10>`, footer: '★彡 ASTA MD 彡★', buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '🎨 ESCOLHER MODELO', sections: [{ title: 'Modelos', rows: rowsRM2 }] }) }] }); }
-            catch { await reply(`💡 Escolha com ${groupPrefix}registrogrupomodelo <1-10>`); }
+            const RPG2 = await import('./funcs/utils/registroPro.js');
+            const dPro2 = { ...dPrev, tipo: 'grupo' };
+            await reply('🎨 Montando a prévia dos 30 modelos...');
+            if (global.__astaEconomia) {
+              await nazu.sendMessage(from, { image: await RPG2.folhaRegistroPro([1, 4, 8, 11, 16, 20], dPro2, 'Alguns modelos profissionais (modo economia)', 10) }, { quoted: info });
+            } else {
+              await nazu.sendMessage(from, { image: await REGGP.folhaRegistroGrupo([1, 2, 3, 4, 5], dPrev, 'Registro de grupo — modelos 1 a 5') }, { quoted: info });
+              await nazu.sendMessage(from, { image: await REGGP.folhaRegistroGrupo([6, 7, 8, 9, 10], dPrev, 'Registro de grupo — modelos 6 a 10') });
+              await nazu.sendMessage(from, { image: await RPG2.folhaRegistroPro([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], dPro2, 'Modelos 11 a 20 — profissionais', 10) });
+              await nazu.sendMessage(from, { image: await RPG2.folhaRegistroPro([11, 12, 13, 14, 15, 16, 17, 18, 19, 20], dPro2, 'Modelos 21 a 30 — profissionais', 10) });
+            }
+            const atualRM2 = Number(cfgRM2.registroGrupoModelo) || 1;
+            const rowsRM2 = Object.entries(REGGP.MODELOS_REG_GRUPO).map(([n, m]) => ({ title: `${n} — ${m.nome}${Number(n) === atualRM2 ? ' ✅' : ''}`, id: `${groupPrefix}registrogrupomodelo ${n}` }));
+            const rowsPro2 = Object.entries(RPG2.MODELOS_PRO).map(([n, m]) => ({ title: `${Number(n) + 10} — ${m.nome}${Number(n) + 10 === atualRM2 ? ' ✅' : ''}`, description: 'registro profissional', id: `${groupPrefix}registrogrupomodelo ${Number(n) + 10}` }));
+            try { await sendButtons(nazu, from, { text: `🪪 *MODELO DO REGISTRO DE GRUPO*\nAtual: *${atualRM2} — ${await astaRegGrupoNome(atualRM2)}*\n\nEscolha abaixo ou mande ${groupPrefix}registrogrupomodelo <1-30>`, footer: '★彡 ASTA MD 彡★', buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '🎨 ESCOLHER MODELO', sections: [{ title: 'Clássicos (1-10)', rows: rowsRM2 }, { title: 'Profissionais (11-20)', rows: rowsPro2.slice(0, 10) }, { title: 'Profissionais (21-30)', rows: rowsPro2.slice(10, 20) }] }) }] }); }
+            catch { await reply(`💡 Escolha com ${groupPrefix}registrogrupomodelo <1-30>`); }
             break;
           }
-          if (!REGGP.MODELOS_REG_GRUPO[nRM2]) return reply('❌ Escolha um modelo de 1 a 10.');
+          if (!Number.isInteger(nRM2) || nRM2 < 1 || nRM2 > 30) return reply('❌ Escolha um modelo de 1 a 30.');
           cfgRM2.registroGrupoModelo = nRM2; salvarConfig(cfgRM2); config.registroGrupoModelo = nRM2;
-          await nazu.sendMessage(from, { image: await REGGP.gerarRegistroGrupo(nRM2, dPrev), caption: `✅ Modelo *${nRM2} — ${REGGP.MODELOS_REG_GRUPO[nRM2].nome}* escolhido para o registro de grupos!` }, { quoted: info });
+          await nazu.sendMessage(from, { image: await astaRegGrupoGerar(nRM2, dPrev), caption: `✅ Modelo *${nRM2} — ${await astaRegGrupoNome(nRM2)}* escolhido para o registro de grupos!` }, { quoted: info });
         } catch (e) { console.error('[REG GRUPO MODELO]', e); await reply('Ocorreu um erro 💔'); }
         break;
       case 'legendabv':
