@@ -96,7 +96,7 @@ global.__astaPainelEmit = (tipo, dado) => {
       d.total++; d.porHora[dado.h] = (d.porHora[dado.h] || 0) + 1; if (dado.cmd) d.top[dado.cmd] = (d.top[dado.cmd] || 0) + 1; d.pessoas.add(dado.quem);
       d.ultimos.unshift(dado); if (d.ultimos.length > 15) d.ultimos.pop();
     }
-    if (tipo === 'grupo') global.__astaPainelGrupos = null; // a lista de grupos muda: recarrega na próxima vez
+    if (tipo === 'grupo') { dado.nome = global.__astaPainelGrupos?.g?.[dado.id]?.subject || null; if (global.__astaPainelGrupos) global.__astaPainelGrupos.t = Math.min(global.__astaPainelGrupos.t, Date.now() - 170_000); } // a lista de grupos muda: recarrega na próxima vez
     enviarTodos(tipo, dado);
   } catch { }
 };
@@ -219,7 +219,7 @@ async function listaModelos() {
 }
 
 /* ============ transmissão ============ */
-async function transmitir(texto, imagem, gruposEscolhidos) {
+async function transmitir(texto, midia, gruposEscolhidos, marcarTodos = false) {
   const s = sock();
   if (!s) throw new Error('O bot está desconectado.');
   const excl = (() => { const v = lerJ(path.join(DB, 'tmExcluidos.json'), []); return Array.isArray(v) ? v : []; })();
@@ -233,7 +233,9 @@ async function transmitir(texto, imagem, gruposEscolhidos) {
       st.atual = global.__astaPainelGrupos?.g?.[g]?.subject || g;
       try {
         const so = global.__nazunaSock || s;
-        await so.sendMessage(g, imagem ? { image: imagem, caption: texto || undefined } : { text: texto });
+        let mentions; if (marcarTodos) { try { mentions = (await so.groupMetadata(g)).participants.map(p => p.id); } catch { } }
+        await so.sendMessage(g, midia ? { ...midia, mentions } : { text: texto, mentions });
+        if (midia?.audio && texto) await so.sendMessage(g, { text: texto, mentions });
         st.done++;
       } catch { st.falhas++; }
       const seg = Math.max(1, Number(lerCfg().tmIntervaloSeg) || 10);
@@ -266,6 +268,66 @@ function novidades(max = 8) {
     return { versao: m?.[1], titulo: m?.[2] || '', texto: resto.filter(l => !/^=+$/.test(l.trim())).join('\n').replace(/\n {2,}(?=\S)/g, ' ').trim() };
   });
 }
+
+/* ============ mídia de qualquer tipo (foto, vídeo, áudio, documento) ============ */
+function conteudoMidia(dataUrl, nomeArq, legenda, { voz = false } = {}) {
+  const m = String(dataUrl || '').match(/^data:([^;,]+)[^,]*;base64,(.*)$/);
+  if (!m) return null;
+  const mime = m[1], buf = Buffer.from(m[2], 'base64');
+  if (mime.startsWith('image/') && !/gif|svg/.test(mime)) return { image: buf, caption: legenda || undefined };
+  if (mime.startsWith('video/') || mime === 'image/gif') return { video: buf, caption: legenda || undefined, gifPlayback: mime === 'image/gif' || undefined };
+  if (mime.startsWith('audio/')) return { audio: buf, mimetype: voz ? 'audio/ogg; codecs=opus' : (mime === 'audio/mpeg' ? 'audio/mpeg' : mime), ptt: voz || undefined };
+  return { document: buf, mimetype: mime, fileName: String(nomeArq || 'arquivo').slice(0, 120), caption: legenda || undefined };
+}
+const tamanho = (dir, pular = /$^/) => {
+  let t = 0, n = 0;
+  const andar = (d) => { let es = []; try { es = fs.readdirSync(d, { withFileTypes: true }); } catch { return; } for (const e of es) { if (pular.test(e.name)) continue; const f = path.join(d, e.name); if (e.isDirectory()) andar(f); else { try { t += fs.statSync(f).size; n++; } catch { } } } };
+  andar(dir); return { bytes: t, arquivos: n };
+};
+
+/* ============ mensagens agendadas ============ */
+const AGENDA = path.join(DB, 'painel-agenda.json');
+const AGENDA_IMG = path.join(DB, 'painel-agenda');
+const lerAgenda = () => { const a = lerJ(AGENDA, []); return Array.isArray(a) ? a : []; };
+const proximaVez = (quando, repetir) => {
+  const d = new Date(quando);
+  if (repetir === 'diario') d.setDate(d.getDate() + 1);
+  else if (repetir === 'semanal') d.setDate(d.getDate() + 7);
+  else if (repetir === 'hora') d.setHours(d.getHours() + 1);
+  else return null;
+  while (d.getTime() < Date.now()) { if (repetir === 'hora') d.setHours(d.getHours() + 1); else d.setDate(d.getDate() + (repetir === 'semanal' ? 7 : 1)); }
+  return d.getTime();
+};
+async function rodarAgenda() {
+  const s = sock(); if (!s) return;
+  const lista = lerAgenda(); let mudou = false;
+  for (const it of lista) {
+    if (it.quando > Date.now() || it.enviando) continue;
+    it.enviando = true;
+    try {
+      const imgB = it.imagem ? fs.readFileSync(path.join(AGENDA_IMG, it.imagem)) : null;
+      const alvos = it.para === 'todos' ? Object.keys(await listarGrupos(true)).filter(g => !(lerJ(path.join(DB, 'tmExcluidos.json'), []) || []).includes(g)) : [it.para];
+      for (const j of alvos) {
+        let mentions;
+        if (it.marcarTodos && gidOk(j)) { try { mentions = (await s.groupMetadata(j)).participants.map(p => p.id); } catch { } }
+        await (global.__nazunaSock || s).sendMessage(j, imgB ? { image: imgB, caption: it.texto || undefined, mentions } : { text: it.texto, mentions });
+        if (alvos.length > 1) await new Promise(r => setTimeout(r, Math.max(1, Number(lerCfg().tmIntervaloSeg) || 10) * 1000));
+      }
+      it.enviadas = (it.enviadas || 0) + 1; it.ultimo = Date.now(); it.erro = null;
+    } catch (e) { it.erro = String(e?.message || e).slice(0, 120); }
+    delete it.enviando;
+    const prox = proximaVez(it.quando, it.repetir);
+    if (prox) it.quando = prox; else it.fim = true;
+    mudou = true;
+  }
+  if (mudou) {
+    const fica = lista.filter(i => !i.fim);
+    for (const i of lista.filter(x => x.fim && x.imagem)) { try { fs.unlinkSync(path.join(AGENDA_IMG, i.imagem)); } catch { } }
+    gravarJ(AGENDA, fica);
+    enviarTodos('agenda', { total: fica.length });
+  }
+}
+if (!global.__astaPainelAgenda) global.__astaPainelAgenda = setInterval(() => { rodarAgenda().catch(() => { }); }, 15_000);
 
 /* ============ util ============ */
 const lerCorpo = (req, max = 20 * 1024 * 1024) => new Promise((resolve, reject) => {
@@ -379,23 +441,151 @@ export async function iniciarPainel(port, token) {
       return {};
     },
 
+    'POST /api/grupo/membro': async (_q, b) => {
+      if (!gidOk(b.gid)) throw new Error('Grupo inválido.');
+      const acao = { adicionar: 'add', remover: 'remove', promover: 'promote', rebaixar: 'demote' }[b.acao];
+      if (!acao) throw new Error('Ação inválida.');
+      let jid = b.jid;
+      if (!jid) { const d = String(b.numero || '').replace(/\D/g, ''); if (d.length < 10) throw new Error('Número inválido.'); const n = d.length <= 11 ? '55' + d : d; try { const r = await sock().onWhatsApp(n); jid = (r || []).find(x => x?.exists)?.jid; } catch { jid = `${n}@s.whatsapp.net`; } if (!jid) throw new Error('Esse número não tem WhatsApp.'); }
+      const dono = numDe(lerCfg().numerodono);
+      if (acao === 'remove' && numDe(jid) === dono) throw new Error('Não dá para remover o dono do bot.');
+      const r = await sock().groupParticipantsUpdate(b.gid, [jid], acao);
+      const st = String(r?.[0]?.status || '200');
+      const MSG = { '403': 'A privacidade da pessoa não deixa adicionar.', '408': 'A pessoa saiu há pouco tempo. Tente mais tarde.', '409': 'Já está no grupo.', '401': 'A pessoa bloqueou o bot.', '500': 'O grupo está cheio.' };
+      if (st !== '200') throw new Error(MSG[st] || `O WhatsApp recusou (código ${st}).`);
+      global.__astaPainelGrupos = null;
+      return {};
+    },
+    'POST /api/grupo/editar': async (_q, b) => {
+      if (!gidOk(b.gid)) throw new Error('Grupo inválido.');
+      if (b.nome) await sock().groupUpdateSubject(b.gid, String(b.nome).slice(0, 100));
+      if (b.desc !== undefined && b.desc !== null) await sock().groupUpdateDescription(b.gid, String(b.desc).slice(0, 2000));
+      if (b.foto) { const im = await sharp(b64(b.foto)).rotate().resize(640, 640, { fit: 'cover' }).jpeg({ quality: 90 }).toBuffer(); await sock().updateProfilePicture(b.gid, im); fotos.delete(b.gid); }
+      global.__astaPainelGrupos = null;
+      return {};
+    },
+
+    'GET /api/grupo/stats': async (q) => {
+      const gid = q.get('gid'); if (!gidOk(gid)) throw new Error('Grupo inválido.');
+      const cmds = {}, users = {}; let total = 0; const porDia = [];
+      for (let i = 6; i >= 0; i--) { const d = diasAtras(i); let n = 0; for (const c of lerLogComandos(d)) { if (c.grupo !== gid) continue; n++; total++; if (c.cmd) cmds[c.cmd] = (cmds[c.cmd] || 0) + 1; const u = users[c.quem] || (users[c.quem] = { nome: c.nome, n: 0 }); u.n++; if (c.nome) u.nome = c.nome; } porDia.push({ dia: d, total: n }); }
+      return { total, porDia, comandos: Object.entries(cmds).sort((a, b) => b[1] - a[1]).slice(0, 8), usuarios: Object.entries(users).sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([j, u]) => ({ numero: numDe(j), nome: u.nome, n: u.n })) };
+    },
+
+    /* ---------- manutenção ---------- */
+    'GET /api/sistema': async () => ({
+      tmp: tamanho(path.join(DB, 'tmp')), cache: tamanho(path.join(DB, 'cache-figurinhas')), logs: tamanho(path.join(DB, 'logs-comandos')),
+      banco: tamanho(DB, /^(qr-code.*|backups-sessao|tmp|cache-figurinhas)$/), sessao: tamanho(path.join(DB, 'qr-code')),
+      pasta: RAIZ, pid: process.pid, plataforma: `${os.platform()} ${os.arch()}`, uptimePc: os.uptime() * 1000, node: process.version
+    }),
+    'POST /api/limpar': async (_q, b) => {
+      const alvo = { tmp: path.join(DB, 'tmp'), cache: path.join(DB, 'cache-figurinhas') }[b.alvo];
+      if (!alvo) throw new Error('Opção inválida.');
+      const antes = tamanho(alvo).bytes;
+      let nomes = []; try { nomes = fs.readdirSync(alvo); } catch { }
+      for (const e of nomes) { try { fs.rmSync(path.join(alvo, e), { recursive: true, force: true }); } catch { } }
+      if (b.alvo === 'cache') { try { global.__astaFigCacheLimpar?.(); } catch { } }
+      return { liberado: antes };
+    },
+
     /* ---------- enviar / transmissão ---------- */
     'POST /api/enviar': async (_q, b) => {
       const jid = paraJid(b.para);
       if (!jid) throw new Error('Número ou grupo inválido.');
-      const img = b64(b.imagem);
-      if (!img && !String(b.texto || '').trim()) throw new Error('Escreva uma mensagem ou escolha uma imagem.');
+      const arq = b.arquivo || (b.imagem ? (String(b.imagem).startsWith('data:') ? b.imagem : `data:image/jpeg;base64,${b.imagem}`) : null);
+      const midia = arq ? conteudoMidia(arq, b.nomeArq, b.texto, { voz: !!b.voz }) : null;
+      if (arq && !midia) throw new Error('Arquivo inválido.');
+      if (!midia && !String(b.texto || '').trim()) throw new Error('Escreva uma mensagem ou escolha um arquivo.');
       if (!sock()) throw new Error('O bot está desconectado.');
-      await sock().sendMessage(jid, img ? { image: img, caption: b.texto || undefined } : { text: String(b.texto).slice(0, 6000) });
+      let mentions;
+      if (b.marcarTodos && gidOk(jid)) { try { mentions = (await sock().groupMetadata(jid)).participants.map(p => p.id); } catch { } }
+      await sock().sendMessage(jid, midia ? { ...midia, mentions } : { text: String(b.texto).slice(0, 6000), mentions });
+      if (midia?.audio && String(b.texto || '').trim()) await sock().sendMessage(jid, { text: String(b.texto).slice(0, 6000), mentions });
       return { para: jid };
+    },
+
+    /* ---------- agendados ---------- */
+    'GET /api/agenda': async () => {
+      const g = global.__astaPainelGrupos?.g || {};
+      return { itens: lerAgenda().sort((a, b) => a.quando - b.quando).map(i => ({ ...i, paraNome: i.para === 'todos' ? 'Todos os grupos' : (g[i.para]?.subject || (gidOk(i.para) ? 'Grupo' : '+' + numDe(i.para))) })) };
+    },
+    'POST /api/agenda': async (_q, b) => {
+      const quando = Number(b.quando);
+      if (!Number.isFinite(quando) || quando < Date.now() - 60_000) throw new Error('Escolha uma data e hora no futuro.');
+      const para = b.para === 'todos' ? 'todos' : paraJid(b.para);
+      if (!para) throw new Error('Destino inválido.');
+      const texto = String(b.texto || '').trim().slice(0, 6000);
+      const im = b64(b.imagem);
+      if (!texto && !im) throw new Error('Escreva a mensagem ou escolha uma imagem.');
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      let imagem = null;
+      if (im) { fs.mkdirSync(AGENDA_IMG, { recursive: true }); imagem = `${id}.jpg`; fs.writeFileSync(path.join(AGENDA_IMG, imagem), await sharp(im).rotate().jpeg({ quality: 88 }).toBuffer()); }
+      const lista = lerAgenda();
+      if (lista.length >= 200) throw new Error('Limite de 200 agendamentos.');
+      lista.push({ id, para, texto, imagem, quando, repetir: ['diario', 'semanal', 'hora'].includes(b.repetir) ? b.repetir : 'nao', marcarTodos: !!b.marcarTodos, criado: Date.now() });
+      gravarJ(AGENDA, lista);
+      return { id };
+    },
+    'POST /api/agenda/apagar': async (_q, b) => {
+      const lista = lerAgenda(); const it = lista.find(i => i.id === b.id);
+      if (!it) throw new Error('Agendamento não encontrado.');
+      if (it.imagem) { try { fs.unlinkSync(path.join(AGENDA_IMG, it.imagem)); } catch { } }
+      gravarJ(AGENDA, lista.filter(i => i.id !== b.id));
+      return {};
+    },
+    'POST /api/agenda/agora': async (_q, b) => {
+      const lista = lerAgenda(); const it = lista.find(i => i.id === b.id);
+      if (!it) throw new Error('Agendamento não encontrado.');
+      it.quando = Date.now() - 1000; gravarJ(AGENDA, lista); await rodarAgenda();
+      return {};
+    },
+
+    /* ---------- subdonos ---------- */
+    'GET /api/subdonos': async () => {
+      const DBm = await import('../../utils/database.js');
+      return { itens: (DBm.loadSubdonos() || []).map(j => ({ jid: j, numero: numDe(j), lid: /@lid$/.test(j), pn: /@lid$/.test(j) ? (global.__astaLidPn?.get(numDe(j)) || null) : null })) };
+    },
+    'POST /api/subdonos': async (_q, b) => {
+      const DBm = await import('../../utils/database.js');
+      if (b.remover) { const r = await DBm.removeSubdono(b.remover, sock()); if (r?.success === false) throw new Error(r.message || 'Não consegui remover.'); return {}; }
+      const d = String(b.numero || '').replace(/\D/g, ''); if (d.length < 10) throw new Error('Número inválido.');
+      const n = d.length <= 11 ? '55' + d : d;
+      let jid = `${n}@s.whatsapp.net`;
+      try { const r = await sock()?.onWhatsApp(n); jid = (r || []).find(x => x?.exists)?.jid || jid; } catch { }
+      const r = await DBm.addSubdono(jid, lerCfg().numerodono, sock());
+      if (r?.success === false) throw new Error(r.message || 'Não consegui adicionar.');
+      return {};
+    },
+
+    /* ---------- backup ---------- */
+    'GET /api/backup': async (_q, _b, res) => {
+      const { makeZip } = await import('../utils/extras.js');
+      const files = []; let total = 0;
+      const pular = /(^|[\\/])(qr-code[^\\/]*|backups-sessao|tmp|logs-comandos|painel-agenda|midias-salvas)([\\/]|$)|\.tmp$/i;
+      (function andar(d, rel = '') {
+        for (const n of fs.readdirSync(d, { withFileTypes: true })) {
+          const r = rel ? `${rel}/${n.name}` : n.name;
+          if (pular.test(r)) continue;
+          const pth = path.join(d, n.name);
+          if (n.isDirectory()) andar(pth, r);
+          else if (n.isFile() && /\.json$/i.test(n.name)) { const st = fs.statSync(pth); if (st.size < 15 * 1024 * 1024 && total < 150 * 1024 * 1024) { files.push({ name: `database/${r}`, data: fs.readFileSync(pth) }); total += st.size; } }
+        }
+      })(DB);
+      try { files.push({ name: 'config.json', data: Buffer.from(JSON.stringify({ ...lerCfg(), apikey_vex: '' }, null, 2)) }); } catch { }
+      const zip = makeZip(files);
+      res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="backup-bot-${dataHoje()}.zip"`, 'Cache-Control': 'no-store' });
+      res.end(zip);
+      return undefined;
     },
     'POST /api/transmissao': async (_q, b) => {
       const texto = String(b.texto || '').trim().slice(0, 6000);
-      const img = b64(b.imagem);
-      if (!texto && !img) throw new Error('Escreva o texto ou escolha uma imagem.');
+      const arq = b.arquivo || (b.imagem ? (String(b.imagem).startsWith('data:') ? b.imagem : `data:image/jpeg;base64,${b.imagem}`) : null);
+      const midia = arq ? conteudoMidia(arq, b.nomeArq, texto) : null;
+      if (arq && !midia) throw new Error('Arquivo inválido.');
+      if (!texto && !midia) throw new Error('Escreva o texto ou escolha um arquivo.');
       const p = global.__astaPainelTm;
       if (p && !p.fim && !p.stop) throw new Error('Já tem uma transmissão em andamento.');
-      const n = await transmitir(texto, img, b.grupos);
+      const n = await transmitir(texto, midia, b.grupos, !!b.marcarTodos);
       return { total: n };
     },
     'POST /api/transmissao/parar': async () => { if (global.__astaPainelTm) global.__astaPainelTm.stop = true; return {}; },
@@ -562,6 +752,14 @@ export async function iniciarPainel(port, token) {
         return res.end(fs.readFileSync(APP_HTML));
       }
       if (url.pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
+      // ícones (Flaticon) e outros arquivos fixos do painel: sem senha
+      if (url.pathname.startsWith('/assets/')) {
+        const nome = path.basename(url.pathname), f = path.join(__dirname, 'assets', nome);
+        if (!/^[\w.-]+$/.test(nome) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+        const tipo = { '.woff2': 'font/woff2', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' }[path.extname(nome)] || 'application/octet-stream';
+        res.writeHead(200, { 'Content-Type': tipo, 'Cache-Control': 'public, max-age=604800' });
+        return res.end(fs.readFileSync(f));
+      }
       const tk = req.headers['x-token'] || url.searchParams.get('t');
       if (tk !== token) { await new Promise(r => setTimeout(r, 400)); return falha(res, 'Senha do painel errada. Peça um link novo com !painelweb on', 401); }
 

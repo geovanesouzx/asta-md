@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/uicons.css">
 <style>
 :root{
   --ac:#7c5cff;--acRgb:124,92,255;
@@ -27,7 +28,8 @@ a{color:inherit;text-decoration:none}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
 ::selection{background:rgba(var(--acRgb),.3)}
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:9px;border:2px solid var(--bg)}
-svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fi{display:inline-flex;line-height:1;font-size:17px}.fi:before{line-height:1}
 
 /* ---------- estrutura ---------- */
 .side{position:fixed;inset:0 auto 0 0;width:var(--side);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:14px 12px;background:var(--bg);z-index:30}
@@ -35,15 +37,31 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .av{width:36px;height:36px;border-radius:10px;background:var(--s3);display:grid;place-items:center;font-weight:600;color:var(--tx2);overflow:hidden;flex:none;position:relative}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bot b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-.bot small{color:var(--tx3);font-size:12px;display:flex;align-items:center;gap:6px}
+.bot small{color:var(--tx3);font-size:12px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.bot .sbtx{flex:1}
 .nav{display:flex;flex-direction:column;gap:1px;overflow:auto;flex:1}
-.nav .sec{font-size:11px;color:var(--tx3);font-weight:500;padding:16px 10px 6px}
-.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--tx2);font-weight:500;font-size:13.5px;transition:background .12s,color .12s}
-.nav a:hover{background:var(--s2);color:var(--tx)}
-.nav a.on{background:var(--s3);color:var(--tx)}
-.nav a.on svg{color:var(--ac)}
+.nav .sec{font-size:10.5px;color:var(--tx3);font-weight:600;padding:16px 10px 6px;text-transform:uppercase;letter-spacing:.09em;white-space:nowrap}
+.nav a{position:relative;display:flex;align-items:center;gap:11px;height:36px;padding:0 10px;border-radius:9px;color:var(--tx2);font-weight:500;font-size:13.5px;transition:background .12s,color .12s;white-space:nowrap}
+.nav a .fi{width:18px;justify-content:center;color:var(--tx3);font-size:16px;transition:color .12s}
+.nav a:hover{background:var(--s2);color:var(--tx)}.nav a:hover .fi{color:var(--tx)}
+.nav a.on{background:rgba(var(--acRgb),.12);color:var(--tx);font-weight:600}
+.nav a.on .fi{color:var(--ac)}
+.nav a.on:before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--ac)}
+.sbusca{display:flex;align-items:center;gap:9px;height:36px;margin:0 2px 4px;padding:0 10px;border:1px solid var(--bd2);border-radius:9px;background:var(--s1);color:var(--tx3);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden}
+.sbusca:hover{color:var(--tx);border-color:var(--tx3)}.sbusca span:first-of-type{flex:1;text-align:left}
+.cred{display:block;margin-top:8px;font-size:11px;color:var(--tx3);padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cred a{text-decoration:underline;text-underline-offset:2px}
+.sbcol{margin-left:auto}
+/* menu compacto (só ícones; passa o mouse e abre) */
+@media (min-width:861px){
+  html[data-menu=compacto]{--side:68px}
+  html[data-menu=compacto] .side{width:68px;overflow:hidden;transition:width .18s ease,box-shadow .18s}
+  html[data-menu=compacto] .side:hover{width:236px;box-shadow:0 20px 60px -10px rgba(0,0,0,.6)}
+  html[data-menu=compacto] .side:not(:hover) :is(.sbtx,.sbcol,.nav a span,.nav .sec,.sbusca span,.sidef,.cnt){display:none}
+  html[data-menu=compacto] .side:not(:hover) .nav .sec{display:block;height:10px;padding:0;overflow:hidden;color:transparent}
+  html[data-menu=compacto] .side:not(:hover) .sbusca{width:40px;padding:0;justify-content:center}
+}
 .nav a .cnt{margin-left:auto;font-size:11px;font-weight:600;color:var(--bad);background:rgba(242,85,90,.12);padding:0 7px;border-radius:10px}
-.sidef{display:flex;gap:6px;padding-top:10px;border-top:1px solid var(--bd)}
+.sidef{display:flex;flex-direction:column;padding-top:10px;border-top:1px solid var(--bd)}
 .main{margin-left:var(--side);min-height:100vh}
 .top{position:sticky;top:0;z-index:20;height:58px;display:flex;align-items:center;gap:12px;padding:0 28px;background:rgba(10,10,11,.82);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--bd)}
 :root.claro .top{background:rgba(247,247,248,.85)}
@@ -204,12 +222,73 @@ select.inp{padding-right:8px}
 .zoom{max-width:94vw;max-height:88vh;border-radius:12px}
 /* toast */
 #toasts{position:fixed;right:18px;bottom:18px;z-index:99;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.nav a .cnt.ac{color:var(--ac);background:rgba(var(--acRgb),.14)}
+/* anexo */
+.anx{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border:1px solid var(--bd2);border-radius:10px;background:var(--s2);max-width:340px}
+.anx .t{min-width:0}.anx .t b{display:block;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.anx .t span{font-size:11.5px;color:var(--tx3)}
+.wav{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(0,0,0,.18);border-radius:6px;margin-bottom:5px;font-size:13px}.wav svg{width:16px;height:16px}
+/* ---------- aparência (paletas, cantos, densidade, tamanho) ---------- */
+html[data-paleta=carvao]{--bg:#0d0c0b;--s1:#151412;--s2:#1c1a18;--s3:#25221f;--bd:#2a2724;--bd2:#37332f;--tx:#f2efea;--tx2:#aaa49c;--tx3:#7a746c}
+html[data-paleta=marinho]{--bg:#070d16;--s1:#0c1522;--s2:#111d2d;--s3:#182739;--bd:#1a2738;--bd2:#253649;--tx:#eaf2fb;--tx2:#9db0c6;--tx3:#6c8098}
+html[data-paleta=musgo]{--bg:#080d0a;--s1:#0e1510;--s2:#131c16;--s3:#1a261e;--bd:#1c281f;--bd2:#28372c;--tx:#ebf5ee;--tx2:#a0b6a6;--tx3:#6f8676}
+html[data-paleta=vinho]{--bg:#0f080b;--s1:#170d12;--s2:#1f1218;--s3:#2a1820;--bd:#2c1a22;--bd2:#3b2530;--tx:#f8eef2;--tx2:#bca3ad;--tx3:#8c727d}
+html[data-paleta=preto]{--bg:#000;--s1:#0a0a0a;--s2:#111;--s3:#1a1a1a;--bd:#1c1c1c;--bd2:#2a2a2a;--tx:#fff;--tx2:#b3b3b3;--tx3:#7d7d7d}
+html.claro[data-paleta=carvao]{--bg:#f6f3ee;--s1:#fffdf9;--s2:#f1ece4;--s3:#e7e0d5;--bd:#e4ddd2;--bd2:#d2c9bb;--tx:#1d1a16;--tx2:#5b544b;--tx3:#8a8277}
+html.claro[data-paleta=marinho]{--bg:#f1f5fa;--s1:#fff;--s2:#eaf0f7;--s3:#dde6f0;--bd:#dce4ee;--bd2:#c3d0de;--tx:#0b1726;--tx2:#475a70;--tx3:#71839a}
+html.claro[data-paleta=musgo]{--bg:#f2f7f3;--s1:#fff;--s2:#eaf2ec;--s3:#dce8df;--bd:#dae5dc;--bd2:#c2d3c6;--tx:#0e1a12;--tx2:#4a5d50;--tx3:#71857a}
+html.claro[data-paleta=vinho]{--bg:#faf3f6;--s1:#fff;--s2:#f5eaef;--s3:#ecdbe3;--bd:#ebdce3;--bd2:#d9c3cd;--tx:#22121a;--tx2:#5e4752;--tx3:#8b7280}
+html.claro[data-paleta=preto]{--bg:#fff;--s1:#fff;--s2:#f5f5f5;--s3:#ebebeb;--bd:#e5e5e5;--bd2:#cfcfcf;--tx:#000;--tx2:#4a4a4a;--tx3:#777}
+html[data-cantos=retos]{--r:6px}html[data-cantos=retos] :is(.btn,.inp,.seg,.seg button,.sbusca,.nav a,.tag,.ck){border-radius:5px}
+html[data-cantos=redondos]{--r:20px}html[data-cantos=redondos] :is(.btn,.sbusca,.seg,.seg button,.tag,.ck){border-radius:99px}html[data-cantos=redondos] :is(.inp,.nav a){border-radius:12px}
+html[data-dens=compacta] .box>.hd{min-height:44px;padding-top:9px;padding-bottom:9px}html[data-dens=compacta] .box>.bd{padding:13px 15px}
+html[data-dens=compacta] :is(.list>.it,.op){padding-top:8px;padding-bottom:8px}html[data-dens=compacta] .grid{gap:10px}html[data-dens=compacta] .page{padding-top:16px}
+html[data-dens=compacta] .btn{height:30px}html[data-dens=compacta] .inp{height:34px}html[data-dens=compacta] .nav a{height:32px}
+html[data-escala="90"] .page{zoom:.9}html[data-escala="110"] .page{zoom:1.1}html[data-escala="120"] .page{zoom:1.2}
+.aparg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.apar{border:1px solid var(--bd2);border-radius:12px;padding:8px;cursor:pointer;background:var(--s1);transition:border-color .12s}
+.apar:hover{border-color:var(--tx3)}.apar.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.apar .mini2{height:58px;border-radius:8px;display:flex;gap:5px;padding:7px;margin-bottom:7px}
+.apar .mini2 i{border-radius:4px;display:block}
+.apar b{font-size:12.5px;font-weight:500}
+/* cartões de número com ícone colorido */
+.stat .l .tile{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--acRgb),.14);color:var(--ac);margin-right:2px}
+.stat .l .tile .fi{font-size:14px}
+/* toast no meio, embaixo */
+#toasts{left:50%;right:auto;transform:translateX(-50%);align-items:center}
+
 .toast{display:flex;gap:10px;align-items:center;background:var(--s1);border:1px solid var(--bd2);padding:10px 14px;border-radius:10px;box-shadow:0 10px 30px -8px rgba(0,0,0,.5);font-size:13px;max-width:360px;animation:dlg .25s}
 .toast .dot{width:8px;height:8px}
 /* login */
 .login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);padding:20px}
 .login .box{width:min(380px,100%);padding:28px}
 .spin{width:16px;height:16px;border:2px solid var(--bd2);border-top-color:var(--ac);border-radius:50%;animation:gr .7s linear infinite;display:inline-block}@keyframes gr{to{transform:rotate(360deg)}}
+/* saudação */
+.hello{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.hello h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.hello p{margin:2px 0 0;color:var(--tx3);font-size:13px}
+/* tooltip do gráfico */
+.chw{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--s1);border:1px solid var(--bd2);border-radius:8px;padding:7px 10px;font-size:12px;box-shadow:0 8px 24px -6px rgba(0,0,0,.5);white-space:nowrap;transform:translate(-50%,-110%);z-index:5;display:none}
+.tip b{display:block;font-size:13px}
+.vline{position:absolute;top:6px;bottom:20px;width:1px;background:var(--bd2);pointer-events:none;display:none}
+/* avisos */
+.bell{position:relative}
+.bell .bdg{position:absolute;top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bad);color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center}
+.ntf{position:fixed;top:62px;right:18px;width:min(380px,calc(100vw - 24px));max-height:70vh;z-index:70;display:flex;flex-direction:column;animation:dlg .2s}
+.ntf .list{overflow:auto}
+.nic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--s3)}
+.nic svg{width:15px;height:15px}
+.nic.ok{background:rgba(62,207,142,.12);color:var(--ok)}.nic.bad{background:rgba(242,85,90,.12);color:var(--bad)}.nic.warn{background:rgba(245,165,36,.12);color:var(--warn)}.nic.ac{background:rgba(var(--acRgb),.14);color:var(--ac)}
+/* busca rápida */
+.pal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:flex;justify-content:center;padding:12vh 14px 14px;animation:ovf .15s}
+.pal .box{width:min(560px,100%);align-self:flex-start;overflow:hidden;box-shadow:0 30px 70px -10px rgba(0,0,0,.7)}
+.pal input{width:100%;height:52px;border:0;border-bottom:1px solid var(--bd);background:none;padding:0 18px;font-size:15px;outline:none}
+.pal .list{max-height:55vh;overflow:auto}
+.pal .it.sel{background:var(--s3)}
+.kbd{font-family:var(--fm);font-size:11px;padding:1px 6px;border:1px solid var(--bd2);border-radius:5px;color:var(--tx3)}
+.srch{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid var(--bd);border-radius:9px;background:var(--s1);color:var(--tx3);font-size:13px;cursor:pointer;min-width:220px}
+.srch:hover{border-color:var(--bd2)}
+@media (min-width:861px){.top .srch{display:none}}
 /* barra de baixo (celular) */
 .tabbar{display:none}
 .sheet .it{padding:14px 18px}
@@ -236,9 +315,12 @@ select.inp{padding-right:8px}
   @keyframes sob{from{transform:translateY(100%)}}
   .mg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .mc .ft{flex-wrap:wrap;padding:8px 10px}.mc .ft b{flex-basis:100%;order:3;white-space:normal;font-size:12.5px}
-  #toasts{left:12px;right:12px;bottom:calc(74px + var(--safe));align-items:stretch}.toast{max-width:none}
+  #toasts{left:12px;right:12px;transform:none;bottom:calc(74px + var(--safe));align-items:stretch}.toast{max-width:none}
   .term{height:calc(100vh - 230px);font-size:11.5px;padding:10px 12px}
   .hide-m{display:none!important}
+  .srch{min-width:0;width:34px;padding:0;justify-content:center}.srch span,.srch .kbd{display:none}
+  .ntf{top:58px;right:12px}
+  .hello h2{font-size:19px}
   .row>.inp{flex:1 1 100%}
   .wa{min-height:260px}
 }
@@ -246,16 +328,19 @@ select.inp{padding-right:8px}
 </head>
 <body>
 <aside class="side">
-  <div class="bot"><div class="av" id="sAv">A</div><div style="min-width:0"><b id="sNome">Painel</b><small><span class="dot" id="sDot"></span><span id="sSt">conectando</span></small></div></div>
+  <div class="bot"><div class="av" id="sAv">A</div><div class="sbtx" style="min-width:0"><b id="sNome">Painel</b><small><span class="dot" id="sDot"></span><span id="sSt">conectando</span></small></div><button class="btn ic ghost sm sbcol" title="Menu compacto" onclick="menuCompacto()"><svg class="i" viewBox="0 0 24 24" id="icCol"></svg></button></div>
+  <button class="sbusca" onclick="paleta()"><svg class="i" viewBox="0 0 24 24" id="icBusca"></svg><span>Buscar…</span><span class="kbd">Ctrl K</span></button>
   <nav class="nav" id="nav"></nav>
-  <div class="sidef"><button class="btn ghost sm" style="flex:1" onclick="tema()" id="bTema">Tema claro</button><button class="btn ghost sm" onclick="sair()">Sair</button></div>
+  <div class="sidef"><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn ghost sm" style="flex:1" onclick="tema()" id="bTema">Tema claro</button><button class="btn ghost sm" onclick="sair()">Sair</button></div><small class="cred">Ícones: <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> · <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener">Uicons by Flaticon</a></small></div>
 </aside>
 <div class="main">
   <header class="top">
     <div class="av mob" id="mAv" style="width:30px;height:30px;border-radius:8px">A</div>
     <h1 id="tit">Início</h1>
     <div class="grow"></div>
-    <span class="vivo"><span class="dot" id="vDot"></span><span id="vTx">conectando</span></span>
+    <div class="srch" onclick="paleta()"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Buscar…</span><div class="grow"></div><span class="kbd">Ctrl K</span></div>
+    <span class="vivo"><span class="dot" id="vDot"></span><span id="vTx" class="hide-m">conectando</span></span>
+    <button class="btn ic ghost bell" title="Avisos" onclick="avisos()"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="bdg" id="nB"></span></button>
     <button class="btn ic ghost" title="Reiniciar o bot" onclick="reiniciar()"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
   </header>
   <div class="page" id="view"></div>
@@ -272,29 +357,11 @@ const dur = (ms) => { if (!ms || ms < 0) return '—'; const s = Math.floor(ms /
 const quando = (t) => { if (!t) return '—'; const s = (Date.now() - t) / 1000; return s < 45 ? 'agora' : s < 3600 ? `há ${Math.round(s / 60)} min` : s < 86400 ? `há ${Math.round(s / 3600)} h` : `há ${Math.round(s / 86400)} d`; };
 const dataBR = (t) => t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
 const ini = (n) => (String(n || '').match(/[A-Za-zÀ-ÿ0-9]/) || ['#'])[0].toUpperCase();
+const corDe = (t) => { let h = 0; for (const c of String(t || '')) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 55% 45% / .22);color:hsl(${h} 70% 70%)`; };
+const avatar = (nome, jid, tam = 36) => `<div class="av" style="width:${tam}px;height:${tam}px;background:${corDe(nome)}"><span>${ini(nome)}</span>${jid ? `<img loading="lazy" src="${img('/img/foto?jid=' + encodeURIComponent(jid))}" onerror="this.remove()">` : ''}</div>`;
 const hojeISO = () => new Date().toLocaleDateString('sv-SE');
-const I = {
-  inicio: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
-  estat: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  hist: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  grupos: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.6c1.8.7 2.8 2.6 3 5.4"/>',
-  users: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.9-4 4-6 8-6s7.1 2 8 6"/>',
-  modelos: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
-  tm: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
-  enviar: '<path d="m22 2-11 11M22 2 15 22l-4-9-9-4z"/>',
-  cmds: '<path d="m5 17 5-5-5-5M12 19h7"/>',
-  console: '<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M13 15h4"/>',
-  config: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
-  update: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
-  mais: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
-  msg: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.1A8 8 0 1 1 21 12z"/>',
-  raio: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-  chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
-  relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  chev: '<path d="m9 6 6 6-6 6"/>',
-  x: '<path d="M18 6 6 18M6 6l12 12"/>',
-  pessoa: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.9-4 4-6 8-6s7.1 2 8 6"/>'
-};
+const I = {"inicio": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "estat": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"M18 17V9\" /><path d=\"M13 17V5\" /><path d=\"M8 17v-3\" />", "hist": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M12 7v5l4 2\" />", "grupos": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /><circle cx=\"9\" cy=\"7\" r=\"4\" />", "users": "<circle cx=\"12\" cy=\"8\" r=\"5\" /><path d=\"M20 21a8 8 0 0 0-16 0\" />", "modelos": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /><circle cx=\"9\" cy=\"9\" r=\"2\" /><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "tm": "<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\" /><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\" /><path d=\"M8 6v8\" />", "enviar": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" /><path d=\"M20.7 3.3 9.34 14.66\" />", "cmds": "<path d=\"M12 19h8\" /><path d=\"m4 17 6-6-6-6\" />", "console": "<path d=\"m7 11 2-2-2-2\" /><path d=\"M11 13h4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" />", "config": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />", "update": "<path d=\"M12 15V3\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><path d=\"m7 10 5 5 5-5\" />", "mais": "<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"19\" cy=\"12\" r=\"1\" /><circle cx=\"5\" cy=\"12\" r=\"1\" />", "msg": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />", "raio": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />", "chip": "<path d=\"M12 20v2\" /><path d=\"M12 2v2\" /><path d=\"M17 20v2\" /><path d=\"M17 2v2\" /><path d=\"M2 12h2\" /><path d=\"M2 17h2\" /><path d=\"M2 7h2\" /><path d=\"M20 12h2\" /><path d=\"M20 17h2\" /><path d=\"M20 7h2\" /><path d=\"M7 20v2\" /><path d=\"M7 2v2\" /><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" /><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\" />", "relogio": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 6v6l4 2\" />", "chev": "<path d=\"m9 18 6-6-6-6\" />", "x": "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />", "pessoa": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /><circle cx=\"12\" cy=\"7\" r=\"4\" />", "agenda": "<path d=\"M16 2v3\" /><path d=\"M17 15.5v1.7l1 .625\" /><path d=\"M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935\" /><path d=\"M3 9h9.873\" /><path d=\"M8 2v3\" /><circle cx=\"17\" cy=\"17\" r=\"5\" />", "entrou": "<path d=\"m10 17 5-5-5-5\" /><path d=\"M15 12H3\" /><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\" />", "saiu": "<path d=\"m16 17 5-5-5-5\" /><path d=\"M21 12H9\" /><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />", "alerta": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />", "wifi": "<path d=\"M12 20h.01\" /><path d=\"M2 8.82a15 15 0 0 1 20 0\" /><path d=\"M5 12.859a10 10 0 0 1 14 0\" /><path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />", "baixar": "<path d=\"M12 15V3\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><path d=\"m7 10 5 5 5-5\" />", "coroa": "<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\" /><path d=\"M5 21h14\" />", "plus": "<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />", "lixo": "<path d=\"M10 11v6\" /><path d=\"M14 11v6\" /><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /><path d=\"M3 6h18\" /><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "editar": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />", "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />", "copiar": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "busca": "<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />", "sino": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "reiniciar": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />", "paleta": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" /><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "disco": "<path d=\"M10 16h.01\" /><path d=\"M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" /><path d=\"M21.946 12.013H2.054\" /><path d=\"M6 16h.01\" />", "escudo": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />", "link": "<path d=\"m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13\" /><path d=\"m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11\" /><path d=\"m9 15 6-6\" />", "tranca": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "destranca": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 9.9-1\" />", "clipe": "<path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\" />", "arroba": "<circle cx=\"12\" cy=\"12\" r=\"4\" /><path d=\"M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8\" />", "linha": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"m19 9-5 5-4-4-3 3\" />", "filtro": "<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\" />", "sol": "<circle cx=\"12\" cy=\"12\" r=\"4\" /><path d=\"M12 2v2\" /><path d=\"M12 20v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"m17.66 17.66 1.41 1.41\" /><path d=\"M2 12h2\" /><path d=\"M20 12h2\" /><path d=\"m6.34 17.66-1.41 1.41\" /><path d=\"m19.07 4.93-1.41 1.41\" />", "lua": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "painel": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M9 3v18\" />", "borracha": "<path d=\"M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21\" /><path d=\"m5.082 11.09 8.828 8.828\" />", "ok": "<path d=\"M20 6 9 17l-5-5\" />", "mic": "<path d=\"M12 19v3\" /><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /><rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\" />", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /><circle cx=\"12\" cy=\"13\" r=\"3\" />", "subir": "<path d=\"M12 3v12\" /><path d=\"m17 8-5-5-5 5\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />", "atualizar": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />", "addpessoa": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><circle cx=\"9\" cy=\"7\" r=\"4\" /><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\" /><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\" />", "promover": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"M9 12h6\" /><path d=\"M12 9v6\" />", "rebaixar": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"M9 12h6\" />", "remover": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><circle cx=\"9\" cy=\"7\" r=\"4\" /><line x1=\"17\" x2=\"22\" y1=\"8\" y2=\"13\" /><line x1=\"22\" x2=\"17\" y1=\"8\" y2=\"13\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />", "certo": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 9-5.5 5.5L8 12\" />", "erro": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m15 9-6 6\" /><path d=\"m9 9 6 6\" />", "bot": "<path d=\"M12 8V4H8\" /><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\" /><path d=\"M2 14h2\" /><path d=\"M20 14h2\" /><path d=\"M15 13v2\" /><path d=\"M9 13v2\" />", "atividade": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />", "banco": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /><path d=\"M3 5v14a9 3 0 0 0 18 0V5\" /><path d=\"M3 12a9 3 0 0 0 18 0\" />", "limpar": "<path d=\"m16 22-1-4\" /><path d=\"M19 14a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v1a1 1 0 0 0 1 1\" /><path d=\"M19 14H5l-1.973 6.767A1 1 0 0 0 4 22h16a1 1 0 0 0 .973-1.233z\" /><path d=\"m8 22 1-4\" />"};
+// ícones: Lucide (lucide.dev, licença ISC)
 const ic = (n, st = '') => `<svg class="i" viewBox="0 0 24 24" ${st}>${I[n] || ''}</svg>`;
 
 let TOKEN = new URLSearchParams(location.search).get('t') || localStorage.getItem('astaToken') || '';
@@ -366,16 +433,20 @@ const rk = (it, nome, q) => { const m = Math.max(1, ...it.map(q)); return `<div 
 const PAGS = [
   ['Geral'], ['inicio', 'Início', 'inicio'], ['estatisticas', 'Estatísticas', 'estat'], ['historico', 'Histórico', 'hist'],
   ['Gerenciar'], ['grupos', 'Grupos', 'grupos'], ['usuarios', 'Usuários', 'users'], ['modelos', 'Modelos', 'modelos'],
-  ['Mensagens'], ['transmissao', 'Transmissão', 'tm'], ['enviar', 'Enviar mensagem', 'enviar'],
-  ['Sistema'], ['comandos', 'Comandos', 'cmds'], ['console', 'Console', 'console'], ['config', 'Configurações', 'config'], ['atualizacao', 'Atualização', 'update']
+  ['Mensagens'], ['transmissao', 'Transmissão', 'tm'], ['enviar', 'Enviar mensagem', 'enviar'], ['agendados', 'Agendados', 'agenda'],
+  ['Sistema'], ['comandos', 'Comandos', 'cmds'], ['console', 'Console', 'console'], ['sistema', 'Manutenção', 'disco'], ['config', 'Configurações', 'config'], ['aparencia', 'Aparência', 'paleta'], ['atualizacao', 'Atualização', 'update']
 ];
+// ícones do menu: Uicons by Flaticon (regular rounded)
+const FIN = { inicio: 'home', estatisticas: 'chart-line-up', historico: 'time-past', grupos: 'users-alt', usuarios: 'user', modelos: 'picture', transmissao: 'megaphone', enviar: 'paper-plane', agendados: 'calendar-clock', comandos: 'terminal', console: 'square-terminal', sistema: 'database', config: 'settings-sliders', aparencia: 'palette', atualizacao: 'download', mais: 'apps' };
+const fi = (n, tam) => `<i class="fi fi-rr-${n}"${tam ? ` style="font-size:${tam}px"` : ''}></i>`;
 const TAB = ['inicio', 'grupos', 'transmissao', 'console'];
 function montarNav() {
-  $('#nav').innerHTML = PAGS.map(p => p.length === 1 ? `<div class="sec">${p[0]}</div>` : `<a href="#${p[0]}" data-p="${p[0]}">${ic(p[2])}<span>${p[1]}</span>${p[0] === 'console' ? '<span class="cnt" id="nErr" style="display:none"></span>' : ''}</a>`).join('');
-  $('#tabbar').innerHTML = TAB.map(k => { const p = PAGS.find(x => x[0] === k); return `<a href="#${k}" data-p="${k}">${ic(p[2])}<span>${k === 'transmissao' ? 'Transmitir' : p[1]}</span></a>`; }).join('') + `<a href="javascript:mais()" data-p="mais">${ic('mais')}<span>Mais</span></a>`;
+  $('#nav').innerHTML = PAGS.map(p => p.length === 1 ? `<div class="sec">${p[0]}</div>` : `<a href="#${p[0]}" data-p="${p[0]}" title="${p[1]}">${fi(FIN[p[0]] || 'apps')}<span>${p[1]}</span>${p[0] === 'console' ? '<span class="cnt" id="nErr" style="display:none"></span>' : ''}${p[0] === 'agendados' ? '<span class="cnt ac" id="nAg" style="display:none"></span>' : ''}</a>`).join('');
+  $('#tabbar').innerHTML = TAB.map(k => { const p = PAGS.find(x => x[0] === k); return `<a href="#${k}" data-p="${k}">${fi(FIN[k], 20)}<span>${k === 'transmissao' ? 'Transmitir' : p[1]}</span></a>`; }).join('') + `<a href="javascript:mais()" data-p="mais">${fi('apps', 20)}<span>Mais</span></a>`;
+  $('#icBusca').innerHTML = I.busca; $('#icCol').innerHTML = I.painel;
 }
 function mais() {
-  const o = dlg('Mais', `<div class="list sheet">${PAGS.filter(p => p.length > 1 && !TAB.includes(p[0])).map(p => `<a class="it click" href="#${p[0]}">${ic(p[2])}<div class="t"><b>${p[1]}</b></div>${ic('chev', 'class="i chev"')}</a>`).join('')}<a class="it click" href="javascript:tema()">${ic('config')}<div class="t"><b>Tema claro / escuro</b></div></a><a class="it click" href="javascript:sair()">${ic('x')}<div class="t"><b>Sair do painel</b></div></a></div>`, { np: true });
+  const o = dlg('Mais', `<div class="list sheet">${PAGS.filter(p => p.length > 1 && !TAB.includes(p[0])).map(p => `<a class="it click" href="#${p[0]}"><span class="nic ac">${fi(FIN[p[0]] || 'apps', 15)}</span><div class="t"><b>${p[1]}</b></div>${ic('chev', 'class="i chev"')}</a>`).join('')}<a class="it click" href="javascript:tema()">${ic('config')}<div class="t"><b>Tema claro / escuro</b></div></a><a class="it click" href="javascript:sair()">${ic('x')}<div class="t"><b>Sair do painel</b></div></a></div>`, { np: true });
   $$('a', o).forEach(a => a.addEventListener('click', () => o.fechar()));
 }
 let VIVO = {}, timers = [];
@@ -399,20 +470,101 @@ const CORES = { violeta: ['#7c5cff', '124,92,255'], azul: ['#3b82f6', '59,130,24
 function cor(n) { const c = CORES[n] || CORES.violeta; document.documentElement.style.setProperty('--ac', c[0]); document.documentElement.style.setProperty('--acRgb', c[1]); localStorage.setItem('astaCor2', n); }
 function tema(f) { const cl = f !== undefined ? f : !document.documentElement.classList.contains('claro'); document.documentElement.classList.toggle('claro', cl); localStorage.setItem('astaTema', cl ? 'claro' : 'escuro'); $('#bTema').textContent = cl ? 'Tema escuro' : 'Tema claro'; $('meta[name=theme-color]').content = cl ? '#f7f7f8' : '#0a0a0b'; }
 cor(localStorage.getItem('astaCor2') || 'violeta'); tema(localStorage.getItem('astaTema') === 'claro');
+const APAR = { paleta: 'padrao', cantos: 'suaves', dens: 'normal', escala: '100', menu: 'completo' };
+function aparencia(k, v) {
+  if (k) { APAR[k] = v; try { localStorage.setItem('astaApar', JSON.stringify(APAR)); } catch { } }
+  for (const [c, x] of Object.entries(APAR)) document.documentElement.dataset[c] = x;
+}
+try { Object.assign(APAR, JSON.parse(localStorage.getItem('astaApar') || '{}')); } catch { }
+aparencia();
+function menuCompacto() { aparencia('menu', APAR.menu === 'compacto' ? 'completo' : 'compacto'); }
 
 /* =============== tempo real =============== */
 let ST = null, ES = null, ultimo = 0;
 function conectar() {
   if (ES) ES.close();
   ES = new EventSource(`/api/eventos?t=${encodeURIComponent(TOKEN)}`);
-  ES.addEventListener('status', (e) => { ST = JSON.parse(e.data); ultimo = Date.now(); pintarTopo(); VIVO.status?.(ST); });
+  ES.addEventListener('status', (e) => { const ant = ST?.bot?.conectado; ST = JSON.parse(e.data); ultimo = Date.now(); if (ant !== undefined && ant !== ST.bot.conectado) avisar('wifi', ST.bot.conectado ? 'ok' : 'bad', ST.bot.conectado ? 'Bot conectado de novo' : 'Bot desconectou do WhatsApp', ST.bot.conectado ? 'tudo funcionando' : 'ele tenta voltar sozinho', true); pintarTopo(); VIVO.status?.(ST); });
   ES.addEventListener('cmd', (e) => VIVO.cmd?.(JSON.parse(e.data)));
   ES.addEventListener('log', (e) => VIVO.log?.(JSON.parse(e.data)));
   ES.addEventListener('amostra', (e) => { const a = JSON.parse(e.data); if (ST) { ST.amostras.push(a); if (ST.amostras.length > 120) ST.amostras.shift(); } VIVO.amostra?.(a); });
-  ES.addEventListener('grupo', (e) => VIVO.grupo?.(JSON.parse(e.data)));
+  ES.addEventListener('grupo', (e) => { const g = JSON.parse(e.data); const ac = { add: ['entrou', 'ok', 'entrou', 'entraram'], remove: ['saiu', 'bad', 'saiu', 'saíram'], promote: ['coroa', 'ac', 'virou admin', 'viraram admin'], demote: ['coroa', 'warn', 'deixou de ser admin', 'deixaram de ser admin'] }[g.acao]; if (ac) avisar(ac[0], ac[1], g.n > 1 ? `${g.n} pessoas ${ac[3]}` : `Alguém ${ac[2]}`, g.nome || 'num grupo', false); VIVO.grupo?.(g); });
+  ES.addEventListener('agenda', () => { avisar('agenda', 'ac', 'Mensagem agendada enviada', 'confira em Agendados', true); VIVO.agenda?.(); });
+  ES.addEventListener('log', (e) => { const l = JSON.parse(e.data); if (l.tipo === 'erro' && Date.now() - (window.__ultErr || 0) > 30000) { window.__ultErr = Date.now(); avisar('alerta', 'bad', 'Erro no bot', l.txt.split('\n')[0].slice(0, 90), true); } });
   ES.onerror = () => { $('#vDot').className = 'dot warn'; $('#vTx').textContent = 'reconectando'; };
 }
 setInterval(() => { if (ultimo && Date.now() - ultimo > 5000) { $('#vDot').className = 'dot warn'; $('#vTx').textContent = 'reconectando'; } }, 2000);
+/* avisos (sino) */
+let AV = []; try { AV = JSON.parse(localStorage.getItem('astaAvisos') || '[]'); } catch { }
+const naoLidos = () => AV.filter(a => !a.lido).length;
+function pintarSino() { const b = $('#nB'); const n = naoLidos(); b.style.display = n ? 'flex' : 'none'; b.textContent = n > 9 ? '9+' : n; }
+function avisar(icone, tipo, titulo, sub, comToast) {
+  AV.unshift({ icone, tipo, titulo, sub, at: Date.now() }); AV = AV.slice(0, 60);
+  try { localStorage.setItem('astaAvisos', JSON.stringify(AV)); } catch { }
+  pintarSino(); if (comToast) toast(`<b>${esc(titulo)}</b> · ${esc(sub)}`, tipo === 'bad' ? 'erro' : 'ok');
+  const l = $('#ntfL'); if (l) l.innerHTML = listaAvisos();
+}
+const listaAvisos = () => AV.map(a => `<div class="it" style="${a.lido ? '' : 'background:rgba(var(--acRgb),.05)'}"><div class="nic ${a.tipo}">${ic(a.icone)}</div><div class="t"><b style="font-size:13px">${esc(a.titulo)}</b><span>${esc(a.sub)}</span></div><span class="mut sm" style="flex:none">${quando(a.at)}</span></div>`).join('') || '<div class="empty">Nenhum aviso ainda.<br>Entradas, saídas, erros e quedas aparecem aqui na hora.</div>';
+function avisos() {
+  const ja = $('.ntf'); if (ja) { ja.remove(); return; }
+  const d = document.createElement('div'); d.className = 'box ntf';
+  d.innerHTML = `<div class="hd"><h2>Avisos</h2><div class="grow"></div><button class="btn sm ghost" id="ntfLimpar">Limpar</button></div><div class="list" id="ntfL">${listaAvisos()}</div>`;
+  document.body.appendChild(d);
+  AV.forEach(a => a.lido = true); try { localStorage.setItem('astaAvisos', JSON.stringify(AV)); } catch { } pintarSino();
+  $('#ntfLimpar').onclick = () => { AV = []; localStorage.removeItem('astaAvisos'); $('#ntfL').innerHTML = listaAvisos(); };
+  setTimeout(() => document.addEventListener('click', function fora(e) { if (!d.contains(e.target) && !e.target.closest('.bell')) { d.remove(); document.removeEventListener('click', fora); } }), 0);
+}
+/* busca rápida (Ctrl+K) */
+const ACOES = [['Reiniciar o bot', () => reiniciar(), 'inicio'], ['Ligar ou desligar manutenção', () => manut(), 'config'], ['Baixar backup dos dados', () => backup(), 'baixar'], ['Tema claro ou escuro', () => tema(), 'config'], ['Agendar uma mensagem', () => { location.hash = 'agendados'; setTimeout(() => window.novoAgenda?.(), 500); }, 'agenda']];
+async function paleta() {
+  if ($('.pal')) return;
+  const d = document.createElement('div'); d.className = 'pal';
+  d.innerHTML = `<div class="box"><input id="pQ" placeholder="Ir para página, grupo ou ação…" autocomplete="off"><div class="list" id="pL"></div></div>`;
+  document.body.appendChild(d);
+  let itens = [], sel = 0, gs = GR?.grupos || null;
+  const pintar = () => {
+    const q = $('#pQ')?.value.toLowerCase().trim() || '';
+    itens = [
+      ...PAGS.filter(p => p.length > 1).map(p => ({ t: p[1], s: 'Página', i: p[2], f: () => { location.hash = p[0]; } })),
+      ...ACOES.map(a => ({ t: a[0], s: 'Ação', i: a[2], f: a[1] })),
+      ...(gs || []).map(g => ({ t: g.nome, s: `${g.membros} membros`, i: 'grupos', f: () => { location.hash = 'grupos'; setTimeout(() => abrirG(g.id), 600); } }))
+    ].filter(x => !q || x.t.toLowerCase().includes(q)).slice(0, 40);
+    sel = Math.min(sel, Math.max(0, itens.length - 1));
+    if (!$('#pL')) return;
+    $('#pL').innerHTML = itens.map((x, k) => `<div class="it click ${k === sel ? 'sel' : ''}" data-k="${k}">${ic(x.i)}<div class="t"><b>${esc(x.t)}</b></div><span class="mut sm">${x.s}</span></div>`).join('') || '<div class="empty">Nada encontrado</div>';
+    $$('#pL .it').forEach(el => el.onclick = () => ir(Number(el.dataset.k)));
+  };
+  if (!gs) api('/api/grupos').then(r => { GR = GR || r; gs = r.grupos; pintar(); }).catch(() => { });
+  const fechar = () => d.remove();
+  const ir = (k) => { const x = itens[k]; if (!x) return; fechar(); x.f(); };
+  $('#pQ').oninput = () => { sel = 0; pintar(); };
+  $('#pQ').onkeydown = (e) => { if (e.key === 'ArrowDown') { sel = Math.min(itens.length - 1, sel + 1); pintar(); e.preventDefault(); } else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); pintar(); e.preventDefault(); } else if (e.key === 'Enter') ir(sel); else if (e.key === 'Escape') fechar(); };
+  d.onclick = (e) => { if (e.target === d) fechar(); };
+  pintar(); $('#pQ').focus();
+}
+addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); paleta(); } });
+async function manut() { const r = await faz(() => api('/api/config', { chave: 'manutencao' })); toast(r.valor ? 'Manutenção ligada: só você usa o bot' : 'Manutenção desligada'); }
+function backup() { const a = document.createElement('a'); a.href = img('/api/backup'); a.download = ''; document.body.appendChild(a); a.click(); a.remove(); toast('Baixando o backup…', 'info'); }
+/* valor ao passar o dedo ou o mouse no gráfico */
+function dica(box, pontos) {
+  const w = box.querySelector('svg'); if (!w || !pontos.length) return;
+  box.classList.add('chw');
+  let tip = box.querySelector('.tip'), vl = box.querySelector('.vline');
+  if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; box.appendChild(tip); vl = document.createElement('div'); vl.className = 'vline'; box.appendChild(vl); }
+  const esconder = () => { tip.style.display = vl.style.display = 'none'; };
+  const mover = (cx) => {
+    const r = w.getBoundingClientRect(), br = box.getBoundingClientRect();
+    const pl = 30 * r.width / (w.viewBox.baseVal.width || r.width);
+    const k = Math.round((cx - r.left - pl) / (r.width - pl) * (pontos.length - 1));
+    if (k < 0 || k >= pontos.length) return esconder();
+    const x = r.left - br.left + pl + (r.width - pl) * k / Math.max(1, pontos.length - 1);
+    const p = pontos[k];
+    tip.innerHTML = `<span class="mut">${esc(p.rotulo)}</span>${p.valores.map(v => `<b><span style="color:${v[2]}">●</span> ${esc(v[0])}: ${v[1]}</b>`).join('')}`;
+    tip.style.display = vl.style.display = 'block'; tip.style.left = Math.min(br.width - 70, Math.max(70, x)) + 'px'; tip.style.top = (r.top - br.top + 40) + 'px'; vl.style.left = x + 'px';
+  };
+  w.onmousemove = (e) => mover(e.clientX); w.onmouseleave = esconder;
+  w.ontouchstart = w.ontouchmove = (e) => mover(e.touches[0].clientX); w.ontouchend = () => setTimeout(esconder, 1500);
+}
 function pintarTopo() {
   const s = ST; const on = s.bot.conectado;
   $('#vDot').className = 'dot ' + (on ? 'ok' : 'bad'); $('#vTx').textContent = on ? 'Ao vivo' : 'Bot desconectado';
@@ -428,7 +580,11 @@ const V = {};
 V.inicio = async (v) => {
   if (!ST) ST = (await api('/api/status'));
   const s = ST;
+  const hr = new Date().getHours(), oi = hr < 5 ? 'Boa madrugada' : hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
+  const pNome = (String(s.bot.dono || '').match(/[A-Za-zÀ-ÿ]{2,}/) || ['dono'])[0];
   v.innerHTML = `
+  <div class="hello"><div class="grow" style="min-width:200px"><h2>${oi}, ${esc(pNome.charAt(0) + pNome.slice(1).toLowerCase())}</h2><p id="hSub"></p></div>
+    <div class="row"><a class="btn" href="#transmissao">${ic('tm')}Transmitir</a><a class="btn hide-m" href="#agendados">${ic('agenda')}Agendar</a><button class="btn" onclick="manut()" id="bMan">Manutenção</button><button class="btn ic" title="Baixar backup" onclick="backup()">${ic('baixar')}</button></div></div>
   <div class="grid c4">
     ${['msgs', 'cmds', 'grupos', 'mem'].map(k => `<div class="box stat" id="k-${k}"><div class="l"></div><div class="v num">0</div><div class="s"></div><div class="sp"></div></div>`).join('')}
   </div>
@@ -443,14 +599,16 @@ V.inicio = async (v) => {
   </div>
   <div class="mini mt" id="mini"></div>`;
   const sparks = { msgs: [], cmds: [], mem: [] };
-  const feedIt = (c, novo) => `<div class="it ${novo ? 'novo' : ''}"><span class="hr">${esc(c.hora)}</span><div class="t"><b><span class="cmd">${esc((ST?.bot.prefixo || '') + (c.cmd || '?'))}</span> <span class="mut sm" style="font-weight:400">${esc(c.nome || c.quem)}</span></b><span>${c.grupo ? esc(c.grupoNome || 'grupo') : 'privado'} · ${esc(c.corpo)}</span></div></div>`;
+  const feedIt = (c, novo) => `<div class="it ${novo ? 'novo' : ''}">${avatar(c.nome || c.quem, null, 32)}<div class="t"><b><span class="cmd">${esc((ST?.bot.prefixo || '') + (c.cmd || '?'))}</span> <span class="mut sm" style="font-weight:400">${esc(c.nome || c.quem)}</span></b><span>${c.grupo ? esc(c.grupoNome || 'grupo') : 'privado'} · ${esc(c.corpo)}</span></div><span class="hr" style="text-align:right">${esc(c.hora)}</span></div>`;
   $('#feed').innerHTML = s.ultimos.map(c => feedIt(c)).join('') || '<div class="empty">Esperando o primeiro comando…</div>';
-  const desAtv = () => { const am = ST.amostras; $('#gAtv').innerHTML = am.length > 1 ? linha([am.map(a => a.msgs), am.map(a => a.cpu)], { W: largura($('#gAtv')) - 36, h: 230, cores: ['var(--ac)', 'var(--info)'], rot: am.map((a, i) => i % (innerWidth < 860 ? 40 : 24) === 0 && i ? new Date(a.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '') }) : '<div class="empty">Juntando dados…</div>'; };
-  const desHora = () => { const ph = ST.porHora; const m = Math.max(...ph); $('#pico').textContent = m ? `pico às ${ph.indexOf(m)}h` : ''; $('#gHora').innerHTML = barras(ph, ph.map((_, i) => i + 'h'), { h: 200, marca: new Date().getHours(), W: largura($('#gHora')) - 36 }); };
+  const desAtv = () => { const am = ST.amostras; const box = $('#gAtv'); if (!box) return; box.innerHTML = am.length > 1 ? linha([am.map(a => a.msgs), am.map(a => a.cpu)], { W: largura($('#gAtv')) - 36, h: 230, cores: ['var(--ac)', 'var(--info)'], rot: am.map((a, i) => i % (innerWidth < 860 ? 40 : 24) === 0 && i ? new Date(a.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '') }) : '<div class="empty">Juntando dados…</div>'; dica(box, am.map(a => ({ rotulo: new Date(a.at).toLocaleTimeString('pt-BR'), valores: [['mensagens', a.msgs, 'var(--ac)'], ['CPU', a.cpu + '%', 'var(--info)']] }))); };
+  const desHora = () => { const ph = ST.porHora; const m = Math.max(...ph); $('#pico').textContent = m ? `pico às ${ph.indexOf(m)}h` : ''; $('#gHora').innerHTML = barras(ph, ph.map((_, i) => i + 'h'), { h: 200, marca: new Date().getHours(), W: largura($('#gHora')) - 36 }); dica($('#gHora'), ph.map((x, i) => ({ rotulo: `${i}h às ${i}h59`, valores: [['comandos', x, 'var(--ac)']] }))); };
   const desTop = () => { $('#top').innerHTML = rk(ST.top, t => `<span class="cmd">${esc(ST.bot.prefixo + t[0])}</span>`, t => t[1]); };
-  const stat = (k, l, icn, v, sub, fmt) => { const b = $('#k-' + k); if (!b.dataset.ok) { b.dataset.ok = 1; $('.l', b).innerHTML = ic(icn) + l; } anima($('.v', b), v, fmt); $('.s', b).innerHTML = sub; };
+  const stat = (k, l, icn, v, sub, fmt) => { const b = $('#k-' + k); if (!b.dataset.ok) { b.dataset.ok = 1; $('.l', b).innerHTML = `<span class="tile">${fi({ msg: 'comment-alt', raio: 'bolt', grupos: 'users-alt', chip: 'microchip' }[icn] || 'apps')}</span>` + l; } anima($('.v', b), v, fmt); $('.s', b).innerHTML = sub; };
   const spark = (k, val) => { const a = sparks[k]; a.push(val); if (a.length > 40) a.shift(); const el = $(`#k-${k} .sp`); if (el && a.length > 1) el.innerHTML = linha([a], { W: 300, h: 42, eixo: false }); };
   VIVO.status = (s) => {
+    $('#hSub').textContent = `${s.bot.conectado ? 'Tudo funcionando' : 'O bot está desconectado'} · ligado há ${dur(s.uptime)} · ${N(s.comandosHoje)} comandos hoje`;
+    const bm = $('#bMan'); bm.className = 'btn' + (s.manutencao ? ' pri' : ''); bm.textContent = s.manutencao ? 'Manutenção ligada' : 'Manutenção';
     stat('msgs', 'Mensagens', 'msg', s.mensagens, `ligado há ${dur(s.uptime)}`);
     stat('cmds', 'Comandos hoje', 'raio', s.comandosHoje, `${N(s.pessoasHoje)} ${s.pessoasHoje === 1 ? 'pessoa usou' : 'pessoas usaram'}`);
     stat('grupos', 'Grupos', 'grupos', s.grupos, `${N(s.registrados)} registrados · ${N(s.bloqueados)} bloqueados`);
@@ -480,45 +638,92 @@ V.grupos = async (v) => {
     let gs = GR.grupos.filter(g => !filtro || g.nome.toLowerCase().includes(filtro));
     gs.sort((a, b) => ord === 'nome' ? a.nome.localeCompare(b.nome) : ord === 'ativ' ? (b.ultimaAtividade || 0) - (a.ultimaAtividade || 0) : b.membros - a.membros);
     $('#gTot').textContent = `${gs.length} grupos · ${N(GR.grupos.reduce((a, g) => a + g.membros, 0))} membros`;
-    $('#gL').innerHTML = gs.map(g => { const on = Object.values(g.flags).filter(Boolean).length; return `<div class="it click" onclick="abrirG('${g.id}')"><div class="av"><span>${ini(g.nome)}</span><img loading="lazy" src="${img('/img/foto?jid=' + encodeURIComponent(g.id))}" onerror="this.remove()"></div><div class="t"><b>${esc(g.nome)}</b><span>${g.membros} membros · ${g.ultimaAtividade ? 'ativo ' + quando(g.ultimaAtividade) : 'sem atividade'}${on ? ` · ${on} opções ligadas` : ''}</span></div>${g.botAdmin ? '<span class="tag ok hide-m">bot admin</span>' : '<span class="tag hide-m">bot membro</span>'}${ic('chev', 'class="i chev"')}</div>`; }).join('') || '<div class="empty">Nenhum grupo</div>';
+    $('#gL').innerHTML = gs.map(g => { const on = Object.values(g.flags).filter(Boolean).length; return `<div class="it click" onclick="abrirG('${g.id}')">${avatar(g.nome, g.id, 40)}<div class="t"><b>${esc(g.nome)}</b><span>${g.membros} membros · ${g.ultimaAtividade ? 'ativo ' + quando(g.ultimaAtividade) : 'sem atividade'}${on ? ` · ${on} opções ligadas` : ''}</span></div>${g.botAdmin ? '<span class="tag ok hide-m">bot admin</span>' : '<span class="tag hide-m">bot membro</span>'}${ic('chev', 'class="i chev"')}</div>`; }).join('') || '<div class="empty">Nenhum grupo</div>';
   };
   $('#gB').oninput = (e) => { filtro = e.target.value.toLowerCase(); pintar(); };
   $$('#gO button').forEach(b => b.onclick = () => { ord = b.dataset.o; $$('#gO button').forEach(x => x.classList.toggle('on', x === b)); pintar(); });
   let tg; VIVO.grupo = () => { clearTimeout(tg); tg = setTimeout(async () => { GR = await api('/api/grupos?forcar=1'); pintar(); }, 1500); };
   pintar();
 };
+/* anexo: qualquer arquivo (foto, vídeo, áudio, documento) */
+const tamTxt = (b) => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+function anexo(box, aoMudar = () => { }, { aceita = '*/*', voz = true } = {}) {
+  const st = { arquivo: null, nomeArq: null, mime: '', voz: false };
+  const pintar = () => {
+    if (!st.arquivo) { box.innerHTML = `<label class="btn">${ic('clipe')}Anexar arquivo<input type="file" accept="${aceita}" hidden></label>`; }
+    else {
+      const t = st.mime.split('/')[0], icn = { image: 'image', video: 'play', audio: 'mic' }[t] || 'clipe';
+      box.innerHTML = `<div class="anx"><span class="nic ac">${ic(icn)}</span><div class="t"><b>${esc(st.nomeArq)}</b><span>${esc(st.mime || 'arquivo')} · ${tamTxt(st.tam)}</span></div>${t === 'audio' && voz ? `<label class="row sm mut" style="gap:6px;flex-wrap:nowrap">${sw('data-voz', st.voz)}voz</label>` : ''}<button class="btn ic sm ghost" data-tira title="Tirar">${ic('x')}</button></div>`;
+      const v = $('[data-voz]', box); if (v) v.onchange = () => { st.voz = v.checked; aoMudar(st); };
+      $('[data-tira]', box).onclick = () => { Object.assign(st, { arquivo: null, nomeArq: null, mime: '', voz: false }); pintar(); aoMudar(st); };
+    }
+    const inp = $('input[type=file]', box);
+    if (inp) inp.onchange = async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 19e6) return toast('Arquivo grande demais (máx. 19 MB)', 'erro'); st.arquivo = await lerArq(f); st.nomeArq = f.name; st.mime = f.type || 'application/octet-stream'; st.tam = f.size; pintar(); aoMudar(st); };
+  };
+  pintar(); return st;
+}
+const previaAnexo = (st) => !st?.arquivo ? '' : st.mime.startsWith('image/') ? `<img src="${st.arquivo}">` : st.mime.startsWith('video/') ? `<video src="${st.arquivo}" style="max-width:100%;border-radius:6px;margin-bottom:5px" muted autoplay loop playsinline></video>` : st.mime.startsWith('audio/') ? `<div class="wav">${ic('mic')}<span>${st.voz ? 'Mensagem de voz' : 'Áudio'} · ${esc(st.nomeArq)}</span></div>` : `<div class="wav">${ic('clipe')}<span>${esc(st.nomeArq)}</span></div>`;
+
 async function abrirG(id) {
   const g = GR.grupos.find(x => x.id === id); if (!g) return;
   let mods = null; try { mods = await api('/api/modelos'); } catch { }
   const cats = {}; for (const [k, o] of Object.entries(GR.opcoes)) (cats[o.cat] = cats[o.cat] || []).push([k, o]);
-  const o = dlg(esc(g.nome), `<div style="padding:12px 18px;border-bottom:1px solid var(--bd)"><div class="seg" id="gT"><button class="on" data-t="op">Opções</button><button data-t="msg">Mensagem</button><button data-t="mem">Membros</button><button data-t="ac">Ações</button></div></div><div id="gC"></div>`, { np: true });
-  let im64 = null;
+  const o = dlg(`<div class="row" style="gap:10px;flex-wrap:nowrap">${avatar(g.nome, g.id, 30)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.nome)}</span></div>`, `<div style="padding:12px 18px;border-bottom:1px solid var(--bd)"><div class="seg" id="gT"><button class="on" data-t="op">Opções</button><button data-t="st">Atividade</button><button data-t="msg">Mensagem</button><button data-t="mem">Membros</button><button data-t="ed">Editar</button><button data-t="ac">Ações</button></div></div><div id="gC"></div>`, { np: true });
   const abas = {
     op: (c) => {
       c.innerHTML = Object.entries(cats).map(([n, ops]) => `<div class="ophd">${n}</div>${ops.map(([k, x]) => `<label class="op"><div class="t"><b>${esc(x.nome)}</b></div>${sw(`data-k="${k}"`, g.flags[k])}</label>`).join('')}`).join('') + `<div class="ophd">Imagem das boas-vindas</div><div style="padding:12px 18px"><select class="inp" id="gBv"><option value="padrao">Usar o padrão</option><option value="0">Sem imagem</option>${(mods?.bv.itens || []).map(x => `<option value="${x.n}" ${g.bvModelo === x.n ? 'selected' : ''}>${x.n} — ${esc(x.nome)}</option>`).join('')}</select></div>`;
       $$('input[data-k]', c).forEach(i => i.onchange = async () => { try { const r = await api('/api/grupo/opcao', { gid: id, chave: i.dataset.k, valor: i.checked }); g.flags[i.dataset.k] = r.valor; toast(`${esc(GR.opcoes[i.dataset.k].nome)}: ${r.valor ? 'ligado' : 'desligado'}`); } catch (e) { i.checked = !i.checked; toast(esc(e.message), 'erro'); } });
       $('#gBv', c).onchange = async (e) => { const r = await faz(() => api('/api/grupo/opcao', { gid: id, chave: 'bvModelo', valor: e.target.value }), 'Imagem das boas-vindas salva'); g.bvModelo = r.valor; };
     },
+    st: async (c) => {
+      c.innerHTML = '<div class="empty"><span class="spin"></span></div>';
+      const r = await api('/api/grupo/stats?gid=' + encodeURIComponent(id)), pf = ST?.bot.prefixo || '!';
+      c.innerHTML = `<div class="mini" style="border-radius:0;border-left:0;border-right:0;border-top:0"><div><div class="l">Membros</div><div class="v num">${N(g.membros)}</div></div><div><div class="l">Admins</div><div class="v num">${N(g.admins)}</div></div><div><div class="l">Comandos (7 dias)</div><div class="v num">${N(r.total)}</div></div><div><div class="l">Última atividade</div><div class="v">${g.ultimaAtividade ? quando(g.ultimaAtividade) : '—'}</div></div></div>
+        <div style="padding:16px 18px" id="gSd"></div>
+        <div class="grid c2" style="padding:0 18px 18px"><div><div class="ophd" style="margin:0 -18px 12px;background:none;border:0;padding-top:0">Comandos mais usados</div>${rk(r.comandos, x => `<span class="cmd">${esc(pf + x[0])}</span>`, x => x[1])}</div><div><div class="ophd" style="margin:0 -18px 12px;background:none;border:0;padding-top:0">Quem mais usa</div>${rk(r.usuarios, u => esc(u.nome || '+' + u.numero), u => u.n)}</div></div>`;
+      $('#gSd', c).innerHTML = barras(r.porDia.map(d => d.total), r.porDia.map(d => d.dia.slice(8) + '/' + d.dia.slice(5, 7)), { h: 150, W: largura($('#gSd', c)) - 36 });
+    },
     msg: (c) => {
-      c.innerHTML = `<div class="col" style="padding:18px"><textarea class="inp" id="mT" placeholder="Mensagem para o grupo"></textarea><div class="row"><label class="btn">Imagem<input type="file" accept="image/*" id="mI" hidden></label><span class="mut sm" id="mN"></span><div class="grow"></div><button class="btn pri" id="mE">${ic('enviar')}Enviar</button></div></div>`;
-      $('#mI', c).onchange = async (e) => { const f = e.target.files[0]; if (f) { im64 = await lerArq(f); $('#mN', c).textContent = f.name; } };
-      $('#mE', c).onclick = async (e) => { e.currentTarget.disabled = true; try { await faz(() => api('/api/enviar', { para: id, texto: $('#mT', c).value, imagem: im64 }), 'Mensagem enviada'); $('#mT', c).value = ''; im64 = null; $('#mN', c).textContent = ''; } finally { $('#mE', c).disabled = false; } };
+      c.innerHTML = `<div class="col" style="padding:18px"><textarea class="inp" id="mT" placeholder="Mensagem para o grupo (pode ir junto com o arquivo)"></textarea><div class="row"><div id="mA"></div><div class="grow"></div><label class="row sm" style="gap:8px;flex-wrap:nowrap">${sw('id="mM"', false)}Marcar todos</label><button class="btn pri" id="mE">${ic('enviar')}Enviar</button></div></div>`;
+      const ax = anexo($('#mA', c));
+      $('#mE', c).onclick = async (e) => { const b = e.currentTarget; b.disabled = true; try { await faz(() => api('/api/enviar', { para: id, texto: $('#mT', c).value, arquivo: ax.arquivo, nomeArq: ax.nomeArq, voz: ax.voz, marcarTodos: $('#mM', c).checked }), 'Mensagem enviada'); $('#mT', c).value = ''; abas.msg(c); } finally { b.disabled = false; } };
     },
     mem: async (c) => {
       c.innerHTML = '<div class="empty"><span class="spin"></span></div>';
       const r = await api('/api/grupo/membros?gid=' + encodeURIComponent(id));
-      c.innerHTML = `<div style="padding:12px 18px;border-bottom:1px solid var(--bd)"><input class="inp" id="mB" placeholder="Buscar número"></div><div class="list" id="mL"></div>`;
-      const p = (q = '') => { $('#mL', c).innerHTML = r.membros.filter(x => x.numero.includes(q)).slice(0, 400).map(x => `<div class="it"><div class="t"><b class="num">+${esc(x.numero)}</b></div>${x.admin ? `<span class="tag ac">${x.admin === 'superadmin' ? 'dono' : 'admin'}</span>` : ''}<button class="btn sm ghost" onclick="navigator.clipboard.writeText('${x.numero}');toast('Número copiado')">Copiar</button></div>`).join(''); };
+      c.innerHTML = `<div style="padding:12px 18px;border-bottom:1px solid var(--bd)" class="row"><input class="inp" id="mB" placeholder="Buscar número" style="flex:1"><span class="mut sm num">${r.membros.length} membros</span></div><div class="list" id="mL"></div>`;
+      const p = (q = '') => {
+        $('#mL', c).innerHTML = r.membros.filter(x => x.numero.includes(q)).slice(0, 400).map(x => `<div class="it">${avatar(x.numero.slice(-4), null, 30)}<div class="t"><b class="num">+${esc(x.numero)}</b>${x.admin ? `<span>${x.admin === 'superadmin' ? 'criador do grupo' : 'admin'}</span>` : ''}</div>
+          <div class="row" style="gap:4px;flex-wrap:nowrap">${x.admin === 'superadmin' ? '' : x.admin ? `<button class="btn ic sm ghost" title="Tirar admin" data-a="rebaixar" data-j="${esc(x.id)}">${ic('rebaixar')}</button>` : `<button class="btn ic sm ghost" title="Dar admin" data-a="promover" data-j="${esc(x.id)}">${ic('promover')}</button>`}${x.admin === 'superadmin' ? '' : `<button class="btn ic sm ghost" title="Remover do grupo" data-a="remover" data-j="${esc(x.id)}" style="color:var(--bad)">${ic('remover')}</button>`}<button class="btn ic sm ghost" title="Copiar número" data-c="${x.numero}">${ic('copiar')}</button></div></div>`).join('');
+        $$('[data-c]', c).forEach(b => b.onclick = () => { navigator.clipboard.writeText(b.dataset.c); toast('Número copiado'); });
+        $$('[data-a]', c).forEach(b => b.onclick = async () => {
+          const ac = b.dataset.a, n = '+' + b.dataset.j.split('@')[0];
+          if (ac === 'remover' && !await confirma('Remover do grupo?', `<b>${esc(n)}</b> vai ser removido de <b>${esc(g.nome)}</b>.`, { ok: 'Remover', perigo: true })) return;
+          await faz(() => api('/api/grupo/membro', { gid: id, jid: b.dataset.j, acao: ac }), { promover: 'Agora é admin', rebaixar: 'Não é mais admin', remover: 'Removido do grupo' }[ac]);
+          abas.mem(c);
+        });
+      };
       p(); $('#mB', c).oninput = (e) => p(e.target.value.replace(/\D/g, ''));
+    },
+    ed: (c) => {
+      let foto = null;
+      c.innerHTML = `<div class="col" style="padding:18px"><label class="up" style="flex-direction:row;justify-content:flex-start;gap:14px;padding:12px"><input type="file" accept="image/*" id="eF" hidden><span id="eFv">${avatar(g.nome, g.id, 64)}</span><span style="text-align:left"><b style="color:var(--tx);font-weight:500">Foto do grupo</b><br><span class="sm mut">toque para trocar</span></span></label>
+        <div><label class="lb">Nome</label><input class="inp" id="eN" maxlength="100" value="${esc(g.nome)}"></div>
+        <div><label class="lb">Descrição</label><textarea class="inp" id="eD" style="min-height:110px" maxlength="2000">${esc(g.desc || '')}</textarea></div>
+        <div class="row"><span class="sm mut">O bot precisa ser admin.</span><div class="grow"></div><button class="btn pri" id="eS">Salvar</button></div></div>`;
+      $('#eF', c).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; foto = await lerArq(f); $('#eFv', c).innerHTML = `<div class="av" style="width:64px;height:64px"><img src="${foto}"></div>`; };
+      $('#eS', c).onclick = async (e) => { const b = e.currentTarget; b.disabled = true; try { const nome = $('#eN', c).value.trim(), desc = $('#eD', c).value; await faz(() => api('/api/grupo/editar', { gid: id, nome: nome !== g.nome ? nome : null, desc: desc !== (g.desc || '') ? desc : null, foto }), 'Grupo atualizado'); g.nome = nome || g.nome; g.desc = desc; } finally { b.disabled = false; } };
     },
     ac: (c) => {
       c.innerHTML = `<div class="list">
-        <div class="it"><div class="t"><b>Link de convite</b><span>O bot precisa ser admin</span></div><button class="btn sm" id="aL">Gerar</button></div>
-        <div class="it"><div class="t"><b>${g.anuncio ? 'Abrir o grupo' : 'Fechar o grupo'}</b><span>${g.anuncio ? 'Todos voltam a mandar mensagem' : 'Só admins mandam mensagem'}</span></div><button class="btn sm" id="aF">${g.anuncio ? 'Abrir' : 'Fechar'}</button></div>
-        <div class="it"><div class="t"><b>Sair do grupo</b><span>O bot sai e para de funcionar lá</span></div><button class="btn sm bad" id="aS">Sair</button></div>
-        <div class="it"><div class="t"><span class="mono">${esc(id)}</span></div></div></div>`;
+        <div class="it"><span class="nic ac">${ic('link')}</span><div class="t"><b>Link de convite</b><span>O bot precisa ser admin</span></div><button class="btn sm" id="aL">Gerar</button></div>
+        <div class="it"><span class="nic ac">${ic(g.anuncio ? 'destranca' : 'tranca')}</span><div class="t"><b>${g.anuncio ? 'Abrir o grupo' : 'Fechar o grupo'}</b><span>${g.anuncio ? 'Todos voltam a mandar mensagem' : 'Só admins mandam mensagem'}</span></div><button class="btn sm" id="aF">${g.anuncio ? 'Abrir' : 'Fechar'}</button></div>
+        <div class="it"><span class="nic ac">${ic('arroba')}</span><div class="t"><b>Marcar todo mundo</b><span>Manda uma mensagem marcando todos os membros</span></div><button class="btn sm" id="aM">Marcar</button></div>
+        <div class="it"><span class="nic bad">${ic('saiu')}</span><div class="t"><b>Sair do grupo</b><span>O bot sai e para de funcionar lá</span></div><button class="btn sm bad" id="aS">Sair</button></div>
+        <div class="it"><div class="t"><span class="mono">${esc(id)}</span></div><button class="btn sm ghost" onclick="navigator.clipboard.writeText('${esc(id)}');toast('ID copiado')">${ic('copiar')}</button></div></div>`;
       $('#aL', c).onclick = async () => { const r = await faz(() => api('/api/grupo/convite', { gid: id })); dlg('Link de convite', `<input class="inp" readonly value="${esc(r.link)}" onclick="this.select()">`, { tam: 'sm', pes: `<button class="btn pri" onclick="navigator.clipboard.writeText('${esc(r.link)}');toast('Link copiado')">Copiar</button>` }); };
       $('#aF', c).onclick = async () => { await faz(() => api('/api/grupo/fechar', { gid: id, fechar: !g.anuncio }), g.anuncio ? 'Grupo aberto' : 'Grupo fechado'); g.anuncio = !g.anuncio; abas.ac(c); };
+      $('#aM', c).onclick = () => { const d2 = dlg('Marcar todo mundo', `<textarea class="inp" id="tmM" placeholder="Mensagem (todos os membros recebem a menção)"></textarea>`, { tam: 'sm', pes: `<button class="btn" data-x>Cancelar</button><button class="btn pri" id="tmMo">Enviar</button>` }); $('#tmMo', d2).onclick = async () => { await faz(() => api('/api/enviar', { para: id, texto: $('#tmM', d2).value || '📢', marcarTodos: true }), `Mensagem enviada marcando ${g.membros} pessoas`); d2.fechar(); }; };
       $('#aS', c).onclick = async () => { if (!await confirma('Sair do grupo?', `O bot vai sair de <b>${esc(g.nome)}</b>.`, { ok: 'Sair', perigo: true })) return; await faz(() => api('/api/grupo/sair', { gid: id }), 'O bot saiu do grupo'); o.fechar(); GR.grupos = GR.grupos.filter(x => x.id !== id); rota(); };
     }
   };
@@ -530,23 +735,23 @@ async function abrirG(id) {
 /* ---------- transmissão ---------- */
 V.transmissao = async (v) => {
   const [gr, ex] = await Promise.all([api('/api/grupos'), api('/api/transmissao/excluidos')]);
-  let im64 = null, modo = 'todos'; const esc2 = new Set(), excl = new Set(ex.excluidos);
+  let ax = null, modo = 'todos'; const esc2 = new Set(), excl = new Set(ex.excluidos);
   v.innerHTML = `<div id="tP"></div><div class="grid c2" style="align-items:start">
    <div class="col">
     <div class="box"><div class="hd"><h2>Mensagem</h2><div class="grow"></div><span class="mut sm num" id="tC">0</span></div><div class="bd col">
-      <div class="row"><button class="btn sm" data-f="*"><b>N</b></button><button class="btn sm" data-f="_"><i>I</i></button><button class="btn sm" data-f="~"><s>R</s></button><button class="btn sm mono" data-f="\`\`\`">{ }</button><div class="grow"></div><label class="btn sm">Imagem<input type="file" accept="image/*" id="tI" hidden></label><button class="btn sm ghost" id="tX" style="display:none">Tirar imagem</button></div>
-      <textarea class="inp" id="tT" style="min-height:180px" placeholder="Escreva a mensagem…"></textarea></div></div>
+      <div class="row"><button class="btn sm" data-f="*"><b>N</b></button><button class="btn sm" data-f="_"><i>I</i></button><button class="btn sm" data-f="~"><s>R</s></button><button class="btn sm mono" data-f="\`\`\`">{ }</button><div class="grow"></div></div>
+      <textarea class="inp" id="tT" style="min-height:180px" placeholder="Escreva a mensagem…"></textarea>
+      <div class="row"><div id="tAx"></div><div class="grow"></div><label class="row sm" style="gap:8px;flex-wrap:nowrap">${sw('id="tMt"', false)}Marcar todos</label></div></div></div>
     <div class="box"><div class="hd"><h2>Para quem</h2></div><div class="bd"><div class="seg" id="tM"><button class="on" data-m="todos">Todos</button><button data-m="esc">Escolher</button><button data-m="excl">Excluídos</button></div><div id="tA" class="mt"></div></div></div>
     <button class="btn pri" id="tE" style="height:42px">${ic('tm')}Enviar transmissão</button>
    </div>
    <div class="wa"><div class="h"><div class="av">${ic('grupos')}</div><div><div style="font-size:14px;font-weight:500">Seus grupos</div><div style="font-size:12px;color:#8696a0">prévia</div></div></div><div class="b"><div class="bub" id="tV"></div></div></div>
   </div>`;
   const tx = $('#tT');
-  const prev = () => { $('#tV').innerHTML = (im64 ? `<img src="${im64}">` : '') + (tx.value ? wa(tx.value) : im64 ? '' : '<span style="color:#8fa6ae">A mensagem aparece aqui</span>') + `<span class="tm">${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>`; $('#tC').textContent = tx.value.length; };
+  const prev = () => { $('#tV').innerHTML = previaAnexo(ax) + (tx.value ? wa(tx.value) : ax?.arquivo ? '' : '<span style="color:#8fa6ae">A mensagem aparece aqui</span>') + `<span class="tm">${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>`; $('#tC').textContent = tx.value.length; };
   tx.oninput = prev;
   $$('[data-f]').forEach(b => b.onclick = () => { const f = b.dataset.f, a = tx.selectionStart, z = tx.selectionEnd; tx.setRangeText(f + (tx.value.slice(a, z) || 'texto') + f, a, z, 'select'); tx.focus(); prev(); });
-  $('#tI').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; im64 = await lerArq(f); $('#tX').style.display = ''; prev(); };
-  $('#tX').onclick = () => { im64 = null; $('#tI').value = ''; $('#tX').style.display = 'none'; prev(); };
+  ax = anexo($('#tAx'), () => prev(), { voz: false });
   const alvo = () => {
     const b = $('#tA');
     if (modo === 'todos') { const n = gr.grupos.filter(g => !excl.has(g.id)).length; b.innerHTML = `<div class="sm" style="color:var(--tx2)"><b style="color:var(--tx)">${n} grupos</b> vão receber${excl.size ? ` · ${excl.size} excluídos ficam de fora` : ''}.</div>`; return; }
@@ -558,11 +763,11 @@ V.transmissao = async (v) => {
   $$('#tM button').forEach(b => b.onclick = () => { modo = b.dataset.m; $$('#tM button').forEach(x => x.classList.toggle('on', x === b)); alvo(); });
   alvo(); prev();
   $('#tE').onclick = async () => {
-    if (!tx.value.trim() && !im64) return toast('Escreva a mensagem ou escolha uma imagem', 'erro');
+    if (!tx.value.trim() && !ax.arquivo) return toast('Escreva a mensagem ou escolha um arquivo', 'erro');
     const n = modo === 'esc' ? esc2.size : gr.grupos.filter(g => !excl.has(g.id)).length;
     if (!n) return toast('Nenhum grupo escolhido', 'erro');
     if (!await confirma('Enviar transmissão?', `A mensagem vai para <b>${n} grupo(s)</b>, um de cada vez.`, { ok: 'Enviar' })) return;
-    await faz(() => api('/api/transmissao', { texto: tx.value, imagem: im64, grupos: modo === 'esc' ? [...esc2] : null }), r => `Transmissão iniciada para ${r.total} grupos`);
+    await faz(() => api('/api/transmissao', { texto: tx.value, arquivo: ax.arquivo, nomeArq: ax.nomeArq, marcarTodos: $('#tMt').checked, grupos: modo === 'esc' ? [...esc2] : null }), r => `Transmissão iniciada para ${r.total} grupos`);
   };
   VIVO.status = (s) => {
     const t = s.transmissao; const b = $('#tP'); if (!b) return;
@@ -574,19 +779,19 @@ V.transmissao = async (v) => {
 
 /* ---------- enviar ---------- */
 V.enviar = async (v) => {
-  const gr = await api('/api/grupos'); let im64 = null, tipo = 'num';
+  const gr = await api('/api/grupos'); let ax = null, tipo = 'num';
   v.innerHTML = `<div class="grid c2" style="align-items:start"><div class="box"><div class="hd"><h2>Nova mensagem</h2></div><div class="bd col">
     <div class="seg" id="eT"><button class="on" data-t="num">Número</button><button data-t="gp">Grupo</button></div><div id="eA"></div>
     <textarea class="inp" id="eX" placeholder="Mensagem"></textarea>
-    <div class="row"><label class="btn">Imagem<input type="file" accept="image/*" id="eI" hidden></label><span class="mut sm" id="eN"></span><div class="grow"></div><button class="btn pri" id="eE">${ic('enviar')}Enviar</button></div></div></div>
+    <div class="row"><div id="eAx"></div><div class="grow"></div><label class="row sm" id="eMtL" style="gap:8px;flex-wrap:nowrap;display:none">${sw('id="eMt"', false)}Marcar todos</label><button class="btn pri" id="eE">${ic('enviar')}Enviar</button></div></div></div>
     <div class="wa"><div class="h"><div class="av">${ic('pessoa')}</div><div><div style="font-size:14px;font-weight:500" id="eP">Destino</div><div style="font-size:12px;color:#8696a0">prévia</div></div></div><div class="b"><div class="bub" id="eV"></div></div></div></div>`;
   const dest = () => tipo === 'num' ? ($('#eNum')?.value || '') : ($('#eGp')?.value || '');
-  const prev = () => { const d = dest(); $('#eP').textContent = tipo === 'gp' ? (gr.grupos.find(g => g.id === d)?.nome || 'Grupo') : d ? '+' + d.replace(/\D/g, '') : 'Destino'; const t = $('#eX').value; $('#eV').innerHTML = (im64 ? `<img src="${im64}">` : '') + (t ? wa(t) : im64 ? '' : '<span style="color:#8fa6ae">A mensagem aparece aqui</span>') + `<span class="tm">${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>`; };
+  const prev = () => { const d = dest(); $('#eP').textContent = tipo === 'gp' ? (gr.grupos.find(g => g.id === d)?.nome || 'Grupo') : d ? '+' + d.replace(/\D/g, '') : 'Destino'; const t = $('#eX').value; $('#eMtL').style.display = tipo === 'gp' ? 'flex' : 'none'; $('#eV').innerHTML = previaAnexo(ax) + (t ? wa(t) : ax?.arquivo ? '' : '<span style="color:#8fa6ae">A mensagem aparece aqui</span>') + `<span class="tm">${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>`; };
   const alvo = () => { $('#eA').innerHTML = tipo === 'num' ? `<input class="inp" id="eNum" inputmode="tel" placeholder="Número com DDD, ex.: 11 98765-4321">` : `<select class="inp" id="eGp">${gr.grupos.map(g => `<option value="${g.id}">${esc(g.nome)}</option>`).join('')}</select>`; ($('#eNum') || $('#eGp')).oninput = prev; if ($('#eGp')) $('#eGp').onchange = prev; prev(); };
   $$('#eT button').forEach(b => b.onclick = () => { tipo = b.dataset.t; $$('#eT button').forEach(x => x.classList.toggle('on', x === b)); alvo(); });
   $('#eX').oninput = prev;
-  $('#eI').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; im64 = await lerArq(f); $('#eN').textContent = f.name; prev(); };
-  $('#eE').onclick = async (e) => { const b = e.currentTarget; b.disabled = true; try { await faz(() => api('/api/enviar', { para: dest(), texto: $('#eX').value, imagem: im64 }), 'Mensagem enviada'); $('#eX').value = ''; im64 = null; $('#eN').textContent = ''; prev(); } finally { b.disabled = false; } };
+  ax = anexo($('#eAx'), () => prev());
+  $('#eE').onclick = async (e) => { const b = e.currentTarget; b.disabled = true; try { await faz(() => api('/api/enviar', { para: dest(), texto: $('#eX').value, arquivo: ax.arquivo, nomeArq: ax.nomeArq, voz: ax.voz, marcarTodos: tipo === 'gp' && $('#eMt').checked }), 'Mensagem enviada'); $('#eX').value = ''; ax = anexo($('#eAx'), () => prev()); prev(); } finally { b.disabled = false; } };
   alvo();
 };
 
@@ -609,7 +814,7 @@ V.modelos = async (v) => {
 
 /* ---------- usuários ---------- */
 V.usuarios = async (v) => {
-  v.innerHTML = `<div class="seg" id="uT"><button class="on" data-t="b">Bloqueados</button><button data-t="r">Registrados</button></div><div id="uB" class="mt"></div>`;
+  v.innerHTML = `<div class="seg" id="uT"><button class="on" data-t="b">Bloqueados</button><button data-t="r">Registrados</button><button data-t="s">Subdonos</button></div><div id="uB" class="mt"></div>`;
   const UN = { minutos: 'minutos', minuto: 'minutos', horas: 'horas', hora: 'horas', dias: 'dias', dia: 'dias', semanas: 'semanas', semana: 'semanas', meses: 'meses', mes: 'meses', anos: 'anos', ano: 'anos', permanente: 'para sempre' };
   const blq = async () => {
     const r = await api('/api/bloqueados');
@@ -630,7 +835,14 @@ V.usuarios = async (v) => {
     let t; $('#rB').oninput = (e) => { clearTimeout(t); t = setTimeout(() => reg(e.target.value), 250); };
     $$('[data-r]').forEach(b => b.onclick = async () => { if (!await confirma('Remover registro?', `<b>${b.dataset.n}</b> vai precisar se registrar de novo.`, { ok: 'Remover', perigo: true })) return; await faz(() => api('/api/desregistrar', { chave: b.dataset.r }), 'Registro removido'); reg($('#rB').value); });
   };
-  $$('#uT button').forEach(b => b.onclick = () => { $$('#uT button').forEach(x => x.classList.toggle('on', x === b)); $('#uB').innerHTML = ''; b.dataset.t === 'b' ? blq() : reg(); });
+  const sub = async () => {
+    const r = await api('/api/subdonos');
+    $('#uB').innerHTML = `<div class="grid c12" style="align-items:start"><div class="box"><div class="hd"><h2>Adicionar subdono</h2></div><div class="bd col"><div class="sm mut">Subdonos usam os comandos de dono (com as permissões que você der no !permsub).</div><div><label class="lb">Número</label><input class="inp" id="sN" inputmode="tel" placeholder="11 98765-4321"></div><button class="btn pri" id="sOk">${ic('addpessoa')}Adicionar</button></div></div>
+      <div class="box"><div class="hd"><h2>Subdonos</h2><span class="tag">${r.itens.length}</span></div><div class="list">${r.itens.map(i => `<div class="it">${avatar(i.numero.slice(-4), i.pn ? i.pn : (i.lid ? null : i.jid), 32)}<div class="t"><b class="num">+${esc(i.pn ? String(i.pn).split('@')[0] : i.numero)}</b><span>${i.lid ? 'conta com LID' : 'número'}</span></div><button class="btn sm ghost" data-r="${esc(i.jid)}" style="color:var(--bad)">Remover</button></div>`).join('') || '<div class="empty">Nenhum subdono</div>'}</div></div></div>`;
+    $('#sOk').onclick = async () => { await faz(() => api('/api/subdonos', { numero: $('#sN').value }), 'Subdono adicionado'); sub(); };
+    $$('[data-r]', $('#uB')).forEach(b => b.onclick = async () => { if (!await confirma('Remover subdono?', 'Ele perde os comandos de dono.', { ok: 'Remover', perigo: true })) return; await faz(() => api('/api/subdonos', { remover: b.dataset.r }), 'Subdono removido'); sub(); });
+  };
+  $$('#uT button').forEach(b => b.onclick = () => { $$('#uT button').forEach(x => x.classList.toggle('on', x === b)); $('#uB').innerHTML = ''; ({ b: blq, r: reg, s: sub })[b.dataset.t](); });
   blq();
 };
 
@@ -740,6 +952,88 @@ V.atualizacao = async (v) => {
   };
 };
 
+/* ---------- agendados ---------- */
+V.agendados = async (v) => {
+  const [gr, r0] = await Promise.all([api('/api/grupos').catch(() => ({ grupos: [] })), api('/api/agenda')]);
+  const REP = { nao: 'uma vez', hora: 'toda hora', diario: 'todo dia', semanal: 'toda semana' };
+  const pintar = async (r) => {
+    r = r || await api('/api/agenda');
+    const nb = $('#nAg'); if (nb) { nb.style.display = r.itens.length ? '' : 'none'; nb.textContent = r.itens.length; }
+    v.innerHTML = `<div class="row"><div class="grow"><div class="sm mut">Mensagens que o bot manda sozinho na hora marcada. Podem repetir toda hora, todo dia ou toda semana.</div></div><button class="btn pri" onclick="novoAgenda()">${ic('plus')}Agendar mensagem</button></div>
+    <div class="box mt"><div class="hd"><h2>Próximos envios</h2><span class="tag">${r.itens.length}</span></div><div class="list">${r.itens.map(i => `<div class="it"><span class="nic ac">${fi('calendar-clock', 15)}</span><div class="t"><b>${esc(i.texto || (i.imagem ? 'Imagem' : 'Mensagem'))}</b><span>${new Date(i.quando).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${esc(i.paraNome)} · ${REP[i.repetir] || 'uma vez'}${i.imagem ? ' · com imagem' : ''}${i.marcarTodos ? ' · marca todos' : ''}</span></div><span class="tag ${i.quando - Date.now() < 3600e3 ? 'warn' : ''} hide-m">${emQuanto(i.quando)}</span><button class="btn ic sm ghost" title="Enviar agora" data-ag="${i.id}">${ic('play')}</button><button class="btn ic sm ghost" title="Apagar" data-ap="${i.id}" style="color:var(--bad)">${ic('lixo')}</button></div>`).join('') || `<div class="empty">${fi('calendar-clock', 34)}<div style="margin-top:10px">Nada agendado ainda.</div></div>`}</div></div>`;
+    $$('[data-ag]', v).forEach(b => b.onclick = async () => { await faz(() => api('/api/agenda/agora', { id: b.dataset.ag }), 'Enviado agora'); pintar(); });
+    $$('[data-ap]', v).forEach(b => b.onclick = async () => { if (!await confirma('Apagar agendamento?', 'Ele não vai mais ser enviado.', { ok: 'Apagar', perigo: true })) return; await faz(() => api('/api/agenda/apagar', { id: b.dataset.ap }), 'Agendamento apagado'); pintar(); });
+  };
+  window.novoAgenda = () => {
+    const d0 = new Date(Date.now() + 3600e3); d0.setMinutes(0, 0, 0);
+    const loc = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    let im = null;
+    const o = dlg('Agendar mensagem', `<div class="col">
+      <div><label class="lb">Para</label><select class="inp" id="aP"><option value="todos">Todos os grupos</option>${gr.grupos.map(g => `<option value="${g.id}">${esc(g.nome)}</option>`).join('')}<option value="num">Um número…</option></select><input class="inp mt" id="aN" inputmode="tel" placeholder="Número com DDD" style="display:none"></div>
+      <div class="row" style="flex-wrap:nowrap"><div style="flex:1.4"><label class="lb">Quando</label><input class="inp" type="datetime-local" id="aQ" value="${loc(d0)}"></div><div style="flex:1"><label class="lb">Repetir</label><select class="inp" id="aR">${Object.entries(REP).map(([k, x]) => `<option value="${k}">${x}</option>`).join('')}</select></div></div>
+      <div><label class="lb">Mensagem</label><textarea class="inp" id="aT" placeholder="Escreva a mensagem…"></textarea></div>
+      <div class="row"><label class="btn">${ic('image')}Imagem<input type="file" accept="image/*" id="aI" hidden></label><span class="sm mut" id="aIn"></span><div class="grow"></div><label class="row sm" style="gap:8px;flex-wrap:nowrap">${sw('id="aM"', false)}Marcar todos</label></div></div>`,
+      { pes: '<button class="btn" data-x>Cancelar</button><button class="btn pri" id="aOk">Agendar</button>' });
+    $('#aP', o).onchange = (e) => { $('#aN', o).style.display = e.target.value === 'num' ? '' : 'none'; };
+    $('#aI', o).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; im = await lerArq(f); $('#aIn', o).textContent = f.name; };
+    $('#aOk', o).onclick = async () => {
+      const para = $('#aP', o).value === 'num' ? $('#aN', o).value : $('#aP', o).value;
+      await faz(() => api('/api/agenda', { para, quando: new Date($('#aQ', o).value).getTime(), repetir: $('#aR', o).value, texto: $('#aT', o).value, imagem: im, marcarTodos: $('#aM', o).checked }), 'Mensagem agendada');
+      o.fechar(); pintar();
+    };
+  };
+  VIVO.agenda = () => pintar();
+  await pintar(r0);
+};
+const emQuanto = (t) => { const s = (t - Date.now()) / 1000; if (s < 60) return 'agora'; if (s < 3600) return `em ${Math.round(s / 60)} min`; if (s < 86400) return `em ${Math.round(s / 3600)} h`; return `em ${Math.round(s / 86400)} d`; };
+
+/* ---------- aparência ---------- */
+V.aparencia = async (v) => {
+  const PAL = { padrao: ['Padrão', '#0a0a0b', '#17171a', '#f7f7f8', '#fff'], carvao: ['Carvão', '#0d0c0b', '#1c1a18', '#f6f3ee', '#fffdf9'], marinho: ['Marinho', '#070d16', '#111d2d', '#f1f5fa', '#fff'], musgo: ['Musgo', '#080d0a', '#131c16', '#f2f7f3', '#fff'], vinho: ['Vinho', '#0f080b', '#1f1218', '#faf3f6', '#fff'], preto: ['Preto total', '#000', '#111', '#fff', '#f5f5f5'] };
+  const op = (k, lista) => `<div class="seg" data-ap="${k}">${lista.map(([x, n]) => `<button data-v="${x}" class="${APAR[k] === x ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  const pintar = () => {
+    const claro = document.documentElement.classList.contains('claro'), corAt = localStorage.getItem('astaCor2') || 'violeta';
+    v.innerHTML = `<div class="grid c2" style="align-items:start"><div class="col">
+      <div class="box"><div class="hd"><h2>Tema</h2></div><div class="bd"><div class="seg" id="apT"><button data-v="escuro" class="${claro ? '' : 'on'}">${ic('lua')}Escuro</button><button data-v="claro" class="${claro ? 'on' : ''}">${ic('sol')}Claro</button></div></div></div>
+      <div class="box"><div class="hd"><h2>Paleta de fundo</h2></div><div class="bd"><div class="aparg">${Object.entries(PAL).map(([k, p]) => `<div class="apar ${APAR.paleta === k ? 'on' : ''}" data-pal="${k}"><div class="mini2" style="background:${claro ? p[3] : p[1]}"><i style="width:22%;background:${claro ? p[4] : p[2]}"></i><i style="flex:1;background:${claro ? p[4] : p[2]};opacity:.7"></i></div><b>${p[0]}</b></div>`).join('')}</div></div></div>
+      <div class="box"><div class="hd"><h2>Cor de destaque</h2></div><div class="bd"><div class="cores">${Object.entries(CORES).map(([n, x]) => `<span class="cor ${corAt === n ? 'on' : ''}" data-cor="${n}" title="${n}" style="background:${x[0]}"></span>`).join('')}</div></div></div>
+    </div><div class="col">
+      <div class="box"><div class="hd"><h2>Cantos</h2></div><div class="bd">${op('cantos', [['retos', 'Retos'], ['suaves', 'Suaves'], ['redondos', 'Redondos']])}</div></div>
+      <div class="box"><div class="hd"><h2>Espaçamento</h2></div><div class="bd">${op('dens', [['normal', 'Confortável'], ['compacta', 'Compacto']])}</div></div>
+      <div class="box"><div class="hd"><h2>Tamanho do texto</h2></div><div class="bd">${op('escala', [['90', 'Menor'], ['100', 'Normal'], ['110', 'Maior'], ['120', 'Grande']])}</div></div>
+      <div class="box hide-m"><div class="hd"><h2>Menu lateral</h2></div><div class="bd">${op('menu', [['completo', 'Completo'], ['compacto', 'Só ícones']])}<div class="sm mut mt">No modo "só ícones", passe o mouse no menu para abrir.</div></div></div>
+      <div class="box"><div class="bd row"><div class="grow sm mut">Tudo fica salvo neste navegador.</div><button class="btn" id="apZ">${ic('atualizar')}Voltar ao padrão</button></div></div>
+    </div></div>`;
+    $$('#apT button').forEach(b => b.onclick = () => { tema(b.dataset.v === 'claro'); pintar(); });
+    $$('[data-pal]').forEach(b => b.onclick = () => { aparencia('paleta', b.dataset.pal); pintar(); });
+    $$('[data-cor]').forEach(b => b.onclick = () => { cor(b.dataset.cor); pintar(); });
+    $$('[data-ap]').forEach(g => $$('button', g).forEach(b => b.onclick = () => { aparencia(g.dataset.ap, b.dataset.v); pintar(); }));
+    $('#apZ').onclick = () => { Object.assign(APAR, { paleta: 'padrao', cantos: 'suaves', dens: 'normal', escala: '100', menu: 'completo' }); aparencia('paleta', 'padrao'); cor('violeta'); tema(false); pintar(); toast('Aparência padrão de volta'); };
+  };
+  pintar();
+};
+
+/* ---------- manutenção ---------- */
+V.sistema = async (v) => {
+  const pintar = async () => {
+    const r = await api('/api/sistema');
+    const card = (icn, t, x, sub) => `<div class="box stat" style="padding-bottom:16px"><div class="l"><span class="tile">${fi(icn)}</span>${t}</div><div class="v num">${x}</div><div class="s">${sub}</div></div>`;
+    v.innerHTML = `<div class="grid c4">${card('database', 'Dados do bot', tamTxt(r.banco.bytes), `${N(r.banco.arquivos)} arquivos`)}${card('picture', 'Cache de figurinhas', tamTxt(r.cache.bytes), `${N(r.cache.arquivos)} arquivos`)}${card('time-past', 'Arquivos temporários', tamTxt(r.tmp.bytes), `${N(r.tmp.arquivos)} arquivos`)}${card('memo-pad', 'Registro de comandos', tamTxt(r.logs.bytes), 'últimos 7 dias')}</div>
+    <div class="grid c2 mt" style="align-items:start">
+      <div class="box"><div class="hd"><h2>Limpeza e backup</h2></div><div class="list">
+        <div class="it"><span class="nic ac">${ic('limpar')}</span><div class="t"><b>Limpar arquivos temporários</b><span>Sobras de figurinhas, vídeos e downloads · ${tamTxt(r.tmp.bytes)}</span></div><button class="btn sm" data-l="tmp">Limpar</button></div>
+        <div class="it"><span class="nic ac">${ic('borracha')}</span><div class="t"><b>Limpar cache de figurinhas</b><span>Figurinhas repetidas serão feitas de novo · ${tamTxt(r.cache.bytes)}</span></div><button class="btn sm" data-l="cache">Limpar</button></div>
+        <div class="it"><span class="nic ac">${ic('baixar')}</span><div class="t"><b>Baixar backup dos dados</b><span>Grupos, registros, economia e configurações (sem a sessão do WhatsApp)</span></div><button class="btn sm" onclick="backup()">Baixar</button></div>
+        <div class="it"><span class="nic warn">${ic('reiniciar')}</span><div class="t"><b>Reiniciar o bot</b><span>Desliga e liga de novo (uns 20 segundos)</span></div><button class="btn sm" onclick="reiniciar()">Reiniciar</button></div>
+      </div></div>
+      <div class="box"><div class="hd"><h2>Computador</h2></div><div class="list">
+        ${[['Sistema', r.plataforma], ['Node.js', r.node], ['PC ligado há', dur(r.uptimePc)], ['Sessão do WhatsApp', tamTxt(r.sessao.bytes)], ['Processo', 'PID ' + r.pid], ['Pasta do bot', r.pasta]].map(([a, b]) => `<div class="it"><div class="t"><span>${a}</span></div><b class="sm mono" style="font-weight:500;text-align:right;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b)}</b></div>`).join('')}
+      </div></div></div>`;
+    $$('[data-l]', v).forEach(b => b.onclick = async () => { const x = await faz(() => api('/api/limpar', { alvo: b.dataset.l })); toast(`${tamTxt(x.liberado)} liberados`); pintar(); });
+  };
+  await pintar();
+};
+
 /* =============== global =============== */
 async function reiniciar() { if (!await confirma('Reiniciar o bot?', 'O bot desliga e liga de novo. Leva uns 20 segundos.', { ok: 'Reiniciar' })) return; await faz(() => api('/api/reiniciar', {}), 'Reiniciando'); voltar(); }
 function voltar() {
@@ -759,7 +1053,9 @@ async function iniciar() {
   if (!TOKEN) return login();
   montarNav();
   try { ST = await api('/api/status'); pintarTopo(); } catch { return; }
+  pintarSino();
   conectar(); rota();
+  api('/api/agenda').then(r => { const nb = $('#nAg'); if (nb && r.itens.length) { nb.style.display = ''; nb.textContent = r.itens.length; } }).catch(() => { });
 }
 iniciar();
 </script>

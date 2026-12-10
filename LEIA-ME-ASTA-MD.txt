@@ -1554,3 +1554,23 @@ v10.43.0 — PAINEL WEB NOVO VISUAL + TUDO EM TEMPO REAL
   cada comando usado (Início e Histórico), cada linha do console, mensagens, memória, CPU,
   gráfico de atividade (a cada 5 segundos), entrada e saída de membros e o progresso da transmissão.
 - Indicador "Ao vivo" no topo; se a conexão cair, ele mostra "reconectando" e volta sozinho.
+
+v10.44.0 — PAINEL WEB: ÍCONES LUCIDE E FLATICON + APARÊNCIA + AGENDADOS + MAIS FUNÇÕES
+==================================================
+VISUAL
+- Ícones do Lucide (botões e listas) e Uicons by Flaticon (menu e cartões), servidos pelo próprio bot.
+- Menu lateral com busca (Ctrl K), seções e modo "só ícones" (passe o mouse para abrir).
+- Nova página Aparência: tema claro/escuro, 6 paletas de fundo, 8 cores de destaque, cantos (retos,
+  suaves, redondos), espaçamento (confortável ou compacto) e tamanho do texto. Fica salvo no navegador.
+- Avisos (sino) com entradas, saídas, erros e quedas, e avisos rápidos no meio da tela.
+
+FUNÇÕES NOVAS
+- Agendados: o bot manda a mensagem sozinho na hora marcada (para todos os grupos, um grupo ou um número),
+  uma vez, toda hora, todo dia ou toda semana, com imagem e opção de marcar todos.
+- Grupo: aba Atividade (comandos dos 7 dias, mais usados, quem mais usa), aba Editar (nome, descrição e foto),
+  promover, rebaixar e remover membros, e marcar todo mundo.
+- Enviar mensagem e Transmissão aceitam qualquer arquivo: foto, vídeo, GIF, áudio (normal ou como mensagem
+  de voz) e documento. Em grupos dá para marcar todos.
+- Usuários: aba Subdonos (adicionar e remover).
+- Manutenção: tamanho dos dados, do cache e dos temporários; limpar temporários e cache; baixar backup dos
+  dados (sem a sessão do WhatsApp); reiniciar o bot.

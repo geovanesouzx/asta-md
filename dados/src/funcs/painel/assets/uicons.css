@@ -1,0 +1,23 @@
+/* Uicons by Flaticon (regular rounded) — https://www.flaticon.com/uicons — só os ícones usados no painel */
+@font-face{font-family:uicons-regular-rounded;src:url(/assets/uicons-rr.woff2) format("woff2");font-display:block}
+[class^=fi-rr-]:before,[class*=" fi-rr-"]:before{font-family:uicons-regular-rounded!important;font-style:normal;font-weight:400!important;font-variant:normal;text-transform:none;line-height:1;-webkit-font-smoothing:antialiased}
+.fi-rr-apps:before{content:"\f16c"}
+.fi-rr-bolt:before{content:"\f26c"}
+.fi-rr-calendar-clock:before{content:"\f325"}
+.fi-rr-chart-line-up:before{content:"\f3a5"}
+.fi-rr-comment-alt:before{content:"\f4a1"}
+.fi-rr-database:before{content:"\f525"}
+.fi-rr-download:before{content:"\f591"}
+.fi-rr-home:before{content:"\f7b8"}
+.fi-rr-megaphone:before{content:"\f917"}
+.fi-rr-memo-pad:before{content:"\f922"}
+.fi-rr-microchip:before{content:"\f941"}
+.fi-rr-palette:before{content:"\f9ed"}
+.fi-rr-paper-plane:before{content:"\f9f7"}
+.fi-rr-picture:before{content:"\fa78"}
+.fi-rr-settings-sliders:before{content:"\fbd1"}
+.fi-rr-square-terminal:before{content:"\fccc"}
+.fi-rr-terminal:before{content:"\fd78"}
+.fi-rr-time-past:before{content:"\fdaa"}
+.fi-rr-user:before{content:"\fea0"}
+.fi-rr-users-alt:before{content:"\fea1"}
