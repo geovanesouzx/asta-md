@@ -134,6 +134,6 @@ export default async function menuRPG(prefix, botName = 'MeuBot', userName = 'Us
         'rpgstats'
       ]
     },
-    ...secoesExtras('rpg')
+    ...secoesExtras('rpg', prefix)
   ], { rodape: `💡 O RPG precisa do ${prefix}modorpg ligado no grupo.` });
 }

@@ -88,6 +88,6 @@ export default async function menubn(prefix, botName = 'MeuBot', userName = 'Usu
         { g: ['ranklesbica', 'rankburra', 'rankcorna', 'rankgada', 'rankgostosa', 'rankrica', 'rankpegadora', 'ranktrabalhadora', 'rankbraba', 'ranklinda', 'rankmalandra', 'rankengracada', 'rankcharmosa', 'rankvisionaria', 'rankpoderosa', 'rankvencedora'], n: 3 }
       ]
     },
-    ...secoesExtras('bn')
+    ...secoesExtras('bn', prefix)
   ], { lite: !!isLiteMode, rodape: `💡 As brincadeiras precisam do ${prefix}modobn ligado no grupo.` });
 }

@@ -206,8 +206,7 @@ add('📤 POSTAR', [
   ['cprevia', '<texto>', 'mostra aqui como vai ficar, sem postar'], ['cconfirmar', '', 'posta o rascunho'], ['cdescartar', '', 'apaga o rascunho'],
   ['crascunho', '', 'mostra o rascunho atual'], ['crepetir', '', 'posta de novo o último post'], ['ctodos', '<texto>', 'posta em TODOS os canais salvos']
 ]);
-add('📝 MODELOS PRONTOS', Object.entries(MODELOS).map(([k, m]) => [k, '<texto>', m.n]));
-add('🔤 FONTES', Object.keys(NOMES_FONTES).map(k => [k, '<texto>', `posta com letra ${NOMES_FONTES[k]}`]));
+add('📝 MODELOS E FONTES', [['cmodelo', '<tipo> <texto>', 'post com modelo pronto (aviso, notícia, sorteio, evento...)'], ['cfonte', '<estilo> <texto>', 'post com letra estilizada (gótico, cursiva...)']]);
 add('🎨 ESTILO', [
   ['cestilo', '<0-12>', 'moldura dos posts (0 = sem)'], ['cestilos', '', 'vê todas as molduras'], ['cassinatura', '<texto>', 'assinatura no fim de cada post'],
   ['csemassinatura', '', 'tira a assinatura'], ['crodape', '<texto>', 'rodapé em itálico'], ['csemrodape', '', 'tira o rodapé'],
@@ -232,8 +231,7 @@ add('📊 REAÇÕES E NÚMEROS', [
   ['cseguidoreshist', '', 'crescimento de seguidores'], ['cmonitorar', '', 'salva o número de seguidores agora']
 ]);
 add('🤖 IA PARA POSTS', Object.entries(FERRAMENTAS_IA).map(([k, v]) => [k, '<texto>', v[0]]));
-add('✨ POSTS PRONTOS COM IA', Object.entries(TEMAS).filter(([k]) => !SIGNOS[k] && k !== 'choroscopo').map(([k, t]) => [k, '[detalhe] [agora]', t.n]));
-add('🔮 HORÓSCOPO', [['choroscopo', '[agora]', 'todos os signos'], ...Object.entries(SIGNOS).map(([k, s]) => [k, '[agora]', s])]);
+add('✨ POSTS PRONTOS COM IA', [['cpronto', '<tema> [detalhe] [agora]', 'a IA escreve um post do tema (bom dia, curiosidade, quiz, Natal...)'], ['choroscopo', '<signo|todos> [agora]', 'horóscopo do dia (entretenimento)']]);
 add('🎲 ENQUETES COM IA', [['cenqueteia', '<tema>', 'IA cria a enquete e posta'], ['cenquetequiz', '<tema>', 'enquete estilo quiz']]);
 
 export const COMANDOS = new Map(C.map(c => [c.n, c]));
@@ -398,9 +396,23 @@ function lerQuando(t) {
 const horaOk = (h) => /^\d{1,2}[:h]\d{2}$/.test(h || '') ? h.replace('h', ':').padStart(5, '0') : null;
 
 /* ============================ EXECUTAR ============================ */
+// famílias de um comando só: .cmodelo aviso <texto>, .cfonte gotico <texto>, .cpronto bomdia, .choroscopo leao
+const sem = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const FAMILIAS = {
+  cmodelo: () => Object.fromEntries(Object.entries(MODELOS).map(([k, m]) => [k.slice(1), [k, m.n]])),
+  cfonte: () => Object.fromEntries(Object.keys(NOMES_FONTES).map(k => [k.slice(1), [k, NOMES_FONTES[k]]])),
+  cpronto: () => Object.fromEntries(Object.entries(TEMAS).filter(([k]) => !SIGNOS[k] && k !== 'choroscopo').map(([k, t]) => [k.slice(1), [k, t.n]])),
+  choroscopo: () => ({ todos: ['choroscopo', 'todos os signos'], ...Object.fromEntries(Object.entries(SIGNOS).map(([k, s]) => [k.slice(1), [k, s]])) })
+};
 export async function executar(ctx) {
+  if (FAMILIAS[ctx.command] && !ctx.__interno) {
+    const mapa = FAMILIAS[ctx.command](); const [a, ...resto] = String(ctx.q || '').trim().split(/\s+/);
+    const k = sem(a); const ach = mapa[k] || Object.entries(mapa).find(([c]) => k.length >= 3 && c.startsWith(k))?.[1];
+    if (!ach) { await ctx.reply(`📋 *OPÇÕES DE .${ctx.command.toUpperCase()}*\n\n${Object.entries(mapa).map(([c, [, n]]) => `• ${c} — ${n}`).join('\n')}\n\n💡 Exemplo: ${ctx.prefix}${ctx.command} ${Object.keys(mapa)[0]}${ctx.command === 'cpronto' || ctx.command === 'choroscopo' ? '' : ' seu texto aqui'}`); return true; }
+    return executar({ ...ctx, command: ach[0], q: resto.join(' '), args: resto, __interno: true, __rotulo: ach[1], __nome: `${ctx.command} ${Object.entries(mapa).find(([, v]) => v === ach)?.[0] || ''}`.trim() });
+  }
   const { nazu, from, info, command, q = '', args = [], prefix, reply, sender, getFileBuffer, quotedMessageContent: qm, sendButtons, quickReply, listButton, ia, nomebot, isGroup, isGroupAdmin } = ctx;
-  const cmd = COMANDOS.get(command); if (!cmd) return false;
+  const cmd = COMANDOS.get(command) || (ctx.__interno ? { n: command, uso: '<texto>', d: ctx.__rotulo || '', cat: '' } : null); if (!cmd) return false;
   const db = ler();
   const noCanal = String(from).endsWith('@newsletter');
   const chat = noCanal ? (ctx.chatResposta || from) : from;
@@ -429,6 +441,7 @@ export async function executar(ctx) {
     return sendButtons(nazu, chat, { text: `📝 *PRÉVIA DO POST* (${nomeAlvo})\n${L}\n${montarTexto(db, texto)}\n${L}\nToque em POSTAR para enviar ao canal.`, footer: nomebot, quoted: qInfo, buttons: btns }).catch(() => reply(`📝 PRÉVIA:\n\n${montarTexto(db, texto)}\n\n✅ ${prefix}cconfirmar · ❌ ${prefix}cdescartar`));
   };
   const n = command;
+  const nomeCmd = ctx.__nome || n;
 
   try {
     /* ---------- MENU / AJUDA ---------- */
@@ -547,8 +560,8 @@ export async function executar(ctx) {
     if (n === 'crepetir') { const h = db.historico.find(x => x.jid === alvo && x.texto); if (!h) return reply('Nada para repetir.'), true; return enviar({ text: h.texto }, 'repetido'); }
 
     /* ---------- MODELOS / FONTES ---------- */
-    if (MODELOS[n]) { const t = textoQ(); if (!t && !['cboasvindas', 'cagradecimento', 'cmanutencao'].includes(n)) return reply(`Use: ${prefix}${n} ${cmd.uso}\n(${cmd.d})`), true; return rascunho(MODELOS[n].f(t), { tipo: n }), true; }
-    if (NOMES_FONTES[n]) { const t = textoQ(); if (!t) return reply(`Use: ${prefix}${n} <texto>`), true; return rascunho(aplicarFonte(n, t), { tipo: n }), true; }
+    if (MODELOS[n]) { const t = textoQ(); if (!t && !['cboasvindas', 'cagradecimento', 'cmanutencao'].includes(n)) return reply(`Use: ${prefix}${nomeCmd} <texto>\n(${cmd.d})`), true; return rascunho(MODELOS[n].f(t), { tipo: n }), true; }
+    if (NOMES_FONTES[n]) { const t = textoQ(); if (!t) return reply(`Use: ${prefix}${nomeCmd} <texto>`), true; return rascunho(aplicarFonte(n, t), { tipo: n }), true; }
 
     /* ---------- ESTILO ---------- */
     if (n === 'cestilo') { const v = parseInt(args[0]); if (isNaN(v) || !MODELOS_TM[v]) return reply(`Use: ${prefix}cestilo <0 a ${Object.keys(MODELOS_TM).length - 1}> · ver: ${prefix}cestilos`), true; db.estilo = v; salvar(db); return reply(`🎨 Moldura dos posts: *${v} — ${MODELOS_TM[v].nome}*\n\n${molde(v, 'Exemplo de post no canal ✨', db.titulo)}`), true; }
@@ -574,8 +587,8 @@ export async function executar(ctx) {
       db.agendados.push(it); salvar(db); return reply(`⏰ Agendado para *${dataBR(quando)}*${md ? ` (com ${md.tipo === 'image' ? 'foto' : md.tipo === 'video' ? 'vídeo' : 'áudio'})` : ''}\n📡 ${nomeAlvo}`), true;
     }
     if (n === 'cagendaria') {
-      const [tema, hora] = args; const temaN = sa(tema).replace(/^\W+/, ''); const h = horaOk(hora);
-      if (!TEMAS[temaN] || !h) return reply(`Use: ${prefix}cagendaria <tema> <hh:mm>\nEx.: ${prefix}cagendaria cbomdia 07:00\nTemas: veja "POSTS PRONTOS COM IA" no ${prefix}menucanal`), true;
+      const [tema, hora] = args; let temaN = sa(tema).replace(/^\W+/, ''); if (!TEMAS[temaN] && TEMAS[`c${temaN}`]) temaN = `c${temaN}`; const h = horaOk(hora);
+      if (!TEMAS[temaN] || !h) return reply(`Use: ${prefix}cagendaria <tema> <hh:mm>\nEx.: ${prefix}cagendaria bomdia 07:00\nTemas: veja "POSTS PRONTOS COM IA" no ${prefix}menucanal`), true;
       const quando = lerQuando(h); db.agendados.push({ id: Date.now(), jid: alvo, quando, tema: temaN, extra: args.slice(2).join(' ') }); salvar(db);
       return reply(`⏰ A IA vai postar *${TEMAS[temaN].n}* em ${dataBR(quando)}.`), true;
     }
@@ -589,8 +602,8 @@ export async function executar(ctx) {
     if (n === 'cdiario') { const [hT, ...t] = String(q).split('|'); const h = horaOk(hT.trim()); if (!h || !t.join('|').trim()) return reply(`Use: ${prefix}cdiario 08:00 | texto`), true; db.diarios.push({ jid: alvo, hora: h, texto: t.join('|').trim() }); salvar(db); return reply(`📅 Todo dia às *${h}* vai esse post em ${nomeAlvo}.`), true; }
     if (n === 'csemanal') { const [cab, ...t] = String(q).split('|'); const [diaT, hT] = cab.trim().split(/\s+/); const dia = DIAS.findIndex(d => sa(diaT).startsWith(d.slice(0, 3))); const h = horaOk(hT); if (dia < 0 || !h || !t.join('|').trim()) return reply(`Use: ${prefix}csemanal sexta 18:00 | texto`), true; db.semanais.push({ jid: alvo, dia, hora: h, texto: t.join('|').trim() }); salvar(db); return reply(`🗓️ Toda *${DIAS[dia]}* às *${h}* vai esse post.`), true; }
     if (n === 'cautopost') {
-      const temaN = sa(args[0]).replace(/^\W+/, ''); const h = horaOk(args[1]);
-      if (!(TEMAS[temaN] || temaN === 'cenqueteia') || !h) return reply(`Use: ${prefix}cautopost <tema> <hh:mm> [detalhe]\nEx.: ${prefix}cautopost cbomdia 07:00\n${prefix}cautopost crecanime 19:00 só animes de ação\n${prefix}cautopost cenqueteia 12:00 games`), true;
+      let temaN = sa(args[0]).replace(/^\W+/, ''); if (!TEMAS[temaN] && TEMAS[`c${temaN}`]) temaN = `c${temaN}`; const h = horaOk(args[1]);
+      if (!(TEMAS[temaN] || temaN === 'cenqueteia') || !h) return reply(`Use: ${prefix}cautopost <tema> <hh:mm> [detalhe]\nEx.: ${prefix}cautopost bomdia 07:00\n${prefix}cautopost recanime 19:00 só animes de ação\n${prefix}cautopost cenqueteia 12:00 games\nTemas: os mesmos do ${prefix}cpronto`), true;
       db.autoposts.push({ jid: alvo, tema: temaN, hora: h, extra: args.slice(2).join(' ') }); salvar(db);
       return reply(`🤖 Todo dia às *${h}* a IA posta *${TEMAS[temaN]?.n || 'enquete'}* em ${nomeAlvo}.`), true;
     }
@@ -645,7 +658,7 @@ export async function executar(ctx) {
       if (!noCanal) await reply(`✨ Gerando *${TEMAS[n].n}*...`);
       const out = await gerarIA(ia, TEMAS[n].p, extra);
       if (agoraJa || noCanal) return enviar({ text: out }, TEMAS[n].n);
-      return rascunho(out, { tipo: TEMAS[n].n, refazer: `${prefix}${n}${extra ? ` ${extra}` : ''}` }), true;
+      return rascunho(out, { tipo: TEMAS[n].n, refazer: `${prefix}${nomeCmd}${extra ? ` ${extra}` : ''}` }), true;
     }
   } catch (e) {
     console.error(`[CANAL ${n}]`, e?.message || e);

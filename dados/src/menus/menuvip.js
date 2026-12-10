@@ -1,4 +1,5 @@
-import { textoMenu as extrasTexto, lista as extrasLista } from '../funcs/mega/index.js';
+import { secoes as extrasSecoes, lista as extrasLista } from '../funcs/mega/index.js';
+const extrasVip = (prefix) => extrasSecoes('vip', prefix)[0]?.i.map(x => `┊ ✦ ${x.txt}`).join('\n') || '';
 import { groupVipCommandsByCategory, getVipStats } from '../utils/vipCommandsManager.js';
 
 /**
@@ -30,7 +31,7 @@ ${middleBorder}💡 Dono pode adicionar com:
 ${middleBorder}${menuItemIcon}${prefix}addcmdvip
 ${bottomBorder}
 `;
-      return menu + `\n\n💎 *WALLPAPERS VIP (${extrasLista('vip').length})*\n_(só premium · "pc" no fim = tamanho de computador)_\n\n${extrasTexto('vip', prefix)}`;
+      return menu + `\n\n╭┈❁ *💎 WALLPAPERS VIP (${extrasLista('vip').length})*\n┊ _(só premium · "pc" no fim = tamanho de computador)_\n${extrasVip(prefix)}\n╰─┈┈┈┈┈◜❁◞┈┈┈┈┈─╯`;
     }
 
     Object.entries(grouped).forEach(([categoryKey, categoryData]) => {
@@ -50,7 +51,7 @@ ${middleBorder}• ${prefix}dono
 ${bottomBorder}
 `;
 
-    return menu + `\n\n💎 *WALLPAPERS VIP (${extrasLista('vip').length})*\n_(só premium · "pc" no fim = tamanho de computador)_\n\n${extrasTexto('vip', prefix)}`;
+    return menu + `\n\n╭┈❁ *💎 WALLPAPERS VIP (${extrasLista('vip').length})*\n┊ _(só premium · "pc" no fim = tamanho de computador)_\n${extrasVip(prefix)}\n╰─┈┈┈┈┈◜❁◞┈┈┈┈┈─╯`;
   } catch (error) {
     console.error('Erro ao gerar menu VIP:', error);
     return `❌ Erro ao carregar menu VIP.`;

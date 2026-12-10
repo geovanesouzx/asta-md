@@ -51,7 +51,7 @@ export const PAISES = {
 };
 export const DDDS = { 11: 'SP (São Paulo)', 12: 'SP (S. José dos Campos)', 13: 'SP (Santos)', 14: 'SP (Bauru)', 15: 'SP (Sorocaba)', 16: 'SP (Ribeirão Preto)', 17: 'SP (S. José do Rio Preto)', 18: 'SP (Presidente Prudente)', 19: 'SP (Campinas)', 21: 'RJ (Rio de Janeiro)', 22: 'RJ (Campos)', 24: 'RJ (Volta Redonda)', 27: 'ES (Vitória)', 28: 'ES (Cachoeiro)', 31: 'MG (Belo Horizonte)', 32: 'MG (Juiz de Fora)', 33: 'MG (Gov. Valadares)', 34: 'MG (Uberlândia)', 35: 'MG (Poços de Caldas)', 37: 'MG (Divinópolis)', 38: 'MG (Montes Claros)', 41: 'PR (Curitiba)', 42: 'PR (Ponta Grossa)', 43: 'PR (Londrina)', 44: 'PR (Maringá)', 45: 'PR (Foz do Iguaçu)', 46: 'PR (Pato Branco)', 47: 'SC (Joinville)', 48: 'SC (Florianópolis)', 49: 'SC (Chapecó)', 51: 'RS (Porto Alegre)', 53: 'RS (Pelotas)', 54: 'RS (Caxias do Sul)', 55: 'RS (Santa Maria)', 61: 'DF (Brasília)', 62: 'GO (Goiânia)', 63: 'TO (Palmas)', 64: 'GO (Rio Verde)', 65: 'MT (Cuiabá)', 66: 'MT (Rondonópolis)', 67: 'MS (Campo Grande)', 68: 'AC (Rio Branco)', 69: 'RO (Porto Velho)', 71: 'BA (Salvador)', 73: 'BA (Ilhéus)', 74: 'BA (Juazeiro)', 75: 'BA (Feira de Santana)', 77: 'BA (Vitória da Conquista)', 79: 'SE (Aracaju)', 81: 'PE (Recife)', 82: 'AL (Maceió)', 83: 'PB (João Pessoa)', 84: 'RN (Natal)', 85: 'CE (Fortaleza)', 86: 'PI (Teresina)', 87: 'PE (Petrolina)', 88: 'CE (Juazeiro do Norte)', 89: 'PI (Picos)', 91: 'PA (Belém)', 92: 'AM (Manaus)', 93: 'PA (Santarém)', 94: 'PA (Marabá)', 95: 'RR (Boa Vista)', 96: 'AP (Macapá)', 97: 'AM (Coari)', 98: 'MA (São Luís)', 99: 'MA (Imperatriz)' };
 
-const AVISOS = {
+export const AVISOS = {
   reuniao: '📅 *REUNIÃO*\nTeremos uma reunião em breve. Fiquem atentos ao horário que será informado!', manutencao: '🛠️ *MANUTENÇÃO*\nO grupo pode ficar fechado por alguns minutos para ajustes.',
   regras: '📜 *LEIAM AS REGRAS!*\nAs regras estão na descrição do grupo. Quem desrespeitar pode ser removido.', boasvindas: '👋 *SEJAM BEM-VINDOS!*\nApresentem-se e leiam as regras. Bom papo!',
   evento: '🎉 *EVENTO CHEGANDO!*\nPreparem-se: em breve teremos novidades no grupo!', festa: '🥳 *HOJE TEM FESTA NO GRUPO!*\nChama os amigos e bora interagir!',
@@ -65,7 +65,7 @@ const AVISOS = {
   ajuda: '🆘 *PRECISA DE AJUDA?* Chame um administrador no privado.', bot: '🤖 *COMANDOS DO BOT*\nUse o menu para ver tudo o que eu faço!', link: '🔗 *CONVIDE AMIGOS!* Peça o link a um administrador.',
   feriado: '🎌 *BOM FERIADO A TODOS!*', prova: '📚 *BOA SORTE NAS PROVAS, GALERA!*', ultimoaviso: '❗ *ÚLTIMO AVISO*\nQuem continuar quebrando as regras será removido.', chamada: '📣 *CHAMADA GERAL!* Todo mundo responde aqui, por favor.', vagas: '💼 *TEM VAGA DE ADMIN!* Interessados chamem os admins no privado.'
 };
-const ENQUETES = {
+export const ENQUETES = {
   horario: ['Qual o melhor horário para o grupo?', ['Manhã', 'Tarde', 'Noite', 'Madrugada']], diadasemana: ['Qual o melhor dia para eventos?', ['Sexta', 'Sábado', 'Domingo', 'Durante a semana']],
   regras: ['As regras do grupo estão boas?', ['Sim', 'Precisam mudar', 'Mais rígidas', 'Mais leves']], tema: ['Sobre o que mais querem falar?', ['Jogos', 'Animes', 'Música', 'Memes', 'Filmes']],
   bot: ['O que acham do bot?', ['Muito bom', 'Bom', 'Pode melhorar', 'Ruim']], evento: ['Querem um evento no grupo?', ['Sim!', 'Talvez', 'Não']],
@@ -76,7 +76,7 @@ const ENQUETES = {
   admins: ['Precisamos de mais admins?', ['Sim', 'Não', 'Talvez']], sorteio: ['Prêmio do próximo sorteio?', ['Figurinhas VIP', 'Cargo especial', 'Moedas do bot', 'Surpresa']],
   fixar: ['Fixamos uma mensagem de regras?', ['Sim', 'Não']], nomegrupo: ['Mudamos o nome do grupo?', ['Sim', 'Não', 'Sugiro outro']], fotogrupo: ['Mudamos a foto do grupo?', ['Sim', 'Não']]
 };
-const DESCS = [
+export const DESCS = [
   '📜 REGRAS\n1. Respeito sempre\n2. Sem spam ou divulgação\n3. Sem conteúdo +18\n4. Sem flood\n5. Admins têm a palavra final',
   '🚫 Proibido: links, flood, ofensas, golpes e conteúdo impróprio.\n✅ Permitido: conversar, se divertir e ajudar os outros.', '🤝 Grupo de amizade. Seja gentil, ajude quem chegou e divirta-se!',
   '🎮 Grupo de games. Respeite todos os jogadores, sem toxicidade e sem divulgação de outros grupos.', '🍥 Grupo de animes. Spoilers só com aviso! Respeite o gosto dos outros.',

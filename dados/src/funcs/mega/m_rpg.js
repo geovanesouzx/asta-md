@@ -2,8 +2,8 @@
 // masmorras, arena e venda dos itens coletados (usa as moedas da economia do bot).
 import { rnd, sorte, moedas, espera, fmtSeg, dbLer, dbSalvar } from './base.js';
 
-const JOBS = 'padeiro|pedreiro|medico|professor|programador|motorista|cozinheiro|bombeiro|policial|enfermeiro|advogado|engenheiro|arquiteto|designer|youtuber|streamer|cantor|dancarino|ator|pintor|fotografo|jornalista|carteiro|entregador|garcom|barbeiro|cabeleireiro|manicure|eletricista|encanador|mecanico|jardineiro|faxineiro|vendedor|caixa|gerente|piloto|marinheiro|astronauta|cientista|veterinario|dentista|psicologo|nutricionista|personal|atleta|jogadorfutebol|tatuador|confeiteiro|chef|pescador|fazendeiro|minerador|lenhador|ferreiro|alfaiate|costureiro|sapateiro|seguranca|detetive'.split('|');
-const ITENS = {
+export const JOBS = 'padeiro|pedreiro|medico|professor|programador|motorista|cozinheiro|bombeiro|policial|enfermeiro|advogado|engenheiro|arquiteto|designer|youtuber|streamer|cantor|dancarino|ator|pintor|fotografo|jornalista|carteiro|entregador|garcom|barbeiro|cabeleireiro|manicure|eletricista|encanador|mecanico|jardineiro|faxineiro|vendedor|caixa|gerente|piloto|marinheiro|astronauta|cientista|veterinario|dentista|psicologo|nutricionista|personal|atleta|jogadorfutebol|tatuador|confeiteiro|chef|pescador|fazendeiro|minerador|lenhador|ferreiro|alfaiate|costureiro|sapateiro|seguranca|detetive'.split('|');
+export const ITENS = {
   cacar: ['coelho:15', 'pato:18', 'veado:45', 'javali:60', 'urso:120', 'lobo:80', 'raposa:55', 'faisao:30', 'peru:35', 'capivara:40', 'tatu:28', 'paca:50', 'cutia:32', 'jacare:110', 'onca:200', 'cobra:38', 'lagarto:22', 'esquilo:12', 'codorna:16', 'perdiz:20'],
   minerar: ['pedra:3', 'carvao:8', 'cobre:14', 'ferro:22', 'prata:45', 'ouro:90', 'diamante:300', 'esmeralda:220', 'rubi:200', 'safira:210', 'ametista:120', 'quartzo:35', 'obsidiana:150', 'cristal:80', 'platina:260'],
   pescar: ['sardinha:6', 'tilapia:14', 'tucunare:40', 'pirarucu:150', 'dourado:70', 'salmao:60', 'atum:85', 'bagre:18', 'pacu:25', 'robalo:55', 'lambari:5', 'traira:22', 'piranha:30', 'carpa:20', 'tubarao:400'],
@@ -11,9 +11,9 @@ const ITENS = {
   cozinhar: ['pao:10', 'bolo:30', 'pizza:45', 'lasanha:55', 'feijoada:60', 'brigadeiro:20', 'coxinha:15', 'pastel:14', 'acaraje:35', 'moqueca:70', 'churrasco:80', 'tapioca:12', 'cuscuz:10', 'pudim:28', 'sushi:65'],
   forjar: ['adaga:40', 'espada:90', 'machado:75', 'lanca:70', 'arco:60', 'escudo:85', 'elmo:65', 'armadura:180', 'botas:45', 'luvas:35', 'martelo:80', 'katana:160', 'cajado:120', 'besta:110', 'tridente:140']
 };
-const VERBO = { cacar: ['🏹', 'caçou', 'caçar'], minerar: ['⛏️', 'minerou', 'minerar'], pescar: ['🎣', 'pescou', 'pescar'], plantar: ['🌱', 'colheu', 'plantar'], cozinhar: ['🍳', 'cozinhou', 'cozinhar'], forjar: ['⚒️', 'forjou', 'forjar'] };
-const LUGARES = 'floresta|deserto|caverna|vulcao|pantano|montanha|praia|ilha|castelo|ruinas|cemiterio|templo|mina|geleira|selva|cidadeperdida|fundodomar|ceu|abismo|labirinto|torre|masmorra|biblioteca|esgoto|fazenda|vila|porto|mercado|arena|coliseu|oasis|cachoeira|bosque|cratera|navio|trem|metro|shopping|escola|hospital'.split('|');
-const TREINOS = { forca: 'força', defesa: 'defesa', agilidade: 'agilidade', magia: 'magia', vida: 'vida', sorte: 'sorte', mira: 'mira', furtividade: 'furtividade', resistencia: 'resistência', inteligencia: 'inteligência' };
+export const VERBO = { cacar: ['🏹', 'caçou', 'caçar'], minerar: ['⛏️', 'minerou', 'minerar'], pescar: ['🎣', 'pescou', 'pescar'], plantar: ['🌱', 'colheu', 'plantar'], cozinhar: ['🍳', 'cozinhou', 'cozinhar'], forjar: ['⚒️', 'forjou', 'forjar'] };
+export const LUGARES = 'floresta|deserto|caverna|vulcao|pantano|montanha|praia|ilha|castelo|ruinas|cemiterio|templo|mina|geleira|selva|cidadeperdida|fundodomar|ceu|abismo|labirinto|torre|masmorra|biblioteca|esgoto|fazenda|vila|porto|mercado|arena|coliseu|oasis|cachoeira|bosque|cratera|navio|trem|metro|shopping|escola|hospital'.split('|');
+export const TREINOS = { forca: 'força', defesa: 'defesa', agilidade: 'agilidade', magia: 'magia', vida: 'vida', sorte: 'sorte', mira: 'mira', furtividade: 'furtividade', resistencia: 'resistência', inteligencia: 'inteligência' };
 
 const inv = () => dbLer('rpgextra', {});
 const salva = (d) => dbSalvar('rpgextra', d);

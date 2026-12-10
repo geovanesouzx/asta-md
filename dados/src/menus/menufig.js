@@ -74,6 +74,6 @@ export default async function menuSticker(prefix, botName = 'MeuBot', userName =
         'soundinfo — diagnóstico da figurinha com som'
       ]
     },
-    ...secoesExtras('fig')
+    ...secoesExtras('fig', prefix)
   ]);
 }

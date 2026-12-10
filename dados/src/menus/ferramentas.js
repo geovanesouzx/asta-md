@@ -67,6 +67,6 @@ export default async function menuFerramentas(prefix, botName = 'MeuBot', userNa
     },
     { t: '🔮 HORÓSCOPO', i: ['horoscopo <signo>', 'signos'] },
     { t: '📊 OUTROS', i: ['estatisticas'] },
-    ...secoesExtras('ferr')
+    ...secoesExtras('ferr', prefix)
   ]);
 }

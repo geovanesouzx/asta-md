@@ -37,6 +37,6 @@ export default async function menudown(prefix, botName = 'MeuBot', userName = 'U
       ]
     },
     { t: '📁 ARQUIVOS', i: ['gdrive <link>', 'mediafire <link>'] },
-    ...secoesExtras('down')
+    ...secoesExtras('down', prefix)
   ]);
 }

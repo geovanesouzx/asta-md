@@ -160,6 +160,6 @@ export default async function menuDono(prefix, botName = 'MeuBot', userName = 'U
         'reviverqr · nuke'
       ]
     },
-    ...secoesExtras('dono')
+    ...secoesExtras('dono', prefix)
   ]);
 }

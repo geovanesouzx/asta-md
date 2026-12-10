@@ -46,9 +46,10 @@ function renderGrimorio(prefix, botName, userName, sections, lite, rodape) {
       }
       if (it.sub) { linhas.push('  ║', `  ╠═ ${negrito(it.sub)}`); continue; }
       if (it.c) { linhas.push(`  ╠ ✦ ${prefix}${it.c}`); continue; }
+      if (it.txt) { linhas.push(`  ╠ ✦ ${it.txt}`); continue; }
       if (it.g) {
         const lista = it.g.filter((x) => !(lite && typeof x === 'object' && x.nl)).map((x) => (typeof x === 'object' ? x.c : x));
-        const n = it.n || 3;
+        const n = 1; // um comando por linha em todos os menus
         for (let k = 0; k < lista.length; k += n) linhas.push(`  ╠ ✦ ${lista.slice(k, k + n).map((c) => `${prefix}${c}`).join('  ')}`);
       }
     }
@@ -100,9 +101,10 @@ export function renderMenu(prefix, botName, userName, design = {}, sections = []
       }
       if (it.sub) { if (linhas.length) linhas.push(middleBorder); linhas.push(`${middleBorder}${menuTitleIcon} *${it.sub}*`); continue; }
       if (it.c) { linhas.push(`${middleBorder}${menuItemIcon}${prefix}${it.c}`); continue; }
+      if (it.txt) { linhas.push(`${middleBorder}${menuItemIcon}${it.txt}`); continue; }
       if (it.g) {
         const lista = it.g.filter((x) => !(lite && typeof x === 'object' && x.nl)).map((x) => (typeof x === 'object' ? x.c : x));
-        const n = it.n || 3;
+        const n = 1; // um comando por linha em todos os menus
         for (let k = 0; k < lista.length; k += n) linhas.push(`${middleBorder}${menuItemIcon}${lista.slice(k, k + n).map((c) => `${prefix}${c}`).join('  ')}`);
       }
     }

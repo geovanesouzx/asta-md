@@ -161,6 +161,6 @@ export default async function menuadm(prefix, botName = 'MeuBot', userName = 'Us
         'minmessage · cmdlimit'
       ]
     },
-    ...secoesExtras('adm')
+    ...secoesExtras('adm', prefix)
   ]);
 }

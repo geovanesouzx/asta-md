@@ -2970,6 +2970,7 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
     var astaCmdOriginal = command;
     if (isCmd && command) {
       if (EXX.ATALHOS_EXTRAS[command]) command = EXX.ATALHOS_EXTRAS[command];
+      else if (MEGA.ATALHOS[command]) command = MEGA.ATALHOS[command]; // atalhos da v10.40 (só quando o nome não é de outro comando)
       else if (/^(euamor|interesses|saude)_[a-z_]+$/.test(command)) command = 'brincadeirapct';
       // !apostar vai para a corrida de apostas só enquanto ela está aberta no grupo (senão é o !apostar do RPG)
       if (command === 'apostar' && global.__astaCorrida?.[from] && !global.__astaCorrida[from].correndo) command = 'apostacorrida';
@@ -7829,7 +7830,15 @@ Entre em contato com o dono do bot:
     const megaCtx = () => ({ nazu, from, info, reply, q, args, command, prefix, sender, pushname, body, isGroup, isGroupAdmin, isBotAdmin, isOwnerOrSub, isPremium, groupData, salvarGp: nfSalvarGp, groupMetadata, getFileBuffer, quotedMessageContent, sendSticker, universal, MOTOR, enviarMidias: astaEnviarMidias, loadEconomy, getEcoUser, saveEconomy, nomebot, menc_os2, getGroupStats, CONFIG_FILE, salvarConfig, config });
     if (isGroup && groupData?.mega && !isGroupAdmin && !isOwnerOrSub) { try { if (await MEGA.vigiar(megaCtx())) return; } catch (e) { console.error('[EXTRAS vigiar]', e?.message); } }
     if (isCmd && command === 'comousar' && args[0] && MEGA.tem(String(args[0]).replace(/^\W+/, ''))) { const ci = MEGA.info(String(args[0]).replace(/^\W+/, '')); return reply(`📖 *${prefix}${ci.n}*\n${ci.d}\n\n📂 ${MEGA.NOMES_MENU[ci.menu] || ''} › ${ci.grupo || ''}`); }
-    if (isCmd && command === 'menuextras') { const mk = String(args[0] || '').toLowerCase(); if (!MEGA.NOMES_MENU[mk]) return reply(`➕ *COMANDOS EXTRAS: ${MEGA.total()}*\n\n${Object.entries(MEGA.contagem()).map(([k, v]) => `${MEGA.NOMES_MENU[k]} — ${v}\n   ${prefix}menuextras ${k}`).join('\n')}`); return nazu.sendMessage(from, { text: `➕ *${MEGA.NOMES_MENU[mk]} — EXTRAS*\n\n${MEGA.textoMenu(mk, prefix)}\n\n📖 ${prefix}comousar <comando> explica cada um`, __semTema: true }, { quoted: info }); }
+    if (isCmd && (command === 'menuextras' || command === 'extras')) {
+      const mk = String(args[0] || '').toLowerCase();
+      if (!MEGA.NOMES_MENU[mk]) return reply(`➕ *COMANDOS EXTRAS: ${MEGA.total()}*\n\n${Object.entries(MEGA.contagem()).map(([k, v]) => `${MEGA.NOMES_MENU[k]} — ${v}\n   ${prefix}menuextras ${k}`).join('\n')}`);
+      const pgs = MEGA.paginas(mk); const pn = Math.min(Math.max(parseInt(args[1]) || 1, 1), pgs.length);
+      const { renderMenu } = await import('./menus/_render.js');
+      const txtMx = renderMenu(prefix, nomebot, pushname, {}, pgs[pn - 1], { rodape: `📄 Página ${pn} de ${pgs.length}${pn < pgs.length ? ` · próxima: ${prefix}menuextras ${mk} ${pn + 1}` : ''}\n📖 ${prefix}comousar <comando> explica cada um` });
+      if (pn < pgs.length) { try { return await sendButtons(nazu, from, { text: txtMx, footer: nomebot, quoted: info, buttons: [quickReply(`➡️ PÁGINA ${pn + 1}`, `${prefix}menuextras ${mk} ${pn + 1}`)] }); } catch { } }
+      return nazu.sendMessage(from, { text: txtMx, __semTema: true }, { quoted: info });
+    }
     if (isCmd && MEGA.tem(command)) { await MEGA.executar(megaCtx()); return; }
     // ===== CANAIS (.menucanal): comandos, espelho de grupo e agendador =====
     if (!global.__astaCanalAg) { global.__astaCanalAg = true; try { CANAL.iniciarAgendador(() => liveSock(nazu), ia); } catch (e) { console.error('[CANAL agendador]', e?.message); } }

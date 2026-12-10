@@ -20,6 +20,6 @@ export default async function menuCanal(prefix, botName = 'MeuBot', userName = '
   }
   return renderMenu(prefix, botName, userName, design, [
     ...secoes,
-    ...secoesExtras('canal')
+    ...secoesExtras('canal', prefix)
   ], { rodape: `💡 Use no privado do bot. Posts com IA mostram a prévia com botão POSTAR (ou escreva "agora" no fim).\n📖 ${prefix}comousarcanal <comando> explica cada um.` });
 }

@@ -1,7 +1,7 @@
 // Menus LOGOS (logo) e VIP (wallpapers só para premium)
 import { CORES, GRADIENTES, sharp, TX, foto, esc } from './base.js';
 
-const LAYOUTS = {
+export const LAYOUTS = {
   neon: 'Neon', gradiente: 'Degradê', contorno: 'Contorno', sombra: 'Sombra longa', tresd: '3D', metal: 'Metálico', vidro: 'Vidro',
   retro: 'Retrô anos 80', glitch: 'Glitch', assinatura: 'Assinatura', caixa: 'Caixa', carimbo: 'Carimbo', placa: 'Placa'
 };
@@ -34,7 +34,7 @@ export async function logo(texto, layout, cor) {
 }
 
 /* ---------------- WALLPAPERS (VIP) ---------------- */
-const PADROES = {
+export const PADROES = {
   listras: 'Listras', bolinhas: 'Bolinhas', xadrez: 'Xadrez', ondas: 'Ondas', triangulos: 'Triângulos', hexagonos: 'Hexágonos',
   estrelas: 'Estrelas', confete: 'Confete', radial: 'Brilho radial', diagonal: 'Diagonais', circulos: 'Círculos', grade: 'Grade'
 };

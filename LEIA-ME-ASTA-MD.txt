@@ -1479,3 +1479,25 @@ v10.39.1 — MENU DE CANAIS NOS BOTÕES + MENU DE CANAIS NO VISUAL DOS OUTROS
 - !menucanal (ou !menucanais) usa o mesmo visual Grimório dos outros menus, com a mesma
   foto/vídeo do menu, 3 comandos por linha e as seções extras no fim.
 - As explicações de cada comando ficam no !comousarcanal <comando>.
+
+v10.40.0 — MENUS ORGANIZADOS (UM POR LINHA) + FIM DOS COMANDOS REPETIDOS + 309 ATALHOS NOVOS
+==================================================
+COMANDOS SEM REPETIÇÃO
+- Os 6.648 comandos da v10.39 eram quase todos a mesma coisa com outro nome (.svermelho, .sazul,
+  .cdiario00h, .cdiario00h30...). Agora cada função é UM comando e a opção vai depois do nome:
+  .scor azul · .sforma coracao vermelho · .efeito bass 10 · .vfx vhs · .logoneon azul Geovane
+  .fecharas 22:30 · .antisite tiktok on · .converter 10 km mi · .horaem toquio · .job padeiro
+  Sem a opção, o comando mostra a lista de opções, uma embaixo da outra.
+- Ficaram 223 comandos extras com opção (lista completa: !menuextras ou no README).
+- Canais: .cmodelo <tipo>, .cfonte <estilo>, .cpronto <tema> e .choroscopo <signo> no lugar de
+  dezenas de comandos iguais. Os horários prontos (cdiario08h, cagendar20h...) saíram: use
+  !cdiario 08:00 | texto e !cagendar 20:00 | texto, que aceitam qualquer horário.
+
+MENUS
+- Todos os menus agora mostram um comando embaixo do outro (sem 3 por linha).
+- As seções gigantes de extras saíram; no fim de cada menu fica só "MAIS COMANDOS".
+
+ATALHOS
+- 309 atalhos novos, que só valem quando o nome não é de outro comando:
+  .m/.help/.ajuda → menu · .tocar/.musica → play · .figu/.stk → s · .fx → efeito · .wall → wallpaper
+  .mfig/.mdown/.madm/.mdono... → menus · .dl/.vimeo/.twitch/.reddit... → baixar · e muitos outros.

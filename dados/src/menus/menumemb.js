@@ -62,6 +62,6 @@ export default async function menuMembros(prefix, botName = 'MeuBot', userName =
         'role.confirmados'
       ]
     },
-    ...secoesExtras('memb')
+    ...secoesExtras('memb', prefix)
   ]);
 }

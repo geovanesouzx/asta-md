@@ -13,6 +13,6 @@ export default async function menuedits(prefix, botName = 'MeuBot', userName = '
         'camera — efeito de câmera'
       ]
     },
-    ...secoesExtras('edits')
+    ...secoesExtras('edits', prefix)
   ], { rodape: '💡 Responda uma foto com o comando.' });
 }

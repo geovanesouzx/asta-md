@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import { rnd, sorte } from './base.js';
 import { aplicarFonte } from '../canal/canal.js';
 
-const UN = {
+export const UN = {
   comprimento: { mm: ['milímetro', 0.001], cm: ['centímetro', 0.01], m: ['metro', 1], km: ['quilômetro', 1000], pol: ['polegada', 0.0254], pe: ['pé', 0.3048], jarda: ['jarda', 0.9144], milha: ['milha', 1609.344] },
   massa: { mg: ['miligrama', 1e-6], g: ['grama', 0.001], kg: ['quilo', 1], t: ['tonelada', 1000], lb: ['libra', 0.45359237], oz: ['onça', 0.0283495] },
   volume: { ml: ['mililitro', 0.001], l: ['litro', 1], m3: ['metro cúbico', 1000], galao: ['galão (EUA)', 3.78541], xicara: ['xícara', 0.24], colher: ['colher de sopa', 0.015] },
@@ -16,14 +16,14 @@ const UN = {
   potencia: { w: ['watt', 1], kw: ['quilowatt', 1000], cv: ['cavalo-vapor', 735.499] },
   angulo: { grau: ['grau', Math.PI / 180], rad: ['radiano', 1], grado: ['grado', Math.PI / 200] }
 };
-const TEMP = { c: 'Celsius', f: 'Fahrenheit', k: 'Kelvin' };
-const toC = { c: (v) => v, f: (v) => (v - 32) * 5 / 9, k: (v) => v - 273.15 }, fromC = { c: (v) => v, f: (v) => v * 9 / 5 + 32, k: (v) => v + 273.15 };
-const num = (s) => parseFloat(String(s || '').replace(',', '.'));
-const fmt = (v) => Number.isFinite(v) ? (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-4 && v !== 0) ? v.toExponential(4) : Number(v.toFixed(6)).toLocaleString('pt-BR', { maximumFractionDigits: 6 })) : '—';
+export const TEMP = { c: 'Celsius', f: 'Fahrenheit', k: 'Kelvin' };
+export const toC = { c: (v) => v, f: (v) => (v - 32) * 5 / 9, k: (v) => v - 273.15 }, fromC = { c: (v) => v, f: (v) => v * 9 / 5 + 32, k: (v) => v + 273.15 };
+export const num = (s) => parseFloat(String(s || '').replace(',', '.'));
+export const fmt = (v) => Number.isFinite(v) ? (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-4 && v !== 0) ? v.toExponential(4) : Number(v.toFixed(6)).toLocaleString('pt-BR', { maximumFractionDigits: 6 })) : '—';
 
 const MORSE = { a: '.-', b: '-...', c: '-.-.', d: '-..', e: '.', f: '..-.', g: '--.', h: '....', i: '..', j: '.---', k: '-.-', l: '.-..', m: '--', n: '-.', o: '---', p: '.--.', q: '--.-', r: '.-.', s: '...', t: '-', u: '..-', v: '...-', w: '.--', x: '-..-', y: '-.--', z: '--..', 0: '-----', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.' };
 const semAc = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
-const TEXTO = {
+export const TEXTO = {
   maiusculo: ['TUDO EM MAIÚSCULO', (t) => t.toUpperCase()], minusculo: ['tudo em minúsculo', (t) => t.toLowerCase()], capitalizar: ['Primeira Letra Maiúscula', (t) => t.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase())],
   alternado: ['aLtErNaDo', (t) => [...t].map((c, i) => i % 2 ? c.toUpperCase() : c.toLowerCase()).join('')], inverter: ['texto ao contrário', (t) => [...t].reverse().join('')], inverterpalavras: ['palavras na ordem inversa', (t) => t.split(/\s+/).reverse().join(' ')],
   semacento: ['remove acentos', semAc], slug: ['vira-slug-de-link', (t) => semAc(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')], espacado: ['e s p a ç a d o', (t) => [...t].join(' ')],
@@ -44,9 +44,9 @@ const TEXTO = {
   sobrescrito: ['ˢᵒᵇʳᵉˢᶜʳⁱᵗᵒ', (t) => { const m = 'abcdefghijklmnoprstuvwxyz0123456789'; const s = 'ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻ⁰¹²³⁴⁵⁶⁷⁸⁹'; return [...semAc(t).toLowerCase()].map(c => { const i = m.indexOf(c); return i >= 0 ? [...s][i] : c; }).join(''); }],
   bolhas: ['🅑🅞🅛🅗🅐🅢', (t) => [...semAc(t).toUpperCase()].map(c => c >= 'A' && c <= 'Z' ? String.fromCodePoint(0x1F150 + c.charCodeAt(0) - 65) : c).join('')], parenteses: ['⒫⒜⒭⒠⒩⒯⒠⒮⒠⒮', (t) => [...semAc(t).toLowerCase()].map(c => c >= 'a' && c <= 'z' ? String.fromCodePoint(0x249C + c.charCodeAt(0) - 97) : c).join('')]
 };
-const FONTES = ['cnegrito', 'citalico', 'cnegritoitalico', 'cgotico', 'ccursiva', 'cduplo', 'cmono', 'ccirculo', 'cquadrado', 'clargo', 'cpequeno', 'cinvertido', 'criscado', 'csublinhado'];
+export const FONTES_TXT = ['cnegrito', 'citalico', 'cnegritoitalico', 'cgotico', 'ccursiva', 'cduplo', 'cmono', 'ccirculo', 'cquadrado', 'clargo', 'cpequeno', 'cinvertido', 'criscado', 'csublinhado'];
 
-const CALC = {
+export const CALC = {
   porcentagem: ['X% de Y → porcentagem 15 200', (a, b) => `${fmt(a)}% de ${fmt(b)} = *${fmt(a * b / 100)}*`, 2], quantoporcento: ['A é quantos % de B', (a, b) => `${fmt(a)} é *${fmt(a / b * 100)}%* de ${fmt(b)}`, 2],
   aumento: ['valor com aumento de %', (a, b) => `${fmt(a)} + ${fmt(b)}% = *${fmt(a * (1 + b / 100))}*`, 2], desconto: ['valor com desconto de %', (a, b) => `${fmt(a)} − ${fmt(b)}% = *${fmt(a * (1 - b / 100))}*`, 2],
   variacao: ['variação % entre dois valores', (a, b) => `De ${fmt(a)} para ${fmt(b)}: *${fmt((b - a) / a * 100)}%*`, 2], regradetres: ['regra de 3: a b c → x', (a, b, c) => `${fmt(a)} → ${fmt(b)}\n${fmt(c)} → *${fmt(b * c / a)}*`, 3],
@@ -74,7 +74,7 @@ export function gerar() {
   for (const [cat, us] of Object.entries(UN)) for (const [a, [na, fa]] of Object.entries(us)) for (const [b, [nb, fb]] of Object.entries(us)) if (a !== b) T(`${a}para${b}`, `${na} → ${nb}`, async (ctx) => { const v = num(ctx.args[0]); if (!Number.isFinite(v)) return ctx.reply(`Use: ${ctx.prefix}${ctx.command} <valor>`); return ctx.reply(`📏 ${fmt(v)} ${na}(s) = *${fmt(v * fa / fb)}* ${nb}(s)`); }, `Converter ${cat}`);
   for (const a of Object.keys(TEMP)) for (const b of Object.keys(TEMP)) if (a !== b) T(`${a}para${b}`, `${TEMP[a]} → ${TEMP[b]}`, async (ctx) => { const v = num(ctx.args[0]); if (!Number.isFinite(v)) return ctx.reply(`Use: ${ctx.prefix}${ctx.command} <valor>`); return ctx.reply(`🌡️ ${fmt(v)} °${a.toUpperCase()} = *${fmt(fromC[b](toC[a](v)))}* °${b.toUpperCase()}`); }, 'Converter temperatura');
   for (const [k, [d, f]] of Object.entries(TEXTO)) T(k, d, async (ctx) => { const t = ctx.q || ctx.quotedMessageContent?.conversation || ctx.quotedMessageContent?.extendedTextMessage?.text || ''; if (!t) return ctx.reply(`Use: ${ctx.prefix}${ctx.command} <texto> (ou responda uma mensagem)`); try { return ctx.reply(String(f(t)).slice(0, 6000)); } catch { return ctx.reply('❌ Texto inválido para essa conversão.'); } }, 'Texto');
-  for (const f of FONTES) T(`fonte${f.slice(1)}`, `escreve com a letra ${f.slice(1)}`, async (ctx) => ctx.q ? ctx.reply(aplicarFonte(f, ctx.q)) : ctx.reply(`Use: ${ctx.prefix}${ctx.command} <texto>`), 'Fontes');
+  for (const f of FONTES_TXT) T(`fonte${f.slice(1)}`, `escreve com a letra ${f.slice(1)}`, async (ctx) => ctx.q ? ctx.reply(aplicarFonte(f, ctx.q)) : ctx.reply(`Use: ${ctx.prefix}${ctx.command} <texto>`), 'Fontes');
   const BASES = { bin: 2, oct: 8, dec: 10, hex: 16 };
   for (const [a, ba] of Object.entries(BASES)) for (const [b, bb] of Object.entries(BASES)) if (a !== b) T(`${a}para${b}`, `número de base ${ba} para base ${bb}`, async (ctx) => { const v = parseInt(String(ctx.args[0] || ''), ba); return Number.isFinite(v) ? ctx.reply(`🔢 *${v.toString(bb).toUpperCase()}*`) : ctx.reply(`Use: ${ctx.prefix}${ctx.command} <número na base ${ba}>`); }, 'Bases numéricas');
   for (const [k, [d, f, n]] of Object.entries(CALC)) T(k, d, async (ctx) => { const v = ctx.args.map(num).filter(Number.isFinite); if ((n > 0 && v.length < n) || !v.length) return ctx.reply(`🧮 Use: ${ctx.prefix}${ctx.command} ${n > 0 ? Array.from({ length: n }, (_, i) => `<n${i + 1}>`).join(' ') : '<números separados por espaço>'}\n(${d})`); return ctx.reply(`🧮 ${f(...v)}`); }, 'Calculadoras');

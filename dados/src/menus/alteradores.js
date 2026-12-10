@@ -27,6 +27,6 @@ export default async function menuAlterador(prefix, botName = 'MeuBot', userName
         { g: ['audiorapido', 'audiolento', 'audioreverso', 'reverb', 'eco', 'chorus', 'phaser', 'flanger', 'tremolo', 'vibrato'], n: 3 }
       ]
     },
-    ...secoesExtras('alt')
+    ...secoesExtras('alt', prefix)
   ], { rodape: '💡 Responda o vídeo ou o áudio com o comando.' });
 }

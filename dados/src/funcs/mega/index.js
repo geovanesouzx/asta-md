@@ -1,17 +1,13 @@
-// ★彡 ASTA MD 彡★ — REGISTRO DOS COMANDOS EXTRAS (v10.39)
+// ★彡 ASTA MD 彡★ — REGISTRO DOS COMANDOS EXTRAS (v10.40: um comando por função, sem repetição)
 // Junta todos os módulos, tira nomes que já existem no bot (o comando antigo sempre ganha)
 // e entrega: tem(), executar(), secoes(menu) para os menus e as contagens.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import * as FEA from './m_fig_edit_alt.js';
-import * as LV from './m_logo_vip.js';
 import * as ADM from './m_adm.js';
-import * as BN from './m_bn.js';
-import * as RPG from './m_rpg.js';
-import * as MEMB from './m_memb.js';
-import * as FERR from './m_ferr.js';
-import * as DDC from './m_down_dono_canal.js';
+import * as M2 from './m2.js';
+import { montar as montarAtalhos } from './atalhos.js';
+import { ATALHOS_EXTRAS } from '../utils/astaExtras.js';
 import { COMANDOS as CANAL_CMDS } from '../canal/canal.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -24,15 +20,18 @@ function existentes() {
 }
 const REG = new Map();
 const POR_MENU = {};
+export let ATALHOS = {};
 (function montar() {
   const ja = existentes();
-  const todos = [...FEA.gerar(), ...LV.gerar(), ...ADM.gerar(), ...BN.gerar(), ...RPG.gerar(), ...MEMB.gerar(), ...FERR.gerar(), ...DDC.gerar()];
+  const todos = M2.gerar();
   for (const c of todos) {
     const n = String(c.n).toLowerCase();
     if (!/^[a-z0-9]+$/.test(n) || ja.has(n) || REG.has(n)) continue;
     REG.set(n, c);
     (POR_MENU[c.menu] = POR_MENU[c.menu] || []).push(n);
   }
+  const especiais = new Set(['menuextras', 'extras']);
+  ATALHOS = montarAtalhos((x) => ja.has(x) || REG.has(x) || especiais.has(x) || !!ATALHOS_EXTRAS[x]);
 })();
 
 export const tem = (cmd) => REG.has(String(cmd || '').toLowerCase());
@@ -41,18 +40,16 @@ export const contagem = () => Object.fromEntries(Object.entries(POR_MENU).map(([
 export const total = () => REG.size;
 export const lista = (menu) => POR_MENU[menu] || [];
 
-// seções para o _render.js dos menus (grupos com 3 comandos por linha)
+// seção para o fim de cada menu: um comando por linha (o renderizador mostra só o nome)
+const linha = (n) => { const c = REG.get(n); return `${n}${c.uso ? ` ${c.uso}` : ''} — ${c.d}`; };
 export function secoes(menu) {
   const nomes = POR_MENU[menu] || []; if (!nomes.length) return [];
-  const grupos = new Map();
-  for (const n of nomes) { const g = REG.get(n).grupo || 'Outros'; if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(n); }
-  return [{ t: `➕ ${NOMES_MENU[menu]?.replace(/^\S+\s/, '') || ''} — EXTRAS (${nomes.length})`, i: [...grupos].flatMap(([g, ns]) => [{ sub: `${g} (${ns.length})` }, { g: ns, n: 3 }]) }];
+  return [{ t: '➕ MAIS COMANDOS', i: nomes.map(linha) }];
 }
-// texto simples (menu do canal e .menuextras)
+export function paginas(menu) { return [secoes(menu)]; }
+// texto do .menuextras: um por linha, com o que faz
 export function textoMenu(menu, prefix) {
-  const nomes = POR_MENU[menu] || []; const grupos = new Map();
-  for (const n of nomes) { const g = REG.get(n).grupo || 'Outros'; if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(n); }
-  return [...grupos].map(([g, ns]) => `*${g}* (${ns.length})\n${ns.map(n => `${prefix}${n}`).join('  ')}`).join('\n\n');
+  return (POR_MENU[menu] || []).map(n => { const c = REG.get(n); return `• ${prefix}${n}${c.uso ? ` ${c.uso}` : ''}\n   ${c.d}`; }).join('\n');
 }
 
 export async function executar(ctx) {
