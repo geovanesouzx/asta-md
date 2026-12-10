@@ -50,7 +50,20 @@ export function installRemover(onLine = () => { }) {
     p.on('error', (e) => resolve({ ok: false, log: e.message }));
     p.on('close', async (code) => {
       _mod = null;
-      const ok = code === 0 && !!(await loadRemover());
+      let ok = code === 0 && !!(await loadRemover());
+      // npm 11.17+/12 bloqueia os scripts de instalação: o onnxruntime/sharp ficam sem o arquivo nativo.
+      // O package.json do bot libera esses pacotes (allowScripts); aqui roda o "rebuild" para baixar o que faltou.
+      if (!ok && code === 0) {
+        const r = await new Promise((res) => {
+          const a = ['rebuild', 'onnxruntime-node', 'sharp', '--no-audit', '--no-fund'];
+          const q = isWin ? spawn(['npm', ...a].join(' '), { ...opts, shell: true }) : spawn('npm', a, opts);
+          q.stdout.on('data', take); q.stderr.on('data', take);
+          q.on('error', () => res(1)); q.on('close', res);
+        });
+        _mod = null;
+        ok = r === 0 && !!(await loadRemover());
+      }
+      if (!ok && _loadErr) out += `\n[erro ao carregar] ${_loadErr.message}`;
       resolve({ ok, log: out.slice(-1500) });
     });
   });

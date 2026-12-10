@@ -1512,3 +1512,11 @@ v10.41.0 — 20 MODELOS PROFISSIONAIS DE REGISTRO + REGISTRO DE MEMBRO COM 50 MO
 - !registrogrupomodelo → modelos 11 a 30 são os novos (grupo). Ex.: !registrogrupomodelo 15
 - Correção: os modelos 11 a 30 do !registromodelo agora também saem na imagem de quem conclui o registro
   (antes só os de 1 a 10 apareciam).
+
+v10.41.1 — INSTALARFUNDO NO NPM NOVO + MÍDIA INDISPONÍVEL NÃO É MAIS ERRO
+==================================================
+- O npm novo (11.17+ e 12) bloqueia os scripts de instalação dos pacotes, e o !instalarfundo falhava
+  (o onnxruntime e o sharp ficavam sem os arquivos). O package.json agora libera só os pacotes que o
+  bot usa (campo "allowScripts") e o !instalarfundo tenta de novo com "npm rebuild" se precisar.
+- Quando o WhatsApp não manda a mídia (visualização única ou mídia antiga), quem usou o comando recebe
+  a explicação, mas isso não aparece mais no !logs nem manda aviso de erro para o dono.

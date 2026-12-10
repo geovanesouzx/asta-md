@@ -574,6 +574,8 @@ if (!global.__astaErrWrap) {
   console.error = (...a) => {
     try {
       const msg = a.map(x => x instanceof Error ? (x.stack || x.message) : (typeof x === 'string' ? x : (() => { try { return JSON.stringify(x); } catch { return String(x); } })())).join(' ');
+      // mídia que o WhatsApp não entregou (visualização única / mídia expirada) não é erro do bot
+      if (/MIDIA_INDISPONIVEL/.test(msg)) { console.log('[MÍDIA] O WhatsApp não mandou a mídia (visualização única ou expirada).'); return; }
       global.__astaErrors.push({ at: Date.now(), msg: msg.slice(0, 600) });
       try { const stE = global.__astaCtxBotoes?.getStore?.(); if (stE && !stE.erro) stE.erro = msg; } catch { }
       if (global.__astaErrors.length > 50) global.__astaErrors.shift();
@@ -40833,6 +40835,10 @@ ${prefix}wl.add @usuario | antilink,antistatus`);
     }
 
   } catch (error) {
+    if (error?.code === 'MIDIA_INDISPONIVEL') {
+      try { const stM = ctxBotoes.getStore(); if (stM?.from) await (global.__nazunaSock || nazu).sendMessage(stM.from, { text: '❌ O WhatsApp não mandou essa mídia para o bot.\n\n👁️ Se for *visualização única*, o WhatsApp só libera para o celular principal.\n⏳ Se for mídia antiga, ela pode ter expirado. Peça para enviarem de novo.' }, { quoted: info }); } catch { }
+      return;
+    }
     // avisa quem usou o comando (o dono recebe os detalhes no privado)
     try {
       const stC = ctxBotoes.getStore();

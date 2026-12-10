@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.41.0-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.41.1-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -43,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10410)
+  - [🆕 Última atualização](#-última-atualização-v10411)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -67,10 +67,13 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.41.0-blue?style=for-the-badge" alt="v10.41.0" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.41.1-blue?style=for-the-badge" alt="v10.41.1" />
 </p>
 
-### 🆕 Última atualização (v10.41.0)
+### 🆕 Última atualização (v10.41.1)
+
+- 🐞 **`.instalarfundo`** volta a instalar no npm novo (11.17+ e 12), que bloqueia os scripts de instalação dos pacotes
+- 🔕 Mídia que o WhatsApp não entregou (visualização única ou expirada) não aparece mais como erro no `.logs` nem gera aviso para o dono
 
 - 🪪 **20 modelos profissionais de registro**: credencial, passaporte, certificado, black card, ingresso VIP, crachá, capa de revista, cartão de embarque, medalha e mais. O cartão aparece por cima da foto de perfil desfocada, com sombra e brilho
 - 👤 **`.registromodelo`**: agora 50 modelos (31 a 50 são os profissionais)
@@ -459,7 +462,7 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.41.0-blue?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.41.1-blue?style=flat-square) |
 | 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1419_comandos_(2847_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |
