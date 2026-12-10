@@ -56,6 +56,23 @@ export function updateSource() {
   };
 }
 
+/**
+ * Consulta RÁPIDA e leve do último commit do ramo (mesmo endereço que o "git fetch" usa).
+ * Não gasta o limite da API do GitHub e não tem o atraso de cache do raw.githubusercontent,
+ * por isso dá para olhar a cada poucos segundos. Devolve o SHA (40 letras) ou lança erro.
+ */
+export async function shaRemoto() {
+  const src = updateSource();
+  if (process.env.ASTA_UPDATE_BASE) { const { data } = await http.get(src.commitUrl); return data?.sha; }
+  const r = await http.get(`https://github.com/${src.repo}.git/info/refs?service=git-upload-pack`, { responseType: 'text', timeout: 15_000, headers: { 'User-Agent': 'git/2.45.0', Accept: '*/*' }, validateStatus: () => true });
+  if (r.status === 429 || r.status === 403) { const e = new Error('limite do GitHub'); e.limite = true; throw e; }
+  if (r.status !== 200) throw new Error(`GitHub respondeu ${r.status}`);
+  const linha = String(r.data).split('\n').find(l => l.includes(` refs/heads/${src.branch}`) || l.endsWith(`refs/heads/${src.branch}`));
+  const m = linha && linha.match(/([0-9a-f]{40})\s+refs\/heads\//);
+  if (!m) throw new Error('ramo não encontrado no GitHub');
+  return m[1];
+}
+
 export const localVersion = () => readJson(path.join(BOT_ROOT, 'package.json'), {}).version || '0.0.0';
 
 /** -1 se a < b, 0 se igual, 1 se a > b (ex.: 10.7.2 x 10.10.0) */

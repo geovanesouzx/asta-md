@@ -1361,3 +1361,35 @@ DONO E MELHORIAS
 - !sugestoes feita <nº>: marca a sugestão como adicionada e avisa quem sugeriu.
 - A capa da nota de atualização tem o botão "📋 VER O QUE MUDOU" (!oquemudou).
 - Painel web com gráficos ficou para uma próxima versão.
+
+v10.36.1 — FIGURINHA LOW (QUALIDADE DE MEME)
+==================================================
+- !low [1-3]: transforma foto, vídeo, GIF ou figurinha parada numa figurinha de qualidade
+  péssima de propósito (pixels gigantes, JPEG fritado, cores estouradas, vídeo travado e som chiado).
+  !low 1 = só um pouco · !low 2 = estragada (padrão) · !low 3 = destruída · !low 3 mudo = sem som.
+  Atalhos: !slow, !figlow, !baixaqualidade.
+
+v10.37.0 — BLOQUEIO POR TEMPO COM BOTÕES + LISTA DE BLOQUEADOS
+==================================================
+- !block (só dono/subdono): pergunta o número → você digita SEM comando → botões de tempo
+  (minutos, horas, dias, semanas, meses, anos, permanente) → você digita a quantidade SEM comando.
+  Também dá para digitar o tempo direto ("3 dias", "1 hora", "permanente"). "cancelar" sai.
+- Direto: !block 5511987654321 1 hora · !block 11987654321 3 dias · !block +55 (11) 98765-4321 30 min
+  · !block 1187654321 permanente · !block @pessoa 2 dias · motivo opcional: !block <nº> 1 dia | flood
+- O número vale em qualquer formato: com ou sem +55/55, com ou sem DDD 0, com ou sem o 9.
+  (precisa ter o DDD; número estrangeiro também funciona, com o código do país)
+- Quem está bloqueado não usa nenhum comando em nenhum grupo nem no PV; recebe o aviso com o
+  tempo que falta (no máximo 1 aviso a cada 2 minutos). Dono e subdonos nunca são bloqueados.
+- Quando o tempo acaba, libera sozinho.
+- !bloqueados: lista com o tempo que falta e botão para desbloquear.
+- !desblock <número> ou !desblock <nº da lista>.
+
+v10.37.1 — AVISO DE ATUALIZAÇÃO A CADA 1 SEGUNDO
+==================================================
+- O bot agora confere o GitHub a cada 1 SEGUNDO (antes: 2 minutos). Assim que você sobe uma versão,
+  o aviso/nota chega praticamente na hora.
+- Para não ser bloqueado pelo GitHub, a consulta de cada segundo é a mesma leve que o "git fetch"
+  usa (só o código do último commit). Quando o commit muda, aí faz a verificação completa.
+  Se o GitHub reclamar de excesso de consultas, o bot espera 1 minuto e volta sozinho.
+- config.json: "intervaloAtualizacaoSeg": 1 (quem ainda tem 120, o padrão antigo, passa a usar 1).
+- Os exemplos de número do !block agora usam um número fictício.

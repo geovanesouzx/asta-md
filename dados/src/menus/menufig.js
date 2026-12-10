@@ -20,6 +20,7 @@ export default async function menuSticker(prefix, botName = 'MeuBot', userName =
         'sanimar <efeito> — foto vira figurinha animada (zoom, pulsar, tremer, girar, brilho)',
         'smeme cima | baixo — figurinha meme com texto',
         'sremix — junta 2 fotos numa figurinha',
+        'low [1-3] — figurinha em qualidade de meme (foto, vídeo ou figurinha)',
         'packgp add · ver · tirar <nº> — pack de figurinhas do grupo',
         { sub: 'VISUALIZAÇÃO ÚNICA' },
         's — também funciona em foto/vídeo/áudio de visualização única',

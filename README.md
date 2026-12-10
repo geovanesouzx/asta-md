@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.36.0-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.37.1-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -43,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10360)
+  - [🆕 Última atualização](#-última-atualização-v10371)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -67,11 +67,15 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.36.0-blue?style=for-the-badge" alt="v10.36.0" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.37.1-blue?style=for-the-badge" alt="v10.37.1" />
 </p>
 
-### 🆕 Última atualização (v10.36.0)
+### 🆕 Última atualização (v10.37.1)
 
+- ⚡ **Aviso de atualização na hora**: o bot confere o GitHub a cada 1 segundo (antes eram 2 minutos)
+- 🔒 **`.block`**: bloqueia alguém de usar o bot por tempo (minutos a anos, ou permanente), com botões e o número em qualquer formato
+- 📋 **`.bloqueados`** e **`.desblock`**: lista com o tempo que falta e botão para liberar
+- 🥔 **`.low`**: figurinha em qualidade de meme, bem estragada de propósito (níveis 1, 2 e 3; vídeo com som chiado)
 - 📡 **`.tmmsem`**: marca todo mundo e envia a mensagem pura, sem enfeite; `.modelostm` tem 13 visuais para a transmissão
 - 🎨 **Figurinhas novas**: `.slote` (álbum inteiro), `.sanimar`, `.smeme`, `.sremix` e `.packgp`
 - 📥 **Downloads**: `.playlist`, `.cortar`, `.meusdownloads`, `.fila` e link da fonte na legenda
@@ -185,7 +189,7 @@
 </details>
 
 <details>
-  <summary><strong>🎨 Figurinhas (17)</strong></summary>
+  <summary><strong>🎨 Figurinhas (18)</strong></summary>
 
 <br>
 
@@ -208,6 +212,7 @@
 | `.smeme cima \| baixo` | Figurinha de meme com texto em cima e embaixo. |
 | `.sremix` | Junta duas fotos lado a lado numa figurinha. |
 | `.packgp` | Pack de figurinhas do grupo: add, ver, tirar e limpar (até 60). |
+| `.low [1-3]` | Figurinha em qualidade de meme: foto, vídeo ou figurinha bem estragada, com som chiado. |
 
 </details>
 
@@ -361,7 +366,7 @@
 </details>
 
 <details>
-  <summary><strong>👑 Dono e sistema (22)</strong></summary>
+  <summary><strong>👑 Dono e sistema (24)</strong></summary>
 
 <br>
 
@@ -370,7 +375,7 @@
 | `.atualizar` | Atualiza direto do GitHub mantendo sessão, dados e configurações. |
 | Nota de atualização | Depois de atualizar, chega uma capa com a versão e a nota completa de tudo que mudou. |
 | `.enviarnovidades` | Envia a capa e a nota para todos os grupos marcando todos, com prévia e confirmação. |
-| Aviso de versão nova | O bot confere o GitHub a cada 2 minutos e avisa o dono com botão ATUALIZAR. |
+| Aviso de versão nova | O bot confere o GitHub a cada 1 segundo e avisa o dono na hora, com botão ATUALIZAR. |
 | `.sugestao <ideia>` | Qualquer pessoa manda uma ideia; o dono recebe com o nome, grupo e botões aprovar/recusar. |
 | `.sugestoes` | Dono vê as ideias pendentes, aprova ou recusa com recado; quem sugeriu é avisado. |
 | `.novidades` | Qualquer pessoa vê a capa e a nota curtinha da versão atual; `.novidades 10.30.0` mostra a daquela versão. |
@@ -389,6 +394,8 @@
 | `.relatoriosemanal` | Todo domingo às 20h chega no PV um resumo da semana do bot. |
 | `.oquemudou` | Botão na capa da nota mostra tudo o que mudou na versão. |
 | `.sugestoes feita <nº>` | Marca a sugestão como adicionada e avisa quem deu a ideia. |
+| `.block` | Bloqueia alguém de usar o bot por minutos, horas, dias, meses, anos ou para sempre, com botões. |
+| `.desblock` `.bloqueados` | Lista quem está bloqueado e quanto falta; libera com um toque. |
 
 </details>
 
@@ -434,8 +441,8 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.36.0-blue?style=flat-square) |
-| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1080_comandos_(2187_com_atalhos)-brightgreen?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.37.1-blue?style=flat-square) |
+| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1084_comandos_(2200_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |
 | 📝 Commits | ![Commits](https://img.shields.io/github/commit-activity/t/geovanesouzx/asta-md?style=flat-square&color=purple) |
@@ -457,18 +464,18 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 ## 📋 Todos os Comandos
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TOTAL-1080_COMANDOS-brightgreen?style=for-the-badge" alt="1080 comandos" />
-  <img src="https://img.shields.io/badge/COM_ATALHOS-2187-blue?style=for-the-badge" alt="2187 com atalhos" />
+  <img src="https://img.shields.io/badge/TOTAL-1084_COMANDOS-brightgreen?style=for-the-badge" alt="1084 comandos" />
+  <img src="https://img.shields.io/badge/COM_ATALHOS-2200-blue?style=for-the-badge" alt="2200 com atalhos" />
 </p>
 
-> 🔢 O ASTA MD tem **1.080 comandos** — ou **2.187** contando os atalhos (ex.: `.b` = `.ban`).
+> 🔢 O ASTA MD tem **1.084 comandos** — ou **2.200** contando os atalhos (ex.: `.b` = `.ban`).
 > O prefixo padrão é `.` (no seu bot pode ser outro). Mandando um comando sem nada, o bot explica pra que serve e como usar.
 
 <div align="center">
 
 | Categoria | Comandos |
 |-----------|:--------:|
-| 🎨 Figurinhas | 46 |
+| 🎨 Figurinhas | 47 |
 | 📥 Downloads | 22 |
 | 🎮 Jogos e Brincadeiras | 392 |
 | 👥 Membros | 39 |
@@ -478,17 +485,17 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 | 🖌️ Logos | 38 |
 | 🗡️ RPG e Economia | 125 |
 | 🛡️ Administração | 149 |
-| 👑 Dono | 170 |
-| **TOTAL** | **1080** |
+| 👑 Dono | 173 |
+| **TOTAL** | **1084** |
 
 </div>
 
 <details>
-  <summary><strong>🎨 Figurinhas (46)</strong></summary>
+  <summary><strong>🎨 Figurinhas (47)</strong></summary>
 
 <br>
 
-`.s` · `.sc` · `.squadrado` · `.scorte` · `.sfundo` · `.sl` · `.ssom` · `.sticker2` · `.autofigu` · `.stexto` · `.figsrecentes` · `.ssoff` · `.scoff` · `.sqoff` · `.scorteoff` · `.sfundooff` · `.sloff` · `.s2off` · `.sefeitooff` · `.revelar` · `.somfig` · `.sefeito` · `.svoz` · `.trocarsom` · `.sfala` · `.emojimix` · `.ttp` · `.attp` · `.brat` · `.bratvid` · `.qc` · `.rgtake` · `.take` · `.rename` · `.toimg` · `.tovideo` · `.pack` · `.topfig` · `.figurinhas` · `.figualeatoria` · `.soundinfo` · `.slote` · `.sanimar` · `.smeme` · `.sremix` · `.packgp`
+`.s` · `.sc` · `.squadrado` · `.scorte` · `.sfundo` · `.sl` · `.ssom` · `.sticker2` · `.autofigu` · `.stexto` · `.figsrecentes` · `.ssoff` · `.scoff` · `.sqoff` · `.scorteoff` · `.sfundooff` · `.sloff` · `.s2off` · `.sefeitooff` · `.revelar` · `.somfig` · `.sefeito` · `.svoz` · `.trocarsom` · `.sfala` · `.emojimix` · `.ttp` · `.attp` · `.brat` · `.bratvid` · `.qc` · `.rgtake` · `.take` · `.rename` · `.toimg` · `.tovideo` · `.pack` · `.topfig` · `.figurinhas` · `.figualeatoria` · `.soundinfo` · `.slote` · `.sanimar` · `.smeme` · `.sremix` · `.packgp` · `.low`
 
 </details>
 
@@ -574,11 +581,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 </details>
 
 <details>
-  <summary><strong>👑 Dono (170)</strong></summary>
+  <summary><strong>👑 Dono (173)</strong></summary>
 
 <br>
 
-`.atualizar` · `.reiniciar` · `.status` · `.logs` · `.avisos` · `.manutencao` · `.painelweb` · `.backup` · `.bvpadrao` · `.ytdlp` · `.dependencias` · `.economia` · `.backupdados` · `.backupsemanal` · `.limitecmd` · `.instalarfundo` · `.figfps` · `.menubotoes` · `.testebotoes` · `.formatobotoes` · `.tutorial` · `.addsubdono` · `.delsubdono` · `.listasubdonos` · `.permsub` · `.registropv` · `.registromodelo` · `.registrados` · `.desregistrar` · `.addpremium` · `.delpremium` · `.listprem` · `.resetgold` · `.tm` · `.tmm` · `.tmparar` · `.tmexcluir` · `.tmincluir` · `.tmexcluidos` · `.tmprevia` · `.tmcanal` · `.tmavisos` · `.tmconfig` · `.tm2` · `.statustm` · `.inscrevertm` · `.divdono` · `.divdonomidia` · `.prefixo` · `.nomebot` · `.nomedono` · `.numerodono` · `.fotobot` · `.fotomenu` · `.videomenu` · `.audiomenu` · `.lermais` · `.configcmdnotfound` · `.setcmdmsg` · `.personalizargrupo` · `.designmenu` · `.resetdesign` · `.setheader` · `.settitulo` · `.setitem` · `.setborda` · `.setbordameio` · `.setbordafim` · `.setseparador` · `.setpersonalidade` · `.criarpers` · `.novapers` · `.addauto` · `.addautomidia` · `.listauto` · `.delauto` · `.addreact` · `.listreact` · `.delreact` · `.addnopref` · `.listnopref` · `.delnopref` · `.addcmd` · `.addcmdmidia` · `.listcmd` · `.delcmd` · `.testcmd` · `.addcmd-subdono` · `.removecmd-subdono` · `.listcmd-subdono` · `.addalias` · `.listalias` · `.delalias` · `.addblackglobal` · `.listblackglobal` · `.rmblackglobal` · `.cmdlimitar` · `.cmddeslimitar` · `.cmdlimites` · `.modoaluguel` · `.addaluguel` · `.gerarcod` · `.listaraluguel` · `.listaluguel` · `.infoaluguel` · `.estenderaluguel` · `.removeraluguel` · `.limparaluguel` · `.dayfree` · `.setdiv` · `.divulgar` · `.addindicacao` · `.delindicacao` · `.topindica` · `.addsubbot` · `.removesubbot` · `.listarsubbots` · `.conectarsubbot` · `.gerarcodigo` · `.addcmdvip` · `.removecmdvip` · `.listcmdvip` · `.togglecmdvip` · `.statsvip` · `.infovip` · `.menuvip` · `.entrar` · `.sairgp` · `.gruposinativos` · `.seradm` · `.sermembro` · `.listagp` · `.bangp` · `.unbangp` · `.listbangp` · `.blockcmdg` · `.unblockcmdg` · `.blockuserg` · `.unblockuserg` · `.listblocks` · `.antibanmarcar` · `.antipv` · `.antipv2` · `.antipv3` · `.antipv4` · `.antipvmsg` · `.antispamcmd` · `.modoliteglobal` · `.msgprefix` · `.viewmsg` · `.cases` · `.getcase` · `.iaclear` · `.limpardb` · `.limparrankg` · `.reviverqr` · `.nuke` · `.registrogrupo` · `.gruposregistrados` · `.registrogrupomodelo` · `.aprovargp` · `.recusargp` · `.temabot` · `.enviarnovidades` · `.sugestoes` · `.modelostm` · `.tmmsem` · `.beta` · `.limitediario` · `.relatoriosemanal`
+`.atualizar` · `.reiniciar` · `.status` · `.logs` · `.avisos` · `.manutencao` · `.painelweb` · `.backup` · `.bvpadrao` · `.ytdlp` · `.dependencias` · `.economia` · `.backupdados` · `.backupsemanal` · `.limitecmd` · `.instalarfundo` · `.figfps` · `.menubotoes` · `.testebotoes` · `.formatobotoes` · `.tutorial` · `.addsubdono` · `.delsubdono` · `.listasubdonos` · `.permsub` · `.registropv` · `.registromodelo` · `.registrados` · `.desregistrar` · `.addpremium` · `.delpremium` · `.listprem` · `.resetgold` · `.tm` · `.tmm` · `.tmparar` · `.tmexcluir` · `.tmincluir` · `.tmexcluidos` · `.tmprevia` · `.tmcanal` · `.tmavisos` · `.tmconfig` · `.tm2` · `.statustm` · `.inscrevertm` · `.divdono` · `.divdonomidia` · `.prefixo` · `.nomebot` · `.nomedono` · `.numerodono` · `.fotobot` · `.fotomenu` · `.videomenu` · `.audiomenu` · `.lermais` · `.configcmdnotfound` · `.setcmdmsg` · `.personalizargrupo` · `.designmenu` · `.resetdesign` · `.setheader` · `.settitulo` · `.setitem` · `.setborda` · `.setbordameio` · `.setbordafim` · `.setseparador` · `.setpersonalidade` · `.criarpers` · `.novapers` · `.addauto` · `.addautomidia` · `.listauto` · `.delauto` · `.addreact` · `.listreact` · `.delreact` · `.addnopref` · `.listnopref` · `.delnopref` · `.addcmd` · `.addcmdmidia` · `.listcmd` · `.delcmd` · `.testcmd` · `.addcmd-subdono` · `.removecmd-subdono` · `.listcmd-subdono` · `.addalias` · `.listalias` · `.delalias` · `.addblackglobal` · `.listblackglobal` · `.rmblackglobal` · `.cmdlimitar` · `.cmddeslimitar` · `.cmdlimites` · `.modoaluguel` · `.addaluguel` · `.gerarcod` · `.listaraluguel` · `.listaluguel` · `.infoaluguel` · `.estenderaluguel` · `.removeraluguel` · `.limparaluguel` · `.dayfree` · `.setdiv` · `.divulgar` · `.addindicacao` · `.delindicacao` · `.topindica` · `.addsubbot` · `.removesubbot` · `.listarsubbots` · `.conectarsubbot` · `.gerarcodigo` · `.addcmdvip` · `.removecmdvip` · `.listcmdvip` · `.togglecmdvip` · `.statsvip` · `.infovip` · `.menuvip` · `.entrar` · `.sairgp` · `.gruposinativos` · `.seradm` · `.sermembro` · `.listagp` · `.bangp` · `.unbangp` · `.listbangp` · `.blockcmdg` · `.unblockcmdg` · `.blockuserg` · `.unblockuserg` · `.listblocks` · `.antibanmarcar` · `.antipv` · `.antipv2` · `.antipv3` · `.antipv4` · `.antipvmsg` · `.antispamcmd` · `.modoliteglobal` · `.msgprefix` · `.viewmsg` · `.cases` · `.getcase` · `.iaclear` · `.limpardb` · `.limparrankg` · `.reviverqr` · `.nuke` · `.registrogrupo` · `.gruposregistrados` · `.registrogrupomodelo` · `.aprovargp` · `.recusargp` · `.temabot` · `.enviarnovidades` · `.sugestoes` · `.modelostm` · `.tmmsem` · `.beta` · `.limitediario` · `.relatoriosemanal` · `.block` · `.desblock` · `.bloqueados`
 
 </details>
 

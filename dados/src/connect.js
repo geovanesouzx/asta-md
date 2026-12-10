@@ -2232,10 +2232,29 @@ async function createBotSocket(authDir) {
                                 };
                                 await verificar();
                                 if (!global.__astaUpdateTimer) {
-                                    // procura versão nova a cada 2 min (config.json: "intervaloAtualizacaoSeg", mínimo 60)
-                                    let segA = 120;
-                                    try { segA = Math.max(60, Number(JSON.parse(fsSync.readFileSync(path.join(__dirname, 'config.json'), 'utf-8')).intervaloAtualizacaoSeg) || 120); } catch { }
-                                    global.__astaUpdateTimer = setInterval(verificar, segA * 1000);
+                                    // procura versão nova a cada 1 SEGUNDO (config.json: "intervaloAtualizacaoSeg", padrão 1).
+                                    // Usa a consulta leve do Git (só o código do último commit): quando o commit muda no GitHub,
+                                    // aí sim faz a verificação completa e avisa o dono na hora.
+                                    // Se o GitHub reclamar de excesso de consultas, espera 1 min e volta sozinho.
+                                    // A verificação completa também roda a cada 30 min, por garantia.
+                                    let ultimoShaR = null, pausaAte = 0, rodando = false, ultimaCompleta = Date.now();
+                                    const lerSeg = () => { try { const v = Number(JSON.parse(fsSync.readFileSync(path.join(__dirname, 'config.json'), 'utf-8')).intervaloAtualizacaoSeg); return v === 120 ? 1 : Math.max(1, v || 1); } catch { return 1; } }; // 120 era o padrão antigo (2 min) → vira 1 s
+                                    let segA = lerSeg(), contaCfg = 0;
+                                    const ciclo = async () => {
+                                        if (rodando || Date.now() < pausaAte) return;
+                                        rodando = true;
+                                        try {
+                                            if (++contaCfg % 60 === 0) { const n = lerSeg(); if (n !== segA) { segA = n; clearInterval(global.__astaUpdateTimer); global.__astaUpdateTimer = setInterval(ciclo, segA * 1000); } }
+                                            const shaR = await upd.shaRemoto();
+                                            if (ultimoShaR && shaR !== ultimoShaR) { console.log(`🛰️ Commit novo no GitHub (${shaR.slice(0, 7)}) — verificando...`); await verificar(); ultimaCompleta = Date.now(); }
+                                            else if (Date.now() - ultimaCompleta > 30 * 60_000) { await verificar(); ultimaCompleta = Date.now(); }
+                                            ultimoShaR = shaR;
+                                        } catch (e) {
+                                            pausaAte = Date.now() + (e.limite ? 60_000 : 10_000);
+                                            if (DEBUG_MODE) console.log('[ATUALIZAR] consulta rápida falhou:', e.message);
+                                        } finally { rodando = false; }
+                                    };
+                                    global.__astaUpdateTimer = setInterval(ciclo, segA * 1000);
                                 }
                             } catch (e) { console.log('[ATUALIZAR] erro no aviso:', e.message); }
                         }, 25_000);

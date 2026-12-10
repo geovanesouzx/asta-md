@@ -123,6 +123,32 @@ export async function animarFoto(buf, efeito = 'zoom') {
     return fs.readFileSync(sai);
   } finally { try { fs.rmSync(d, { recursive: true, force: true }); } catch { } }
 }
+/* ===== .low: qualidade de meme (bem estragada de propósito) ===== */
+const NIVEIS_LOW = { 1: { w: 96, q: 12, passes: 3, sat: 1.25, fps: 12, vw: 120, crf: 44, ab: '16k', ar: 16000 }, 2: { w: 56, q: 6, passes: 5, sat: 1.45, fps: 9, vw: 80, crf: 48, ab: '10k', ar: 11025 }, 3: { w: 42, q: 3, passes: 6, sat: 1.7, fps: 6, vw: 64, crf: 51, ab: '8k', ar: 8000 } };
+export async function lowImg(buf, nivel = 2) {
+  const N = NIVEIS_LOW[nivel] || NIVEIS_LOW[2];
+  let img = await sharp(buf, { failOn: 'none' }).rotate().flatten({ background: '#ffffff' }).resize(512, 512, { fit: 'inside' }).toBuffer();
+  const meta = await sharp(img).metadata();
+  const W = meta.width || 512, H = meta.height || 512;
+  for (let i = 0; i < N.passes; i++) {
+    const w = Math.max(16, Math.round(N.w * (0.85 + Math.random() * 0.3)));
+    img = await sharp(img).resize(w, null, { kernel: 'nearest' }).modulate({ saturation: i === 0 ? N.sat : 1.03 }).sharpen({ sigma: 1.2 }).jpeg({ quality: N.q, chromaSubsampling: '4:2:0', mozjpeg: false }).toBuffer();
+    img = await sharp(img).resize(Math.round(W * 0.6), null, { kernel: 'cubic' }).jpeg({ quality: N.q + 2 }).toBuffer();
+  }
+  return sharp(img).resize(W, H, { kernel: 'cubic' }).jpeg({ quality: Math.max(2, N.q) }).toBuffer();
+}
+export async function lowVideo(buf, nivel = 2, comSom = true) {
+  const N = NIVEIS_LOW[nivel] || NIVEIS_LOW[2];
+  const d = tmp();
+  try {
+    const ent = path.join(d, 'in.mp4'), mid = path.join(d, 'mid.mp4'), sai = path.join(d, 'out.mp4');
+    fs.writeFileSync(ent, buf);
+    await ff(['-i', ent, '-t', '15', '-vf', `scale=${N.vw}:-2:flags=neighbor,eq=saturation=${N.sat}:contrast=1.15,fps=${N.fps}`, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', String(N.crf), '-pix_fmt', 'yuv420p',
+      ...(comSom ? ['-c:a', 'aac', '-b:a', N.ab, '-ar', String(N.ar), '-ac', '1', '-af', `volume=${1 + nivel * 0.6},acrusher=bits=${10 - nivel * 2}:mix=0.6`] : ['-an']), mid]);
+    await ff(['-i', mid, '-vf', 'scale=512:-2:flags=bilinear', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-pix_fmt', 'yuv420p', '-c:a', 'copy', sai]);
+    return fs.readFileSync(sai);
+  } finally { try { fs.rmSync(d, { recursive: true, force: true }); } catch { } }
+}
 export const EFEITOS_ANIMAR = ['zoom', 'pulsar', 'tremer', 'girar', 'brilho'];
 export const tempoSeg = (t) => { const p = String(t || '').split(':').map(Number); if (p.some(isNaN)) return NaN; return p.reduce((a, b) => a * 60 + b, 0); };
 export async function cortarVideo(buf, ini, fim) {

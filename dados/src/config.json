@@ -34,5 +34,5 @@
   "registroGrupoAnalise": false,
   "temaBot": "grimorio",
   "notaGruposAuto": false,
-  "intervaloAtualizacaoSeg": 120
+  "intervaloAtualizacaoSeg": 1
 }

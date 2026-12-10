@@ -166,6 +166,7 @@ import * as CARTOES from './funcs/utils/cartoes.js';
 import * as REGGP from './funcs/utils/registroGrupo.js';
 import * as TEMA from './funcs/utils/temaGrimorio.js';
 import * as NFX from './funcs/utils/novasFuncoes.js';
+import * as BLKT from './funcs/utils/bloqueioTempo.js';
 import { aprenderGrupo as astaAprenderGrupo, aprenderMensagem as astaAprenderMsg } from './utils/mencoes.js';
 import { LEGENDAS_BV } from './funcs/utils/legendasBV.js';
 import * as BTA from './funcs/utils/botoesAuto.js';
@@ -1560,6 +1561,23 @@ setInterval(() => {
 // Sempre usa o socket ATUAL (depois de uma reconexão o antigo fica fechado
 // e as tarefas agendadas davam erro "Connection Closed" sem parar)
 const liveSock = (fallback) => global.__nazunaSock || fallback;
+
+// ===== .block (v10.37): perguntas com botões =====
+async function astaBlkPerguntarUnidade(nazu, from, info, prefix, num, nomebot) {
+  const ch = BLKT.canonico(num);
+  const txt = `🔒 *BLOQUEAR* ${BLKT.bonito(ch, num)}\n\n⏳ Por quanto tempo? Toque numa opção 👇\n_(depois eu pergunto a quantidade)_\n\nOu digite direto, ex.: *3 dias* · *1 hora* · *permanente*`;
+  const rows = Object.entries(BLKT.UNIDADES).map(([k, U]) => ({ title: `${U.emoji} ${k === 'permanente' ? 'PERMANENTE' : U.varios.toUpperCase()}`, description: k === 'permanente' ? 'nunca libera sozinho' : `escolher quantos ${U.varios}`, id: `${prefix}block ${num} ${k}` }));
+  try {
+    await sendButtons(nazu, from, { text: txt, footer: nomebot, quoted: info, buttons: [listButton('⏳ ESCOLHER O TEMPO', [{ title: 'Tempo do bloqueio', rows }]), quickReply('🕐 1 HORA', `${prefix}block ${num} 1 hora`), quickReply('📅 1 DIA', `${prefix}block ${num} 1 dia`)] });
+  } catch { await nazu.sendMessage(from, { text: `${txt}\n\nUnidades: minutos, horas, dias, semanas, meses, anos, permanente` }, { quoted: info }); }
+}
+async function astaBlkAplicar(nazu, from, info, prefix, num, qtd, unidade, motivo, por, nomebot) {
+  const it = BLKT.bloquear(num, { qtd, unidade, motivo, por });
+  if (!it) return nazu.sendMessage(from, { text: '❌ Número inválido.' }, { quoted: info });
+  const txt = `🔒 *USUÁRIO BLOQUEADO*\n\n📱 ${BLKT.bonito(it.chave, num)}\n⏳ Tempo: *${BLKT.duracaoTexto(qtd, unidade)}*\n📅 Libera em: *${BLKT.dataBR(it.ate)}*${motivo ? `\n📝 Motivo: ${motivo}` : ''}\n\n✅ Vale em todos os grupos e no privado, com ou sem o 9 e com ou sem +55.`;
+  try { await sendButtons(nazu, from, { text: txt, footer: nomebot, quoted: info, buttons: [quickReply('🔓 DESBLOQUEAR', `${prefix}desblock ${num}`), quickReply('📋 BLOQUEADOS', `${prefix}bloqueados`)] }); }
+  catch { await nazu.sendMessage(from, { text: `${txt}\n\n🔓 ${prefix}desblock ${num}` }, { quoted: info }); }
+}
 
 // ===== relatório semanal para o dono (v10.36) =====
 async function astaRelatorioSemanalTexto(sock) {
@@ -7763,8 +7781,49 @@ Entre em contato com o dono do bot:
     };
     const nfSalvarGp = () => { try { fs.writeFileSync(groupFile, JSON.stringify(groupData, null, 2)); optimizer?.invalidateGroup?.(from); } catch (e) { console.error('[GRUPO salvar]', e?.message); } };
     const nfPagar = (quem, valor) => { try { const econ = loadEconomy(); const eu = getEcoUser(econ, quem); eu.wallet = (eu.wallet || 0) + valor; saveEconomy(econ); return true; } catch { return false; } };
+    // ===== .block: bloqueio por tempo (vale em todos os grupos e no PV) =====
+    if (isCmd && !isOwnerOrSub && !info.key.fromMe) {
+      const lidDig = String(sender || '').endsWith('@lid') ? String(sender).split('@')[0].split(':')[0] : null;
+      const blkT = BLKT.bloqueioDe(info.key?.participantAlt, info.key?.remoteJidAlt, info.key?.senderPn, info.key?.participantPn, String(sender || '').endsWith('@s.whatsapp.net') ? sender : null, lidDig ? global.__astaLidPn?.get(lidDig) : null);
+      if (blkT) {
+        const avBK = global.__astaBlkAviso || (global.__astaBlkAviso = new Map());
+        if (Date.now() - (avBK.get(sender) || 0) > 120_000) {
+          avBK.set(sender, Date.now());
+          await reply(`🚫 *Você está bloqueado de usar os comandos do bot.*\n\n⏳ ${blkT.ate ? `Libera em: *${BLKT.falta(blkT.ate)}* (${BLKT.dataBR(blkT.ate)})` : 'Bloqueio *permanente*.'}${blkT.motivo ? `\n📝 Motivo: ${blkT.motivo}` : ''}`);
+        }
+        return;
+      }
+    }
+    // respostas do assistente do .block (o dono digita sem comando)
+    const fluxoBK = global.__astaBlkFluxo || (global.__astaBlkFluxo = new Map());
+    const chaveFluxoBK = `${from}|${sender}`;
+    const passoBK = !isCmd && isOwnerOrSub ? fluxoBK.get(chaveFluxoBK) : null;
+    if (passoBK && body && Date.now() < passoBK.exp) {
+      const txtBK = String(body).trim();
+      if (/^(cancelar|cancela|sair|parar)$/i.test(txtBK)) { fluxoBK.delete(chaveFluxoBK); return reply('❎ Bloqueio cancelado.'); }
+      if (passoBK.etapa === 'numero') {
+        const cBK = BLKT.canonico(txtBK);
+        if (!cBK) return reply(`❓ Não entendi esse número.\nMande o número *completo* com DDD (pode ser com ou sem +55, com ou sem o 9):\n• 5511987654321\n• 11 98765-4321\n• 1187654321\n\nOu digite *cancelar*.`);
+        if (cBK === BLKT.canonico(config.numerodono) || cBK === BLKT.canonico(String(nazu.user?.id || '').split(':')[0].split('@')[0])) { fluxoBK.delete(chaveFluxoBK); return reply('🙅 Não dá para bloquear o dono nem o próprio bot.'); }
+        passoBK.num = txtBK.replace(/\D/g, ''); passoBK.chave = cBK; passoBK.etapa = 'unidade'; passoBK.exp = Date.now() + 300_000;
+        return astaBlkPerguntarUnidade(nazu, from, info, prefix, passoBK.num, nomebot);
+      }
+      if (passoBK.etapa === 'unidade') {
+        const tU = BLKT.lerTempo(txtBK), uU = BLKT.unidadeDe(txtBK);
+        if (tU) { fluxoBK.delete(chaveFluxoBK); return astaBlkAplicar(nazu, from, info, prefix, passoBK.num, tU.qtd, tU.unidade, '', sender, nomebot); }
+        if (uU === 'permanente') { fluxoBK.delete(chaveFluxoBK); return astaBlkAplicar(nazu, from, info, prefix, passoBK.num, 0, 'permanente', '', sender, nomebot); }
+        if (uU) { passoBK.unidade = uU; passoBK.etapa = 'quantidade'; passoBK.exp = Date.now() + 300_000; return reply(`🔢 Quantos *${BLKT.UNIDADES[uU].varios}*?\nDigite só o número (ex.: 3).`); }
+        return reply('⏳ Toque num botão de tempo ou digite, ex.: *3 dias*, *1 hora*, *permanente*.\nOu *cancelar*.');
+      }
+      if (passoBK.etapa === 'quantidade') {
+        const tBK = BLKT.lerTempo(/^\d/.test(txtBK) && !/[a-z]/i.test(txtBK) ? `${txtBK} ${passoBK.unidade}` : txtBK);
+        if (!tBK || (tBK.unidade !== 'permanente' && !(tBK.qtd > 0 && tBK.qtd <= 100000))) return reply(`❓ Digite só a *quantidade* de ${BLKT.UNIDADES[passoBK.unidade].varios} (ex.: 3)\nOu *cancelar*.`);
+        fluxoBK.delete(chaveFluxoBK);
+        return astaBlkAplicar(nazu, from, info, prefix, passoBK.num, tBK.qtd, tBK.unidade, '', sender, nomebot);
+      }
+    }
     // ===== modo beta: comandos novos só nos grupos de teste =====
-    const NF_NOVOS = ['slote', 'sanimar', 'smeme', 'packgp', 'sremix', 'playlist', 'cortar', 'meusdownloads', 'restaurar', 'recortar', 'filtro', 'colagem', 'bandeira', 'emojifilme', 'missaodiaria', 'temporada', 'boss', 'atacar', 'painelgp', 'antispamgp', 'regrasprimeira', 'relatoriogp', 'backupgp', 'restaurargp', 'resumirlink', 'corrigir', 'traduzirfig'];
+    const NF_NOVOS = ['low', 'slote', 'sanimar', 'smeme', 'packgp', 'sremix', 'playlist', 'cortar', 'meusdownloads', 'restaurar', 'recortar', 'filtro', 'colagem', 'bandeira', 'emojifilme', 'missaodiaria', 'temporada', 'boss', 'atacar', 'painelgp', 'antispamgp', 'regrasprimeira', 'relatoriogp', 'backupgp', 'restaurargp', 'resumirlink', 'corrigir', 'traduzirfig'];
     if (isCmd && config.betaAtivo && NF_NOVOS.includes(command) && !isOwnerOrSub && !(config.betaGrupos || []).includes(from)) return reply(`🧪 *.${command}* está em teste e ainda não foi liberado neste grupo.`);
     // ===== limite diário de comandos (quem não é premium) =====
     if (isCmd && Number(config.limiteDiario) > 0 && !isOwnerOrSub && !isPremium && NFu.cmds > Number(config.limiteDiario)) {
@@ -36171,6 +36230,30 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
         } catch (e) { console.error('[SMEME]', e); await reply('❌ Não consegui fazer o meme.'); }
         break;
 
+      case 'low':
+      case 'slow':
+      case 'figlow':
+      case 'baixaqualidade':
+        try {
+          const nivLW = Math.min(Math.max(parseInt(args.find(a => /^[123]$/.test(a))) || 2, 1), 3);
+          const semSomLW = args.some(a => /^(mudo|semsom|off)$/i.test(a));
+          const qLW = quotedMessageContent || {};
+          const vidLW = info.message?.videoMessage || qLW.videoMessage;
+          const stLW = qLW.stickerMessage;
+          if (stLW?.isAnimated) return reply(`🎞️ Figurinha animada eu não consigo estragar direto.\nResponda o *vídeo/GIF original* com ${prefix}low`);
+          await reply(['📉 Estragando a qualidade...', '🥔 Gravando com uma batata...', '📠 Passando pelo xerox 47 vezes...', '🦴 Fritando os pixels...'][Math.floor(Math.random() * 4)]);
+          if (vidLW) {
+            const bLW = await getFileBuffer(vidLW, 'video');
+            const outV = await NFX.lowVideo(bLW, nivLW, !semSomLW);
+            return sendSticker(nazu, from, { sticker: outV, author: `${pushname}`, packname: `${nomebot}`, type: 'video', maxDuration: 10 }, { quoted: info });
+          }
+          const imgLW = await nfPegarImagem();
+          if (!imgLW) return reply(`🥔 *FIGURINHA LOW (qualidade de meme)*\n\nMande ou responda uma *foto, vídeo, GIF ou figurinha* com:\n• ${prefix}low → estragada\n• ${prefix}low 1 → só um pouco\n• ${prefix}low 3 → destruída 💀\n• ${prefix}low 3 mudo → vídeo sem som`);
+          const outI = await NFX.lowImg(imgLW, nivLW);
+          await sendSticker(nazu, from, { sticker: outI, author: `${pushname}`, packname: `${nomebot}`, type: 'image' }, { quoted: info });
+        } catch (e) { console.error('[LOW]', e); await reply('❌ Não consegui estragar essa mídia (ironicamente).'); }
+        break;
+
       case 'sremix':
       case 'figremix':
         try {
@@ -36666,6 +36749,81 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           return reply(`🧠 *MEMÓRIA DA IA NESTE GRUPO* (${groupData.memoriaIA.length}/15)\n\n${groupData.memoriaIA.length ? groupData.memoriaIA.map((f, i) => `${i + 1}. ${f}`).join('\n') : 'Nada ainda.'}\n\n• ${prefix}memoriagp add <fato> (admin)\n• ${prefix}memoriagp tirar <nº> · ${prefix}memoriagp limpar\n\n💡 A IA do grupo (quando marcam o bot) usa esses fatos nas respostas.`);
         } catch (e) { console.error('[MEMORIAGP]', e); await reply('Ocorreu um erro 💔'); }
         break;
+      case 'block':
+      case 'bloquearuser':
+      case 'blocktempo':
+        try {
+          if (!isOwnerOrSub) return reply("Este comando é apenas para o meu dono 💔");
+          const fluxoB = global.__astaBlkFluxo || (global.__astaBlkFluxo = new Map());
+          const chFB = `${from}|${sender}`;
+          let numB = '', restoB = String(q || '').trim();
+          if (menc_os2 && !/^\d/.test(restoB.replace(/^\+/, ''))) {
+            const mj = String(menc_os2);
+            numB = mj.endsWith('@lid') ? (global.__astaLidPn?.get(mj.split('@')[0]) || '') : mj.split('@')[0];
+            if (!numB) return reply('❓ Não consegui ver o número dessa pessoa. Use: ' + prefix + 'block <número> <tempo>');
+            restoB = restoB.replace(/@\S+/, '').trim();
+          } else {
+            // pega o número do começo (aceita +55 (11) 98765-4321, espaços e traços) até achar a primeira letra ou o tempo
+            const mB = restoB.match(/^\+?[\d\s().-]{8,}/);
+            if (mB) {
+              // separa "5511987654321 1 hora": o último grupo de dígitos antes da letra pode ser a quantidade
+              let parte = mB[0].trim(), resto2 = restoB.slice(mB[0].length).trim();
+              const grupos = parte.split(/\s+/);
+              if (grupos.length > 1 && /^[a-z]/i.test(resto2) && /^\d{1,6}$/.test(grupos[grupos.length - 1]) && BLKT.canonico(grupos.slice(0, -1).join(''))) { resto2 = `${grupos.pop()} ${resto2}`; parte = grupos.join(' '); }
+              numB = parte.replace(/\D/g, ''); restoB = resto2;
+            }
+          }
+          if (!numB) {
+            fluxoB.set(chFB, { etapa: 'numero', exp: Date.now() + 300_000 });
+            return reply(`🔒 *BLOQUEAR USUÁRIO*\n\n📱 Digite o *número* que deseja bloquear (sem comando):\n• 5511987654321\n• +55 11 98765-4321\n• 1187654321 (sem o 9 também serve)\n\nDigite *cancelar* para sair.`);
+          }
+          const chB = BLKT.canonico(numB);
+          if (!chB) return reply(`❓ Número incompleto: *${numB}*\nPreciso do DDD + número (ex.: 11987654321).`);
+          if (chB === BLKT.canonico(config.numerodono) || chB === BLKT.canonico(String(nazu.user?.id || '').split(':')[0].split('@')[0])) return reply('🙅 Não dá para bloquear o dono nem o próprio bot.');
+          const [tempoTxt, ...motivoP] = restoB.split('|');
+          const soUnidade = BLKT.unidadeDe(tempoTxt.trim());
+          const tB = BLKT.lerTempo(tempoTxt);
+          if (tB) { fluxoB.delete(chFB); return astaBlkAplicar(nazu, from, info, prefix, numB, tB.qtd, tB.unidade, motivoP.join('|').trim(), sender, nomebot); }
+          if (soUnidade) {
+            if (soUnidade === 'permanente') { fluxoB.delete(chFB); return astaBlkAplicar(nazu, from, info, prefix, numB, 0, 'permanente', motivoP.join('|').trim(), sender, nomebot); }
+            fluxoB.set(chFB, { etapa: 'quantidade', num: numB, chave: chB, unidade: soUnidade, exp: Date.now() + 300_000 });
+            return reply(`🔢 Quantos *${BLKT.UNIDADES[soUnidade].varios}*?\nDigite só o número (ex.: 3).\n\n📱 ${BLKT.bonito(chB, numB)}`);
+          }
+          fluxoB.set(chFB, { etapa: 'unidade', num: numB, chave: chB, exp: Date.now() + 300_000 });
+          return astaBlkPerguntarUnidade(nazu, from, info, prefix, numB, nomebot);
+        } catch (e) { console.error('[BLOCK]', e); await reply('Ocorreu um erro 💔'); }
+        break;
+
+      case 'desblock':
+      case 'unblock':
+      case 'desbloquearuser':
+        try {
+          if (!isOwnerOrSub) return reply("Este comando é apenas para o meu dono 💔");
+          let numD = String(q || '').replace(/\D/g, '');
+          if (!numD && menc_os2) numD = String(menc_os2).endsWith('@lid') ? (global.__astaLidPn?.get(String(menc_os2).split('@')[0]) || '') : String(menc_os2).split('@')[0];
+          if (!numD) return reply(`🔓 Use: ${prefix}desblock <número>\n📋 Ver a lista: ${prefix}bloqueados`);
+          const lst = BLKT.listar();
+          const idx = parseInt(numD);
+          const alvoD = numD.length <= 3 && lst[idx - 1] ? lst[idx - 1].chave : numD;
+          const okD = BLKT.desbloquear(alvoD);
+          return reply(okD ? `🔓 *Desbloqueado!* ${BLKT.bonito(BLKT.canonico(alvoD) || alvoD, numD)} já pode usar os comandos.` : '❓ Esse número não estava bloqueado.');
+        } catch (e) { console.error('[DESBLOCK]', e); await reply('Ocorreu um erro 💔'); }
+        break;
+
+      case 'bloqueados':
+      case 'listablock':
+      case 'blocks':
+        try {
+          if (!isOwnerOrSub) return reply("Este comando é apenas para o meu dono 💔");
+          const lB = BLKT.listar();
+          if (!lB.length) return reply(`✅ Ninguém bloqueado no momento.\n🔒 Bloquear: ${prefix}block`);
+          const txtLB = `🔒 *BLOQUEADOS (${lB.length})*\n\n${lB.slice(0, 40).map((x, i) => `${i + 1}. ${BLKT.bonito(x.chave, x.original)}\n    ⏳ ${x.ate ? `faltam ${BLKT.falta(x.ate)}` : 'permanente'}${x.motivo ? ` · 📝 ${x.motivo}` : ''}`).join('\n\n')}\n\n🔓 ${prefix}desblock <nº da lista ou número>`;
+          const rowsLB = lB.slice(0, 10).map((x, i) => ({ title: `🔓 ${i + 1}. ${BLKT.bonito(x.chave, x.original)}`, description: x.ate ? `faltam ${BLKT.falta(x.ate)}` : 'permanente', id: `${prefix}desblock ${x.original}` }));
+          try { await sendButtons(nazu, from, { text: txtLB, footer: nomebot, quoted: info, buttons: [listButton('🔓 DESBLOQUEAR', [{ title: 'Toque para liberar', rows: rowsLB }]), quickReply('🔒 BLOQUEAR OUTRO', `${prefix}block`)] }); }
+          catch { await reply(txtLB); }
+        } catch (e) { console.error('[BLOQUEADOS]', e); await reply('Ocorreu um erro 💔'); }
+        break;
+
       case 'maisusados':
       case 'topcomandos':
         try {
