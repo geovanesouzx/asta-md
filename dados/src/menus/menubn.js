@@ -1,3 +1,4 @@
+import { secoes as secoesExtras } from '../funcs/mega/index.js';
 import { renderMenu, NL } from './_render.js';
 
 export default async function menubn(prefix, botName = 'MeuBot', userName = 'Usuário', isLiteMode = false, design = {}) {
@@ -86,6 +87,7 @@ export default async function menubn(prefix, botName = 'MeuBot', userName = 'Usu
         { sub: 'FEMININOS' },
         { g: ['ranklesbica', 'rankburra', 'rankcorna', 'rankgada', 'rankgostosa', 'rankrica', 'rankpegadora', 'ranktrabalhadora', 'rankbraba', 'ranklinda', 'rankmalandra', 'rankengracada', 'rankcharmosa', 'rankvisionaria', 'rankpoderosa', 'rankvencedora'], n: 3 }
       ]
-    }
+    },
+    ...secoesExtras('bn')
   ], { lite: !!isLiteMode, rodape: `💡 As brincadeiras precisam do ${prefix}modobn ligado no grupo.` });
 }

@@ -1,3 +1,4 @@
+import { secoes as secoesExtras } from '../funcs/mega/index.js';
 import { renderMenu } from './_render.js';
 
 export default async function menuedits(prefix, botName = 'MeuBot', userName = 'Usuário', design = {}) {
@@ -11,6 +12,7 @@ export default async function menuedits(prefix, botName = 'MeuBot', userName = '
         'wojakreaction — reação wojak',
         'camera — efeito de câmera'
       ]
-    }
+    },
+    ...secoesExtras('edits')
   ], { rodape: '💡 Responda uma foto com o comando.' });
 }

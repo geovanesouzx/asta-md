@@ -1434,3 +1434,41 @@ ATUALIZAÇÃO AUTOMÁTICA
 
 VISUAL
 - A moldura com blocos (▛▀▀▜ ▌ ▙▄▄▟) que ficava torta no WhatsApp foi trocada por uma limpa.
+
+v10.39.0 — MAIS 6.648 COMANDOS (500+ EM CADA MENU) + MENU DE EXTRAS + PROTEÇÕES NOVAS NO ADMIN
+==================================================
+Cada menu ganhou uma seção "EXTRAS" no fim (3 comandos por linha). Lista: !menuextras · !menuextras fig
+Explicação de qualquer um: !comousar <comando>. Nomes que já existiam no bot NÃO foram trocados.
+
+- FIGURINHAS (528): s<cor> (40 cores), sborda<cor>, sfundo<cor>, s<formato> (coração, estrela...),
+  s<formato><cor>, filtros (spb, ssepia, sblur1..5, spixel1..5...), degradê, duas cores, molduras,
+  legenda, animadas (svreverso, svboomerang, svglitch...), ttp<cor>, ttp<estilo>, ttpf<fonte>, ttpgrad.
+- EDIÇÕES (500): foto<cor>, fotoborda, filtros, formatos, degradê, molduras, tamanhos (story, capa YT,
+  wallpaper...), cards de texto, zoom, giro e cantos arredondados.
+- ÁUDIO E VÍDEO (518): 209 efeitos de áudio (nightcore, slowed, bass1..20, tom+/−1..12, vel05..3,
+  vol10..500, eco/reverb/8D/tremolo/vibrato 1..10...), os mesmos no som do vídeo (va...), 25 efeitos
+  de vídeo (v...), converter (paramp3, parawav...), tamanhos, cortes, fps e qualidade.
+- LOGOS (520): 13 estilos × 40 cores (neonazul, retrovermelho, metaldourado...).
+- VIP (510): wallpapers só para premium (12 padrões × 40 cores + 30 degradês; "pc" no fim = PC).
+- ADMIN (500): anti por tipo (21), anti-link por site (76), anti-país (72), membros por DDD (67),
+  fechar/abrir todo dia em qualquer horário (96), fechar por um tempo, mutar por um tempo,
+  modo lento, limite de mensagens/letras, anti-flood, palavras proibidas, avisos e enquetes prontas,
+  sorteios, mais ativos, inativos, nome estilizado e 20 descrições prontas.
+  !protecoesextras mostra o que está ligado · !limparprotecoes desliga tudo.
+- BRINCADEIRAS (526): <adjetivo> e rank<adjetivo> novos, quem<ação>, chance<algo>, dados.
+  (precisam do !modobn ligado no grupo)
+- RPG (503): job<profissão> (60), caçar/minerar/pescar/plantar/cozinhar/forjar <item>, vender e dar
+  itens, mochila, explorar (40 lugares), treinar, masmorra 1..50, arena 1..20, chefões e apostas.
+  (precisam do !modorpg ligado no grupo)
+- MEMBROS (509): ddd<nº>, hora<cidade> (107), pais<nome> (108 com bandeira), estado<uf>, cor<nome>,
+  elemento<símbolo> (118), planetas, calendário do mês, signos e quanto falta para os feriados.
+- FERRAMENTAS (502): 300+ conversões de unidade (kmparami, cparaf, gbparamb...), ferramentas de
+  texto (morse, base64, hashes...), fontes, bases numéricas, 50 calculadoras, senhas, tabuadas e
+  clima<cidade> (50 cidades).
+- DOWNLOADS (528): 176 sites (vimeo, dailymotion, twitch, reddit, bandcamp...), cada um com
+  vídeo, mp3 e info do link.
+- DONO (500): recados prontos, nome e recado com fonte, foto do bot em cores/logos/fundos,
+  presença, bloqueio rápido (block1h, block7d...), opções do config e diagnóstico.
+- CANAIS (504): posts com 150 títulos prontos, reações rápidas, 48 enquetes prontas, contagens,
+  cards, logos e artes, hashtags, posts diários/semanais e agendamento por horário.
+- Pouca IA de propósito: quase tudo funciona sem a apikey.

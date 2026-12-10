@@ -1,3 +1,4 @@
+import { secoes as secoesExtras } from '../funcs/mega/index.js';
 import { renderMenu } from './_render.js';
 
 export default async function menudown(prefix, botName = 'MeuBot', userName = 'Usuário', design = {}) {
@@ -35,6 +36,7 @@ export default async function menudown(prefix, botName = 'MeuBot', userName = 'U
         'pinterest <busca ou link> — imagem e também vídeo'
       ]
     },
-    { t: '📁 ARQUIVOS', i: ['gdrive <link>', 'mediafire <link>'] }
+    { t: '📁 ARQUIVOS', i: ['gdrive <link>', 'mediafire <link>'] },
+    ...secoesExtras('down')
   ]);
 }

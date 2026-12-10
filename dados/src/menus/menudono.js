@@ -1,3 +1,4 @@
+import { secoes as secoesExtras } from '../funcs/mega/index.js';
 import { renderMenu } from './_render.js';
 
 export default async function menuDono(prefix, botName = 'MeuBot', userName = 'Usuário', design = {}) {
@@ -158,6 +159,7 @@ export default async function menuDono(prefix, botName = 'MeuBot', userName = 'U
         'iaclear · limpardb · limparrankg',
         'reviverqr · nuke'
       ]
-    }
+    },
+    ...secoesExtras('dono')
   ]);
 }

@@ -168,6 +168,7 @@ import * as TEMA from './funcs/utils/temaGrimorio.js';
 import * as NFX from './funcs/utils/novasFuncoes.js';
 import * as BLKT from './funcs/utils/bloqueioTempo.js';
 import * as CANAL from './funcs/canal/canal.js';
+import * as MEGA from './funcs/mega/index.js';
 import { aprenderGrupo as astaAprenderGrupo, aprenderMensagem as astaAprenderMsg } from './utils/mencoes.js';
 import { LEGENDAS_BV } from './funcs/utils/legendasBV.js';
 import * as BTA from './funcs/utils/botoesAuto.js';
@@ -7823,6 +7824,13 @@ Entre em contato com o dono do bot:
         return astaBlkAplicar(nazu, from, info, prefix, passoBK.num, tBK.qtd, tBK.unidade, '', sender, nomebot);
       }
     }
+    // ===== COMANDOS EXTRAS (v10.39: +6.600 comandos, 500+ por menu) =====
+    if (!global.__astaMegaH) { global.__astaMegaH = true; try { MEGA.iniciarHorarios(() => liveSock(nazu)); } catch (e) { console.error('[EXTRAS horários]', e?.message); } }
+    const megaCtx = () => ({ nazu, from, info, reply, q, args, command, prefix, sender, pushname, body, isGroup, isGroupAdmin, isBotAdmin, isOwnerOrSub, isPremium, groupData, salvarGp: nfSalvarGp, groupMetadata, getFileBuffer, quotedMessageContent, sendSticker, universal, MOTOR, enviarMidias: astaEnviarMidias, loadEconomy, getEcoUser, saveEconomy, nomebot, menc_os2, getGroupStats, CONFIG_FILE, salvarConfig, config });
+    if (isGroup && groupData?.mega && !isGroupAdmin && !isOwnerOrSub) { try { if (await MEGA.vigiar(megaCtx())) return; } catch (e) { console.error('[EXTRAS vigiar]', e?.message); } }
+    if (isCmd && command === 'comousar' && args[0] && MEGA.tem(String(args[0]).replace(/^\W+/, ''))) { const ci = MEGA.info(String(args[0]).replace(/^\W+/, '')); return reply(`📖 *${prefix}${ci.n}*\n${ci.d}\n\n📂 ${MEGA.NOMES_MENU[ci.menu] || ''} › ${ci.grupo || ''}`); }
+    if (isCmd && command === 'menuextras') { const mk = String(args[0] || '').toLowerCase(); if (!MEGA.NOMES_MENU[mk]) return reply(`➕ *COMANDOS EXTRAS: ${MEGA.total()}*\n\n${Object.entries(MEGA.contagem()).map(([k, v]) => `${MEGA.NOMES_MENU[k]} — ${v}\n   ${prefix}menuextras ${k}`).join('\n')}`); return nazu.sendMessage(from, { text: `➕ *${MEGA.NOMES_MENU[mk]} — EXTRAS*\n\n${MEGA.textoMenu(mk, prefix)}\n\n📖 ${prefix}comousar <comando> explica cada um`, __semTema: true }, { quoted: info }); }
+    if (isCmd && MEGA.tem(command)) { await MEGA.executar(megaCtx()); return; }
     // ===== CANAIS (.menucanal): comandos, espelho de grupo e agendador =====
     if (!global.__astaCanalAg) { global.__astaCanalAg = true; try { CANAL.iniciarAgendador(() => liveSock(nazu), ia); } catch (e) { console.error('[CANAL agendador]', e?.message); } }
     if (isGroup && !isCmd && body && /^\s*#canal\b/i.test(body)) { try { if (await CANAL.espelho({ nazu, from, info, body, isGroupAdmin: isGroupAdmin || isOwnerOrSub, getFileBuffer })) return; } catch (e) { console.error('[CANAL espelho]', e?.message); } }

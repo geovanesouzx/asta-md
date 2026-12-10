@@ -1,3 +1,4 @@
+import { secoes as secoesExtras } from '../funcs/mega/index.js';
 import { renderMenu } from './_render.js';
 
 export default async function menuRPG(prefix, botName = 'MeuBot', userName = 'Usuário', design = {}) {
@@ -132,6 +133,7 @@ export default async function menuRPG(prefix, botName = 'MeuBot', userName = 'Us
         'rpgresetglobal confirmar',
         'rpgstats'
       ]
-    }
+    },
+    ...secoesExtras('rpg')
   ], { rodape: `💡 O RPG precisa do ${prefix}modorpg ligado no grupo.` });
 }

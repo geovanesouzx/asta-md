@@ -1,3 +1,4 @@
+import { secoes as secoesExtras } from '../funcs/mega/index.js';
 import { renderMenu } from './_render.js';
 
 export default async function menuFerramentas(prefix, botName = 'MeuBot', userName = 'Usuário', design = {}) {
@@ -65,6 +66,7 @@ export default async function menuFerramentas(prefix, botName = 'MeuBot', userNa
       ]
     },
     { t: '🔮 HORÓSCOPO', i: ['horoscopo <signo>', 'signos'] },
-    { t: '📊 OUTROS', i: ['estatisticas'] }
+    { t: '📊 OUTROS', i: ['estatisticas'] },
+    ...secoesExtras('ferr')
   ]);
 }

@@ -1,3 +1,4 @@
+import { secoes as secoesExtras } from '../funcs/mega/index.js';
 import { renderMenu } from './_render.js';
 
 export default async function menuAlterador(prefix, botName = 'MeuBot', userName = 'Usuário', design = {}) {
@@ -25,6 +26,7 @@ export default async function menuAlterador(prefix, botName = 'MeuBot', userName
         { sub: 'EFEITOS' },
         { g: ['audiorapido', 'audiolento', 'audioreverso', 'reverb', 'eco', 'chorus', 'phaser', 'flanger', 'tremolo', 'vibrato'], n: 3 }
       ]
-    }
+    },
+    ...secoesExtras('alt')
   ], { rodape: '💡 Responda o vídeo ou o áudio com o comando.' });
 }

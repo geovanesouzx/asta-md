@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.38.0-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.39.0-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -43,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10380)
+  - [🆕 Última atualização](#-última-atualização-v10390)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -67,11 +67,14 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.38.0-blue?style=for-the-badge" alt="v10.38.0" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.39.0-blue?style=for-the-badge" alt="v10.39.0" />
 </p>
 
-### 🆕 Última atualização (v10.38.0)
+### 🆕 Última atualização (v10.39.0)
 
+- ➕ **+6.648 comandos**: 500 ou mais em cada menu (figurinhas, edições, áudio/vídeo, logos, VIP, admin, brincadeiras, RPG, membros, ferramentas, downloads, dono e canais)
+- 📖 **`.menuextras`** lista tudo por menu e **`.comousar <comando>`** explica cada um
+- 🛡️ Proteções novas no admin: anti por tipo, por site, por país, modo lento, horários de abrir/fechar
 - 📡 **`.menucanal`**: 223 comandos para canais — postar, modelos, fontes, agenda, posts diários e automáticos com IA, enquetes, reações e visualizações
 - ⚡ **Atualização automática**: achou versão nova no GitHub, o bot instala sozinho e manda a nota (`.atualizar auto off` para só avisar)
 - 🎨 Moldura de blocos (▛▀▜) trocada por uma limpa
@@ -447,8 +450,8 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.38.0-blue?style=flat-square) |
-| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1307_comandos_(2423_com_atalhos)-brightgreen?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.39.0-blue?style=flat-square) |
+| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/7955_comandos_(9071_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |
 | 📝 Commits | ![Commits](https://img.shields.io/github/commit-activity/t/geovanesouzx/asta-md?style=flat-square&color=purple) |
@@ -470,11 +473,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 ## 📋 Todos os Comandos
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TOTAL-1307_COMANDOS-brightgreen?style=for-the-badge" alt="1307 comandos" />
-  <img src="https://img.shields.io/badge/COM_ATALHOS-2423-blue?style=for-the-badge" alt="2423 com atalhos" />
+  <img src="https://img.shields.io/badge/TOTAL-7955_COMANDOS-brightgreen?style=for-the-badge" alt="7955 comandos" />
+  <img src="https://img.shields.io/badge/COM_ATALHOS-9071-blue?style=for-the-badge" alt="9071 com atalhos" />
 </p>
 
-> 🔢 O ASTA MD tem **1.307 comandos** — ou **2.423** contando os atalhos (ex.: `.b` = `.ban`).
+> 🔢 O ASTA MD tem **7.955 comandos** — ou **9.071** contando os atalhos (ex.: `.b` = `.ban`).
 > O prefixo padrão é `.` (no seu bot pode ser outro). Mandando um comando sem nada, o bot explica pra que serve e como usar.
 
 <div align="center">
@@ -493,7 +496,8 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 | 🛡️ Administração | 149 |
 | 👑 Dono | 173 |
 | 📡 Canais | 223 |
-| **TOTAL** | **1307** |
+| ➕ Extras da v10.39 (veja abaixo) | 6.648 |
+| **TOTAL** | **7955** |
 
 </div>
 
@@ -602,6 +606,31 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 <br>
 
 `.menucanal` · `.canais` · `.addcanal` · `.delcanal` · `.usarcanal` · `.canalativo` · `.canalinfo` · `.canallink` · `.canalid` · `.canalnome` · `.canaldesc` · `.canalfoto` · `.canalsemfoto` · `.canalseguir` · `.canaldeixar` · `.canalmutar` · `.canaldesmutar` · `.canalseguidores` · `.canaladmins` · `.canalcriar` · `.canalapagar` · `.canaldono` · `.canalrebaixar` · `.canalstatus` · `.canalbuscar` · `.canalconvidar` · `.canalreset` · `.comousarcanal` · `.cpost` · `.cfoto` · `.cvideo` · `.caudio` · `.cvoz` · `.cgif` · `.cfig` · `.cdoc` · `.clink` · `.cencaminhar` · `.cenquete` · `.cenquetemulti` · `.ccontato` · `.cprevia` · `.cconfirmar` · `.cdescartar` · `.crascunho` · `.crepetir` · `.ctodos` · `.caviso` · `.cnoticia` · `.cnovidade` · `.cpromo` · `.cevento` · `.csorteio` · `.cregras` · `.cboasvindas` · `.cagradecimento` · `.cmanutencao` · `.clancamento` · `.cconvite` · `.clista` · `.ccitacao` · `.cdestaque` · `.cpergunta` · `.calerta` · `.cparabens` · `.cresultado` · `.ccontagem` · `.cnegrito` · `.citalico` · `.cnegritoitalico` · `.cgotico` · `.ccursiva` · `.cduplo` · `.cmono` · `.ccirculo` · `.cquadrado` · `.clargo` · `.cpequeno` · `.cinvertido` · `.criscado` · `.csublinhado` · `.cestilo` · `.cestilos` · `.cassinatura` · `.csemassinatura` · `.crodape` · `.csemrodape` · `.cemojiauto` · `.ctitulo` · `.clinkfim` · `.cconfig` · `.cpadrao` · `.cagendar` · `.cagendarem` · `.cagendados` · `.cdesagendar` · `.climparagenda` · `.cdiario` · `.cdiarios` · `.cdeldiario` · `.csemanal` · `.csemanais` · `.cdelsemanal` · `.cautopost` · `.cautoposts` · `.cdelautopost` · `.cagendaria` · `.cpausar` · `.cretomar` · `.cespelho` · `.cespelhos` · `.cdelespelho` · `.cfilapost` · `.chorario` · `.cultimas` · `.creagir` · `.creagirtodas` · `.cdesreagir` · `.cautoreagir` · `.cviews` · `.creacoes` · `.ctop` · `.crelatorio` · `.cestatisticas` · `.chistorico` · `.clerpost` · `.cseguidoreshist` · `.cmonitorar` · `.cia` · `.creescrever` · `.cresumir` · `.ctraduzir` · `.chashtags` · `.ctitulos` · `.cideias` · `.cmelhorar` · `.cencurtar` · `.cexpandir` · `.cemojis` · `.ccorrigir` · `.cbomdia` · `.cboatarde` · `.cboanoite` · `.cmotivacao` · `.creflexao` · `.cfrase` · `.cpiada` · `.ccharada` · `.ccuriosidade` · `.cfato` · `.cvocesabia` · `.cverdadeoumito` · `.cdica` · `.cdicaestudo` · `.cdicadinheiro` · `.cdicatech` · `.cdicawhats` · `.cdicaanime` · `.crecanime` · `.crecmanga` · `.crecfilme` · `.crecserie` · `.crecmusica` · `.crecjogo` · `.creclivro` · `.cquiz` · `.cquizanime` · `.chistoria` · `.cpoema` · `.cconselho` · `.cdesafio` · `.cperguntadia` · `.cgratidao` · `.camor` · `.camizade` · `.cfoco` · `.ccalma` · `.cautoestima` · `.cprodutividade` · `.cmetas` · `.csegunda` · `.csextou` · `.cfimdesemana` · `.cvoltaaulas` · `.cferias` · `.cprova` · `.cvoltamos` · `.cpausacanal` · `.cdesculpas` · `.cmeta` · `.cdivulgue` · `.cnatal` · `.canonovo` · `.cpascoa` · `.ccarnaval` · `.csaojoao` · `.cdiadasmaes` · `.cdiadospais` · `.cdiadascriancas` · `.cnamorados` · `.challoween` · `.cdiadoamigo` · `.cdiadamulher` · `.cdiadoprofessor` · `.cdiadotrabalho` · `.cindependencia` · `.cblackfriday` · `.caniversariocanal` · `.choroscopo` · `.caries` · `.ctouro` · `.cgemeos` · `.ccancer` · `.cleao` · `.cvirgem` · `.clibra` · `.cescorpiao` · `.csagitario` · `.ccapricornio` · `.caquario` · `.cpeixes` · `.cenqueteia` · `.cenquetequiz`
+
+</details>
+
+<details>
+  <summary><strong>➕ Extras da v10.39 (6.648)</strong></summary>
+
+<br>
+
+Cada menu ganhou uma seção "EXTRAS" no fim. Lista completa no bot: `.menuextras` · explicação de cada um: `.comousar <comando>`.
+
+| Menu | Qtd. | Famílias de comandos |
+|---|:-:|---|
+| 🎨 FIGURINHAS | 528 | Figurinha colorida (40, ex.: `.svermelho`) · Borda colorida (40, ex.: `.sbordavermelho`) · Fundo colorido (40, ex.: `.sfundovermelho`) · Formatos (13, ex.: `.scoracao`) · Formato + borda (168, ex.: `.scirculovermelho`) · Filtros (41, ex.: `.spb`) · Degradê (30, ex.: `.sgradpordosol`) · Duas cores (30, ex.: `.sduopordosol`) · Molduras (10, ex.: `.smoldurapolaroid`) · Legenda (3, ex.: `.slegcima`) · Animadas (25, ex.: `.svreverso`) · Texto colorido (40, ex.: `.ttpvermelho`) · Texto com estilo (8, ex.: `.ttpsombra`) · Texto com fonte (10, ex.: `.ttpfcinzel`) · Texto em degradê (30, ex.: `.ttpgradpordosol`) |
+| 🖼️ EDIÇÕES DE FOTO | 500 | Foto colorida (40, ex.: `.fotovermelho`) · Borda (40, ex.: `.fotobordavermelho`) · Filtros (41, ex.: `.fotopb`) · Formatos (14, ex.: `.fotoformacirculo`) · Formato + borda (168, ex.: `.fotocirculovermelho`) · Degradê (30, ex.: `.fotogradpordosol`) · Duas cores (30, ex.: `.fotoduopordosol`) · Molduras (10, ex.: `.fotomoldurapolaroid`) · Tamanhos (30, ex.: `.fotoquadrada`) · Texto (3, ex.: `.fotolegcima`) · Card de texto (70, ex.: `.fototextovermelho`) · Zoom e giro (24, ex.: `.fotozoom12`) |
+| 🎚️ ÁUDIO E VÍDEO | 518 | Efeitos de áudio (209, ex.: `.nightcore`) · Efeito no som do vídeo (216, ex.: `.vanightcore`) · Efeitos de vídeo (25, ex.: `.vreverso`) · Converter (6, ex.: `.paramp3`) · Tamanho do vídeo (15, ex.: `.vidquadrada`) · Cortes rápidos (14, ex.: `.vprimeiros5`) · Quadros e qualidade (13, ex.: `.vfps5`) · Vídeo colorido (20, ex.: `.vcorvermelho`) |
+| 🖌️ LOGOS | 520 | Logo Neon (40, ex.: `.neonvermelho`) · Logo Degradê (40, ex.: `.gradientevermelho`) · Logo Contorno (40, ex.: `.contornovermelho`) · Logo Sombra longa (40, ex.: `.sombravermelho`) · Logo 3D (40, ex.: `.tresdvermelho`) · Logo Metálico (40, ex.: `.metalvermelho`) · Logo Vidro (40, ex.: `.vidrovermelho`) · Logo Retrô anos 80 (40, ex.: `.retrovermelho`) · Logo Glitch (40, ex.: `.glitchvermelho`) · Logo Assinatura (40, ex.: `.assinaturavermelho`) · Logo Caixa (40, ex.: `.caixavermelho`) · Logo Carimbo (40, ex.: `.carimbovermelho`) · Logo Placa (40, ex.: `.placavermelho`) |
+| 💎 VIP | 510 | Wallpaper Listras (40, ex.: `.walllistrasvermelho`) · Wallpaper Bolinhas (40, ex.: `.wallbolinhasvermelho`) · Wallpaper Xadrez (40, ex.: `.wallxadrezvermelho`) · Wallpaper Ondas (40, ex.: `.wallondasvermelho`) · Wallpaper Triângulos (40, ex.: `.walltriangulosvermelho`) · Wallpaper Hexágonos (40, ex.: `.wallhexagonosvermelho`) · Wallpaper Estrelas (40, ex.: `.wallestrelasvermelho`) · Wallpaper Confete (40, ex.: `.wallconfetevermelho`) · Wallpaper Brilho radial (40, ex.: `.wallradialvermelho`) · Wallpaper Diagonais (40, ex.: `.walldiagonalvermelho`) · Wallpaper Círculos (40, ex.: `.wallcirculosvermelho`) · Wallpaper Grade (40, ex.: `.wallgradevermelho`) · Wallpaper degradê (30, ex.: `.wallgradpordosol`) |
+| 🛡️ ADMINISTRAÇÃO | 500 | Anti por tipo de mensagem (17, ex.: `.antifigurinha`) · Anti-link por site (74, ex.: `.antilinkyoutube`) · Anti-país (76, ex.: `.antipaiseua`) · Membros por DDD (67, ex.: `.membrosddd11`) · Fechar todo dia (48, ex.: `.fechar00h`) · Abrir todo dia (48, ex.: `.abrir00h`) · Fechar por um tempo (10, ex.: `.fecharpor5m`) · Mutar por um tempo (10, ex.: `.mutar5m`) · Limites (31, ex.: `.modolento5`) · Palavras (5, ex.: `.palavrabloq`) · Avisos prontos (32, ex.: `.avisoreuniao`) · Enquetes prontas (20, ex.: `.enquetegphorario`) · Sorteios (10, ex.: `.sortear1`) · Atividade (18, ex.: `.topativos3`) · Nome estilizado (14, ex.: `.nomegpnegrito`) · Descrições prontas (20, ex.: `.descmodelo1`) |
+| 🎮 BRINCADEIRAS | 526 | Quanto você é... (150, ex.: `.abencoado`) · Rankings (174, ex.: `.rankabencoado`) · Quem...? (82, ex.: `.quempaga`) · Chance de... (99, ex.: `.chancechoverhoje`) · Dados (21, ex.: `.d4`) |
+| 🗡️ RPG | 503 | Profissões (60, ex.: `.jobpadeiro`) · Caçar (20, ex.: `.cacarcoelho`) · Vender itens (97, ex.: `.vendercoelho`) · Minerar (15, ex.: `.minerarpedra`) · Pescar (15, ex.: `.pescarsardinha`) · Plantar (15, ex.: `.plantaralface`) · Cozinhar (15, ex.: `.cozinharpao`) · Forjar (15, ex.: `.forjaradaga`) · Explorar (40, ex.: `.explorarfloresta`) · Treinar (10, ex.: `.treinarforca`) · Masmorra (50, ex.: `.masmorra1`) · Arena (20, ex.: `.arena1`) · Dar itens (95, ex.: `.darcoelho`) · Chefões (30, ex.: `.chefegolemdepedra`) · Apostas (6, ex.: `.apostar10`) |
+| 👥 MEMBROS | 509 | DDD (67, ex.: `.ddd11`) · Horário no mundo (104, ex.: `.horasaopaulo`) · Países (100, ex.: `.paisbrasil`) · Estados (27, ex.: `.estadoac`) · Cores (40, ex.: `.corvermelho`) · Tabela periódica (118, ex.: `.elementoh`) · Planetas (9, ex.: `.planetamercurio`) · Calendário (12, ex.: `.mesjaneiro`) · Signos (12, ex.: `.signoaries`) · Quanto falta (20, ex.: `.faltamanonovo`) |
+| 🧰 FERRAMENTAS | 502 | Converter comprimento (56, ex.: `.mmparacm`) · Converter massa (30, ex.: `.mgparag`) · Converter volume (30, ex.: `.mlparal`) · Converter area (20, ex.: `.m2parakm2`) · Converter velocidade (12, ex.: `.kmhparams`) · Converter dados (30, ex.: `.bitparabyte`) · Converter tempo (56, ex.: `.segparamin`) · Converter pressao (12, ex.: `.paparabar`) · Converter energia (20, ex.: `.jparakj`) · Converter potencia (6, ex.: `.wparakw`) · Converter angulo (6, ex.: `.graupararad`) · Converter temperatura (6, ex.: `.cparaf`) · Texto (43, ex.: `.maiusculo`) · Fontes (14, ex.: `.fontenegrito`) · Bases numéricas (12, ex.: `.binparaoct`) · Calculadoras (45, ex.: `.porcentagem`) · Geradores (14, ex.: `.senha6`) · Tabuada (40, ex.: `.tabuada1`) · Clima (50, ex.: `.climasaopaulo`) |
+| 📥 DOWNLOADS | 528 | Vídeo por site (174, ex.: `.vimeo`) · Áudio por site (177, ex.: `.vimeomp3`) · Informações do link (177, ex.: `.vimeoinfo`) |
+| 👑 DONO | 500 | Recado do bot (64, ex.: `.recado1`) · Nome do perfil (14, ex.: `.nomebotnegrito`) · Presença (5, ex.: `.presencaonline`) · Foto do bot (70, ex.: `.fotobotvermelho`) · Diagnóstico (16, ex.: `.vermemoria`) · Pastas (5, ex.: `.tamanhotmp`) · Foto do bot em logo (208, ex.: `.fotobotlogoneonvermelho`) · Foto do bot com fundo (96, ex.: `.fotobotwalllistrasvermelho`) · Bloqueio rápido (13, ex.: `.block30m`) · Opções do config (9, ex.: `.cfgglobalmode`) |
+| 📡 CANAIS | 504 | Posts com título (141, ex.: `.cimperdivel`) · Reações rápidas (40, ex.: `.creagircoracao`) · Enquetes prontas (50, ex.: `.cenqmelhordia`) · Contagens (20, ex.: `.cfaltamnatal`) · Cards de texto (70, ex.: `.ccardvermelho`) · Hashtags (30, ex.: `.chashgames`) · Agendar por horário (24, ex.: `.cagendar00h`) · Semanal por dia e hora (56, ex.: `.csemdomingo8h`) · Logos no canal (13, ex.: `.clogoneon`) · Artes no canal (12, ex.: `.cwalllistras`) · Diário por horário (48, ex.: `.cdiario00h`) |
 
 </details>
 

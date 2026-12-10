@@ -1,3 +1,4 @@
+import { secoes as secoesExtras } from '../funcs/mega/index.js';
 import { renderMenu } from './_render.js';
 
 export default async function menuadm(prefix, botName = 'MeuBot', userName = 'Usuário', design = {}) {
@@ -159,6 +160,7 @@ export default async function menuadm(prefix, botName = 'MeuBot', userName = 'Us
         'assistente · assistentevoz on/off',
         'minmessage · cmdlimit'
       ]
-    }
+    },
+    ...secoesExtras('adm')
   ]);
 }

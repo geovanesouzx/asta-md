@@ -1,3 +1,4 @@
+import { secoes as secoesExtras } from '../funcs/mega/index.js';
 import { renderMenu } from './_render.js';
 
 export default async function menuSticker(prefix, botName = 'MeuBot', userName = 'Usuário', design = {}) {
@@ -72,6 +73,7 @@ export default async function menuSticker(prefix, botName = 'MeuBot', userName =
         'figualeatoria — uma figurinha aleatória',
         'soundinfo — diagnóstico da figurinha com som'
       ]
-    }
+    },
+    ...secoesExtras('fig')
   ]);
 }

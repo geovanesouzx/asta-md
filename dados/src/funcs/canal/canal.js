@@ -244,7 +244,7 @@ export function menuCanal(prefix, nomebot = 'ASTA MD', ativoNome = '') {
   const cats = [...new Set(C.map(c => c.cat))];
   return `📡 *MENU DE CANAIS* — ${TOTAL} comandos\n🤖 ${nomebot}\n📌 Canal ativo: *${ativoNome || 'nenhum'}*\n\n` +
     `💡 *Como começar:*\n1) Deixe o número do bot como *admin* do canal\n2) ${prefix}addcanal <link do canal>\n3) Use os comandos aqui no privado do bot\n_(também dá para digitar o comando dentro do canal — experimental)_\n\n` +
-    cats.map(cat => `*${cat}*\n${C.filter(c => c.cat === cat).map(c => `• ${prefix}${c.n}${c.uso ? ` ${c.uso}` : ''} — ${c.d}`).join('\n')}`).join('\n\n');
+    cats.map(cat => `*${cat}*\n${C.filter(c => c.cat === cat).map(c => `• ${prefix}${c.n}${c.uso ? ` ${c.uso}` : ''} — ${c.d}`).join('\n')}`).join('\n\n') + (global.__astaMegaCanal ? `\n\n*➕ EXTRAS DE CANAL*\n\n${global.__astaMegaCanal(prefix)}` : '');
 }
 
 /* ============================ ENVIO ============================ */

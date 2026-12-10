@@ -1,3 +1,4 @@
+import { secoes as secoesExtras } from '../funcs/mega/index.js';
 import { renderMenu } from './_render.js';
 
 export default async function menuMembros(prefix, botName = 'MeuBot', userName = 'Usuário', design = {}) {
@@ -60,6 +61,7 @@ export default async function menuMembros(prefix, botName = 'MeuBot', userName =
         'role.vou · role.nvou',
         'role.confirmados'
       ]
-    }
+    },
+    ...secoesExtras('memb')
   ]);
 }
