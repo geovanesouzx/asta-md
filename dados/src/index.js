@@ -7834,7 +7834,7 @@ Entre em contato com o dono do bot:
     // ===== CANAIS (.menucanal): comandos, espelho de grupo e agendador =====
     if (!global.__astaCanalAg) { global.__astaCanalAg = true; try { CANAL.iniciarAgendador(() => liveSock(nazu), ia); } catch (e) { console.error('[CANAL agendador]', e?.message); } }
     if (isGroup && !isCmd && body && /^\s*#canal\b/i.test(body)) { try { if (await CANAL.espelho({ nazu, from, info, body, isGroupAdmin: isGroupAdmin || isOwnerOrSub, getFileBuffer })) return; } catch (e) { console.error('[CANAL espelho]', e?.message); } }
-    if (isCmd && CANAL.COMANDOS.has(command)) {
+    if (isCmd && CANAL.COMANDOS.has(command) && command !== 'menucanal') {
       if (!isOwnerOrSub) return reply(`📡 Os comandos de canal são só para o dono do bot.`);
       await CANAL.executar({ nazu, from, info, command, q, args, prefix, reply, sender, getFileBuffer, quotedMessageContent, sendButtons, quickReply, listButton, ia, nomebot, isGroup, isGroupAdmin });
       return;
@@ -22951,7 +22951,7 @@ Se não definir cores, a API usa padrão automaticamente.`
                 },
                 {
                   title: 'DONO',
-                  rows: [row('【👑】 MENU DO DONO', 'Comandos do dono do bot', 'menudono')]
+                  rows: [row('【👑】 MENU DO DONO', 'Comandos do dono do bot', 'menudono'), row('【📡】 MENU DE CANAIS', 'Postar, agendar e controlar seus canais', 'menucanal')]
                 }
               ];
 
@@ -24933,6 +24933,17 @@ Precisa de ajuda? Entre em contato:
         } catch (error) {
           console.error('Erro ao enviar menu do dono:', error);
           await reply("❌ Ocorreu um erro ao carregar o menu do dono");
+        }
+        break;
+      case 'menucanal':
+      case 'menucanais':
+        try {
+          if (!isOwnerOrSub) return reply('📡 O menu de canais é só para o dono do bot.');
+          const menuCanalFn = (await import('./menus/menucanal.js')).default;
+          await sendMenuWithMedia('canais', menuCanalFn);
+        } catch (error) {
+          console.error('Erro ao enviar menu de canais:', error);
+          await reply("❌ Ocorreu um erro ao carregar o menu de canais");
         }
         break;
       case 'stickermenu':

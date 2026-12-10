@@ -17,6 +17,6 @@ export default async function menu(prefix, botName = 'MeuBot', userName = 'Usuá
         'topcmd — comandos mais usados'
       ]
     },
-    { t: '🛡️ ADMINISTRAÇÃO', i: ['menuadm — comandos dos admins do grupo', 'menudono — comandos do dono do bot'] }
+    { t: '🛡️ ADMINISTRAÇÃO', i: ['menuadm — comandos dos admins do grupo', 'menudono — comandos do dono do bot', 'menucanal — controlar canais (dono)'] }
   ], { rodape: `💡 ${prefix}menu → menu com botões · ${prefix}dono → falar com o dono` });
 }

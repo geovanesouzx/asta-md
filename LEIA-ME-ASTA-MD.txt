@@ -1472,3 +1472,10 @@ Explicação de qualquer um: !comousar <comando>. Nomes que já existiam no bot 
 - CANAIS (504): posts com 150 títulos prontos, reações rápidas, 48 enquetes prontas, contagens,
   cards, logos e artes, hashtags, posts diários/semanais e agendamento por horário.
 - Pouca IA de propósito: quase tudo funciona sem a apikey.
+
+v10.39.1 — MENU DE CANAIS NOS BOTÕES + MENU DE CANAIS NO VISUAL DOS OUTROS
+==================================================
+- O botão "【📡】 MENU DE CANAIS" agora aparece na lista do !menu (seção DONO) e no !menu texto.
+- !menucanal (ou !menucanais) usa o mesmo visual Grimório dos outros menus, com a mesma
+  foto/vídeo do menu, 3 comandos por linha e as seções extras no fim.
+- As explicações de cada comando ficam no !comousarcanal <comando>.
