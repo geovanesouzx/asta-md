@@ -7,6 +7,7 @@
  */
 import axios from 'axios';
 import { temaCompleto } from '../funcs/utils/temaGrimorio.js';
+import { corrigirMencoes } from './mencoes.js';
 
 const TIPOS = ['image', 'video', 'sticker', 'audio', 'document'];
 const MORTAS = new Map();   // url -> { t, dur } (link quebrado: 6 h sem tentar; erro de rede: 10 min)
@@ -47,6 +48,8 @@ export function envolverEnvio(sock) {
           else if (typeof content.caption === 'string' && !content.sticker && (content.image || content.video || content.document)) { const nc = temaCompleto(content.caption); if (nc !== content.caption) content = { ...content, caption: nc }; }
         } catch { }
       }
+      // menções: mesmo número no texto e na lista de marcados (LID -> telefone)
+      if (!content.edit && !content.delete && !content.react) { try { content = await corrigirMencoes(sock, jid, content); } catch { } }
     }
     const tipo = content && typeof content === 'object' && TIPOS.find(t => {
       const v = content[t];

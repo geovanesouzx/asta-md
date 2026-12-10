@@ -165,6 +165,7 @@ import * as HDF from './funcs/utils/hd.js';
 import * as CARTOES from './funcs/utils/cartoes.js';
 import * as REGGP from './funcs/utils/registroGrupo.js';
 import * as TEMA from './funcs/utils/temaGrimorio.js';
+import { aprenderGrupo as astaAprenderGrupo, aprenderMensagem as astaAprenderMsg } from './utils/mencoes.js';
 import { LEGENDAS_BV } from './funcs/utils/legendasBV.js';
 import * as BTA from './funcs/utils/botoesAuto.js';
 import { pegarVaga, estadoFila, limparTemporarios } from './funcs/utils/filaPesada.js';
@@ -2716,6 +2717,7 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
       }
     }
     const groupMetadata = !isGroup ? {} : await getCachedGroupMetadata(from).catch(() => ({}));
+    try { astaAprenderMsg(info); if (isGroup) astaAprenderGrupo(groupMetadata); } catch { }
     const groupName = groupMetadata?.subject || '';
     if (isGroup) {
       // Otimização: Verificar existência com cache
@@ -35872,6 +35874,18 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           if (alvoDG !== from) await reply(`🗑️ Registro de *${regDG.nome || alvoDG}* cancelado.${saiuDG ? '\n👋 O bot saiu do grupo.' : '\n⚠️ Não consegui sair do grupo.'}`);
           if (!isOwnerOrSub) { try { await nazu.sendMessage(astaDonoJid(), { text: `🗑️ *REGISTRO CANCELADO PELO ADM*\n\n🏠 ${regDG.nome || alvoDG}\n🆔 ${alvoDG}\n👤 Por: ${pushname || ''} (@${getUserName(sender)})\n👋 O bot saiu do grupo.`, mentions: [sender] }); } catch { } }
         } catch (e) { console.error(e); await reply('Ocorreu um erro 💔'); }
+        break;
+      case 'novidades':
+      case 'changelog':
+      case 'notaatualizacao':
+      case 'patchnotes':
+      case 'atualizacoes':
+        try {
+          const NAc = await import('./funcs/utils/notasAtualizacao.js');
+          const deN = /^\d+\.\d+\.\d+$/.test(args[0] || '') ? args[0] : null;
+          await reply(`📖 Abrindo a nota de atualização${deN ? ` desde a v${deN}` : ''}, aguarde`);
+          await NAc.enviarNota(nazu, from, { de: deN, botNome: nomebot });
+        } catch (e) { console.error('[NOVIDADES]', e); await reply('❌ Não consegui montar a nota de atualização agora.'); }
         break;
       case 'temabot':
       case 'estilobot':

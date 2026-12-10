@@ -1225,3 +1225,31 @@ QUALIDADE
   Vulkan (a maioria dos PCs com Windows). Sem suporte → melhoria local com o sharp
   (aumenta com Lanczos, tira granulado, realça nitidez e cor). !hd anime usa o modelo de desenho.
 - Atalhos: !hdfoto, !fotohd, !melhorarfoto, !remini, !upscale, !full.
+
+v10.32.1 — MENÇÕES (@) FUNCIONANDO EM TODOS OS COMANDOS
+==================================================
+O QUE ACONTECIA
+- Com o sistema novo do WhatsApp (LID), muita gente chega para o bot com um número "falso"
+  (ex.: 221762784600180@lid). Quando o bot marcava alguém com esse número, o @ ficava em
+  branco/cinza em vários celulares. Também havia comandos em que o número escrito no texto não
+  era o mesmo da lista de marcados (ou vinha com ":12" de aparelho), e o @ não destacava.
+CORREÇÃO (dados/src/utils/mencoes.js) — vale para TODA mensagem, de todos os comandos:
+- Antes de enviar, o bot troca cada @LID pelo número de telefone da pessoa. Ele aprende essa
+  ligação sozinho: pelas mensagens que chegam, pelos dados dos grupos e pela memória do Baileys.
+- Todo @número escrito no texto entra na lista de marcados, e todo marcado usa o MESMO número
+  que está no texto.
+- Tira o ":12" (aparelho) dos números.
+- Vale para texto, legendas de foto/vídeo, mensagens com botões, transmissões e o hidetag.
+- Se o bot ainda não souber o telefone de alguém (pessoa que nunca falou perto do bot), mantém
+  o LID, mas sempre com o texto e a marcação combinando.
+
+v10.33.0 — NOTA DE ATUALIZAÇÃO
+==================================================
+- Depois do !atualizar sim, quando o bot volta, o dono recebe no privado:
+  1) uma CAPA (imagem 4:3, estilo editorial): arte do bot, versão nova em destaque, versão
+     anterior, data, total de comandos, quantas novidades e o nome da atualização;
+  2) a NOTA COMPLETA em texto (tema Grimório): destaques da versão (README) e as notas de TODAS
+     as versões entre a que você tinha e a nova (deste arquivo LEIA-ME), organizadas por assunto.
+- A arte da capa é o banner do menu (dados/midias/menu.jpg). Trocou o banner, a capa muda junto.
+- !novidades (atalhos: !changelog, !notaatualizacao, !patchnotes, !atualizacoes): qualquer pessoa
+  vê a capa e a nota da versão atual. !novidades 10.30.0 mostra tudo desde aquela versão.

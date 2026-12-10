@@ -32,6 +32,7 @@ import { useSafeMultiFileAuthState } from './utils/authState.js';
 import { sendButtons, quickReply } from './funcs/utils/buttonMenu.js';
 import { recordJoin, recordLeave } from './funcs/utils/extras.js';
 import { envolverEnvio } from './utils/midiaSegura.js';
+import { aprenderMensagem, aprenderGrupo, aprenderPar } from './utils/mencoes.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const modules = await import('./funcs/exports.js');
@@ -387,6 +388,8 @@ const GLOBAL_BLACKLIST_TTL_MS = 60_000;
 // e para sobreviverem às reconexões (antes eram recriados só depois de conectar).
 const msgRetryCounterCache = new NodeCache({ stdTTL: 10 * 60, useClones: false });
 const groupMetadataCache = new NodeCache({ stdTTL: 5 * 60, useClones: false, checkperiod: 120 });
+global.__astaGroupMetaCache = groupMetadataCache;
+groupMetadataCache.on('set', (_k, meta) => { try { aprenderGrupo(meta); } catch { } });
 const messagesCache = new Map();
 const MESSAGES_CACHE_LIMIT = 3000;
 
@@ -1995,10 +1998,12 @@ async function createBotSocket(authDir) {
             if (messagesListenerAttached) return;
             messagesListenerAttached = true;
 
+            NazunaSock.ev.on('lid-mapping.update', (u) => { try { for (const x of [].concat(u || [])) aprenderPar(x.lid, x.pn); } catch { } });
             NazunaSock.ev.on('messages.upsert', async (m) => {
                 if (!isCurrent()) return;
                 if (!m.messages || !Array.isArray(m.messages)) return;
 
+                for (const info of m.messages) aprenderMensagem(info); // LID <-> telefone (para os @ funcionarem)
                 // guarda TODAS as mensagens (inclusive as do bot) para o getMessage/reenvio
                 for (const info of m.messages) {
                     if (info?.key?.id && info.key.remoteJid && info.message) {
@@ -2167,7 +2172,14 @@ async function createBotSocket(authDir) {
                                 const upd = await import('./funcs/utils/autoUpdate.js');
                                 const st = upd.readState();
                                 if (st.notify && isSockOpen(NazunaSock)) {
-                                    await NazunaSock.sendMessage(st.notify, { text: `✅ *★彡 ASTA MD 彡★ atualizado!*\n\n📦 Versão: *${upd.localVersion()}*\n🟢 Bot online de novo.` }).catch(() => { });
+                                    // NOTA DE ATUALIZAÇÃO: capa 4:3 + texto completo com tudo o que mudou
+                                    try {
+                                        const NA = await import('./funcs/utils/notasAtualizacao.js');
+                                        await NA.enviarNota(NazunaSock, st.notify, { de: st.from || null, para: upd.localVersion(), botNome: config.nomebot || '★彡 ASTA MD 彡★' });
+                                    } catch (eN) {
+                                        console.log('[NOTA] falhou, mandando o aviso simples:', eN?.message);
+                                        await NazunaSock.sendMessage(st.notify, { text: `✅ *★彡 ASTA MD 彡★ atualizado!*\n\n📦 Versão: *${upd.localVersion()}*\n🟢 Bot online de novo.` }).catch(() => { });
+                                    }
                                     upd.writeState({ notify: null });
                                     console.log(`✅ Atualizado para a versão ${upd.localVersion()}`);
                                 }

@@ -403,12 +403,8 @@ const isValidJid = (str) => /^\d+@s\.whatsapp\.net$/.test(str);
 // Função para extrair nome de usuário de LID/JID de forma compatível
 const getUserName = (userId) => {
   if (!userId || typeof userId !== 'string') return 'unknown';
-  if (userId.includes('@lid')) {
-    return userId.split('@')[0];
-  } else if (userId.includes('@s.whatsapp.net')) {
-    return userId.split('@')[0];
-  }
-  return userId.split('@')[0] || userId;
+  // tira o ":12" (aparelho) que às vezes vem no número — senão o @ não destaca
+  return userId.split('@')[0].split(':')[0] || userId;
 };
 
 // Função para obter LID a partir de JID (quando necessário para compatibilidade)

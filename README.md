@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.32.0-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.33.0-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -40,7 +40,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10320)
+  - [🆕 Última atualização](#-última-atualização-v10330)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -64,11 +64,13 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.32.0-blue?style=for-the-badge" alt="v10.32.0" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.33.0-blue?style=for-the-badge" alt="v10.33.0" />
 </p>
 
-### 🆕 Última atualização (v10.32.0)
+### 🆕 Última atualização (v10.33.0)
 
+- 📰 **Nota de atualização**: depois do `.atualizar sim`, o dono recebe uma capa da versão nova e a nota completa do que mudou
+- 🏷️ **Menções (@) consertadas em todos os comandos**: o @ volta a ficar azul e mostrar o nome da pessoa
 - 🖼️ **Fotos em todos os downloads**: botões VÍDEO · ÁUDIO · FOTOS, fotos originais e carrosséis completos
 - 🏆 **Melhor qualidade**: vídeo até 1080p e áudio mp3 320 kbps
 - ✨ **`.hd` e `.fullhd`**: melhora a qualidade de fotos com IA (Real-ESRGAN)
@@ -320,13 +322,15 @@
 </details>
 
 <details>
-  <summary><strong>👑 Dono e sistema (11)</strong></summary>
+  <summary><strong>👑 Dono e sistema (13)</strong></summary>
 
 <br>
 
 | Comando | Como funciona |
 |---|---|
 | `.atualizar` | Atualiza direto do GitHub mantendo sessão, dados e configurações. |
+| Nota de atualização | Depois de atualizar, chega uma capa com a versão e a nota completa de tudo que mudou. |
+| `.novidades` | Qualquer pessoa vê a capa e a nota da versão atual; `.novidades 10.30.0` mostra desde aquela versão. |
 | `enviar-github.bat` | Envia a atualização para o GitHub e bloqueia se a apikey estiver preenchida. |
 | `.backup` `.backupdados` | Backup completo com sessão ou só dos dados, no seu privado. |
 | `.status` `.logs` | Conexão, quedas, fila, memória, versão do WhatsApp e erros recentes. |
@@ -341,12 +345,13 @@
 </details>
 
 <details>
-  <summary><strong>🔧 Correções e estabilidade (9)</strong></summary>
+  <summary><strong>🔧 Correções e estabilidade (10)</strong></summary>
 
 <br>
 
 | Comando | Como funciona |
 |---|---|
+| Menções (@) | Toda marcação usa o número certo da pessoa; o @ fica azul com o nome, nunca em branco. |
 | Mensagens atrasadas | Depois de muito tempo desligado, o bot pede os lotes e volta a responder rápido. |
 | Terminal limpo | O aviso de mensagens atrasadas não fica mais repetindo para sempre. |
 | Figurinhas nítidas | Mede o vídeo inteiro e prioriza 512 px antes de reduzir qualidade. |
@@ -381,8 +386,8 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.32.0-blue?style=flat-square) |
-| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1039_comandos_(2103_com_atalhos)-brightgreen?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.33.0-blue?style=flat-square) |
+| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1040_comandos_(2108_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |
 | 📝 Commits | ![Commits](https://img.shields.io/github/commit-activity/t/geovanesouzx/asta-md?style=flat-square&color=purple) |
@@ -404,11 +409,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 ## 📋 Todos os Comandos
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TOTAL-1039_COMANDOS-brightgreen?style=for-the-badge" alt="1039 comandos" />
-  <img src="https://img.shields.io/badge/COM_ATALHOS-2103-blue?style=for-the-badge" alt="2103 com atalhos" />
+  <img src="https://img.shields.io/badge/TOTAL-1040_COMANDOS-brightgreen?style=for-the-badge" alt="1040 comandos" />
+  <img src="https://img.shields.io/badge/COM_ATALHOS-2108-blue?style=for-the-badge" alt="2108 com atalhos" />
 </p>
 
-> 🔢 O ASTA MD tem **1.039 comandos** — ou **2.103** contando os atalhos (ex.: `.b` = `.ban`).
+> 🔢 O ASTA MD tem **1.040 comandos** — ou **2.108** contando os atalhos (ex.: `.b` = `.ban`).
 > O prefixo padrão é `.` (no seu bot pode ser outro). Mandando um comando sem nada, o bot explica pra que serve e como usar.
 
 <div align="center">
@@ -418,7 +423,7 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 | 🎨 Figurinhas | 41 |
 | 📥 Downloads | 18 |
 | 🎮 Jogos e Brincadeiras | 388 |
-| 👥 Membros | 36 |
+| 👥 Membros | 37 |
 | 🧰 Ferramentas | 40 |
 | 🎚️ Áudio e Vídeo | 45 |
 | 🎞️ Edições | 6 |
@@ -426,7 +431,7 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 | 🗡️ RPG e Economia | 123 |
 | 🛡️ Administração | 141 |
 | 👑 Dono | 163 |
-| **TOTAL** | **1039** |
+| **TOTAL** | **1040** |
 
 </div>
 
@@ -458,11 +463,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 </details>
 
 <details>
-  <summary><strong>👥 Membros (36)</strong></summary>
+  <summary><strong>👥 Membros (37)</strong></summary>
 
 <br>
 
-`.podio` · `.apresentar` · `.perfil` · `.meustatus` · `.registrar` · `.meuregistro` · `.afk` · `.voltei` · `.mention` · `.ping` · `.statusbot` · `.statusgp` · `.regras` · `.resumo` · `.resumir` · `.agendados` · `.aniversario` · `.cargos` · `.zipbot` · `.gitbot` · `.rankativo` · `.rankinativo` · `.totalcmd` · `.topcmd` · `.conquistas` · `.caixa` · `.presente` · `.inv` · `.rep` · `.toprep` · `.denunciar` · `.denuncias` · `.roles` · `.role.vou` · `.role.nvou` · `.role.confirmados`
+`.podio` · `.apresentar` · `.perfil` · `.meustatus` · `.registrar` · `.meuregistro` · `.afk` · `.voltei` · `.mention` · `.ping` · `.statusbot` · `.statusgp` · `.regras` · `.resumo` · `.resumir` · `.agendados` · `.aniversario` · `.cargos` · `.zipbot` · `.gitbot` · `.rankativo` · `.rankinativo` · `.totalcmd` · `.topcmd` · `.conquistas` · `.caixa` · `.presente` · `.inv` · `.rep` · `.toprep` · `.denunciar` · `.denuncias` · `.roles` · `.role.vou` · `.role.nvou` · `.role.confirmados` · `.novidades`
 
 </details>
 

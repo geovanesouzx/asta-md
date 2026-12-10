@@ -1,4 +1,5 @@
 import { temaAtivo, temaCompleto, rodape } from './temaGrimorio.js';
+import { corrigirMencoes } from '../../utils/mencoes.js';
 /**
  * MENSAGENS COM BOTÕES (native flow) para Baileys sem modificar a biblioteca.
  *
@@ -128,6 +129,14 @@ export const sendButtons = async (nazu, jid, opts, cfg = {}) => {
       if (typeof opts.text === 'string') opts.text = temaCompleto(opts.text);
     } catch { }
   }
+  // @ que funcionam: texto e lista de marcados com o mesmo número (LID -> telefone)
+  const mencoesOrig = Array.isArray(opts?.mentions) ? opts.mentions : [];
+  if (!opts?.__mencoesOk) {
+    try {
+      const c2 = await corrigirMencoes(nazu, jid, { text: String(opts.text || ''), mentions: mencoesOrig });
+      opts = { ...opts, text: c2.text, mentions: c2.mentions?.length ? c2.mentions : opts.mentions, __mencoesOk: true };
+    } catch { }
+  }
   const { text = '', footer = '', title = '', image, video, buttons = [], quoted, mentions } = opts;
   if (!buttons.length) throw new Error('Nenhum botão informado.');
   const ctx = ctxBotoes.getStore();
@@ -139,7 +148,7 @@ export const sendButtons = async (nazu, jid, opts, cfg = {}) => {
     return nazu.sendMessage(jid, conteudo, quoted ? { quoted } : {});
   }
   // marca quem pediu: só essa pessoa vai conseguir usar estes botões
-  if (ctx?.sender) registrarDono(jid, buttons, ctx.sender, Array.isArray(mentions) ? mentions : []);
+  if (ctx?.sender) registrarDono(jid, buttons, ctx.sender, [...mencoesOrig, ...(Array.isArray(mentions) ? mentions : [])]);
   const formato = String(cfg.formato || global.__astaBotoesFormato || 'AUTO').toUpperCase();
   if (formato !== 'A') return enviarFormato(formato, nazu, jid, opts);
 
