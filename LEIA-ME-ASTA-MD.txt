@@ -1253,3 +1253,25 @@ v10.33.0 — NOTA DE ATUALIZAÇÃO
 - A arte da capa é o banner do menu (dados/midias/menu.jpg). Trocou o banner, a capa muda junto.
 - !novidades (atalhos: !changelog, !notaatualizacao, !patchnotes, !atualizacoes): qualquer pessoa
   vê a capa e a nota da versão atual. !novidades 10.30.0 mostra tudo desde aquela versão.
+
+v10.34.0 — NOTA DE ATUALIZAÇÃO NOS GRUPOS
+==================================================
+- !enviarnovidades (dono e subdonos): manda para você a prévia (capa + texto da versão atual) e
+  pergunta com os botões ✅ ENVIAR AOS GRUPOS / ❌ CANCELAR. Confirmou: o bot envia para todos os
+  grupos em segundo plano e no fim chega um relatório (enviados, falhas, total).
+  • pula os grupos excluídos do !tm (!tmexcluir)
+  • espera o mesmo intervalo do !tm entre um grupo e outro ("tmIntervaloSeg", padrão 10 s)
+  • a capa sobe uma vez só e é reaproveitada nos outros grupos (mais rápido e leve)
+  • !enviarnovidades parar → interrompe
+- !enviarnovidades auto on/off: ligado, depois de cada !atualizar sim a nota também vai para os
+  grupos sozinha (padrão: desligado).
+- Atalhos: !novidadesgrupos, !notagrupos.
+
+v10.34.1 — NOTA MARCANDO TODOS + AVISO DE VERSÃO A CADA 2 MIN
+==================================================
+- !enviarnovidades: em cada grupo, a nota marca TODO MUNDO sem aparecer @ (igual ao !hidetag).
+  Quem desativou as marcações no grupo não é marcado. !enviarnovidades marcar on/off
+  liga/desliga (padrão: ligado). Vale também para o envio automático (!enviarnovidades auto on).
+- Aviso de atualização: o bot confere o GitHub a cada 2 MINUTOS (antes 30 min). Subiu versão
+  nova, o dono recebe o aviso com o que mudou e o botão ⬆️ ATUALIZAR AGORA — 1 aviso por versão.
+  Config: "intervaloAtualizacaoSeg" (padrão 120, mínimo 60).

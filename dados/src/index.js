@@ -35887,6 +35887,47 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           await NAc.enviarNota(nazu, from, { de: deN, botNome: nomebot });
         } catch (e) { console.error('[NOVIDADES]', e); await reply('❌ Não consegui montar a nota de atualização agora.'); }
         break;
+      case 'enviarnovidades':
+      case 'novidadesgrupos':
+      case 'notagrupos':
+        try {
+          if (!isOwnerOrSub) return reply("Este comando é apenas para o meu dono 💔");
+          const NAg = await import('./funcs/utils/notasAtualizacao.js');
+          const subN = String(args[0] || '').toLowerCase();
+          const cfgN = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
+          if (['auto', 'automatico', 'automático'].includes(subN)) {
+            const v = String(args[1] || '').toLowerCase();
+            cfgN.notaGruposAuto = v ? ['on', 'ligar', 'ativar', '1'].includes(v) : !cfgN.notaGruposAuto;
+            salvarConfig(cfgN); config.notaGruposAuto = cfgN.notaGruposAuto;
+            return reply(`📰 *Nota nos grupos depois de atualizar:* ${cfgN.notaGruposAuto ? '✅ LIGADO' : '❌ DESLIGADO'}\n\nLigado: depois do ${prefix}atualizar sim, a nota da versão nova também vai para todos os grupos (menos os excluídos do ${prefix}tm), com ${Math.max(1, Number(cfgN.tmIntervaloSeg) || 10)} s entre um grupo e outro.`);
+          }
+          if (['marcar', 'marcacao', 'marcação'].includes(subN)) {
+            const v = String(args[1] || '').toLowerCase();
+            cfgN.notaGruposMarcar = v ? ['on', 'ligar', 'ativar', '1'].includes(v) : cfgN.notaGruposMarcar === false;
+            salvarConfig(cfgN); config.notaGruposMarcar = cfgN.notaGruposMarcar;
+            return reply(`📣 *Marcar todos ao enviar a nota:* ${cfgN.notaGruposMarcar !== false ? '✅ LIGADO' : '❌ DESLIGADO'}\n\nLigado: em cada grupo a nota marca todo mundo sem aparecer @ (igual ao ${prefix}hidetag). Quem desativou as marcações no grupo não é marcado.`);
+          }
+          if (['parar', 'cancelar', 'stop'].includes(subN)) {
+            if (!global.__astaNotaGrupos?.ativo) return reply('ℹ️ Nenhum envio da nota em andamento.');
+            global.__astaNotaGrupos.parar = true;
+            return reply('⏹️ Parando o envio da nota aos grupos...');
+          }
+          if (global.__astaNotaGrupos?.ativo) return reply(`⏳ Já estou enviando a nota: ${global.__astaNotaGrupos.ok}/${global.__astaNotaGrupos.total} grupos.\n⏹️ ${prefix}${command} parar`);
+          const exclN = (() => { try { const v = JSON.parse(fs.readFileSync(pathz.join(DATABASE_DIR, 'tmExcluidos.json'), 'utf-8')); return Array.isArray(v) ? v : []; } catch { return []; } })();
+          const intN = Math.max(1, Number(cfgN.tmIntervaloSeg) || 10);
+          if (!['confirmar', 'sim', 'enviar'].includes(subN)) {
+            const gruposN = Object.keys(await nazu.groupFetchAllParticipating()).filter(g => !exclN.includes(g));
+            await NAg.enviarNota(nazu, from, { botNome: nomebot });
+            const txtN = `📰 *Enviar a nota de atualização para os grupos?*\n\n👀 A prévia está acima (capa + texto).\n📣 Marcando todos: *${cfgN.notaGruposMarcar !== false ? 'SIM' : 'NÃO'}* (${prefix}${command} marcar on/off)\n👥 Grupos: *${gruposN.length}*${exclN.length ? ` (${exclN.length} excluído(s) do ${prefix}tm)` : ''}\n⏳ ${intN} s entre um grupo e outro (≈ ${Math.max(1, Math.ceil(gruposN.length * intN / 60))} min)\n\n💡 Automático depois de atualizar: ${prefix}${command} auto on`;
+            try { await sendButtons(nazu, from, { text: txtN, buttons: [quickReply('✅ ENVIAR AOS GRUPOS', `${prefix}${command} confirmar`), quickReply('❌ CANCELAR', `${prefix}ping`)] }); }
+            catch { await reply(`${txtN}\n\n✅ Confirmar: ${prefix}${command} confirmar`); }
+            break;
+          }
+          await reply(`📰 Enviando a nota para os grupos em segundo plano. No fim chega um relatório.\n⏹️ Parar: ${prefix}${command} parar`);
+          NAg.enviarNotaGrupos(nazu, { excluidos: exclN, intervaloSeg: intN, botNome: nomebot, marcar: cfgN.notaGruposMarcar !== false, gruposDir: GRUPOS_DIR, aviso: (t) => nazu.sendMessage(from, { text: t }) })
+            .catch((e) => nazu.sendMessage(from, { text: `❌ Envio da nota falhou: ${e.message}` }).catch(() => { }));
+        } catch (e) { console.error('[NOTA GRUPOS]', e); await reply('❌ Não consegui preparar o envio da nota.'); }
+        break;
       case 'temabot':
       case 'estilobot':
       case 'temarespostas':

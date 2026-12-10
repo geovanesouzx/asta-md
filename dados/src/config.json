@@ -32,5 +32,7 @@
   "registroGrupoModelo": 1,
   "tmIntervaloSeg": 10,
   "registroGrupoAnalise": false,
-  "temaBot": "grimorio"
+  "temaBot": "grimorio",
+  "notaGruposAuto": false,
+  "intervaloAtualizacaoSeg": 120
 }

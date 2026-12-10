@@ -277,3 +277,45 @@ export async function enviarNota(sock, jid, o = {}) {
   await sock.sendMessage(jid, { text: n.texto, __semTema: true });
   return n;
 }
+
+/**
+ * Manda a nota da versão mais recente (capa + texto) para TODOS os grupos do bot,
+ * pulando os grupos excluídos do !tm, com pausa entre um grupo e outro.
+ * @returns {Promise<{total, ok, falhas, parado}>}
+ */
+export async function enviarNotaGrupos(sock, { excluidos = [], intervaloSeg = 10, botNome, aviso = async () => { }, marcar = true, gruposDir } = {}) {
+  if (global.__astaNotaGrupos?.ativo) throw new Error('já tem um envio da nota em andamento');
+  const job = global.__astaNotaGrupos = { ativo: true, parar: false, ok: 0, falhas: 0, total: 0 };
+  try {
+    const nota = await montarNota({ botNome });
+    const metas = await sock.groupFetchAllParticipating();
+    const grupos = Object.keys(metas).filter(g => !excluidos.includes(g));
+    const eu = [sock.user?.id, sock.user?.lid].filter(Boolean).map(x => String(x).split(':')[0].split('@')[0]);
+    // marca todo mundo sem @ no texto (igual ao !hidetag/!tmm), menos o bot e quem desativou as marcações
+    const mencoesDo = (g) => {
+      if (!marcar) return [];
+      let mark = {};
+      if (gruposDir) { try { mark = JSON.parse(fs.readFileSync(path.join(gruposDir, `${g}.json`), 'utf-8')).mark || {}; } catch { } }
+      return (metas[g]?.participants || []).map(p => p.id).filter(id => id && !eu.includes(String(id).split('@')[0]) && !['0', 'games'].includes(mark[id]));
+    };
+    job.total = grupos.length;
+    let imgMsg = null;
+    for (const [i, g] of grupos.entries()) {
+      if (job.parar) break;
+      try {
+        if (nota.imagem) {
+          // a imagem sobe 1 vez só; nos outros grupos o bot reaproveita o arquivo
+          let foi = false;
+          if (imgMsg?.message?.imageMessage) { try { await sock.relayMessage(g, { imageMessage: { ...imgMsg.message.imageMessage, caption: nota.legenda } }, {}); foi = true; } catch { } }
+          if (!foi) { const m = await sock.sendMessage(g, { image: nota.imagem, caption: nota.legenda, __semTema: true }); if (!imgMsg) imgMsg = m; }
+        }
+        const mm = mencoesDo(g);
+        await sock.sendMessage(g, { text: nota.texto, __semTema: true, ...(mm.length ? { mentions: mm } : {}) });
+        job.ok++;
+      } catch { job.falhas++; }
+      if (i < grupos.length - 1 && !job.parar) await new Promise(r => setTimeout(r, Math.max(1, intervaloSeg) * 1000));
+    }
+    await aviso(`📰 *Nota de atualização enviada aos grupos*${marcar ? ' (marcando todos)' : ''}\n\n✅ Enviada: ${job.ok}\n❌ Falhas: ${job.falhas}\n👥 Total: ${job.total}${job.parar ? '\n⏹️ Envio interrompido por você.' : ''}`);
+    return { total: job.total, ok: job.ok, falhas: job.falhas, parado: job.parar };
+  } finally { job.ativo = false; }
+}

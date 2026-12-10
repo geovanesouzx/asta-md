@@ -2176,6 +2176,12 @@ async function createBotSocket(authDir) {
                                     try {
                                         const NA = await import('./funcs/utils/notasAtualizacao.js');
                                         await NA.enviarNota(NazunaSock, st.notify, { de: st.from || null, para: upd.localVersion(), botNome: config.nomebot || '★彡 ASTA MD 彡★' });
+                                        // nota também nos grupos (se ligado: !enviarnovidades auto on)
+                                        const cfgNG = JSON.parse(fsSync.readFileSync(path.join(__dirname, 'config.json'), 'utf-8'));
+                                        if (cfgNG.notaGruposAuto) {
+                                            let exclNG = []; try { exclNG = JSON.parse(fsSync.readFileSync(path.join(__dirname, '..', 'database', 'tmExcluidos.json'), 'utf-8')); } catch { }
+                                            NA.enviarNotaGrupos(NazunaSock, { excluidos: Array.isArray(exclNG) ? exclNG : [], intervaloSeg: Number(cfgNG.tmIntervaloSeg) || 10, botNome: config.nomebot, marcar: cfgNG.notaGruposMarcar !== false, gruposDir: path.join(__dirname, '..', 'database', 'grupos'), aviso: (t) => NazunaSock.sendMessage(st.notify, { text: t }) }).catch((e) => console.log('[NOTA GRUPOS]', e?.message));
+                                        }
                                     } catch (eN) {
                                         console.log('[NOTA] falhou, mandando o aviso simples:', eN?.message);
                                         await NazunaSock.sendMessage(st.notify, { text: `✅ *★彡 ASTA MD 彡★ atualizado!*\n\n📦 Versão: *${upd.localVersion()}*\n🟢 Bot online de novo.` }).catch(() => { });
@@ -2203,10 +2209,10 @@ async function createBotSocket(authDir) {
                                 };
                                 await verificar();
                                 if (!global.__astaUpdateTimer) {
-                                    // procura versão nova a cada 30 min (config.json: "intervaloAtualizacaoMin", mínimo 10)
-                                    let minA = 30;
-                                    try { minA = Math.max(10, Number(JSON.parse(fsSync.readFileSync(path.join(__dirname, 'config.json'), 'utf-8')).intervaloAtualizacaoMin) || 30); } catch { }
-                                    global.__astaUpdateTimer = setInterval(verificar, minA * 60_000);
+                                    // procura versão nova a cada 2 min (config.json: "intervaloAtualizacaoSeg", mínimo 60)
+                                    let segA = 120;
+                                    try { segA = Math.max(60, Number(JSON.parse(fsSync.readFileSync(path.join(__dirname, 'config.json'), 'utf-8')).intervaloAtualizacaoSeg) || 120); } catch { }
+                                    global.__astaUpdateTimer = setInterval(verificar, segA * 1000);
                                 }
                             } catch (e) { console.log('[ATUALIZAR] erro no aviso:', e.message); }
                         }, 25_000);
