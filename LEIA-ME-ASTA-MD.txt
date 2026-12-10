@@ -1295,3 +1295,69 @@ v10.35.1 — NOTA CURTINHA + SÓ DA VERSÃO NOVA
 - Os itens vêm do título de cada versão neste arquivo, separados por " + "
   (ex.: "FOTOS EM TODOS OS DOWNLOADS + MELHOR QUALIDADE" vira 2 itens).
 - !novidades <versão> mostra a nota daquela versão (ex.: !novidades 10.32.0).
+
+v10.35.2 — CANAL OFICIAL NOVO
+==================================================
+- Todos os links de canal trocados pelo canal oficial do ASTA MD:
+  https://www.whatsapp.com/channel/0029VbDCw6a9Bb63biHjXz18
+  • mensagem de "bot ligado" (!msgboton): o texto padrão e o texto que já estava salvo no seu
+    bot (o link antigo é trocado sozinho na primeira vez que ligar)
+  • o bot passa a seguir sozinho o canal oficial (antes seguia 3 canais da Nazuna)
+  • exemplo de link no !tmcanal
+  • README do GitHub: botão "Canal Oficial"
+
+v10.36.0 — !TMMSEM E 13 MODELOS DE TRANSMISSÃO + FIGURINHAS EM LOTE, ANIMADAS E MEME + PLAYLIST E CORTAR VÍDEO + FILTROS, COLAGEM E RESTAURAR FOTO + JOGOS DA BANDEIRA E DO EMOJI + CHEFÃO DO GRUPO + PAINEL DO GRUPO COM BOTÕES + IA QUE RESUME LINK E CORRIGE TEXTO + MODO BETA E LIMITE DIÁRIO
+==================================================
+TRANSMISSÃO
+- !tmmsem <texto> (ou com mídia / respondendo): marca todo mundo de cada grupo e envia a mensagem
+  PURA, sem cabeçalho, sem enfeite e sem o "> ID".
+- !modelostm: 13 visuais para o !tm e o !tmm (0 sem enfeite, 1 clássico, 2 grimório, 3 minimalista,
+  4 comunicado oficial, 5 neon, 6 elegante, 7 alerta, 8 fofo, 9 terminal, 10 carta, 11 faixas,
+  12 citação). Lista com botão, !modelostm ver mostra todos com exemplo, !modelostm <nº> escolhe.
+  O "TRANSMISSÃO DO BOT" antigo e o "> ID" saíram de todos os modelos.
+
+FIGURINHAS
+- !slote [n]: as suas últimas fotos/vídeos no chat (até 10, um álbum inteiro) viram figurinhas.
+- !sanimar <zoom|pulsar|tremer|girar|brilho>: foto vira figurinha animada.
+- !smeme cima | baixo · !sremix (junta 2 fotos) · !packgp add/ver/tirar/limpar (pack do grupo, até 60).
+
+DOWNLOADS
+- !playlist <link> [n] (até 10 músicas) · !cortar <link> 0:30 1:00 (ou respondendo um vídeo)
+- !meusdownloads (últimos 5 links com botão) · !fila (fila de tarefas pesadas)
+- Vídeos baixados por link agora mostram o link original na legenda.
+
+FOTOS
+- !restaurar (tira granulado, normaliza cores e passa pelo HD com IA) · !filtro <nome> (10 filtros)
+- !colagem (2 a 6 fotos suas) · !recortar [circulo|quadrado] (acha o rosto/pessoa e recorta)
+- !colorir NÃO entrou: colorir foto preto e branco precisa de um modelo de IA grande/pago.
+
+JOGOS E RPG
+- !bandeira e !emojigame: 60 segundos, dica aos 30s, quem acertar primeiro ganha 60–100 moedas.
+- !temporada: ranking do mês (1 acerto = 1 ponto), títulos para o top 3, zera todo dia 1º.
+- !missaodiaria: 4 missões por dia (mensagens, comandos, figurinhas e jogos) que pagam moedas.
+- !boss / !atacar: chefão do grupo com vida, 1 ataque por minuto, crítico, e as moedas são
+  divididas pelo dano de cada um. Novo chefão 30 min depois.
+  (mercado entre jogadores e profissões já existiam no RPG; guerra de clãs ficou para depois)
+
+ADMINISTRAÇÃO
+- !painelgp: liga/desliga 14 proteções e opções do grupo pela lista de botões.
+- !antispamgp on/off: a mesma mensagem em 3+ grupos em 3 minutos é apagada.
+- !regrasprimeira on/off: a primeira mensagem de cada pessoa recebe as regras.
+- !relatoriogp: cartão (imagem) com mensagens, entradas/saídas, pico e top 5 da semana.
+- !backupgp / !restaurargp: arquivo com as configurações do grupo (o registro é mantido).
+- !saidamodelo [nº]: imagem de despedida nos 30 modelos das boas-vindas.
+- !registrogrupo dias <n>: o registro do grupo vence e precisa ser renovado.
+
+IA
+- !resumirlink <link> · !corrigir <texto> · !traduzirfig (lê o texto com OCR e traduz;
+  instala o tesseract.js sozinho na primeira vez) · !memoriagp add <fato> (a IA do grupo usa).
+
+DONO E MELHORIAS
+- !beta on/off · !beta aqui: comandos novos só funcionam nos grupos de teste.
+- !limitediario <n>/off: limite de comandos por dia para quem não é premium.
+- !relatoriosemanal on/off/agora: domingo às 20h chega no seu PV o resumo da semana.
+- !maisusados: os comandos mais usados no grupo, com botões.
+- !comousar agora mostra um exemplo pronto ("Exemplo de verdade").
+- !sugestoes feita <nº>: marca a sugestão como adicionada e avisa quem sugeriu.
+- A capa da nota de atualização tem o botão "📋 VER O QUE MUDOU" (!oquemudou).
+- Painel web com gráficos ficou para uma próxima versão.

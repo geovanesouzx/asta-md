@@ -350,7 +350,7 @@ Muito obrigado por ter me escolhido! Eu sou o *★彡 ASTA MD 彡★* e são voc
 Espero que você curta o bot! ⚔️
 
 💬 *Considere entrar no meu canal para ficar por dentro das novidades:*
-https://whatsapp.com/channel/0029Vb7bjAK7j6gEdyp6g13D
+https://www.whatsapp.com/channel/0029VbDCw6a9Bb63biHjXz18
 
 _Para desativar esta mensagem de inicialização, use o comando *msgboton*_`
 });
@@ -528,10 +528,17 @@ Muito obrigado por ter me escolhido! Eu sou o *★彡 ASTA MD 彡★* e são voc
 Espero que você curta o bot! ⚔️
 
 💬 *Considere entrar no meu canal para ficar por dentro das novidades:*
-https://whatsapp.com/channel/0029Vb7bjAK7j6gEdyp6g13D
+https://www.whatsapp.com/channel/0029VbDCw6a9Bb63biHjXz18
 
 _Para desativar esta mensagem de inicialização, use o comando *msgboton*_`
   });
+  // troca links antigos de canal/grupo pelo canal oficial do ASTA MD
+  try {
+    if (typeof data?.message === 'string' && /whatsapp\.com\/channel\/|chat\.whatsapp\.com\//.test(data.message) && !data.message.includes('https://www.whatsapp.com/channel/0029VbDCw6a9Bb63biHjXz18')) {
+      data.message = data.message.replace(/https?:\/\/(?:www\.)?(?:whatsapp\.com\/channel|chat\.whatsapp\.com)\/[A-Za-z0-9]+/g, 'https://www.whatsapp.com/channel/0029VbDCw6a9Bb63biHjXz18');
+      fs.writeFileSync(MSGBOTON_FILE, JSON.stringify(data, null, 2));
+    }
+  } catch { }
   return data;
 };
 

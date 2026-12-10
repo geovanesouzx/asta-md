@@ -411,21 +411,26 @@ ${coracao(px, 52)}${coracao(px + 45, 52)}${coracao(px + 90, 52)}
   }
 };
 
-export async function gerarModeloBV(n, { foto, nome, grupo, numero, registro = false }) {
+export async function gerarModeloBV(n, { foto, nome, grupo, numero, registro = false, saida = false }) {
   n = Number(n) || 1;
   // registro no privado: os textos mudam ("Registro nº", "se registrou no ...")
-  const R = registro
+  let R = registro
     ? { membro: 'Registro nº', MEMBRO: 'REGISTRO Nº', entrou: 'se registrou no', acabou: 'acabou de se registrar no', topo: 'REGISTRADO(A)', player: '&gt; NOVO REGISTRO', cart: 'CARTEIRINHA DE REGISTRO', grupo: 'BOT', data: 'REGISTRADO EM', id: 'REGISTRO' }
     : { membro: 'Membro nº', MEMBRO: 'MEMBRO Nº', entrou: 'entrou em', acabou: 'acabou de entrar em', topo: 'BEM-VINDO(A)', player: '&gt; NOVO PLAYER', cart: 'CARTEIRINHA DE MEMBRO', grupo: 'GRUPO', data: 'ENTROU EM', id: 'MEMBRO' };
-  const nomeL = curto(limpar(nome, 40) || 'Novo membro', 22);
+  // despedida (v10.36): mesmos modelos, textos de "saiu"
+  const S_R = { membro: 'Agora somos', MEMBRO: 'AGORA SOMOS', entrou: 'saiu de', acabou: 'acabou de sair de', topo: 'ATÉ LOGO!', player: '&gt; PLAYER SAIU', cart: 'CARTEIRINHA DE EX-MEMBRO', grupo: 'GRUPO', data: 'SAIU EM', id: 'EX-MEMBRO' };
+  const S_T = { sakura: 'ATÉ LOGO', sakuraSub: 'deixou o jardim de', lvl: 'UM MEMBRO SAIU DA PARTY', lvlGuild: 'GUILDA', gal: 'UMA ESTRELA PARTIU', galSub: 'deixou de brilhar em', grim: 'UM MAGO SEGUIU VIAGEM', grimSub: 'devolveu o grimório de', natal: 'BOAS FESTAS E ATÉ LOGO', natalSub: 'partiu de trenó de', synth: 'DESCONECTADO', synthSub: 'saiu da frequência de', ticket: 'SAÍDA', ticketSub: 'DEIXOU O GRUPO', fut: 'FIM DE CONTRATO', futSub: 'deixou o time', pixel: 'PLAYER SAIU!', pixelSub: 'GAME OVER EM', vol: 'FIM', manga: 'ATÉ LOGO!!', mangaSub: 'ÚLTIMO CAPÍTULO EM' };
+  const S_T2 = { cyber: 'USUÁRIO DESCONECTADO', cyberSt: 'OFFLINE', carta: 'CARTA REMOVIDA DO DECK', vidro: 'Até logo', vidroSub: 'acabou de sair de', patch: 'ATÉ LOGO', zine: ['T', 'C', 'H', 'A', 'U', '!'], zineSub: 'saiu de', revista: 'ÚLTIMA EDIÇÃO', revistaSub: 'se despediu de', deco: 'ATÉ LOGO', decoSub: 'deixou de fazer parte de', aurora: 'UMA LUZ SE APAGOU', auroraSub: 'deixou o céu de', hack: 'userdel', hackOk: 'acesso removido', ano: 'ATÉ O PRÓXIMO ANO', anoSub: 'saiu de' };
+  const nomeL = curto(limpar(nome, 40) || (saida ? 'Ex-membro' : 'Novo membro'), 22);
   const grupoL = curto(limpar(grupo, 60) || 'o grupo', 30);
   const num = String(numero || 1);
   if (TEMAS2[n]) {
     try {
-      return await TEMAS2[n]({ foto, nome, nomeL, grupoL, num, R, T2: textosTema2(registro), registro, hoje: new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) }, { fotoBase, recortar, desfocado, jpg });
+      return await TEMAS2[n]({ foto, nome, nomeL, grupoL, num, R: saida ? S_R : R, T2: saida ? S_T2 : textosTema2(registro), registro, hoje: new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) }, { fotoBase, recortar, desfocado, jpg });
     } catch (e) { console.error('[MODELO ' + n + ']', e.message); n = 6; } // se algo falhar, usa o cartão clássico
   }
-  if (TEMAS[n]) return TEMAS[n]({ foto, nome, nomeL, grupoL, num, R, T: textosTema(registro), registro, hoje: new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) });
+  if (saida) R = S_R;
+  if (TEMAS[n]) return TEMAS[n]({ foto, nome, nomeL, grupoL, num, R, T: saida ? S_T : textosTema(registro), registro, hoje: new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) });
 
   /* ---------------- SÓ A FOTO ---------------- */
   if (n === 1) {

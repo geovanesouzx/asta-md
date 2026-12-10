@@ -16,6 +16,11 @@ export default async function menuSticker(prefix, botName = 'MeuBot', userName =
         'autofigu — no privado: toda foto/vídeo que você mandar vira figurinha',
         's <link> — figurinha direto do link (TikTok, Instagram...)',
         'figsrecentes — reenvia as últimas figurinhas do grupo',
+        'slote [n] — suas últimas fotos/vídeos (até um álbum) viram figurinhas',
+        'sanimar <efeito> — foto vira figurinha animada (zoom, pulsar, tremer, girar, brilho)',
+        'smeme cima | baixo — figurinha meme com texto',
+        'sremix — junta 2 fotos numa figurinha',
+        'packgp add · ver · tirar <nº> — pack de figurinhas do grupo',
         { sub: 'VISUALIZAÇÃO ÚNICA' },
         's — também funciona em foto/vídeo/áudio de visualização única',
         'revelar — reenvia a visualização única'

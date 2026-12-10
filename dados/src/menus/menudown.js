@@ -7,7 +7,11 @@ export default async function menudown(prefix, botName = 'MeuBot', userName = 'U
         'baixar <link> — vídeo de qualquer app',
         'baixar audio <link> — só o som (mp3)',
         'baixar foto <link> — fotos do post na qualidade original',
-        'autobaixar on/off — mandou link, eu pergunto: vídeo ou áudio'
+        'autobaixar on/off — mandou link, eu pergunto: vídeo ou áudio',
+        'playlist <link> [n] — baixa até 10 músicas da playlist',
+        'cortar <link> 0:30 1:00 — baixa só o trecho do vídeo',
+        'meusdownloads — seus últimos links, com botão para baixar de novo',
+        'fila — vê a fila de downloads pesados'
       ]
     },
     {

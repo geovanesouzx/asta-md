@@ -18,6 +18,8 @@ export default async function menuMembros(prefix, botName = 'MeuBot', userName =
         'ping · statusbot',
         'novidades — nota da última atualização',
         'sugestao <ideia> — mande uma ideia para o dono',
+        'maisusados — comandos mais usados neste grupo',
+        'missaodiaria — missões do dia com moedas',
         'statusgp — informações do grupo',
         'regras',
         'resumo — o que rolou no grupo hoje',

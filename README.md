@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.35.1-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.36.0-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -26,6 +26,9 @@
 <p align="center">
   <a href="https://wa.me/5575920016995">
     <img src="https://img.shields.io/badge/Falar%20com%20o%20Dono-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Falar com o dono" />
+  </a>
+  <a href="https://www.whatsapp.com/channel/0029VbDCw6a9Bb63biHjXz18">
+    <img src="https://img.shields.io/badge/Canal%20Oficial-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Canal oficial" />
   </a>
   <a href="https://github.com/geovanesouzx/asta-md">
     <img src="https://img.shields.io/badge/Repositório-ASTA%20MD-181717?style=for-the-badge&logo=github" alt="Repositório ASTA MD" />
@@ -40,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10351)
+  - [🆕 Última atualização](#-última-atualização-v10360)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -64,19 +67,19 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.35.1-blue?style=for-the-badge" alt="v10.35.1" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.36.0-blue?style=for-the-badge" alt="v10.36.0" />
 </p>
 
-### 🆕 Última atualização (v10.35.1)
+### 🆕 Última atualização (v10.36.0)
 
-- 💡 **Sugestões**: `.sugestao <ideia>` manda a ideia para o dono com o nome de quem sugeriu; o dono aprova ou recusa e a pessoa é avisada
-- 📰 **Nota de atualização**: depois do `.atualizar sim`, o dono recebe uma capa da versão nova e a nota completa do que mudou; com `.enviarnovidades` ela vai para todos os grupos marcando todo mundo
-- 🔔 **Aviso de versão nova a cada 2 minutos**: subiu no GitHub, o dono fica sabendo quase na hora
-- 🏷️ **Menções (@) consertadas em todos os comandos**: o @ volta a ficar azul e mostrar o nome da pessoa
-- 🖼️ **Fotos em todos os downloads**: botões VÍDEO · ÁUDIO · FOTOS, fotos originais e carrosséis completos
-- 🏆 **Melhor qualidade**: vídeo até 1080p e áudio mp3 320 kbps
-- ✨ **`.hd` e `.fullhd`**: melhora a qualidade de fotos com IA (Real-ESRGAN)
-- ☘️ **Tema Grimório em todos os comandos**: respostas sempre variadas e organizadas
+- 📡 **`.tmmsem`**: marca todo mundo e envia a mensagem pura, sem enfeite; `.modelostm` tem 13 visuais para a transmissão
+- 🎨 **Figurinhas novas**: `.slote` (álbum inteiro), `.sanimar`, `.smeme`, `.sremix` e `.packgp`
+- 📥 **Downloads**: `.playlist`, `.cortar`, `.meusdownloads`, `.fila` e link da fonte na legenda
+- 🖼️ **Fotos**: `.restaurar`, `.filtro`, `.colagem` e `.recortar`
+- 🎮 **Jogos**: `.bandeira`, `.emojigame`, `.missaodiaria`, `.temporada` e chefão do grupo (`.boss` / `.atacar`)
+- 🛡️ **Admin**: `.painelgp` com botões, `.antispamgp`, `.regrasprimeira`, `.relatoriogp`, `.backupgp` e despedida com imagem
+- 🧠 **IA**: `.resumirlink`, `.corrigir`, `.traduzirfig` e memória do grupo (`.memoriagp`)
+- 👑 **Dono**: `.beta`, `.limitediario`, relatório semanal no PV, registro de grupo que vence e botão "Ver o que mudou" na nota
 
 ### 📖 O novo menu
 
@@ -140,7 +143,7 @@
 </details>
 
 <details>
-  <summary><strong>📥 Downloads (10)</strong></summary>
+  <summary><strong>📥 Downloads (15)</strong></summary>
 
 <br>
 
@@ -156,11 +159,16 @@
 | Melhor qualidade | Vídeo até 1080p (cai sozinho se passar do limite) e áudio mp3 320 kbps. |
 | `.ytdlp` | Mostra o motor de download, versão e último erro; `.ytdlp atualizar` força atualização. |
 | `.s <link>` | Baixa o vídeo ou foto do link e já transforma em figurinha. |
+| `.playlist <link> [n]` | Baixa até 10 músicas de uma playlist do YouTube e envia em áudio. |
+| `.cortar <link> 0:30 1:00` | Baixa só o trecho escolhido do vídeo (até 3 minutos). |
+| `.meusdownloads` | Seus 5 últimos links baixados, com botão para baixar de novo. |
+| `.fila` | Mostra quantas tarefas pesadas estão rodando e quantas esperam. |
+| Link na legenda | Vídeos baixados por link mostram título, autor, duração e o link original. |
 
 </details>
 
 <details>
-  <summary><strong>🖼️ Fotos em HD (3)</strong></summary>
+  <summary><strong>🖼️ Fotos em HD (7)</strong></summary>
 
 <br>
 
@@ -169,11 +177,15 @@
 | `.hd` | Responda uma foto: melhora a qualidade até 1280 px, com IA quando o PC suporta. |
 | `.fullhd` | Melhora até 1920 px e manda também como arquivo sem compressão. |
 | `.hd anime` | Usa o modelo de IA próprio para desenhos e anime. |
+| `.restaurar` | Conserta foto antiga: tira granulado, ajusta cores e aumenta a qualidade com IA. |
+| `.filtro <nome>` | Dez filtros: pb, vintage, neon, cinema, anime, frio, quente, desfoque, negativo, nítido. |
+| `.colagem` | Junta suas últimas 2 a 6 fotos numa colagem só. |
+| `.recortar` | Acha o rosto ou a pessoa principal e recorta em círculo ou quadrado. |
 
 </details>
 
 <details>
-  <summary><strong>🎨 Figurinhas (12)</strong></summary>
+  <summary><strong>🎨 Figurinhas (17)</strong></summary>
 
 <br>
 
@@ -191,6 +203,11 @@
 | `.autofigu` | No privado, toda foto ou vídeo enviado vira figurinha automaticamente. |
 | `.figsrecentes` `.topfig` | Reenvia as últimas figurinhas do grupo ou mostra o ranking das mais mandadas. |
 | `.pack` | Junta até 30 figurinhas e reenvia todas com o mesmo nome de pacote. |
+| `.slote [n]` | Suas últimas fotos e vídeos (um álbum inteiro) viram figurinhas de uma vez. |
+| `.sanimar <efeito>` | Foto vira figurinha animada: zoom, pulsar, tremer, girar ou brilho. |
+| `.smeme cima \| baixo` | Figurinha de meme com texto em cima e embaixo. |
+| `.sremix` | Junta duas fotos lado a lado numa figurinha. |
+| `.packgp` | Pack de figurinhas do grupo: add, ver, tirar e limpar (até 60). |
 
 </details>
 
@@ -213,7 +230,7 @@
 </details>
 
 <details>
-  <summary><strong>🔐 Registro de grupos (9)</strong></summary>
+  <summary><strong>🔐 Registro de grupos (10)</strong></summary>
 
 <br>
 
@@ -228,11 +245,12 @@
 | `.gruposregistrados` | Lista os grupos registrados e os pedidos em análise. |
 | `.registrogrupomodelo` | Dono escolhe entre 10 modelos a imagem do certificado do grupo. |
 | `.termosgrupo` | Mostra os termos de uso do bot para grupos. |
+| `.registrogrupo dias <n>` | O registro vence depois de X dias e um adm precisa renovar. |
 
 </details>
 
 <details>
-  <summary><strong>🛡️ Administração (13)</strong></summary>
+  <summary><strong>🛡️ Administração (19)</strong></summary>
 
 <br>
 
@@ -251,11 +269,17 @@
 | `.modonoturno 23:00 07:00` | Fecha e abre o grupo sozinho com mensagens de boa noite e bom dia. |
 | `.resumo` | Cartão em imagem com mensagens do dia, horário de pico e top 3. |
 | `.votacao` `.sorteiobotao` | Votação e sorteio com botões e resultado automático em imagem. |
+| `.painelgp` | Painel com botões para ligar e desligar as proteções do grupo. |
+| `.antispamgp on/off` | Apaga quem manda a mesma mensagem em 3 ou mais grupos. |
+| `.regrasprimeira on/off` | Manda as regras na primeira mensagem de cada pessoa no grupo. |
+| `.relatoriogp` | Cartão com mensagens, entradas, horário de pico e quem mais falou na semana. |
+| `.backupgp` `.restaurargp` | Salva as configurações do grupo num arquivo e restaura em qualquer grupo. |
+| `.saidamodelo [nº]` | Imagem de despedida nos mesmos 30 modelos das boas-vindas. |
 
 </details>
 
 <details>
-  <summary><strong>🎮 Jogos e brincadeiras (11)</strong></summary>
+  <summary><strong>🎮 Jogos e brincadeiras (16)</strong></summary>
 
 <br>
 
@@ -272,11 +296,16 @@
 | `.casar` `.casal` | Pedido com botões ACEITO/RECUSO; casal mostra dias juntos e dá moedas. |
 | `.podio` | Ranking em imagem de pódio com fotos dos que mais falam. |
 | `.euamor_*` `.interesses_*` `.saude_*` | Sessenta e nove brincadeiras de medidor com textos variados. |
+| `.bandeira` | Mostra uma bandeira; quem acertar o país primeiro ganha moedas. |
+| `.emojigame` | Adivinhe o filme, série ou anime pelos emojis e ganhe moedas. |
+| `.missaodiaria` | Quatro missões por dia (mensagens, comandos, figurinhas, jogos) que pagam moedas. |
+| `.temporada` | Ranking do mês dos jogos com títulos; zera todo dia 1º. |
+| `.boss` `.atacar` | Chefão do grupo; todos atacam e as moedas são divididas pelo dano. |
 
 </details>
 
 <details>
-  <summary><strong>🧰 Ferramentas (8)</strong></summary>
+  <summary><strong>🧰 Ferramentas (10)</strong></summary>
 
 <br>
 
@@ -290,11 +319,13 @@
 | `.encurtar <link>` | Encurta links pelo TinyURL. |
 | `.comousar <comando>` | Explica para que serve e como usar qualquer comando. |
 | `.menu <palavra>` | Procura comandos por assunto, como figurinha ou ban. |
+| `.maisusados` | Os 10 comandos mais usados no grupo, com botões para usar. |
+| `.comousar` com exemplo | Além de explicar, agora mostra um exemplo pronto de como usar. |
 
 </details>
 
 <details>
-  <summary><strong>🧠 IA e organização (5)</strong></summary>
+  <summary><strong>🧠 IA e organização (9)</strong></summary>
 
 <br>
 
@@ -305,11 +336,15 @@
 | `.resumir [n]` | A IA resume as últimas mensagens do grupo. |
 | `.agendar` | Agenda mensagens únicas ou repetidas: todo dia, dias úteis ou fim de semana. |
 | `.evento` `.lembrete` | Evento nativo do WhatsApp e lembretes com botões adiar e feito. |
+| `.resumirlink <link>` | Lê a notícia ou artigo e resume em tópicos com IA. |
+| `.corrigir <texto>` | Corrige ortografia e pontuação e mostra o que mudou. |
+| `.traduzirfig` | Lê o texto da figurinha ou foto e traduz para português. |
+| `.memoriagp add <fato>` | Fatos que a IA do grupo sempre sabe ao responder. |
 
 </details>
 
 <details>
-  <summary><strong>📡 Transmissões (5)</strong></summary>
+  <summary><strong>📡 Transmissões (7)</strong></summary>
 
 <br>
 
@@ -320,11 +355,13 @@
 | `.tmm` | Igual ao tm, mas marca todos os membros sem aparecer o @. |
 | `.tmparar` `.tmexcluir` | Interrompe a transmissão ou tira um grupo da lista. |
 | `.divdono` | Agenda divulgações com mídia em rodízio, um item por dia. |
+| `.tmmsem` | Marca todo mundo e envia a mensagem pura, sem cabeçalho nem enfeite. |
+| `.modelostm` | Treze visuais para a transmissão, com prévia e botão para escolher. |
 
 </details>
 
 <details>
-  <summary><strong>👑 Dono e sistema (17)</strong></summary>
+  <summary><strong>👑 Dono e sistema (22)</strong></summary>
 
 <br>
 
@@ -347,6 +384,11 @@
 | `.economia on/off` | Modo leve para PC fraco: menos processamento e vídeos em 480p. |
 | `.limitecmd` | Limita cada pessoa a poucos comandos seguidos, evitando flood. |
 | `.dependencias` | Mostra e instala sozinho FFmpeg, yt-dlp e demais programas. |
+| `.beta on/off` | Comandos novos funcionam só nos grupos de teste antes de liberar. |
+| `.limitediario <n>` | Limite de comandos por dia para quem é grátis; premium não tem limite. |
+| `.relatoriosemanal` | Todo domingo às 20h chega no PV um resumo da semana do bot. |
+| `.oquemudou` | Botão na capa da nota mostra tudo o que mudou na versão. |
+| `.sugestoes feita <nº>` | Marca a sugestão como adicionada e avisa quem deu a ideia. |
 
 </details>
 
@@ -392,8 +434,8 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.35.1-blue?style=flat-square) |
-| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1043_comandos_(2117_com_atalhos)-brightgreen?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.36.0-blue?style=flat-square) |
+| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1080_comandos_(2187_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |
 | 📝 Commits | ![Commits](https://img.shields.io/github/commit-activity/t/geovanesouzx/asta-md?style=flat-square&color=purple) |
@@ -415,74 +457,74 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 ## 📋 Todos os Comandos
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TOTAL-1043_COMANDOS-brightgreen?style=for-the-badge" alt="1043 comandos" />
-  <img src="https://img.shields.io/badge/COM_ATALHOS-2117-blue?style=for-the-badge" alt="2117 com atalhos" />
+  <img src="https://img.shields.io/badge/TOTAL-1080_COMANDOS-brightgreen?style=for-the-badge" alt="1080 comandos" />
+  <img src="https://img.shields.io/badge/COM_ATALHOS-2187-blue?style=for-the-badge" alt="2187 com atalhos" />
 </p>
 
-> 🔢 O ASTA MD tem **1.043 comandos** — ou **2.117** contando os atalhos (ex.: `.b` = `.ban`).
+> 🔢 O ASTA MD tem **1.080 comandos** — ou **2.187** contando os atalhos (ex.: `.b` = `.ban`).
 > O prefixo padrão é `.` (no seu bot pode ser outro). Mandando um comando sem nada, o bot explica pra que serve e como usar.
 
 <div align="center">
 
 | Categoria | Comandos |
 |-----------|:--------:|
-| 🎨 Figurinhas | 41 |
-| 📥 Downloads | 18 |
-| 🎮 Jogos e Brincadeiras | 388 |
-| 👥 Membros | 38 |
-| 🧰 Ferramentas | 40 |
+| 🎨 Figurinhas | 46 |
+| 📥 Downloads | 22 |
+| 🎮 Jogos e Brincadeiras | 392 |
+| 👥 Membros | 39 |
+| 🧰 Ferramentas | 48 |
 | 🎚️ Áudio e Vídeo | 45 |
 | 🎞️ Edições | 6 |
 | 🖌️ Logos | 38 |
-| 🗡️ RPG e Economia | 123 |
-| 🛡️ Administração | 141 |
-| 👑 Dono | 165 |
-| **TOTAL** | **1043** |
+| 🗡️ RPG e Economia | 125 |
+| 🛡️ Administração | 149 |
+| 👑 Dono | 170 |
+| **TOTAL** | **1080** |
 
 </div>
 
 <details>
-  <summary><strong>🎨 Figurinhas (41)</strong></summary>
+  <summary><strong>🎨 Figurinhas (46)</strong></summary>
 
 <br>
 
-`.s` · `.sc` · `.squadrado` · `.scorte` · `.sfundo` · `.sl` · `.ssom` · `.sticker2` · `.autofigu` · `.stexto` · `.figsrecentes` · `.ssoff` · `.scoff` · `.sqoff` · `.scorteoff` · `.sfundooff` · `.sloff` · `.s2off` · `.sefeitooff` · `.revelar` · `.somfig` · `.sefeito` · `.svoz` · `.trocarsom` · `.sfala` · `.emojimix` · `.ttp` · `.attp` · `.brat` · `.bratvid` · `.qc` · `.rgtake` · `.take` · `.rename` · `.toimg` · `.tovideo` · `.pack` · `.topfig` · `.figurinhas` · `.figualeatoria` · `.soundinfo`
+`.s` · `.sc` · `.squadrado` · `.scorte` · `.sfundo` · `.sl` · `.ssom` · `.sticker2` · `.autofigu` · `.stexto` · `.figsrecentes` · `.ssoff` · `.scoff` · `.sqoff` · `.scorteoff` · `.sfundooff` · `.sloff` · `.s2off` · `.sefeitooff` · `.revelar` · `.somfig` · `.sefeito` · `.svoz` · `.trocarsom` · `.sfala` · `.emojimix` · `.ttp` · `.attp` · `.brat` · `.bratvid` · `.qc` · `.rgtake` · `.take` · `.rename` · `.toimg` · `.tovideo` · `.pack` · `.topfig` · `.figurinhas` · `.figualeatoria` · `.soundinfo` · `.slote` · `.sanimar` · `.smeme` · `.sremix` · `.packgp`
 
 </details>
 
 <details>
-  <summary><strong>📥 Downloads (18)</strong></summary>
+  <summary><strong>📥 Downloads (22)</strong></summary>
 
 <br>
 
-`.baixar` · `.baixaraudio` · `.autobaixar` · `.play` · `.play2` · `.spotify` · `.soundcloud` · `.letra` · `.playvid` · `.tiktok` · `.instagram` · `.igstory` · `.facebook` · `.twitter` · `.kwai` · `.pinterest` · `.gdrive` · `.mediafire`
+`.baixar` · `.baixaraudio` · `.autobaixar` · `.play` · `.play2` · `.spotify` · `.soundcloud` · `.letra` · `.playvid` · `.tiktok` · `.instagram` · `.igstory` · `.facebook` · `.twitter` · `.kwai` · `.pinterest` · `.gdrive` · `.mediafire` · `.playlist` · `.cortar` · `.meusdownloads` · `.fila`
 
 </details>
 
 <details>
-  <summary><strong>🎮 Jogos e Brincadeiras (388)</strong></summary>
+  <summary><strong>🎮 Jogos e Brincadeiras (392)</strong></summary>
 
 <br>
 
-`.duelo` · `.torneio` · `.adivinha` · `.forcaanime` · `.quemdisse` · `.quizanime` · `.quizrank` · `.pet` · `.lojinha` · `.meuperfil` · `.jogodavelha` · `.connect4` · `.uno` · `.batalhanaval` · `.dueloquiz` · `.digitar` · `.forca` · `.wordle` · `.anagrama` · `.stop` · `.memoria` · `.quiz` · `.cacapalavras` · `.eununca` · `.vab` · `.chance` · `.quando` · `.sorte` · `.sn` · `.ppt` · `.suicidio` · `.brincadeira` · `.namorar` · `.casar` · `.casal` · `.shipo` · `.relacionamento` · `.casais` · `.terminar` · `.trair` · `.historicotraicao` · `.conselho` · `.conselhobiblico` · `.cantada` · `.piada` · `.charada` · `.motivacional` · `.elogio` · `.reflexao` · `.fato` · `.abraco` · `.beijo` · `.cafune` · `.tapa` · `.soco` · `.chute` · `.morder` · `.lamber` · `.tomate` · `.explodir` · `.matar` · `.beijob` · `.tapar` · `.sexo` · `.surubao` · `.goza` · `.mamar` · `.gay` · `.burro` · `.inteligente` · `.otaku` · `.fiel` · `.infiel` · `.corno` · `.gado` · `.gostoso` · `.feio` · `.rico` · `.pobre` · `.pirocudo` · `.nazista` · `.ladrao` · `.safado` · `.vesgo` · `.bebado` · `.machista` · `.homofobico` · `.racista` · `.chato` · `.sortudo` · `.azarado` · `.forte` · `.fraco` · `.pegador` · `.otario` · `.macho` · `.bobo` · `.nerd` · `.preguicoso` · `.trabalhador` · `.brabo` · `.lindo` · `.malandro` · `.simpatico` · `.engracado` · `.charmoso` · `.misterioso` · `.carinhoso` · `.humilde` · `.desumilde` · `.ciumento` · `.corajoso` · `.covarde` · `.esperto` · `.talarico` · `.chorao` · `.brincalhao` · `.bolsonarista` · `.petista` · `.comunista` · `.lulista` · `.traidor` · `.bandido` · `.cachorro` · `.vagabundo` · `.pilantra` · `.mito` · `.padrao` · `.comedia` · `.psicopata` · `.fortao` · `.global` · `.independente` · `.infantil` · `.inseguro` · `.introvertido` · `.irresponsavel` · `.lider` · `.liberal` · `.local` · `.maduro` · `.magrelo` · `.moderno` · `.nervoso` · `.offline` · `.online` · `.otimista` · `.patriotico` · `.pessimista` · `.pratico` · `.programador` · `.rainha` · `.realista` · `.religioso` · `.responsavel` · `.romantico` · `.rural` · `.saudavel` · `.seguidor` · `.serio` · `.social` · `.solitario` · `.sonhador` · `.supersticioso` · `.tecnologico` · `.tradicional` · `.urbano` · `.viajante` · `.visionario` · `.zueiro` · `.billionario` · `.gamer` · `.poderoso` · `.vencedor` · `.senhor` · `.lesbica` · `.burra` · `.corna` · `.gostosa` · `.feia` · `.rica` · `.bucetuda` · `.ladra` · `.safada` · `.vesga` · `.bebada` · `.homofobica` · `.chata` · `.sortuda` · `.azarada` · `.fraca` · `.pegadora` · `.otaria` · `.boba` · `.preguicosa` · `.trabalhadora` · `.braba` · `.linda` · `.malandra` · `.simpatica` · `.engracada` · `.charmosa` · `.misteriosa` · `.carinhosa` · `.ciumenta` · `.corajosa` · `.esperta` · `.talarica` · `.chorona` · `.brincalhona` · `.traidora` · `.bandida` · `.cachorra` · `.vagabunda` · `.ateia` · `.aventureira` · `.bagunceira` · `.calma` · `.caseira` · `.cetica` · `.confiante` · `.conservadora` · `.cosmopolita` · `.criativa` · `.dependente` · `.digital` · `.dorminhoca` · `.doente` · `.economica` · `.estudiosa` · `.extrovertida` · `.fofoqueira` · `.fortona` · `.gastadora` · `.insegura` · `.introvertida` · `.madura` · `.magrela` · `.moderna` · `.nervosa` · `.patriotica` · `.pratica` · `.programadora` · `.religiosa` · `.romantica` · `.sedentaria` · `.seguidora` · `.seria` · `.solitaria` · `.sonhadora` · `.supersticiosa` · `.tecnologica` · `.urbana` · `.vencedora` · `.visionaria` · `.zueira` · `.bilionaria` · `.poderosa` · `.senhora` · `.rankgay` · `.rankburro` · `.rankinteligente` · `.rankotaku` · `.rankfiel` · `.rankinfiel` · `.rankcorno` · `.rankgado` · `.rankgostoso` · `.rankrico` · `.rankpobre` · `.rankforte` · `.rankpegador` · `.rankmacho` · `.ranknerd` · `.ranktrabalhador` · `.rankbrabo` · `.ranklindo` · `.rankmalandro` · `.rankengracado` · `.rankcharmoso` · `.rankvisionario` · `.rankpoderoso` · `.rankvencedor` · `.ranklesbica` · `.rankburra` · `.rankcorna` · `.rankgada` · `.rankgostosa` · `.rankrica` · `.rankpegadora` · `.ranktrabalhadora` · `.rankbraba` · `.ranklinda` · `.rankmalandra` · `.rankengracada` · `.rankcharmosa` · `.rankvisionaria` · `.rankpoderosa` · `.rankvencedora` · `.modobn` `.minado` · `.adivinhaanime` · `.apostacorrida` · `.tesouro` · `.pegar` · `.vod` · `.caraoucoroa` · `.roletarussa` · `.euamor` · `.interesses` · `.saudebrincadeira` · `.frasedeamor` · `.frasebonita` · `.frasecriativas` · `.ansiedade` · `.deboche` · `.indiretas` · `.raiva` · `.recado` · `.euamor_amigos` · `.euamor_animais` · `.euamor_artes` · `.euamor_aventura` · `.euamor_cachorro` · `.euamor_carro` · `.euamor_chocolate` · `.euamor_chuva` · `.euamor_ciencia` · `.euamor_comida` · `.euamor_cozinhar` · `.euamor_esporte` · `.euamor_familia` · `.euamor_festas` · `.euamor_filmes` · `.euamor_flor` · `.euamor_futebol` · `.euamor_gato` · `.euamor_livros` · `.euamor_mae` · `.euamor_musica` · `.euamor_natureza` · `.euamor_novelas` · `.euamor_pai` · `.euamor_pizza` · `.euamor_sol` · `.euamor_series` · `.euamor_teatro` · `.euamor_tecnologia` · `.euamor_viagens` · `.interesses_aeroporto` · `.interesses_academia` · `.interesses_biblioteca` · `.interesses_casa` · `.interesses_cinema` · `.interesses_curso` · `.interesses_estadio` · `.interesses_escola` · `.interesses_festa` · `.interesses_hospital` · `.interesses_livraria` · `.interesses_museu` · `.interesses_onibus` · `.interesses_parque` · `.interesses_praia` · `.interesses_restaurante` · `.interesses_rua` · `.interesses_shopping` · `.interesses_supermercado` · `.interesses_trabalho` · `.saude_alimentacao_saudavel` · `.saude_cardiovascular` · `.saude_condicionamento_fisico` · `.saude_digestiva` · `.saude_equilibrio_emocional` · `.saude_exercicios_diarios` · `.saude_flexibilidade` · `.saude_geral` · `.saude_hidratacao` · `.saude_imunologica` · `.saude_mental` · `.saude_mental_trabalho` · `.saude_muscular` · `.saude_ossea` · `.saude_relacionamentos` · `.saude_relaxamento` · `.saude_respiratoria` · `.saude_rotina_sono` · `.saude_energia_fisica` ·
+`.duelo` · `.torneio` · `.adivinha` · `.forcaanime` · `.quemdisse` · `.quizanime` · `.quizrank` · `.pet` · `.lojinha` · `.meuperfil` · `.jogodavelha` · `.connect4` · `.uno` · `.batalhanaval` · `.dueloquiz` · `.digitar` · `.forca` · `.wordle` · `.anagrama` · `.stop` · `.memoria` · `.quiz` · `.cacapalavras` · `.eununca` · `.vab` · `.chance` · `.quando` · `.sorte` · `.sn` · `.ppt` · `.suicidio` · `.brincadeira` · `.namorar` · `.casar` · `.casal` · `.shipo` · `.relacionamento` · `.casais` · `.terminar` · `.trair` · `.historicotraicao` · `.conselho` · `.conselhobiblico` · `.cantada` · `.piada` · `.charada` · `.motivacional` · `.elogio` · `.reflexao` · `.fato` · `.abraco` · `.beijo` · `.cafune` · `.tapa` · `.soco` · `.chute` · `.morder` · `.lamber` · `.tomate` · `.explodir` · `.matar` · `.beijob` · `.tapar` · `.sexo` · `.surubao` · `.goza` · `.mamar` · `.gay` · `.burro` · `.inteligente` · `.otaku` · `.fiel` · `.infiel` · `.corno` · `.gado` · `.gostoso` · `.feio` · `.rico` · `.pobre` · `.pirocudo` · `.nazista` · `.ladrao` · `.safado` · `.vesgo` · `.bebado` · `.machista` · `.homofobico` · `.racista` · `.chato` · `.sortudo` · `.azarado` · `.forte` · `.fraco` · `.pegador` · `.otario` · `.macho` · `.bobo` · `.nerd` · `.preguicoso` · `.trabalhador` · `.brabo` · `.lindo` · `.malandro` · `.simpatico` · `.engracado` · `.charmoso` · `.misterioso` · `.carinhoso` · `.humilde` · `.desumilde` · `.ciumento` · `.corajoso` · `.covarde` · `.esperto` · `.talarico` · `.chorao` · `.brincalhao` · `.bolsonarista` · `.petista` · `.comunista` · `.lulista` · `.traidor` · `.bandido` · `.cachorro` · `.vagabundo` · `.pilantra` · `.mito` · `.padrao` · `.comedia` · `.psicopata` · `.fortao` · `.global` · `.independente` · `.infantil` · `.inseguro` · `.introvertido` · `.irresponsavel` · `.lider` · `.liberal` · `.local` · `.maduro` · `.magrelo` · `.moderno` · `.nervoso` · `.offline` · `.online` · `.otimista` · `.patriotico` · `.pessimista` · `.pratico` · `.programador` · `.rainha` · `.realista` · `.religioso` · `.responsavel` · `.romantico` · `.rural` · `.saudavel` · `.seguidor` · `.serio` · `.social` · `.solitario` · `.sonhador` · `.supersticioso` · `.tecnologico` · `.tradicional` · `.urbano` · `.viajante` · `.visionario` · `.zueiro` · `.billionario` · `.gamer` · `.poderoso` · `.vencedor` · `.senhor` · `.lesbica` · `.burra` · `.corna` · `.gostosa` · `.feia` · `.rica` · `.bucetuda` · `.ladra` · `.safada` · `.vesga` · `.bebada` · `.homofobica` · `.chata` · `.sortuda` · `.azarada` · `.fraca` · `.pegadora` · `.otaria` · `.boba` · `.preguicosa` · `.trabalhadora` · `.braba` · `.linda` · `.malandra` · `.simpatica` · `.engracada` · `.charmosa` · `.misteriosa` · `.carinhosa` · `.ciumenta` · `.corajosa` · `.esperta` · `.talarica` · `.chorona` · `.brincalhona` · `.traidora` · `.bandida` · `.cachorra` · `.vagabunda` · `.ateia` · `.aventureira` · `.bagunceira` · `.calma` · `.caseira` · `.cetica` · `.confiante` · `.conservadora` · `.cosmopolita` · `.criativa` · `.dependente` · `.digital` · `.dorminhoca` · `.doente` · `.economica` · `.estudiosa` · `.extrovertida` · `.fofoqueira` · `.fortona` · `.gastadora` · `.insegura` · `.introvertida` · `.madura` · `.magrela` · `.moderna` · `.nervosa` · `.patriotica` · `.pratica` · `.programadora` · `.religiosa` · `.romantica` · `.sedentaria` · `.seguidora` · `.seria` · `.solitaria` · `.sonhadora` · `.supersticiosa` · `.tecnologica` · `.urbana` · `.vencedora` · `.visionaria` · `.zueira` · `.bilionaria` · `.poderosa` · `.senhora` · `.rankgay` · `.rankburro` · `.rankinteligente` · `.rankotaku` · `.rankfiel` · `.rankinfiel` · `.rankcorno` · `.rankgado` · `.rankgostoso` · `.rankrico` · `.rankpobre` · `.rankforte` · `.rankpegador` · `.rankmacho` · `.ranknerd` · `.ranktrabalhador` · `.rankbrabo` · `.ranklindo` · `.rankmalandro` · `.rankengracado` · `.rankcharmoso` · `.rankvisionario` · `.rankpoderoso` · `.rankvencedor` · `.ranklesbica` · `.rankburra` · `.rankcorna` · `.rankgada` · `.rankgostosa` · `.rankrica` · `.rankpegadora` · `.ranktrabalhadora` · `.rankbraba` · `.ranklinda` · `.rankmalandra` · `.rankengracada` · `.rankcharmosa` · `.rankvisionaria` · `.rankpoderosa` · `.rankvencedora` · `.modobn` `.minado` · `.adivinhaanime` · `.apostacorrida` · `.tesouro` · `.pegar` · `.vod` · `.caraoucoroa` · `.roletarussa` · `.euamor` · `.interesses` · `.saudebrincadeira` · `.frasedeamor` · `.frasebonita` · `.frasecriativas` · `.ansiedade` · `.deboche` · `.indiretas` · `.raiva` · `.recado` · `.euamor_amigos` · `.euamor_animais` · `.euamor_artes` · `.euamor_aventura` · `.euamor_cachorro` · `.euamor_carro` · `.euamor_chocolate` · `.euamor_chuva` · `.euamor_ciencia` · `.euamor_comida` · `.euamor_cozinhar` · `.euamor_esporte` · `.euamor_familia` · `.euamor_festas` · `.euamor_filmes` · `.euamor_flor` · `.euamor_futebol` · `.euamor_gato` · `.euamor_livros` · `.euamor_mae` · `.euamor_musica` · `.euamor_natureza` · `.euamor_novelas` · `.euamor_pai` · `.euamor_pizza` · `.euamor_sol` · `.euamor_series` · `.euamor_teatro` · `.euamor_tecnologia` · `.euamor_viagens` · `.interesses_aeroporto` · `.interesses_academia` · `.interesses_biblioteca` · `.interesses_casa` · `.interesses_cinema` · `.interesses_curso` · `.interesses_estadio` · `.interesses_escola` · `.interesses_festa` · `.interesses_hospital` · `.interesses_livraria` · `.interesses_museu` · `.interesses_onibus` · `.interesses_parque` · `.interesses_praia` · `.interesses_restaurante` · `.interesses_rua` · `.interesses_shopping` · `.interesses_supermercado` · `.interesses_trabalho` · `.saude_alimentacao_saudavel` · `.saude_cardiovascular` · `.saude_condicionamento_fisico` · `.saude_digestiva` · `.saude_equilibrio_emocional` · `.saude_exercicios_diarios` · `.saude_flexibilidade` · `.saude_geral` · `.saude_hidratacao` · `.saude_imunologica` · `.saude_mental` · `.saude_mental_trabalho` · `.saude_muscular` · `.saude_ossea` · `.saude_relacionamentos` · `.saude_relaxamento` · `.saude_respiratoria` · `.saude_rotina_sono` · `.saude_energia_fisica` · `.bandeira` · `.emojigame` · `.missaodiaria` · `.temporada`
 
 </details>
 
 <details>
-  <summary><strong>👥 Membros (38)</strong></summary>
+  <summary><strong>👥 Membros (39)</strong></summary>
 
 <br>
 
-`.podio` · `.apresentar` · `.perfil` · `.meustatus` · `.registrar` · `.meuregistro` · `.afk` · `.voltei` · `.mention` · `.ping` · `.statusbot` · `.statusgp` · `.regras` · `.resumo` · `.resumir` · `.agendados` · `.aniversario` · `.cargos` · `.zipbot` · `.gitbot` · `.rankativo` · `.rankinativo` · `.totalcmd` · `.topcmd` · `.conquistas` · `.caixa` · `.presente` · `.inv` · `.rep` · `.toprep` · `.denunciar` · `.denuncias` · `.roles` · `.role.vou` · `.role.nvou` · `.role.confirmados` · `.novidades` · `.sugestao`
+`.podio` · `.apresentar` · `.perfil` · `.meustatus` · `.registrar` · `.meuregistro` · `.afk` · `.voltei` · `.mention` · `.ping` · `.statusbot` · `.statusgp` · `.regras` · `.resumo` · `.resumir` · `.agendados` · `.aniversario` · `.cargos` · `.zipbot` · `.gitbot` · `.rankativo` · `.rankinativo` · `.totalcmd` · `.topcmd` · `.conquistas` · `.caixa` · `.presente` · `.inv` · `.rep` · `.toprep` · `.denunciar` · `.denuncias` · `.roles` · `.role.vou` · `.role.nvou` · `.role.confirmados` · `.novidades` · `.sugestao` · `.maisusados`
 
 </details>
 
 <details>
-  <summary><strong>🧰 Ferramentas (40)</strong></summary>
+  <summary><strong>🧰 Ferramentas (48)</strong></summary>
 
 <br>
 
-`.comousar` · `.tradutor` · `.tts` · `.transcrever` · `.calc` · `.hora` · `.clima` · `.qrcode` · `.lerqr` · `.ssweb` · `.encurtalink` · `.upload` · `.verificar` · `.removebg` · `.gerarnick` · `.nota` · `.notas` · `.lembrete` · `.meuslembretes` · `.apagalembrete` · `.horoscopo` · `.signos` · `.estatisticas` `.cotacao` · `.dolar` · `.euro` · `.btc` · `.dinextenso` · `.bhaskara` · `.raizquadrada` · `.gerarsenha` · `.cep` · `.ddd` · `.feriados` · `.validarcpf` · `.validarcnpj` · `.encurtar` · `.tagme` · · `.hd` · `.fullhd`
+`.comousar` · `.tradutor` · `.tts` · `.transcrever` · `.calc` · `.hora` · `.clima` · `.qrcode` · `.lerqr` · `.ssweb` · `.encurtalink` · `.upload` · `.verificar` · `.removebg` · `.gerarnick` · `.nota` · `.notas` · `.lembrete` · `.meuslembretes` · `.apagalembrete` · `.horoscopo` · `.signos` · `.estatisticas` `.cotacao` · `.dolar` · `.euro` · `.btc` · `.dinextenso` · `.bhaskara` · `.raizquadrada` · `.gerarsenha` · `.cep` · `.ddd` · `.feriados` · `.validarcpf` · `.validarcnpj` · `.encurtar` · `.tagme` · · `.hd` · `.fullhd` · `.filtro` · `.colagem` · `.recortar` · `.restaurar` · `.resumirlink` · `.corrigir` · `.traduzirfig` · `.oquemudou`
 
 </details>
 
@@ -514,29 +556,29 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 </details>
 
 <details>
-  <summary><strong>🗡️ RPG e Economia (123)</strong></summary>
+  <summary><strong>🗡️ RPG e Economia (125)</strong></summary>
 
 <br>
 
-`.perfilrpg` · `.carteira` · `.equipamentos` · `.missoes` · `.toprpg` · `.rankglobal` · `.ranklvl` · `.meustats` · `.evoluir` · `.prestige` · `.streak` · `.reivindicar` · `.speedup` · `.boost` · `.diario` · `.dep` · `.sacar` · `.pix` · `.doar` · `.loja` · `.comprar` · `.vender` · `.vagas` · `.emprego` · `.demitir` · `.habilidades` · `.desafiosemanal` · `.desafiomensal` · `.investir` · `.sell` · `.propriedades` · `.cprop` · `.cprops` · `.tributos` · `.work` · `.mine` · `.fish` · `.caçar` · `.coletar` · `.colher` · `.explore` · `.plantar` · `.plantacao` · `.sementes` · `.cook` · `.receitas` · `.ingredientes` · `.eat` · `.vendercomida` · `.dados` · `.coinflip` · `.crash` · `.slots` · `.apostar` · `.roleta` · `.blackjack` · `.corrida` · `.loteria` · `.leilao` · `.topriqueza` · `.duelrpg` · `.arena` · `.assaltar` · `.crime` · `.guerra` · `.desafio` · `.masmorra` · `.bossrpg` · `.eventos` · `.dungeon` · `.class` · `.forge` · `.enchant` · `.dismantle` · `.reparar` · `.materiais` · `.precos` · `.casa` · `.auction` · `.mercado` · `.listar` · `.cmerc` · `.meusan` · `.cancelar` · `.divorciar` · `.abracarrpg` · `.beijarrpg` · `.baterrpg` · `.proteger` · `.familia` · `.arvore` · `.adotaruser` · `.deserdar` · `.vote` · `.criarcla` · `.cla` · `.convidar` · `.expulsar` · `.aceitarconvite` · `.recusarconvite` · `.rmconvite` · `.sair` · `.pets` · `.adotar` · `.feed` · `.train` · `.evolve` · `.petbattle` · `.petbet` · `.renamepet` · `.equippet` · `.unequippet` · `.lojapremium` · `.comprarpremium` · `.rpgadd` · `.rpgremove` · `.rpgsetlevel` · `.rpgadditem` · `.rpgremoveitem` · `.rpgresetplayer` · `.rpgresetglobal` · `.rpgstats` · `.modorpg`
+`.perfilrpg` · `.carteira` · `.equipamentos` · `.missoes` · `.toprpg` · `.rankglobal` · `.ranklvl` · `.meustats` · `.evoluir` · `.prestige` · `.streak` · `.reivindicar` · `.speedup` · `.boost` · `.diario` · `.dep` · `.sacar` · `.pix` · `.doar` · `.loja` · `.comprar` · `.vender` · `.vagas` · `.emprego` · `.demitir` · `.habilidades` · `.desafiosemanal` · `.desafiomensal` · `.investir` · `.sell` · `.propriedades` · `.cprop` · `.cprops` · `.tributos` · `.work` · `.mine` · `.fish` · `.caçar` · `.coletar` · `.colher` · `.explore` · `.plantar` · `.plantacao` · `.sementes` · `.cook` · `.receitas` · `.ingredientes` · `.eat` · `.vendercomida` · `.dados` · `.coinflip` · `.crash` · `.slots` · `.apostar` · `.roleta` · `.blackjack` · `.corrida` · `.loteria` · `.leilao` · `.topriqueza` · `.duelrpg` · `.arena` · `.assaltar` · `.crime` · `.guerra` · `.desafio` · `.masmorra` · `.bossrpg` · `.eventos` · `.dungeon` · `.class` · `.forge` · `.enchant` · `.dismantle` · `.reparar` · `.materiais` · `.precos` · `.casa` · `.auction` · `.mercado` · `.listar` · `.cmerc` · `.meusan` · `.cancelar` · `.divorciar` · `.abracarrpg` · `.beijarrpg` · `.baterrpg` · `.proteger` · `.familia` · `.arvore` · `.adotaruser` · `.deserdar` · `.vote` · `.criarcla` · `.cla` · `.convidar` · `.expulsar` · `.aceitarconvite` · `.recusarconvite` · `.rmconvite` · `.sair` · `.pets` · `.adotar` · `.feed` · `.train` · `.evolve` · `.petbattle` · `.petbet` · `.renamepet` · `.equippet` · `.unequippet` · `.lojapremium` · `.comprarpremium` · `.rpgadd` · `.rpgremove` · `.rpgsetlevel` · `.rpgadditem` · `.rpgremoveitem` · `.rpgresetplayer` · `.rpgresetglobal` · `.rpgstats` · `.modorpg` · `.boss` · `.atacar`
 
 </details>
 
 <details>
-  <summary><strong>🛡️ Administração (141)</strong></summary>
+  <summary><strong>🛡️ Administração (149)</strong></summary>
 
 <br>
 
-`.ban` · `.ban2` · `.bangeral` · `.inativos` · `.promover` · `.rebaixar` · `.punir` · `.mutar` · `.mute` · `.desmute` · `.mute2` · `.desmute2` · `.adv` · `.rmadv` · `.listadv` · `.roletaban` · `.bam` · `.setbammsg` · `.blockuser` · `.unblockuser` · `.listblocksgp` · `.addblacklist` · `.delblacklist` · `.listblacklist` · `.blockcmd` · `.unblockcmd` · `.bemvindo` · `.bemvindo2` · `.legendabv` · `.fotobv` · `.set-fotobv` · `.set-bannerbv` · `.rmfotobv` · `.bvcard` · `.bvfig` · `.bvbotoes` · `.verificarnovato` · `.regrasaceite` · `.addregra` · `.delregra` · `.saida` · `.legendasaiu` · `.fotosaiu` · `.rmfotosaiu` · `.solicitacoes` · `.aprovar` · `.recusarsolic` · `.marcar` · `.hidetag` · `.del` · `.limpar` · `.nomegp` · `.descgrupo` · `.fotogrupo` · `.linkgp` · `.grupo` · `.opengp` · `.modonoturno` · `.automsg` · `.limitmessage` · `.dellimitmessage` · `.banghost` · `.setprefix` · `.fotomenugrupo` · `.infoperso` · `.agendar` · `.desagendar` · `.enquete` · `.votacao` · `.evento` · `.sorteio` · `.sorteiobotao` · `.figdia` · `.rankingsemanal` · `.role.criar` · `.role.alterar` · `.role.excluir` · `.anticategoria` · `.antilinkgp` · `.antilinkcanal` · `.antilinkhard` · `.antilinksoft` · `.antilinkpro` · `.linkspermitidos` · `.antifig` · `.antiflood` · `.antidoc` · `.antiloc` · `.antibtn` · `.antistickerplus` · `.antiporn` · `.antistatus` · `.antitoxic` · `.antipalavra` · `.x9` · `.wladd` · `.wl.remove` · `.wl.lista` · `.atividade` · `.checkativo` · `.limparrank` · `.resetrank` · `.mantercontador` · `.addmod` · `.delmod` · `.listmods` · `.grantmodcmd` · `.revokemodcmd` · `.listmodcmds` · `.parcerias` · `.addparceria` · `.delparceria` · `.modoparceria` · `.addautoadm` · `.addautoadmidia` · `.listautoadm` · `.delautoadm` · `.autorespostas` · `.autorepo` · `.modolite` · `.soadm` · `.autodl` · `.autosticker` · `.autotranscrever` · `.assistente` · `.assistentevoz` · `.minmessage` · `.cmdlimit` `.antiimg` · `.antivideo` · `.antiaudio` · `.anticontato` · `.anticatalogo` · `.antigringo` · `.rankddd` · `.mutados` · `.advs` · · `.legendabvmodelos` · `.registrargp` · `.desregistrargp` · `.termosgrupo`
+`.ban` · `.ban2` · `.bangeral` · `.inativos` · `.promover` · `.rebaixar` · `.punir` · `.mutar` · `.mute` · `.desmute` · `.mute2` · `.desmute2` · `.adv` · `.rmadv` · `.listadv` · `.roletaban` · `.bam` · `.setbammsg` · `.blockuser` · `.unblockuser` · `.listblocksgp` · `.addblacklist` · `.delblacklist` · `.listblacklist` · `.blockcmd` · `.unblockcmd` · `.bemvindo` · `.bemvindo2` · `.legendabv` · `.fotobv` · `.set-fotobv` · `.set-bannerbv` · `.rmfotobv` · `.bvcard` · `.bvfig` · `.bvbotoes` · `.verificarnovato` · `.regrasaceite` · `.addregra` · `.delregra` · `.saida` · `.legendasaiu` · `.fotosaiu` · `.rmfotosaiu` · `.solicitacoes` · `.aprovar` · `.recusarsolic` · `.marcar` · `.hidetag` · `.del` · `.limpar` · `.nomegp` · `.descgrupo` · `.fotogrupo` · `.linkgp` · `.grupo` · `.opengp` · `.modonoturno` · `.automsg` · `.limitmessage` · `.dellimitmessage` · `.banghost` · `.setprefix` · `.fotomenugrupo` · `.infoperso` · `.agendar` · `.desagendar` · `.enquete` · `.votacao` · `.evento` · `.sorteio` · `.sorteiobotao` · `.figdia` · `.rankingsemanal` · `.role.criar` · `.role.alterar` · `.role.excluir` · `.anticategoria` · `.antilinkgp` · `.antilinkcanal` · `.antilinkhard` · `.antilinksoft` · `.antilinkpro` · `.linkspermitidos` · `.antifig` · `.antiflood` · `.antidoc` · `.antiloc` · `.antibtn` · `.antistickerplus` · `.antiporn` · `.antistatus` · `.antitoxic` · `.antipalavra` · `.x9` · `.wladd` · `.wl.remove` · `.wl.lista` · `.atividade` · `.checkativo` · `.limparrank` · `.resetrank` · `.mantercontador` · `.addmod` · `.delmod` · `.listmods` · `.grantmodcmd` · `.revokemodcmd` · `.listmodcmds` · `.parcerias` · `.addparceria` · `.delparceria` · `.modoparceria` · `.addautoadm` · `.addautoadmidia` · `.listautoadm` · `.delautoadm` · `.autorespostas` · `.autorepo` · `.modolite` · `.soadm` · `.autodl` · `.autosticker` · `.autotranscrever` · `.assistente` · `.assistentevoz` · `.minmessage` · `.cmdlimit` `.antiimg` · `.antivideo` · `.antiaudio` · `.anticontato` · `.anticatalogo` · `.antigringo` · `.rankddd` · `.mutados` · `.advs` · · `.legendabvmodelos` · `.registrargp` · `.desregistrargp` · `.termosgrupo` · `.painelgp` · `.antispamgp` · `.regrasprimeira` · `.relatoriogp` · `.backupgp` · `.restaurargp` · `.memoriagp` · `.saidamodelo`
 
 </details>
 
 <details>
-  <summary><strong>👑 Dono (165)</strong></summary>
+  <summary><strong>👑 Dono (170)</strong></summary>
 
 <br>
 
-`.atualizar` · `.reiniciar` · `.status` · `.logs` · `.avisos` · `.manutencao` · `.painelweb` · `.backup` · `.bvpadrao` · `.ytdlp` · `.dependencias` · `.economia` · `.backupdados` · `.backupsemanal` · `.limitecmd` · `.instalarfundo` · `.figfps` · `.menubotoes` · `.testebotoes` · `.formatobotoes` · `.tutorial` · `.addsubdono` · `.delsubdono` · `.listasubdonos` · `.permsub` · `.registropv` · `.registromodelo` · `.registrados` · `.desregistrar` · `.addpremium` · `.delpremium` · `.listprem` · `.resetgold` · `.tm` · `.tmm` · `.tmparar` · `.tmexcluir` · `.tmincluir` · `.tmexcluidos` · `.tmprevia` · `.tmcanal` · `.tmavisos` · `.tmconfig` · `.tm2` · `.statustm` · `.inscrevertm` · `.divdono` · `.divdonomidia` · `.prefixo` · `.nomebot` · `.nomedono` · `.numerodono` · `.fotobot` · `.fotomenu` · `.videomenu` · `.audiomenu` · `.lermais` · `.configcmdnotfound` · `.setcmdmsg` · `.personalizargrupo` · `.designmenu` · `.resetdesign` · `.setheader` · `.settitulo` · `.setitem` · `.setborda` · `.setbordameio` · `.setbordafim` · `.setseparador` · `.setpersonalidade` · `.criarpers` · `.novapers` · `.addauto` · `.addautomidia` · `.listauto` · `.delauto` · `.addreact` · `.listreact` · `.delreact` · `.addnopref` · `.listnopref` · `.delnopref` · `.addcmd` · `.addcmdmidia` · `.listcmd` · `.delcmd` · `.testcmd` · `.addcmd-subdono` · `.removecmd-subdono` · `.listcmd-subdono` · `.addalias` · `.listalias` · `.delalias` · `.addblackglobal` · `.listblackglobal` · `.rmblackglobal` · `.cmdlimitar` · `.cmddeslimitar` · `.cmdlimites` · `.modoaluguel` · `.addaluguel` · `.gerarcod` · `.listaraluguel` · `.listaluguel` · `.infoaluguel` · `.estenderaluguel` · `.removeraluguel` · `.limparaluguel` · `.dayfree` · `.setdiv` · `.divulgar` · `.addindicacao` · `.delindicacao` · `.topindica` · `.addsubbot` · `.removesubbot` · `.listarsubbots` · `.conectarsubbot` · `.gerarcodigo` · `.addcmdvip` · `.removecmdvip` · `.listcmdvip` · `.togglecmdvip` · `.statsvip` · `.infovip` · `.menuvip` · `.entrar` · `.sairgp` · `.gruposinativos` · `.seradm` · `.sermembro` · `.listagp` · `.bangp` · `.unbangp` · `.listbangp` · `.blockcmdg` · `.unblockcmdg` · `.blockuserg` · `.unblockuserg` · `.listblocks` · `.antibanmarcar` · `.antipv` · `.antipv2` · `.antipv3` · `.antipv4` · `.antipvmsg` · `.antispamcmd` · `.modoliteglobal` · `.msgprefix` · `.viewmsg` · `.cases` · `.getcase` · `.iaclear` · `.limpardb` · `.limparrankg` · `.reviverqr` · `.nuke` · `.registrogrupo` · `.gruposregistrados` · `.registrogrupomodelo` · `.aprovargp` · `.recusargp` · `.temabot` · `.enviarnovidades` · `.sugestoes`
+`.atualizar` · `.reiniciar` · `.status` · `.logs` · `.avisos` · `.manutencao` · `.painelweb` · `.backup` · `.bvpadrao` · `.ytdlp` · `.dependencias` · `.economia` · `.backupdados` · `.backupsemanal` · `.limitecmd` · `.instalarfundo` · `.figfps` · `.menubotoes` · `.testebotoes` · `.formatobotoes` · `.tutorial` · `.addsubdono` · `.delsubdono` · `.listasubdonos` · `.permsub` · `.registropv` · `.registromodelo` · `.registrados` · `.desregistrar` · `.addpremium` · `.delpremium` · `.listprem` · `.resetgold` · `.tm` · `.tmm` · `.tmparar` · `.tmexcluir` · `.tmincluir` · `.tmexcluidos` · `.tmprevia` · `.tmcanal` · `.tmavisos` · `.tmconfig` · `.tm2` · `.statustm` · `.inscrevertm` · `.divdono` · `.divdonomidia` · `.prefixo` · `.nomebot` · `.nomedono` · `.numerodono` · `.fotobot` · `.fotomenu` · `.videomenu` · `.audiomenu` · `.lermais` · `.configcmdnotfound` · `.setcmdmsg` · `.personalizargrupo` · `.designmenu` · `.resetdesign` · `.setheader` · `.settitulo` · `.setitem` · `.setborda` · `.setbordameio` · `.setbordafim` · `.setseparador` · `.setpersonalidade` · `.criarpers` · `.novapers` · `.addauto` · `.addautomidia` · `.listauto` · `.delauto` · `.addreact` · `.listreact` · `.delreact` · `.addnopref` · `.listnopref` · `.delnopref` · `.addcmd` · `.addcmdmidia` · `.listcmd` · `.delcmd` · `.testcmd` · `.addcmd-subdono` · `.removecmd-subdono` · `.listcmd-subdono` · `.addalias` · `.listalias` · `.delalias` · `.addblackglobal` · `.listblackglobal` · `.rmblackglobal` · `.cmdlimitar` · `.cmddeslimitar` · `.cmdlimites` · `.modoaluguel` · `.addaluguel` · `.gerarcod` · `.listaraluguel` · `.listaluguel` · `.infoaluguel` · `.estenderaluguel` · `.removeraluguel` · `.limparaluguel` · `.dayfree` · `.setdiv` · `.divulgar` · `.addindicacao` · `.delindicacao` · `.topindica` · `.addsubbot` · `.removesubbot` · `.listarsubbots` · `.conectarsubbot` · `.gerarcodigo` · `.addcmdvip` · `.removecmdvip` · `.listcmdvip` · `.togglecmdvip` · `.statsvip` · `.infovip` · `.menuvip` · `.entrar` · `.sairgp` · `.gruposinativos` · `.seradm` · `.sermembro` · `.listagp` · `.bangp` · `.unbangp` · `.listbangp` · `.blockcmdg` · `.unblockcmdg` · `.blockuserg` · `.unblockuserg` · `.listblocks` · `.antibanmarcar` · `.antipv` · `.antipv2` · `.antipv3` · `.antipv4` · `.antipvmsg` · `.antispamcmd` · `.modoliteglobal` · `.msgprefix` · `.viewmsg` · `.cases` · `.getcase` · `.iaclear` · `.limpardb` · `.limparrankg` · `.reviverqr` · `.nuke` · `.registrogrupo` · `.gruposregistrados` · `.registrogrupomodelo` · `.aprovargp` · `.recusargp` · `.temabot` · `.enviarnovidades` · `.sugestoes` · `.modelostm` · `.tmmsem` · `.beta` · `.limitediario` · `.relatoriosemanal`
 
 </details>
 

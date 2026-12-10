@@ -138,7 +138,7 @@ export function explicarErro(txt = '') {
  * @param {{audio?: boolean, maxItens?: number}} opts
  * @returns {Promise<{ok:true, titulo, autor, duracao, thumb, link, itens:[{type, buffer, ext, nome}]}|{ok:false, msg}>}
  */
-export async function baixarYtdlp(alvo, { audio = false, maxItens = 10, _res } = {}) {
+export async function baixarYtdlp(alvo, { audio = false, maxItens = 10, _res, playlist = false } = {}) {
   const resMax = _res || (global.__astaEconomia ? 480 : 1080);
   const bin = await garantirYtdlp();
   if (!bin) return { ok: false, msg: `motor de download indisponível (${E.ultimoErro || 'yt-dlp não encontrado'})`, semMotor: true };
@@ -153,7 +153,7 @@ export async function baixarYtdlp(alvo, { audio = false, maxItens = 10, _res } =
     '-O', 'before_dl:ASTAINFO%(.{title,uploader,duration,thumbnail,webpage_url})j',
     '-O', 'after_move:ASTAFILE%(filepath)s'
   ];
-  if (/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(alvo) || /^ytsearch/i.test(alvo)) args.push('--no-playlist');
+  if (!playlist && (/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(alvo) || /^ytsearch/i.test(alvo))) args.push('--no-playlist');
   if (temJsRuntimes(bin)) args.push('--js-runtimes', `node:${process.execPath}`);
   if (fs.existsSync(COOKIES)) args.push('--cookies', COOKIES);
   if (audio) args.push('-f', 'ba/b', '-x', '--audio-format', 'mp3', '--audio-quality', global.__astaEconomia ? '128K' : '320K');
@@ -170,7 +170,7 @@ export async function baixarYtdlp(alvo, { audio = false, maxItens = 10, _res } =
       E.ultimoErro = r.err.slice(-400);
       if (/No video formats found|There is no video in this|No video could be found/i.test(r.err)) return { ok: false, msg: explicarErro(r.err), soFoto: true };
       // melhor qualidade passou do limite do WhatsApp: tenta a próxima abaixo
-      if (!audio && /max-filesize|larger than max/i.test(r.out + r.err) && resMax > 480) return baixarYtdlp(alvo, { audio, maxItens, _res: resMax >= 1080 ? 720 : 480 });
+      if (!audio && /max-filesize|larger than max/i.test(r.out + r.err) && resMax > 480) return baixarYtdlp(alvo, { audio, maxItens, playlist, _res: resMax >= 1080 ? 720 : 480 });
       return { ok: false, msg: explicarErro(r.err) };
     }
     const itens = [];

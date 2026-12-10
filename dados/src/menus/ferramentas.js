@@ -20,6 +20,14 @@ export default async function menuFerramentas(prefix, botName = 'MeuBot', userNa
         'removebg — tira o fundo da foto',
         'hd — foto em HD (responda a foto)',
         'fullhd — foto em Full HD (responda a foto)',
+        'restaurar — conserta foto antiga/estragada',
+        'filtro <nome> — pb, vintage, neon, cinema, anime, frio, quente...',
+        'colagem — junta suas últimas 2 a 6 fotos',
+        'recortar [circulo|quadrado] — recorta o rosto/pessoa',
+        'resumirlink <link> — resume notícia ou artigo com IA',
+        'corrigir <texto> — corrige português com IA',
+        'traduzirfig — lê o texto da figurinha/foto e traduz',
+        'oquemudou — tudo o que mudou na versão atual do bot',
         'gerarnick <nome>',
         'revelar — abre visualização única'
       ]

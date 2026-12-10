@@ -52,6 +52,11 @@ export default async function menuDono(prefix, botName = 'MeuBot', userName = 'U
       t: '📢 TRANSMISSÃO (!tm)', i: [
         'tm <texto> — ou responda qualquer mensagem',
         'tmm <texto> — igual ao tm, marcando todos (sem @)',
+        'tmmsem <texto> — marca todos e envia a mensagem pura, sem enfeite',
+        'modelostm [nº] — escolhe o visual da transmissão (13 modelos)',
+        'beta on/off · beta aqui — comandos novos só em grupos de teste',
+        'limitediario <n>/off — limite de comandos por dia (grátis)',
+        'relatoriosemanal on/off/agora — resumo da semana no seu PV',
         'tm enquete Pergunta | op1 | op2',
         'tm direto · tmparar',
         'tmexcluir · tmincluir · tmexcluidos',

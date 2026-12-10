@@ -41,7 +41,7 @@ function idsDosBotoes(buttons = []) {
   return ids;
 }
 // botões feitos para o grupo todo (sorteio, entrar/sair do torneio, top figurinhas): qualquer um usa
-const BOTAO_PUBLICO = /^\S*?(participar|topfig|registrargp|termosgrupo|aprovargp|recusargp|sugestoes)\b|^\S+(\s+\S+)?\s+(entrar|sair)$/i;
+const BOTAO_PUBLICO = /^\S*?(participar|topfig|registrargp|termosgrupo|aprovargp|recusargp|sugestoes|oquemudou)\b|^\S+(\s+\S+)?\s+(entrar|sair)$/i;
 function registrarDono(jid, buttons, dono, mencionados = []) {
   if (!dono) return;
   const agora = Date.now();

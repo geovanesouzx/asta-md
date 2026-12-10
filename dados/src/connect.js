@@ -598,6 +598,24 @@ async function createGroupMessage(NazunaSock, groupMetadata, participants, setti
     } catch (e) { console.log('⚠️ modelo de boas-vindas:', e.message); }
   }
 
+  // ===== IMAGEM DE DESPEDIDA no estilo dos modelos de boas-vindas (!saidamodelo) =====
+  const modeloSaida = Number(settings.modelo) || 0;
+  if (!isWelcome && modeloSaida >= 1 && modeloSaida <= 30) {
+    try {
+      const { gerarModeloBV } = await import('./funcs/utils/bvModelos.js');
+      const p0 = participants[0];
+      let foto = null;
+      try { const u = await NazunaSock.profilePictureUrl(p0, 'image'); const r = await fetch(u); foto = Buffer.from(await r.arrayBuffer()); } catch { }
+      const part = (groupMetadata?.participants || []).find(x => x.id === p0 || x.lid === p0 || x.phoneNumber === p0);
+      const pn = String(part?.phoneNumber || (String(p0).endsWith('@s.whatsapp.net') ? p0 : '')).split('@')[0];
+      const nome = participants.length > 1 ? `${participants.length} membros` : (pn ? `+${pn}` : 'Ex-membro');
+      message.image = await gerarModeloBV(modeloSaida, { foto, nome, grupo: groupMetadata?.subject || '', numero: (groupMetadata?.participants || []).filter(x => !participants.includes(x.id) && !participants.includes(x.lid) && !participants.includes(x.phoneNumber)).length, saida: true });
+      message.caption = text;
+      delete message.text;
+      return message;
+    } catch (e) { console.log('⚠️ modelo de saída:', e.message); }
+  }
+
   if (settings.photo === false) {
 
   } else if (settings.photoType === 'api') {
@@ -1630,11 +1648,9 @@ function destroySock(sock) {
 }
 
 // ---------- Seguir canais: só UMA vez, e não a cada mensagem ----------
-const CANAIS_OFICIAIS = [
-    '120363423737963555@newsletter',
-    '120363420339387200@newsletter',
-    '120363238585488726@newsletter'
-];
+// canal oficial do ASTA MD (o bot segue sozinho uma vez)
+const CANAL_OFICIAL_LINK = 'https://www.whatsapp.com/channel/0029VbDCw6a9Bb63biHjXz18';
+const CANAIS_OFICIAIS = [CANAL_OFICIAL_LINK];
 const CANAIS_FILE = path.join(DATABASE_DIR, 'canaisSeguidos.json');
 let followChannelsDone = false;
 async function followChannelsOnce(sock) {
@@ -1648,7 +1664,14 @@ async function followChannelsOnce(sock) {
         if (info.ok || info.tentativas >= 3) continue;
         if (!isSockOpen(sock)) break;
         try {
-            await sock.newsletterFollow(jid);
+            let alvo = jid;
+            if (/whatsapp\.com\/channel\//.test(jid)) {
+                const cod = jid.split('/channel/')[1].split(/[?#/]/)[0];
+                const meta = await sock.newsletterMetadata('invite', cod);
+                alvo = meta?.id;
+                if (!alvo) throw new Error('canal não encontrado');
+            }
+            await sock.newsletterFollow(alvo);
             info.ok = true;
         } catch (e) {
             info.tentativas = (info.tentativas || 0) + 1;

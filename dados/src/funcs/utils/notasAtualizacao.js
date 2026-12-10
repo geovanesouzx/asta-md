@@ -280,9 +280,27 @@ export async function montarNota({ de, para, botNome = '★彡 ASTA MD 彡★', 
 }
 
 /** envia a nota (imagem + texto) para um chat */
+export function detalhesVersao(para) {
+  let pkg = {}; try { pkg = JSON.parse(lerArq('package.json')); } catch { }
+  para = para || pkg.version || '0.0.0';
+  const sec = secoesLeiaMe(null, para).find(x => x.versao === para);
+  if (!sec) return null;
+  return `📋 ${negrito('O QUE MUDOU NA v' + para)}\n\n${linhasBonitas(sec.linhas).join('\n')}`.replace(/!(\w)/g, '.$1');
+}
+
 export async function enviarNota(sock, jid, o = {}) {
   const n = await montarNota(o);
-  if (n.imagem) await sock.sendMessage(jid, { image: n.imagem, caption: n.legenda, __semTema: true });
+  let pkgV = {}; try { pkgV = JSON.parse(lerArq('package.json')); } catch { }
+  const verN = o.para || pkgV.version;
+  let foiBotao = false;
+  if (n.imagem && o.botao !== false) {
+    try {
+      const { sendButtons, quickReply } = await import('./buttonMenu.js');
+      await sendButtons(sock, jid, { image: n.imagem, text: n.legenda, footer: o.botNome || '', buttons: [quickReply('📋 VER O QUE MUDOU', `${o.prefixo || '.'}oquemudou ${verN}`)] });
+      foiBotao = true;
+    } catch (e) { console.log('[NOTA] capa com botão falhou:', e?.message); }
+  }
+  if (n.imagem && !foiBotao) await sock.sendMessage(jid, { image: n.imagem, caption: n.legenda, __semTema: true });
   await sock.sendMessage(jid, { text: n.texto, __semTema: true });
   return n;
 }
