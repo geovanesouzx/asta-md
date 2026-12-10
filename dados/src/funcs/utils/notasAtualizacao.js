@@ -232,42 +232,51 @@ function linhasBonitas(linhas) {
   return r;
 }
 
+/** "FOTOS EM TODOS OS DOWNLOADS + !hd / !fullhd" -> ["Fotos em todos os downloads", ".hd / .fullhd"] */
+function itensDoTitulo(titulo) {
+  // separa por " + " fora de parênteses
+  const partes = []; let atual = '', nivel = 0;
+  const t0 = String(titulo || '');
+  for (let k = 0; k < t0.length; k++) {
+    const c = t0[k];
+    if (c === '(') nivel++; else if (c === ')') nivel = Math.max(0, nivel - 1);
+    if (nivel === 0 && t0.slice(k, k + 3) === ' + ') { partes.push(atual); atual = ''; k += 2; continue; }
+    atual += c;
+  }
+  partes.push(atual);
+  return partes.map(t => t.trim()).filter(Boolean).map(t => {
+    let x = t.replace(/!(\w)/g, '.$1')
+      .split(' ').map(w => (/\p{L}/u.test(w) && w === w.toUpperCase() && !/^(MD|PV|IA|HD|MP3|LID|QR|GIF|RPG|API|TM)$/.test(w.replace(/[^\p{L}\d]/gu, '')) ? w.toLowerCase() : w)).join(' ');
+    return x.replace(/^(\p{L})/u, (m) => m.toUpperCase());
+  });
+}
+
 /**
- * @param {{de?: string, para?: string, botNome?: string, foto?: Buffer}} o
+ * Nota SÓ da versão nova (modelo "um bloco por versão", curtinho).
+ * @param {{de?: string, para?: string, botNome?: string, foto?: Buffer, prefixo?: string}} o
  * @returns {Promise<{imagem: Buffer|null, legenda: string, texto: string}>}
  */
-export async function montarNota({ de, para, botNome = '★彡 ASTA MD 彡★', foto } = {}) {
+export async function montarNota({ de, para, botNome = '★彡 ASTA MD 彡★', foto, prefixo = '.' } = {}) {
   let pkg = {}; try { pkg = JSON.parse(lerArq('package.json')); } catch { }
   para = para || pkg.version || '0.0.0';
-  const secoes = secoesLeiaMe(de, para);
-  if (!de && secoes.length > 1) secoes.length = 1; // sem versão anterior: só a atual
-  const dest = destaquesReadme();
+  const sec = secoesLeiaMe(null, para).find(x => x.versao === para) || secoesLeiaMe(null, para)[0] || null;
+  const itens = sec ? itensDoTitulo(sec.titulo) : [];
   const agora = new Date();
   const data = agora.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   const hora = agora.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
-  const correcoes = secoes.reduce((n, s) => n + s.linhas.filter(l => /corrig|consert|arrum|não .* mais|voltou a|travando|sem erro/i.test(l)).length, 0);
-  const novidades = Math.max(dest.length, secoes.reduce((n, s) => n + s.linhas.filter(l => /^\s*-\s/.test(l)).length, 0));
-  const codinome = (dest[0] || secoes[0]?.titulo || '').replace(/^[^\p{L}\p{N}.]+/u, '').split(/[:—]/)[0].replace(/\*/g, '').trim();
-  const codinome2 = (() => { const p = codinome.split(/\s+/); let o = ''; for (const w of p) { if ((o + ' ' + w).trim().length > 32) break; o = (o + ' ' + w).trim(); } return o.replace(/(\s+(em|e|de|do|da|dos|das|os|as|o|a|com|para|no|na|nos|nas))+$/i, ''); })();
+  const linhasSec = sec?.linhas || [];
+  const novidades = Math.max(itens.length, linhasSec.filter(l => /^\s*-\s/.test(l)).length);
+  const correcoes = linhasSec.filter(l => /corrig|consert|arrum|travando|sem erro/i.test(l)).length;
+  const codinome = (itens[0] || '').replace(/^(.{0,32})(\s.*)?$/u, '$1').replace(/(\s+(em|e|de|do|da|dos|das|os|as|o|a|com|para|no|na))+$/i, '').trim();
   let imagem = null;
   try {
     const arte = foto || fs.readFileSync(path.join(RAIZ, 'dados', 'midias', 'menu.jpg'));
-    imagem = await gerarNota(1, { versao: para, anterior: de, data, hora, bot: botNome, foto: arte, comandos: pkg.astaComandos || 0, novidades, correcoes, codinome: codinome2 }, { formato: '4x3' });
+    imagem = await gerarNota(1, { versao: para, anterior: de, data, hora, bot: botNome, foto: arte, comandos: pkg.astaComandos || 0, novidades, correcoes, codinome }, { formato: '4x3' });
   } catch (e) { console.log('[NOTA] imagem não gerada:', e?.message); }
-  const legenda = `☘️ ━━〘 ${negrito('ATUALIZADO')} 〙━━ ☘️\n📦 ${de ? `v${de} » ` : ''}*v${para}*\n📖 A nota completa vem logo abaixo.`;
-  const partesT = [];
-  partesT.push(`⠀⠀⠀☘️ ━━━━━━━━━━━━━━━ ☘️\n   ${negrito('NOTA DE ATUALIZAÇÃO')}\n⠀⠀⠀☘️ ━━━━━━━━━━━━━━━ ☘️`);
-  partesT.push(`╔═══════ ◈ ${negrito('VERSÃO')} ◈ ═══════╗\n║ 📦 ${de ? `De v${de} para ` : 'Versão '}*v${para}*\n║ 📅 ${data} · ⏰ ${hora}\n${pkg.astaComandos ? `║ 📜 Comandos: ${fmt(pkg.astaComandos)}\n` : ''}║ ✨ Novidades: ${novidades} · 🔧 Correções: ${correcoes}\n╚═════════════════════════╝`);
-  if (dest.length) partesT.push(`  ✨ ═══〘 ${negrito('DESTAQUES')} 〙═══ ✨\n  ║\n${dest.map(l => `  ╠ ✦ ${l}`).join('\n')}\n  ║\n  ╚══════════ ☘️ ═════════`);
-  let usados = partesT.join('\n\n').length, cortadas = 0;
-  for (const s of secoes) {
-    const bloco = `  📖 ═══〘 ${negrito('v' + s.versao)} 〙═══ 📖\n  *${s.titulo}*\n  ║\n${linhasBonitas(s.linhas).map(l => '  ' + l).join('\n')}\n  ║\n  ╚══════════ ☘️ ═════════`;
-    if (usados + bloco.length > 14000) { cortadas++; continue; }
-    partesT.push(bloco); usados += bloco.length;
-  }
-  if (cortadas) partesT.push(`  📚 …e mais ${cortadas} versão(ões). O histórico completo está no LEIA-ME-ASTA-MD.txt.`);
-  partesT.push(`  ${frase()}`);
-  return { imagem, legenda, texto: partesT.join('\n\n') };
+  const legenda = `☘️ ${negrito('ATUALIZADO')} ☘️\n📦 ${de ? `v${de} » ` : ''}*v${para}*`;
+  const bloco = itens.length ? itens.map(t => `│ ✦ ${t}`).join('\n') : '│ ✦ Melhorias e correções';
+  const texto = `☘️ ${negrito('NOTA DE ATUALIZAÇÃO')} ☘️\n📦 ${de ? `v${de} » v${para}` : `v${para}`}\n📅 ${data}\n\n\n╭─ ${negrito('v' + para)}\n${bloco}\n╰──────────────\n\n\n💡 Tem uma ideia? Use ${prefixo}sugestao`;
+  return { imagem, legenda, texto };
 }
 
 /** envia a nota (imagem + texto) para um chat */
@@ -283,11 +292,11 @@ export async function enviarNota(sock, jid, o = {}) {
  * pulando os grupos excluídos do !tm, com pausa entre um grupo e outro.
  * @returns {Promise<{total, ok, falhas, parado}>}
  */
-export async function enviarNotaGrupos(sock, { excluidos = [], intervaloSeg = 10, botNome, aviso = async () => { }, marcar = true, gruposDir } = {}) {
+export async function enviarNotaGrupos(sock, { prefixo = '.', excluidos = [], intervaloSeg = 10, botNome, aviso = async () => { }, marcar = true, gruposDir } = {}) {
   if (global.__astaNotaGrupos?.ativo) throw new Error('já tem um envio da nota em andamento');
   const job = global.__astaNotaGrupos = { ativo: true, parar: false, ok: 0, falhas: 0, total: 0 };
   try {
-    const nota = await montarNota({ botNome });
+    const nota = await montarNota({ botNome, prefixo });
     const metas = await sock.groupFetchAllParticipating();
     const grupos = Object.keys(metas).filter(g => !excluidos.includes(g));
     const eu = [sock.user?.id, sock.user?.lid].filter(Boolean).map(x => String(x).split(':')[0].split('@')[0]);

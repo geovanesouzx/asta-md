@@ -2175,12 +2175,12 @@ async function createBotSocket(authDir) {
                                     // NOTA DE ATUALIZAÇÃO: capa 4:3 + texto completo com tudo o que mudou
                                     try {
                                         const NA = await import('./funcs/utils/notasAtualizacao.js');
-                                        await NA.enviarNota(NazunaSock, st.notify, { de: st.from || null, para: upd.localVersion(), botNome: config.nomebot || '★彡 ASTA MD 彡★' });
+                                        await NA.enviarNota(NazunaSock, st.notify, { de: st.from || null, para: upd.localVersion(), botNome: config.nomebot || '★彡 ASTA MD 彡★', prefixo: config.prefixo || '.' });
                                         // nota também nos grupos (se ligado: !enviarnovidades auto on)
                                         const cfgNG = JSON.parse(fsSync.readFileSync(path.join(__dirname, 'config.json'), 'utf-8'));
                                         if (cfgNG.notaGruposAuto) {
                                             let exclNG = []; try { exclNG = JSON.parse(fsSync.readFileSync(path.join(__dirname, '..', 'database', 'tmExcluidos.json'), 'utf-8')); } catch { }
-                                            NA.enviarNotaGrupos(NazunaSock, { excluidos: Array.isArray(exclNG) ? exclNG : [], intervaloSeg: Number(cfgNG.tmIntervaloSeg) || 10, botNome: config.nomebot, marcar: cfgNG.notaGruposMarcar !== false, gruposDir: path.join(__dirname, '..', 'database', 'grupos'), aviso: (t) => NazunaSock.sendMessage(st.notify, { text: t }) }).catch((e) => console.log('[NOTA GRUPOS]', e?.message));
+                                            NA.enviarNotaGrupos(NazunaSock, { prefixo: cfgNG.prefixo || '.', excluidos: Array.isArray(exclNG) ? exclNG : [], intervaloSeg: Number(cfgNG.tmIntervaloSeg) || 10, botNome: config.nomebot, marcar: cfgNG.notaGruposMarcar !== false, gruposDir: path.join(__dirname, '..', 'database', 'grupos'), aviso: (t) => NazunaSock.sendMessage(st.notify, { text: t }) }).catch((e) => console.log('[NOTA GRUPOS]', e?.message));
                                         }
                                     } catch (eN) {
                                         console.log('[NOTA] falhou, mandando o aviso simples:', eN?.message);

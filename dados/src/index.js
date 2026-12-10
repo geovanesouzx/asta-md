@@ -35883,8 +35883,8 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
         try {
           const NAc = await import('./funcs/utils/notasAtualizacao.js');
           const deN = /^\d+\.\d+\.\d+$/.test(args[0] || '') ? args[0] : null;
-          await reply(`📖 Abrindo a nota de atualização${deN ? ` desde a v${deN}` : ''}, aguarde`);
-          await NAc.enviarNota(nazu, from, { de: deN, botNome: nomebot });
+          await reply(`📖 Abrindo a nota da versão ${deN ? `v${deN}` : 'atual'}, aguarde`);
+          await NAc.enviarNota(nazu, from, { para: deN || undefined, botNome: nomebot, prefixo: groupPrefix });
         } catch (e) { console.error('[NOVIDADES]', e); await reply('❌ Não consegui montar a nota de atualização agora.'); }
         break;
       case 'enviarnovidades':
@@ -35917,14 +35917,14 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           const intN = Math.max(1, Number(cfgN.tmIntervaloSeg) || 10);
           if (!['confirmar', 'sim', 'enviar'].includes(subN)) {
             const gruposN = Object.keys(await nazu.groupFetchAllParticipating()).filter(g => !exclN.includes(g));
-            await NAg.enviarNota(nazu, from, { botNome: nomebot });
+            await NAg.enviarNota(nazu, from, { botNome: nomebot, prefixo: groupPrefix });
             const txtN = `📰 *Enviar a nota de atualização para os grupos?*\n\n👀 A prévia está acima (capa + texto).\n📣 Marcando todos: *${cfgN.notaGruposMarcar !== false ? 'SIM' : 'NÃO'}* (${prefix}${command} marcar on/off)\n👥 Grupos: *${gruposN.length}*${exclN.length ? ` (${exclN.length} excluído(s) do ${prefix}tm)` : ''}\n⏳ ${intN} s entre um grupo e outro (≈ ${Math.max(1, Math.ceil(gruposN.length * intN / 60))} min)\n\n💡 Automático depois de atualizar: ${prefix}${command} auto on`;
             try { await sendButtons(nazu, from, { text: txtN, buttons: [quickReply('✅ ENVIAR AOS GRUPOS', `${prefix}${command} confirmar`), quickReply('❌ CANCELAR', `${prefix}ping`)] }); }
             catch { await reply(`${txtN}\n\n✅ Confirmar: ${prefix}${command} confirmar`); }
             break;
           }
           await reply(`📰 Enviando a nota para os grupos em segundo plano. No fim chega um relatório.\n⏹️ Parar: ${prefix}${command} parar`);
-          NAg.enviarNotaGrupos(nazu, { excluidos: exclN, intervaloSeg: intN, botNome: nomebot, marcar: cfgN.notaGruposMarcar !== false, gruposDir: GRUPOS_DIR, aviso: (t) => nazu.sendMessage(from, { text: t }) })
+          NAg.enviarNotaGrupos(nazu, { prefixo: groupPrefix, excluidos: exclN, intervaloSeg: intN, botNome: nomebot, marcar: cfgN.notaGruposMarcar !== false, gruposDir: GRUPOS_DIR, aviso: (t) => nazu.sendMessage(from, { text: t }) })
             .catch((e) => nazu.sendMessage(from, { text: `❌ Envio da nota falhou: ${e.message}` }).catch(() => { }));
         } catch (e) { console.error('[NOTA GRUPOS]', e); await reply('❌ Não consegui preparar o envio da nota.'); }
         break;

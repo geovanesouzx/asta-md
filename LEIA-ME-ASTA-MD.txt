@@ -1286,3 +1286,12 @@ v10.35.0 — SUGESTÕES DOS USUÁRIOS
   !sugestoes limpar (apaga as já respondidas)
 - Aprovou ou recusou: quem sugeriu é avisado no mesmo grupo (ou no privado), marcado, com o seu
   recado. Fica salvo em dados/database/sugestoes.json.
+
+v10.35.1 — NOTA CURTINHA + SÓ DA VERSÃO NOVA
+==================================================
+- O texto da nota de atualização ficou no modelo "um bloco por versão", curto e espaçado:
+  cabeçalho (versão anterior » nova e data), um bloco com a versão nova e um item por linha.
+- Mostra SÓ a versão nova (antes juntava todas as versões puladas, com os textos grandes daqui).
+- Os itens vêm do título de cada versão neste arquivo, separados por " + "
+  (ex.: "FOTOS EM TODOS OS DOWNLOADS + MELHOR QUALIDADE" vira 2 itens).
+- !novidades <versão> mostra a nota daquela versão (ex.: !novidades 10.32.0).

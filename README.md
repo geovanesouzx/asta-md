@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.35.0-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.35.1-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -40,7 +40,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10350)
+  - [🆕 Última atualização](#-última-atualização-v10351)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -64,10 +64,10 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.35.0-blue?style=for-the-badge" alt="v10.35.0" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.35.1-blue?style=for-the-badge" alt="v10.35.1" />
 </p>
 
-### 🆕 Última atualização (v10.35.0)
+### 🆕 Última atualização (v10.35.1)
 
 - 💡 **Sugestões**: `.sugestao <ideia>` manda a ideia para o dono com o nome de quem sugeriu; o dono aprova ou recusa e a pessoa é avisada
 - 📰 **Nota de atualização**: depois do `.atualizar sim`, o dono recebe uma capa da versão nova e a nota completa do que mudou; com `.enviarnovidades` ela vai para todos os grupos marcando todo mundo
@@ -336,7 +336,7 @@
 | Aviso de versão nova | O bot confere o GitHub a cada 2 minutos e avisa o dono com botão ATUALIZAR. |
 | `.sugestao <ideia>` | Qualquer pessoa manda uma ideia; o dono recebe com o nome, grupo e botões aprovar/recusar. |
 | `.sugestoes` | Dono vê as ideias pendentes, aprova ou recusa com recado; quem sugeriu é avisado. |
-| `.novidades` | Qualquer pessoa vê a capa e a nota da versão atual; `.novidades 10.30.0` mostra desde aquela versão. |
+| `.novidades` | Qualquer pessoa vê a capa e a nota curtinha da versão atual; `.novidades 10.30.0` mostra a daquela versão. |
 | `enviar-github.bat` | Envia a atualização para o GitHub e bloqueia se a apikey estiver preenchida. |
 | `.backup` `.backupdados` | Backup completo com sessão ou só dos dados, no seu privado. |
 | `.status` `.logs` | Conexão, quedas, fila, memória, versão do WhatsApp e erros recentes. |
@@ -392,7 +392,7 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.35.0-blue?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.35.1-blue?style=flat-square) |
 | 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1043_comandos_(2117_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |
