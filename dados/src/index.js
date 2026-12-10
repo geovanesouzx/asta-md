@@ -36958,14 +36958,38 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
       case 'welcomemsg':
         try {
           if (!isGroup) return reply("isso so pode ser usado em grupo 💔");
-          if (!isGroupAdmin) return reply("você precisa ser adm 💔");
+          if (!isGroupAdmin && !isOwner) return reply("você precisa ser adm 💔");
           const groupFilePath = __dirname + `/../database/grupos/${from}.json`;
-          if (!q) { await astaListaLegendasBV(); return; }
+          const salvarLB = () => { fs.writeFileSync(groupFilePath, JSON.stringify(groupData)); try { optimizer?.invalidateGroup?.(from); } catch { } };
+          const qLB = String(q || '').trim();
+          // sem texto: legenda atual + lista em que tocar já define como padrão do grupo
+          if (!qLB || /^(ver|atual|lista|modelos)$/i.test(qLB)) {
+            const atualLB = groupData.textbv ? (LEGENDAS_BV.findIndex(m => m.texto === groupData.textbv) + 1) : 0;
+            const txtLB = `📝 *Legenda das boas-vindas deste grupo*\n\nAgora: ${!groupData.textbv ? '*padrão do bot*' : atualLB ? `*modelo ${atualLB} — ${LEGENDAS_BV[atualLB - 1].nome}*` : '*texto próprio*'}\n\n• Toque em *ESCOLHER LEGENDA* e ela já vira a padrão do grupo\n• ${groupPrefix}legendabv <nº> → usa um modelo (1 a ${LEGENDAS_BV.length})\n• ${groupPrefix}legendabv <texto> → escreve a sua\n• ${groupPrefix}legendabv padrao → volta a legenda do bot\n• ${groupPrefix}legendabvmodelos <nº> → ver a prévia antes\n\n🔤 Variáveis: #numerodele# · #nomedogp# · #membros# · #desc#`;
+            const linhaLB = (m, i) => ({ title: `${i + 1}. ${m.nome}${i + 1 === atualLB ? ' ✅' : ''}`, description: m.texto.split('\n').find(l => /\p{L}/u.test(l.replace(/#\w+#/g, ''))).replace(/[*_~`]/g, '').replace(/#numerodele#/g, '@fulano').replace(/#nomedogp#/g, 'Grupo').replace(/#membros#/g, '50').replace(/\s+/g, ' ').trim().slice(0, 60), id: `${groupPrefix}legendabv ${i + 1}` });
+            try {
+              await sendButtons(nazu, from, { text: txtLB, footer: '★彡 ASTA MD 彡★', buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '✅ ESCOLHER LEGENDA', sections: [{ title: 'Modelos 1 a 15', rows: LEGENDAS_BV.slice(0, 15).map((m, i) => linhaLB(m, i)) }, { title: `Modelos 16 a ${LEGENDAS_BV.length}`, rows: LEGENDAS_BV.slice(15).map((m, i) => linhaLB(m, i + 15)) }, { title: 'Outros', rows: [{ title: '↩️ Padrão do bot', description: 'tira a legenda deste grupo', id: `${groupPrefix}legendabv padrao` }] }] }) }] });
+            } catch { await reply(txtLB); }
+            return;
+          }
+          // volta para a legenda padrão do bot
+          if (/^(padr[aã]o|resetar|reset|original|limpar)$/i.test(qLB)) {
+            delete groupData.textbv; salvarLB();
+            return reply(`✅ Pronto! O grupo voltou a usar a *legenda padrão do bot* nas boas-vindas.`);
+          }
+          // número: usa o modelo como padrão do grupo
+          if (/^\d{1,2}$/.test(qLB)) {
+            const mLB = LEGENDAS_BV[Number(qLB) - 1];
+            if (!mLB) return reply(`Escolha um modelo de 1 a ${LEGENDAS_BV.length}.\nVer todos: ${groupPrefix}legendabv`);
+            groupData.textbv = mLB.texto; salvarLB();
+            const prevLB = mLB.texto.replace(/#numerodele#/g, `@${getUserName(sender)}`).replace(/#nomedogp#/g, groupName || 'Grupo').replace(/#membros#/g, String(groupMetadata?.participants?.length || 0)).replace(/#desc#/g, (groupMetadata?.desc || 'Sem descrição').slice(0, 300));
+            return reply(`✅ *Legenda ${qLB} — ${mLB.nome}* agora é a padrão das boas-vindas deste grupo!${groupData.bemvindo ? '' : `\n⚠️ As boas-vindas estão desligadas. Ligue com ${groupPrefix}bemvindo on`}\n\n👀 Como vai ficar:\n\n${prevLB}`, { mentions: [sender] });
+          }
           if (false) return reply(`📝 *Configuração da Mensagem de Boas-Vindas*\n\nPara definir uma mensagem personalizada, digite o comando seguido do texto desejado. Você pode usar as seguintes variáveis:\n\n- *#numerodele#* → Marca o novo membro.\n- *#nomedogp#* → Nome do grupo.\n- *#desc#* → Descrição do grupo.\n- *#membros#* → Número total de membros no grupo.\n\n📌 *Exemplo:*\n${prefixo}legendabv Bem-vindo(a) #numerodele# ao grupo *#nomedogp#*! Agora somos #membros# membros. Leia a descrição: #desc#`);
 
           groupData.textbv = q;
-          fs.writeFileSync(groupFilePath, JSON.stringify(groupData));
-          reply(`✅ *Mensagem de boas-vindas configurada com sucesso!*\n\n📌 Nova mensagem:\n"${groupData.textbv}"`);
+          salvarLB();
+          reply(`✅ *Legenda das boas-vindas salva!*\n\n📌 Nova legenda:\n"${groupData.textbv}"\n\n↩️ Voltar a do bot: ${groupPrefix}legendabv padrao`);
         } catch (e) {
           console.error(e);
           await reply("❌ Ocorreu um erro interno. Tente novamente em alguns minutos.");

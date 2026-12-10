@@ -1574,3 +1574,11 @@ FUNÇÕES NOVAS
 - Usuários: aba Subdonos (adicionar e remover).
 - Manutenção: tamanho dos dados, do cache e dos temporários; limpar temporários e cache; baixar backup dos
   dados (sem a sessão do WhatsApp); reiniciar o bot.
+
+v10.44.1 — LEGENDABV: ADM DEFINE A LEGENDA PADRÃO DO GRUPO
+==================================================
+- !legendabv (sem nada) mostra a legenda atual do grupo e uma lista: tocou, a legenda já vira a padrão.
+- !legendabv 5 → usa o modelo 5 (são 30 modelos) e mostra como vai ficar.
+- !legendabv padrao → o grupo volta a usar a legenda padrão do bot.
+- !legendabv <texto> → continua valendo para escrever a sua.
+- Admins do grupo e o dono podem usar.

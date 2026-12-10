@@ -34,7 +34,7 @@ export default async function menuadm(prefix, botName = 'MeuBot', userName = 'Us
         'bemvindo — boas-vindas com a foto de perfil de quem entrou',
         'bemvindo 1 — escolher o modelo da imagem (10 modelos)',
         'bemvindo2 — boas-vindas só texto',
-        'legendabv <texto>',
+        'legendabv — escolher a legenda padrão das boas-vindas (nº, texto ou padrao)',
         'legendabvmodelos — 30 legendas de boas-vindas prontas',
         'registrargp — registrar o grupo (aceitar os termos)',
         'desregistrargp — cancelar o registro do grupo',
