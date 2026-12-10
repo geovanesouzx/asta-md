@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.41.1-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.42.0-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -43,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10411)
+  - [🆕 Última atualização](#-última-atualização-v10420)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -67,10 +67,16 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.41.1-blue?style=for-the-badge" alt="v10.41.1" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.42.0-blue?style=for-the-badge" alt="v10.42.0" />
 </p>
 
-### 🆕 Última atualização (v10.41.1)
+### 🆕 Última atualização (v10.42.0)
+
+- 🖥️ **Painel web novo** (`.painelweb on`): visual novo, funciona bem no celular, tema claro/escuro e 8 cores. Tem início ao vivo com gráficos, grupos (20 opções por grupo, mensagem, membros, link, abrir/fechar, sair), transmissão com imagem e prévia, enviar mensagem, modelos com prévia, bloqueados e registrados, estatísticas, histórico, lista de comandos, console ao vivo, configurações (perfil do WhatsApp e mídia do menu) e atualização em um clique
+- ➕ **`.add`**: adiciona por número, @menção, contato ou **marcando uma mensagem antiga** de quem saiu ou foi removido. Se a privacidade da pessoa bloquear, o convite vai no privado
+- 🔗 **`.entrar`**: entra pelo link escrito ou **marcando a mensagem com o link** (vários links de uma vez)
+- 💬 **Respostas normais**: sem o tema Black Clover e sem os símbolos que quebravam (o tema volta com `.temabot grimorio`)
+- ✂️ O `.block` pergunta só o necessário
 
 - 🐞 **`.instalarfundo`** volta a instalar no npm novo (11.17+ e 12), que bloqueia os scripts de instalação dos pacotes
 - 🔕 Mídia que o WhatsApp não entregou (visualização única ou expirada) não aparece mais como erro no `.logs` nem gera aviso para o dono
@@ -401,7 +407,7 @@
 | `enviar-github.bat` | Envia a atualização para o GitHub e bloqueia se a apikey estiver preenchida. |
 | `.backup` `.backupdados` | Backup completo com sessão ou só dos dados, no seu privado. |
 | `.status` `.logs` | Conexão, quedas, fila, memória, versão do WhatsApp e erros recentes. |
-| `.painelweb on` | Painel no navegador para controlar grupos, transmissões e modelos. |
+| `.painelweb on` | Painel no navegador (e no celular) com status ao vivo, grupos, transmissão, modelos, usuários, estatísticas, console e configurações. |
 | `.permsub @user tm` | Libera comandos específicos para cada subdono. |
 | `.manutencao on` | Só o dono usa comandos; os outros recebem aviso. |
 | `.gruposinativos` | Avisa grupos parados e sai com sua confirmação. |
@@ -462,8 +468,8 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.41.1-blue?style=flat-square) |
-| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1419_comandos_(2847_com_atalhos)-brightgreen?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.42.0-blue?style=flat-square) |
+| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1420_comandos_(2853_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |
 | 📝 Commits | ![Commits](https://img.shields.io/github/commit-activity/t/geovanesouzx/asta-md?style=flat-square&color=purple) |
@@ -485,11 +491,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 ## 📋 Todos os Comandos
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TOTAL-1419_COMANDOS-brightgreen?style=for-the-badge" alt="1419 comandos" />
-  <img src="https://img.shields.io/badge/COM_ATALHOS-2847-blue?style=for-the-badge" alt="2847 com atalhos" />
+  <img src="https://img.shields.io/badge/TOTAL-1420_COMANDOS-brightgreen?style=for-the-badge" alt="1420 comandos" />
+  <img src="https://img.shields.io/badge/COM_ATALHOS-2853-blue?style=for-the-badge" alt="2853 com atalhos" />
 </p>
 
-> 🔢 O ASTA MD tem **1.419 comandos** — ou **2.847** contando os atalhos (ex.: `.b` = `.ban`).
+> 🔢 O ASTA MD tem **1.420 comandos** — ou **2.853** contando os atalhos (ex.: `.b` = `.ban`).
 > O prefixo padrão é `.` (no seu bot pode ser outro). Mandando um comando sem nada, o bot explica pra que serve e como usar.
 
 <div align="center">
@@ -505,11 +511,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 | 🎞️ Edições | 6 |
 | 🖌️ Logos | 38 |
 | 🗡️ RPG e Economia | 125 |
-| 🛡️ Administração | 149 |
+| 🛡️ Administração | 150 |
 | 👑 Dono | 173 |
 | 📡 Canais | 112 |
 | ➕ Mais comandos da v10.40 (veja abaixo) | 223 |
-| **TOTAL** | **1419** |
+| **TOTAL** | **1420** |
 
 </div>
 
@@ -599,7 +605,7 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 <br>
 
-`.ban` · `.ban2` · `.bangeral` · `.inativos` · `.promover` · `.rebaixar` · `.punir` · `.mutar` · `.mute` · `.desmute` · `.mute2` · `.desmute2` · `.adv` · `.rmadv` · `.listadv` · `.roletaban` · `.bam` · `.setbammsg` · `.blockuser` · `.unblockuser` · `.listblocksgp` · `.addblacklist` · `.delblacklist` · `.listblacklist` · `.blockcmd` · `.unblockcmd` · `.bemvindo` · `.bemvindo2` · `.legendabv` · `.fotobv` · `.set-fotobv` · `.set-bannerbv` · `.rmfotobv` · `.bvcard` · `.bvfig` · `.bvbotoes` · `.verificarnovato` · `.regrasaceite` · `.addregra` · `.delregra` · `.saida` · `.legendasaiu` · `.fotosaiu` · `.rmfotosaiu` · `.solicitacoes` · `.aprovar` · `.recusarsolic` · `.marcar` · `.hidetag` · `.del` · `.limpar` · `.nomegp` · `.descgrupo` · `.fotogrupo` · `.linkgp` · `.grupo` · `.opengp` · `.modonoturno` · `.automsg` · `.limitmessage` · `.dellimitmessage` · `.banghost` · `.setprefix` · `.fotomenugrupo` · `.infoperso` · `.agendar` · `.desagendar` · `.enquete` · `.votacao` · `.evento` · `.sorteio` · `.sorteiobotao` · `.figdia` · `.rankingsemanal` · `.role.criar` · `.role.alterar` · `.role.excluir` · `.anticategoria` · `.antilinkgp` · `.antilinkcanal` · `.antilinkhard` · `.antilinksoft` · `.antilinkpro` · `.linkspermitidos` · `.antifig` · `.antiflood` · `.antidoc` · `.antiloc` · `.antibtn` · `.antistickerplus` · `.antiporn` · `.antistatus` · `.antitoxic` · `.antipalavra` · `.x9` · `.wladd` · `.wl.remove` · `.wl.lista` · `.atividade` · `.checkativo` · `.limparrank` · `.resetrank` · `.mantercontador` · `.addmod` · `.delmod` · `.listmods` · `.grantmodcmd` · `.revokemodcmd` · `.listmodcmds` · `.parcerias` · `.addparceria` · `.delparceria` · `.modoparceria` · `.addautoadm` · `.addautoadmidia` · `.listautoadm` · `.delautoadm` · `.autorespostas` · `.autorepo` · `.modolite` · `.soadm` · `.autodl` · `.autosticker` · `.autotranscrever` · `.assistente` · `.assistentevoz` · `.minmessage` · `.cmdlimit` `.antiimg` · `.antivideo` · `.antiaudio` · `.anticontato` · `.anticatalogo` · `.antigringo` · `.rankddd` · `.mutados` · `.advs` · · `.legendabvmodelos` · `.registrargp` · `.desregistrargp` · `.termosgrupo` · `.painelgp` · `.antispamgp` · `.regrasprimeira` · `.relatoriogp` · `.backupgp` · `.restaurargp` · `.memoriagp` · `.saidamodelo`
+`.ban` · `.add` · `.ban2` · `.bangeral` · `.inativos` · `.promover` · `.rebaixar` · `.punir` · `.mutar` · `.mute` · `.desmute` · `.mute2` · `.desmute2` · `.adv` · `.rmadv` · `.listadv` · `.roletaban` · `.bam` · `.setbammsg` · `.blockuser` · `.unblockuser` · `.listblocksgp` · `.addblacklist` · `.delblacklist` · `.listblacklist` · `.blockcmd` · `.unblockcmd` · `.bemvindo` · `.bemvindo2` · `.legendabv` · `.fotobv` · `.set-fotobv` · `.set-bannerbv` · `.rmfotobv` · `.bvcard` · `.bvfig` · `.bvbotoes` · `.verificarnovato` · `.regrasaceite` · `.addregra` · `.delregra` · `.saida` · `.legendasaiu` · `.fotosaiu` · `.rmfotosaiu` · `.solicitacoes` · `.aprovar` · `.recusarsolic` · `.marcar` · `.hidetag` · `.del` · `.limpar` · `.nomegp` · `.descgrupo` · `.fotogrupo` · `.linkgp` · `.grupo` · `.opengp` · `.modonoturno` · `.automsg` · `.limitmessage` · `.dellimitmessage` · `.banghost` · `.setprefix` · `.fotomenugrupo` · `.infoperso` · `.agendar` · `.desagendar` · `.enquete` · `.votacao` · `.evento` · `.sorteio` · `.sorteiobotao` · `.figdia` · `.rankingsemanal` · `.role.criar` · `.role.alterar` · `.role.excluir` · `.anticategoria` · `.antilinkgp` · `.antilinkcanal` · `.antilinkhard` · `.antilinksoft` · `.antilinkpro` · `.linkspermitidos` · `.antifig` · `.antiflood` · `.antidoc` · `.antiloc` · `.antibtn` · `.antistickerplus` · `.antiporn` · `.antistatus` · `.antitoxic` · `.antipalavra` · `.x9` · `.wladd` · `.wl.remove` · `.wl.lista` · `.atividade` · `.checkativo` · `.limparrank` · `.resetrank` · `.mantercontador` · `.addmod` · `.delmod` · `.listmods` · `.grantmodcmd` · `.revokemodcmd` · `.listmodcmds` · `.parcerias` · `.addparceria` · `.delparceria` · `.modoparceria` · `.addautoadm` · `.addautoadmidia` · `.listautoadm` · `.delautoadm` · `.autorespostas` · `.autorepo` · `.modolite` · `.soadm` · `.autodl` · `.autosticker` · `.autotranscrever` · `.assistente` · `.assistentevoz` · `.minmessage` · `.cmdlimit` `.antiimg` · `.antivideo` · `.antiaudio` · `.anticontato` · `.anticatalogo` · `.antigringo` · `.rankddd` · `.mutados` · `.advs` · · `.legendabvmodelos` · `.registrargp` · `.desregistrargp` · `.termosgrupo` · `.painelgp` · `.antispamgp` · `.regrasprimeira` · `.relatoriogp` · `.backupgp` · `.restaurargp` · `.memoriagp` · `.saidamodelo`
 
 </details>
 

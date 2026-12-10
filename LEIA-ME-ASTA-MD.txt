@@ -1520,3 +1520,27 @@ v10.41.1 — INSTALARFUNDO NO NPM NOVO + MÍDIA INDISPONÍVEL NÃO É MAIS ERRO
   bot usa (campo "allowScripts") e o !instalarfundo tenta de novo com "npm rebuild" se precisar.
 - Quando o WhatsApp não manda a mídia (visualização única ou mídia antiga), quem usou o comando recebe
   a explicação, mas isso não aparece mais no !logs nem manda aviso de erro para o dono.
+
+v10.42.0 — PAINEL WEB NOVO + ADD E ENTRAR + RESPOSTAS NORMAIS
+==================================================
+PAINEL WEB (!painelweb on)
+- Visual todo novo, feito para funcionar bem no celular e no computador. Tema claro/escuro e 8 cores.
+- Início: status ao vivo, gráfico de mensagens e CPU, comandos por hora, mais usados e últimos comandos.
+- Grupos: busca, 20 opções por grupo (boas-vindas, antilinks, brincadeiras, autodl...), mandar mensagem,
+  ver membros, link de convite, abrir/fechar e sair do grupo.
+- Transmissão com imagem, prévia igual ao WhatsApp, escolher grupos, grupos excluídos e progresso ao vivo.
+- Enviar mensagem para um número ou grupo. Modelos (boas-vindas e registros) com prévia e "Usar".
+- Usuários: bloquear/desbloquear por tempo e lista de registrados. Estatísticas de 1 a 30 dias,
+  histórico do dia, lista de todos os comandos, console ao vivo e erros.
+- Configurações: nome, dono, prefixo, funções, perfil do WhatsApp (nome, recado, foto) e mídia do menu.
+- Atualização: procurar e instalar a versão nova com um clique, com as novidades.
+
+ADD E ENTRAR
+- !add <número>: aceita vários números (separe com vírgula), @menção, contato marcado ou uma mensagem
+  antiga marcada de quem saiu ou foi removido. Se a pessoa não deixa ser adicionada, o convite vai no privado.
+- !entrar: entra pelo link escrito ou marcando a mensagem que tem o link (até 5 links de uma vez).
+
+RESPOSTAS
+- As respostas voltaram a ser normais, sem o tema Black Clover e sem os símbolos que quebravam.
+  Quem quiser o tema de volta: !temabot grimorio
+- O !block pergunta só o necessário ("Qual número?", "Por quanto tempo?", "Quantos dias?").

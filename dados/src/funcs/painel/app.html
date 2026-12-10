@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<title>Painel · ASTA MD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ac:#ef4444;--ac2:#f97316;--acRgb:239,68,68;
+  --bg:#08080c;--bg2:#0e0e14;--card:rgba(255,255,255,.035);--card2:rgba(255,255,255,.06);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --tx:#f4f4f6;--tx2:#a1a1aa;--tx3:#71717a;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--info:#38bdf8;
+  --r:18px;--sh:0 10px 40px -12px rgba(0,0,0,.6);--side:258px;
+  --f:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;--fd:'Space Grotesk',var(--f);--fm:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+:root.claro{--bg:#f4f4f7;--bg2:#ffffff;--card:rgba(255,255,255,.8);--card2:rgba(0,0,0,.04);--line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.14);--tx:#18181b;--tx2:#52525b;--tx3:#8a8a93;--sh:0 10px 30px -14px rgba(0,0,0,.18)}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:var(--f);background:var(--bg);color:var(--tx);font-size:14.5px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 500px at 85% -10%,rgba(var(--acRgb),.16),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(var(--acRgb),.10),transparent 60%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse at 60% 0%,#000 0%,transparent 70%)}
+a{color:var(--ac)}button,input,select,textarea{font:inherit;color:inherit}
+::selection{background:rgba(var(--acRgb),.35)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+
+/* ---------- layout ---------- */
+.app{position:relative;z-index:1;display:flex;min-height:100vh}
+aside{position:fixed;inset:0 auto 0 0;width:var(--side);padding:18px 14px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));border-right:1px solid var(--line);backdrop-filter:blur(18px);z-index:40;transition:transform .3s}
+:root.claro aside{background:rgba(255,255,255,.75)}
+.brand{display:flex;align-items:center;gap:12px;padding:6px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.brand .av{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-weight:800;color:#fff;overflow:hidden;flex:none;box-shadow:0 8px 24px -8px rgba(var(--acRgb),.7)}
+.brand .av img{width:100%;height:100%;object-fit:cover}
+.brand b{font-family:var(--fd);font-size:15px;display:block;line-height:1.2;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{color:var(--tx3);font-size:12px}
+nav{display:flex;flex-direction:column;gap:2px;overflow:auto;flex:1;padding-right:2px}
+.navsec{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--tx3);padding:14px 10px 6px;font-weight:600}
+nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;color:var(--tx2);text-decoration:none;font-weight:500;transition:.15s;position:relative}
+nav a svg{width:19px;height:19px;flex:none;opacity:.85}
+nav a:hover{background:var(--card2);color:var(--tx)}
+nav a.on{background:linear-gradient(90deg,rgba(var(--acRgb),.18),rgba(var(--acRgb),.04));color:var(--tx)}
+nav a.on:before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(var(--ac),var(--ac2))}
+nav a.on svg{color:var(--ac);opacity:1}
+nav a .bd{margin-left:auto;font-size:11px;background:var(--bad);color:#fff;border-radius:20px;padding:1px 7px;font-weight:700}
+.sidefoot{border-top:1px solid var(--line);padding-top:12px;display:flex;gap:8px}
+main{flex:1;margin-left:var(--side);min-width:0;display:flex;flex-direction:column}
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:16px 28px;background:rgba(8,8,12,.6);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+:root.claro header.top{background:rgba(244,244,247,.75)}
+header.top h1{font-family:var(--fd);font-size:21px;margin:0;font-weight:700;letter-spacing:-.01em}
+header.top .sub{color:var(--tx3);font-size:13px}
+.grow{flex:1}
+.btn.burger{display:none}
+#view{padding:26px 28px 60px;max-width:1500px;width:100%;margin:0 auto;animation:entra .35s ease}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- componentes ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh);backdrop-filter:blur(10px);position:relative;min-width:0}
+.card h3{margin:0 0 4px;font-size:15px;font-weight:650;display:flex;align-items:center;gap:8px}.card h3 svg{width:18px;height:18px;color:var(--ac);flex:none}
+.card .hint{color:var(--tx3);font-size:13px;margin:0 0 14px}
+.card.hl{background:linear-gradient(135deg,rgba(var(--acRgb),.16),rgba(var(--acRgb),.03) 60%),var(--card);border-color:rgba(var(--acRgb),.3)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.kpi{padding:16px 18px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.kpi .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(var(--acRgb),.14);color:var(--ac)}
+.kpi .ic svg{width:19px;height:19px}
+.kpi .l{color:var(--tx3);font-size:12.5px;font-weight:500}
+.kpi .v{font-family:var(--fd);font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.kpi .s{font-size:12px;color:var(--tx2)}
+.kpi:after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(rgba(var(--acRgb),.13),transparent 70%)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:var(--card2);padding:9px 15px;border-radius:12px;cursor:pointer;font-weight:600;font-size:13.5px;transition:.15s;white-space:nowrap;text-decoration:none;color:var(--tx)}
+.btn:hover{border-color:rgba(var(--acRgb),.5);transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn svg{width:17px;height:17px}
+.btn.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;color:#fff;box-shadow:0 8px 22px -8px rgba(var(--acRgb),.8)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.perigo{color:#fff;background:#b91c1c;border-color:#b91c1c}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:10px}
+.btn.ic{padding:9px;width:38px;height:38px}
+.btn:disabled{opacity:.5;pointer-events:none}
+.inp,select.inp,textarea.inp{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:10px 13px;outline:none;transition:.15s}
+.inp:focus{border-color:var(--ac);box-shadow:0 0 0 4px rgba(var(--acRgb),.15)}
+textarea.inp{min-height:130px;resize:vertical;line-height:1.5}
+label.lb{display:block;font-size:12.5px;color:var(--tx2);margin:0 0 6px;font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px}
+.mt{margin-top:16px}.mt2{margin-top:24px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:30px;font-size:12.5px;font-weight:600;background:var(--card2);border:1px solid var(--line)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--tx3)}
+.pill.on .dot{background:var(--ok);box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulso 2s infinite}
+.pill.off .dot{background:var(--bad)}
+@keyframes pulso{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--card2);color:var(--tx2);border:1px solid var(--line)}
+.tag.ac{background:rgba(var(--acRgb),.15);color:var(--ac);border-color:rgba(var(--acRgb),.3)}
+.tag.ok{background:rgba(34,197,94,.13);color:var(--ok);border-color:rgba(34,197,94,.3)}
+.tag.bad{background:rgba(239,68,68,.13);color:#f87171;border-color:rgba(239,68,68,.3)}
+.tag.warn{background:rgba(245,158,11,.13);color:var(--warn);border-color:rgba(245,158,11,.3)}
+.muted{color:var(--tx3)}.small{font-size:12.5px}
+.vazio{padding:40px 20px;text-align:center;color:var(--tx3)}
+.vazio .e{font-size:38px;margin-bottom:8px}
+/* switch */
+.sw{position:relative;width:46px;height:26px;flex:none;cursor:pointer}
+.sw input{display:none}
+.sw i{position:absolute;inset:0;background:var(--line2);border-radius:30px;transition:.2s}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.25s cubic-bezier(.4,1.6,.6,1);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.sw input:checked+i{background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.sw input:checked+i:after{left:23px}
+.opt{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);transition:.15s}
+.opt:hover{border-color:var(--line2)}
+.opt .oi{font-size:20px;width:38px;height:38px;border-radius:11px;background:var(--card2);display:grid;place-items:center;flex:none}
+.opt .ot{flex:1;min-width:0}.opt .ot b{display:block;font-size:13.8px;font-weight:600}.opt .ot span{font-size:12.3px;color:var(--tx3)}
+/* tabs */
+.tabs{display:inline-flex;gap:4px;padding:4px;background:var(--card2);border:1px solid var(--line);border-radius:14px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--tx2);font-size:13.3px}
+.tabs button.on{background:var(--bg2);color:var(--tx);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+/* tabela */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:hover td{background:var(--card2)}
+.scroll{overflow:auto}
+/* barras */
+.bar{height:8px;background:var(--card2);border-radius:20px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .6s}
+.rank{display:flex;flex-direction:column;gap:11px}
+.rank .it{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center}
+.rank .pos{font-family:var(--fd);font-weight:700;color:var(--tx3);font-size:13px}
+.rank .nm{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+.rank .q{font-family:var(--fd);font-weight:700}
+/* gráfico */
+.chart{width:100%;height:200px;display:block}
+.chart text{fill:var(--tx3);font-size:10.5px;font-family:var(--f)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--tx2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* hero */
+.hero{display:flex;gap:22px;align-items:center;padding:24px;overflow:hidden}
+.hero .foto{width:92px;height:92px;border-radius:26px;flex:none;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-size:36px;color:#fff;font-weight:800;overflow:hidden;box-shadow:0 16px 40px -12px rgba(var(--acRgb),.8);position:relative}
+.hero .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero h2{font-family:var(--fd);font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+.hero .meta{display:flex;gap:8px;flex-wrap:wrap}
+.hero:after{content:"";position:absolute;right:-60px;top:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(rgba(var(--acRgb),.25),transparent 65%);pointer-events:none}
+/* feed */
+.feed{display:flex;flex-direction:column}
+.feed .fi{display:flex;gap:12px;padding:10px 4px;border-bottom:1px dashed var(--line);align-items:flex-start}
+.feed .fi:last-child{border:0}
+.feed .hr{font-family:var(--fm);font-size:12px;color:var(--tx3);padding-top:2px;flex:none}
+.feed .cm{font-family:var(--fm);font-size:12.8px;background:rgba(var(--acRgb),.12);color:var(--ac);padding:1px 7px;border-radius:6px;font-weight:600}
+.feed .tx{min-width:0;flex:1}.feed .tx div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* grupos */
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.gcard{padding:16px;cursor:pointer;transition:.18s}
+.gcard:hover{transform:translateY(-3px);border-color:rgba(var(--acRgb),.45)}
+.gtop{display:flex;gap:12px;align-items:center}
+.gav{width:48px;height:48px;border-radius:15px;background:var(--card2);flex:none;overflow:hidden;display:grid;place-items:center;font-weight:700;color:var(--tx2);font-size:18px}
+.gav img{width:100%;height:100%;object-fit:cover}
+.gnome{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:12px;padding:3px 9px;border-radius:20px;background:var(--card2);color:var(--tx3);border:1px solid var(--line)}
+.chip.on{color:var(--ok);background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.25)}
+/* modelos */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mcard{padding:0;overflow:hidden;transition:.18s}
+.mcard:hover{transform:translateY(-3px)}
+.mcard .im{aspect-ratio:1.45;background:var(--card2);display:block;width:100%;object-fit:cover;cursor:zoom-in}
+.mcard .mi{padding:12px 14px;display:flex;align-items:center;gap:10px}
+.mcard .mi b{flex:1;font-size:13.5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard.atual{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--acRgb),.25),var(--sh)}
+.mnum{font-family:var(--fd);font-weight:700;color:var(--ac)}
+.shim{background:linear-gradient(90deg,var(--card2) 25%,var(--line2) 50%,var(--card2) 75%);background-size:200% 100%;animation:shim 1.4s infinite}
+@keyframes shim{to{background-position:-200% 0}}
+/* whatsapp prévia */
+.phone{border-radius:26px;background:#0b141a;padding:0;overflow:hidden;border:1px solid var(--line2);min-height:420px;display:flex;flex-direction:column}
+.phone .ph{background:#202c33;padding:12px 16px;display:flex;align-items:center;gap:10px;color:#e9edef}
+.phone .ph .gav{width:36px;height:36px;border-radius:50%}
+.phone .pb{flex:1;padding:18px 14px;background:#0b141a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M10 10h4v4h-4zM40 30h3v3h-3zM25 50h2v2h-2z' fill='%23ffffff' fill-opacity='.03'/%3E%3C/svg%3E")}
+.bubble{max-width:88%;margin-left:auto;background:#005c4b;color:#e9edef;padding:7px 9px 6px;border-radius:10px 0 10px 10px;font-size:14px;line-height:1.42;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px .5px rgba(0,0,0,.2)}
+.bubble img{display:block;max-width:100%;border-radius:7px;margin-bottom:5px}
+.bubble .hr{display:block;text-align:right;font-size:11px;color:#8696a0;margin-top:2px}
+.bubble code{font-family:var(--fm);font-size:13px}
+.fmt{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+/* console */
+.term{background:#050507;border:1px solid var(--line2);border-radius:16px;height:calc(100vh - 290px);min-height:380px;overflow:auto;padding:14px 16px;font-family:var(--fm);font-size:12.4px;line-height:1.6}
+:root.claro .term{background:#111114;color:#e4e4e7}
+.term .ln{display:flex;gap:12px;white-space:pre-wrap;word-break:break-word;color:#d4d4d8}
+.term .ln .t{color:#52525b;flex:none}
+.term .ln.aviso{color:#fbbf24}.term .ln.erro{color:#f87171}
+.term .ln.erro .t,.term .ln.aviso .t{color:inherit;opacity:.6}
+/* timeline */
+.tl{position:relative;padding-left:26px}
+.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--ac),transparent)}
+.tl .ev{position:relative;margin-bottom:22px}
+.tl .ev:before{content:"";position:absolute;left:-24px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--ac)}
+.tl .ev h4{margin:0 0 4px;font-size:14px}
+.tl .ev pre{white-space:pre-wrap;font-family:var(--f);font-size:13px;color:var(--tx2);margin:6px 0 0;line-height:1.55}
+/* progresso */
+.prog{height:12px;background:var(--card2);border-radius:20px;overflow:hidden;position:relative}
+.prog i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:20px;transition:width .5s}
+.prog i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:brilho 1.6s infinite}
+@keyframes brilho{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* modal */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.modal{background:var(--bg2);border:1px solid var(--line2);border-radius:22px;width:min(780px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);animation:sobe .25s cubic-bezier(.2,1.2,.4,1)}
+.modal.sm{width:min(440px,100%)}
+@keyframes sobe{from{transform:translateY(20px) scale(.97);opacity:0}}
+.modal .mh{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.modal .mh h3{margin:0;font-size:17px;flex:1;min-width:0}
+.modal .mb{padding:20px 22px;overflow:auto}
+.modal .mf{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.zoom{max-width:min(1100px,95vw);max-height:90vh;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.8)}
+/* toast */
+#toasts{position:fixed;right:20px;bottom:20px;z-index:99;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--bg2);border:1px solid var(--line2);border-left:4px solid var(--ok);padding:12px 16px;border-radius:14px;box-shadow:var(--sh);min-width:260px;max-width:380px;animation:sobe .3s;font-size:13.5px}
+.toast.erro{border-left-color:var(--bad)}.toast.info{border-left-color:var(--info)}
+/* login */
+.login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);padding:20px}
+.login .card{width:min(420px,100%);padding:32px;text-align:center}
+.logo-g{width:72px;height:72px;margin:0 auto 18px;border-radius:22px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-size:32px;box-shadow:0 20px 50px -12px rgba(var(--acRgb),.8)}
+.cores{display:flex;gap:10px;flex-wrap:wrap}
+.cor{width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:.15s}
+.cor.on{border-color:var(--tx);transform:scale(1.1)}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:gira .7s linear infinite;display:inline-block}
+@keyframes gira{to{transform:rotate(360deg)}}
+.cmds{display:flex;flex-wrap:wrap;gap:8px}
+.cmd{font-family:var(--fm);font-size:12.8px;padding:6px 11px;border-radius:10px;background:var(--card);border:1px solid var(--line);cursor:pointer;transition:.12s;display:inline-flex;gap:7px;align-items:center}
+.cmd:hover{border-color:var(--ac);color:var(--ac)}
+.cmd small{font-family:var(--f);font-size:10.5px;background:rgba(var(--acRgb),.16);color:var(--ac);padding:0 6px;border-radius:10px;font-weight:700}
+.heat{display:grid;grid-template-columns:repeat(24,1fr);gap:4px}
+.heat div{aspect-ratio:1;border-radius:6px;background:rgba(var(--acRgb),.08);position:relative}
+.heat-l{display:grid;grid-template-columns:repeat(24,1fr);gap:4px;font-size:10px;color:var(--tx3);text-align:center;margin-top:5px}
+.upbox{border:2px dashed var(--line2);border-radius:16px;padding:18px;text-align:center;cursor:pointer;transition:.15s;color:var(--tx2)}
+.upbox:hover{border-color:var(--ac);background:rgba(var(--acRgb),.05)}
+.upbox img,.upbox video{max-width:100%;max-height:220px;border-radius:12px;display:block;margin:0 auto}
+.ring{--p:0;width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--ac) calc(var(--p)*1%),var(--card2) 0);display:grid;place-items:center;flex:none}
+.ring div{width:84px;height:84px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:20px}
+.overlay-side{display:none}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){
+  aside{transform:translateX(-105%);box-shadow:var(--sh);background:var(--bg2)}
+  .menu-open aside{transform:none}
+  .menu-open .overlay-side{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35}
+  main{margin-left:0}.btn.burger{display:inline-flex}
+  header.top{padding:12px 14px}#view{padding:18px 14px 50px}
+  .grid,.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)!important}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:13px 14px;gap:4px}.kpi .v{font-size:21px}.kpi .ic{width:30px;height:30px;border-radius:9px}.kpi .ic svg{width:16px;height:16px}.kpi .s{font-size:11.5px}.kpi .l{font-size:12px}
+  .card{padding:16px;border-radius:16px}
+  .hero{padding:22px 16px}.hero h2{font-size:22px}.hero .row{justify-content:center}
+  .tabs{display:flex;overflow-x:auto;flex-wrap:nowrap;max-width:100%;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none}
+  .row>.inp{max-width:100%!important;flex:1 1 100%}
+  .gcards,.mgrid{grid-template-columns:minmax(0,1fr)}
+  .mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mcard .mi{padding:9px 10px;flex-wrap:wrap;gap:6px}.mcard .mi b{font-size:12.5px;flex-basis:100%;order:3;white-space:normal}
+  .modal{max-height:94vh;border-radius:20px 20px 0 0;align-self:flex-end}.mbg{padding:0;align-items:flex-end}.modal .mb{padding:16px}
+  .phone{min-height:300px}.col[style*="sticky"]{position:static!important}
+  .term{height:calc(100vh - 250px);font-size:11.5px;padding:10px}
+  .tbl{font-size:12.5px}.tbl td,.tbl th{padding:9px 8px}
+  #toasts{left:12px;right:12px;bottom:12px}.toast{max-width:none}
+  .heat{gap:2px}.heat div{border-radius:3px}
+  .chart text{font-size:10px}
+  .hero{flex-direction:column;text-align:center}.hero .meta{justify-content:center}
+  header.top .sub{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside>
+    <div class="brand"><div class="av" id="bAv">A</div><div><b id="bNome">ASTA MD</b><small id="bSub">Painel de controle</small></div></div>
+    <nav id="nav"></nav>
+    <div class="sidefoot">
+      <button class="btn sm" style="flex:1" onclick="tema()" title="Tema claro/escuro"><span id="temaIc">🌙</span> Tema</button>
+      <button class="btn sm" onclick="sair()" title="Sair do painel">Sair</button>
+    </div>
+  </aside>
+  <div class="overlay-side" onclick="document.body.classList.remove('menu-open')"></div>
+  <main>
+    <header class="top">
+      <button class="btn ic burger" onclick="document.body.classList.toggle('menu-open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div><h1 id="titulo">Início</h1><div class="sub" id="subtitulo"></div></div>
+      <div class="grow"></div>
+      <span class="pill" id="stPill"><span class="dot"></span><span id="stTxt">conectando…</span></span>
+      <button class="btn ic" title="Reiniciar o bot" onclick="reiniciar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="toasts"></div>
+
+<script>
+/* ================= base ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtN = (n) => Number(n || 0).toLocaleString('pt-BR');
+const dur = (ms) => { if (!ms || ms < 0) return '—'; const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}min` : `${m}min`; };
+const quando = (t) => { if (!t) return '—'; const s = (Date.now() - t) / 1000; if (s < 60) return 'agora'; if (s < 3600) return `há ${Math.floor(s / 60)} min`; if (s < 86400) return `há ${Math.floor(s / 3600)} h`; return `há ${Math.floor(s / 86400)} d`; };
+const dataBR = (t) => t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+const ini = (n) => (String(n || '').match(/[A-Za-zÀ-ÿ0-9]/) || ['#'])[0].toUpperCase();
+
+let TOKEN = new URLSearchParams(location.search).get('t') || localStorage.getItem('astaToken') || '';
+if (new URLSearchParams(location.search).get('t')) { localStorage.setItem('astaToken', TOKEN); history.replaceState(null, '', location.pathname + location.hash); }
+const img = (p) => `${p}${p.includes('?') ? '&' : '?'}t=${encodeURIComponent(TOKEN)}`;
+
+async function api(rota, corpo, metodo) {
+  const r = await fetch(rota, { method: metodo || (corpo ? 'POST' : 'GET'), headers: { 'x-token': TOKEN, 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined });
+  let j = {}; try { j = await r.json(); } catch { }
+  if (r.status === 401) { telaLogin(j.erro); throw new Error(j.erro || 'Sem acesso'); }
+  if (!j.ok) throw new Error(j.erro || `Erro ${r.status}`);
+  return j;
+}
+function toast(msg, tipo = 'ok') {
+  const t = document.createElement('div'); t.className = `toast ${tipo}`; t.innerHTML = msg;
+  $('#toasts').appendChild(t); setTimeout(() => { t.style.transition = '.3s'; t.style.opacity = 0; t.style.transform = 'translateX(30px)'; setTimeout(() => t.remove(), 300); }, 3600);
+}
+async function acao(fn, okMsg) { try { const r = await fn(); if (okMsg) toast(typeof okMsg === 'function' ? okMsg(r) : okMsg); return r; } catch (e) { toast('❌ ' + esc(e.message), 'erro'); throw e; } }
+function modal(titulo, corpo, { botoes = '', tam = '' } = {}) {
+  const bg = document.createElement('div'); bg.className = 'mbg';
+  bg.innerHTML = `<div class="modal ${tam}"><div class="mh"><h3>${titulo}</h3><button class="btn ic sm" data-x>✕</button></div><div class="mb">${corpo}</div>${botoes ? `<div class="mf">${botoes}</div>` : ''}</div>`;
+  const fechar = () => bg.remove();
+  bg.addEventListener('click', (e) => { if (e.target === bg || e.target.closest('[data-x]')) fechar(); });
+  document.body.appendChild(bg); bg.fechar = fechar; return bg;
+}
+function confirmar(titulo, texto, { ok = 'Confirmar', perigo = false } = {}) {
+  return new Promise((res) => {
+    const m = modal(titulo, `<p style="margin:0;color:var(--tx2);line-height:1.6">${texto}</p>`, { tam: 'sm', botoes: `<button class="btn" data-x>Cancelar</button><button class="btn ${perigo ? 'perigo' : 'pri'}" id="mOk">${ok}</button>` });
+    m.addEventListener('click', (e) => { if (e.target.closest('[data-x]') || e.target === m) res(false); });
+    $('#mOk', m).onclick = () => { m.fechar(); res(true); };
+  });
+}
+const lerArquivo = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+function zoom(src) { const m = document.createElement('div'); m.className = 'mbg'; m.innerHTML = `<img class="zoom" src="${src}">`; m.onclick = () => m.remove(); document.body.appendChild(m); }
+// formatação do WhatsApp na prévia
+const wa = (t) => esc(t).replace(/```([\s\S]+?)```/g, '<code>$1</code>').replace(/(^|[\s>])\*([^*\n]+)\*(?=[\s<.,!?]|$)/g, '$1<b>$2</b>').replace(/(^|[\s>])_([^_\n]+)_(?=[\s<.,!?]|$)/g, '$1<i>$2</i>').replace(/(^|[\s>])~([^~\n]+)~(?=[\s<.,!?]|$)/g, '$1<s>$2</s>');
+
+/* ================= ícones ================= */
+const P = {
+  inicio: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/>',
+  grupos: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.6 3.3-5.5 6.5-5.5s5.8 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 14.6c2.8-.3 5 1.3 5.6 4.4"/>',
+  transmissao: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  enviar: '<path d="m22 2-11 11"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+  modelos: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  usuarios: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>',
+  estatisticas: '<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',
+  historico: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  comandos: '<path d="m4 17 6-5-6-5"/><path d="M12 19h8"/>',
+  console: '<rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/>',
+  config: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  atualizacao: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+  msg: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.1A8 8 0 1 1 21 12z"/>',
+  raio: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  chip: '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/>',
+  relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  alerta: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+  cadeado: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  fila: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  id: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.5 1.7-2 3-2s2.4.5 3 2M14 10h4M14 13h3"/>'
+};
+const ico = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>`;
+
+/* ================= navegação ================= */
+const PAGINAS = [
+  ['Visão geral'],
+  ['inicio', 'Início', 'Status do bot em tempo real'],
+  ['estatisticas', 'Estatísticas', 'Uso dos comandos'],
+  ['historico', 'Histórico', 'Tudo que foi usado no dia'],
+  ['Gerenciar'],
+  ['grupos', 'Grupos', 'Configure cada grupo'],
+  ['usuarios', 'Usuários', 'Bloqueados e registrados'],
+  ['modelos', 'Modelos', 'Boas-vindas e registros'],
+  ['Mensagens'],
+  ['transmissao', 'Transmissão', 'Mande para vários grupos'],
+  ['enviar', 'Enviar mensagem', 'Para um número ou grupo'],
+  ['Sistema'],
+  ['comandos', 'Comandos', 'Todos os comandos do bot'],
+  ['console', 'Console', 'O terminal do bot ao vivo'],
+  ['config', 'Configurações', 'Bot, perfil e aparência'],
+  ['atualizacao', 'Atualização', 'Versão e novidades']
+];
+function montarNav() {
+  $('#nav').innerHTML = PAGINAS.map(p => p.length === 1 ? `<div class="navsec">${p[0]}</div>` : `<a href="#${p[0]}" data-p="${p[0]}">${ico(p[0])}<span>${p[1]}</span>${p[0] === 'console' ? '<span class="bd" id="bdErros" style="display:none"></span>' : ''}</a>`).join('');
+}
+let timers = [];
+const limparTimers = () => { timers.forEach(clearInterval); timers = []; };
+const cada = (fn, ms) => { timers.push(setInterval(fn, ms)); };
+async function rota() {
+  const p = (location.hash.slice(1) || 'inicio').split('/')[0];
+  const def = PAGINAS.find(x => x[0] === p) || PAGINAS[1];
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.p === def[0]));
+  $('#titulo').textContent = def[1]; $('#subtitulo').textContent = def[2];
+  document.body.classList.remove('menu-open');
+  limparTimers();
+  const v = $('#view'); v.style.animation = 'none'; v.offsetHeight; v.style.animation = '';
+  v.innerHTML = '<div class="vazio"><span class="spin" style="border-color:var(--line2);border-top-color:var(--ac);width:28px;height:28px"></span></div>';
+  try { await (VIEWS[def[0]] || VIEWS.inicio)(v); } catch (e) { v.innerHTML = `<div class="card vazio"><div class="e">😵</div>${esc(e.message)}</div>`; }
+}
+addEventListener('hashchange', rota);
+
+/* ================= tema ================= */
+const CORES = { vermelho: ['#ef4444', '#f97316', '239,68,68'], rubi: ['#e11d48', '#be185d', '225,29,72'], roxo: ['#8b5cf6', '#d946ef', '139,92,246'], azul: ['#3b82f6', '#06b6d4', '59,130,246'], verde: ['#10b981', '#84cc16', '16,185,129'], laranja: ['#f59e0b', '#ef4444', '245,158,11'], rosa: ['#ec4899', '#f472b6', '236,72,153'], ciano: ['#06b6d4', '#6366f1', '6,182,212'] };
+function aplicarCor(n) { const c = CORES[n] || CORES.vermelho; const r = document.documentElement.style; r.setProperty('--ac', c[0]); r.setProperty('--ac2', c[1]); r.setProperty('--acRgb', c[2]); localStorage.setItem('astaCor', n); }
+function tema(f) { const claro = f !== undefined ? f : !document.documentElement.classList.contains('claro'); document.documentElement.classList.toggle('claro', claro); localStorage.setItem('astaTema', claro ? 'claro' : 'escuro'); $('#temaIc').textContent = claro ? '☀️' : '🌙'; }
+aplicarCor(localStorage.getItem('astaCor') || 'vermelho'); tema(localStorage.getItem('astaTema') === 'claro');
+
+/* ================= gráficos (SVG) ================= */
+const larguraGraf = () => innerWidth < 860 ? Math.max(280, innerWidth - 66) : 700;
+function grafLinha(series, { h = 200, rotulos = [], cores = ['var(--ac)', 'var(--info)'] } = {}) {
+  const W = larguraGraf(), H = h, pl = 34, pb = 22, pt = 10;
+  const max = Math.max(4, ...series.flatMap(s => s));
+  const n = Math.max(2, series[0]?.length || 2);
+  const x = (i) => pl + (W - pl - 8) * i / (n - 1), y = (v) => pt + (H - pt - pb) * (1 - v / max);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const yy = pt + (H - pt - pb) * i / 4; g += `<line x1="${pl}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${pl - 6}" y="${yy + 3}" text-anchor="end">${Math.round(max * (1 - i / 4))}</text>`; }
+  rotulos.forEach((r, i) => { if (r) g += `<text x="${x(i)}" y="${H - 5}" text-anchor="middle">${r}</text>`; });
+  series.forEach((s, k) => {
+    if (!s.length) return;
+    const pts = s.map((v, i) => [x(i), y(v)]);
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], cx = (x0 + x1) / 2; d += ` C${cx},${y0} ${cx},${y1} ${x1},${y1}`; }
+    const id = 'gr' + Math.random().toString(36).slice(2);
+    g += `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cores[k]}" stop-opacity=".35"/><stop offset="1" stop-color="${cores[k]}" stop-opacity="0"/></linearGradient></defs>`;
+    if (k === 0) g += `<path d="${d} L${pts.at(-1)[0]},${H - pb} L${pts[0][0]},${H - pb}Z" fill="url(#${id})"/>`;
+    g += `<path d="${d}" fill="none" stroke="${cores[k]}" stroke-width="2.4" stroke-linecap="round"/>`;
+    g += `<circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="4" fill="${cores[k]}" stroke="var(--bg2)" stroke-width="2"/>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${h}px">${g}</svg>`;
+}
+function grafBarras(vals, rotulos, { h = 200, destaque = -1 } = {}) {
+  const W = larguraGraf(), H = h, pl = 34, pb = 22, pt = 10;
+  const max = Math.max(4, ...vals); const n = vals.length; const bw = (W - pl) / n;
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const yy = pt + (H - pt - pb) * i / 4; g += `<line x1="${pl}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${pl - 6}" y="${yy + 3}" text-anchor="end">${Math.round(max * (1 - i / 4))}</text>`; }
+  g += `<defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ac2)"/><stop offset="1" stop-color="var(--ac)"/></linearGradient></defs>`;
+  vals.forEach((v, i) => {
+    const bh = (H - pt - pb) * v / max, xx = pl + i * bw + bw * .18, ww = bw * .64;
+    g += `<rect x="${xx}" y="${H - pb - bh}" width="${ww}" height="${Math.max(bh, v ? 2 : 0)}" rx="${Math.min(6, ww / 2)}" fill="${i === destaque ? 'url(#gb)' : 'url(#gb)'}" opacity="${destaque < 0 || i === destaque ? 1 : .55}"><title>${rotulos[i]}: ${v}</title></rect>`;
+    if (rotulos[i] && (n <= (W < 500 ? 8 : 14) || i % Math.ceil(n / (W < 500 ? 6 : 12)) === 0)) g += `<text x="${xx + ww / 2}" y="${H - 6}" text-anchor="middle">${rotulos[i]}</text>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${h}px">${g}</svg>`;
+}
+const rank = (itens, nome, qtd) => { const max = Math.max(1, ...itens.map(qtd)); return `<div class="rank">${itens.map((it, i) => `<div class="it"><span class="pos">${i + 1}</span><div style="min-width:0"><div class="nm">${nome(it)}</div><div class="bar"><i style="width:${qtd(it) / max * 100}%"></i></div></div><span class="q">${fmtN(qtd(it))}</span></div>`).join('') || '<div class="muted small">Nada ainda.</div>'}</div>`; };
+const kpi = (icone, rotulo, valor, sub = '') => `<div class="card kpi"><div class="ic">${ico(icone)}</div><div class="l">${rotulo}</div><div class="v">${valor}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
+
+/* ================= status global ================= */
+let ST = null;
+async function atualizarStatus() {
+  try {
+    ST = (await api('/api/status'));
+    const p = $('#stPill'); p.className = 'pill ' + (ST.bot.conectado ? 'on' : 'off');
+    $('#stTxt').textContent = ST.bot.conectado ? 'Online' : 'Desconectado';
+    $('#bNome').textContent = ST.bot.nome; $('#bSub').textContent = `v${ST.versao} · prefixo ${ST.bot.prefixo}`;
+    if (ST.bot.jid && !$('#bAv img')) { const im = new Image(); im.onload = () => { $('#bAv').innerHTML = ''; $('#bAv').appendChild(im); }; im.src = img(`/img/foto?jid=${encodeURIComponent(ST.bot.jid)}`); }
+    else if (!$('#bAv img')) $('#bAv').textContent = ini(ST.bot.nome);
+    const bd = $('#bdErros'); if (bd) { bd.style.display = ST.erros ? '' : 'none'; bd.textContent = ST.erros; }
+  } catch { $('#stPill').className = 'pill off'; $('#stTxt').textContent = 'Sem conexão'; }
+  return ST;
+}
+
+/* ================= páginas ================= */
+const VIEWS = {};
+
+VIEWS.inicio = async (v) => {
+  await atualizarStatus();
+  const desenhar = () => {
+    const s = ST; if (!s) return;
+    const am = s.amostras || [];
+    const memPct = Math.round((1 - s.memSistema.livre / s.memSistema.total) * 100);
+    const tmA = s.transmissao?.ativa ? s.transmissao : null;
+    v.innerHTML = `
+    <div class="card hl hero">
+      <div class="foto">${ini(s.bot.nome)}${s.bot.jid ? `<img src="${img('/img/foto?jid=' + encodeURIComponent(s.bot.jid))}" onerror="this.remove()">` : ''}</div>
+      <div style="flex:1;min-width:0;position:relative;z-index:1">
+        <h2>${esc(s.bot.nome)}</h2>
+        <div class="meta">
+          <span class="pill ${s.bot.conectado ? 'on' : 'off'}"><span class="dot"></span>${s.bot.conectado ? 'Online' : 'Desconectado'}</span>
+          ${s.bot.numero ? `<span class="pill">📱 +${esc(s.bot.numero)}</span>` : ''}
+          <span class="pill">👑 ${esc(s.bot.dono)}</span><span class="pill">⚔️ v${esc(s.versao)}</span><span class="pill">⌨️ prefixo <b>${esc(s.bot.prefixo)}</b></span>
+          ${s.manutencao ? '<span class="pill" style="color:var(--warn)">🛠️ manutenção ligada</span>' : ''}
+        </div>
+      </div>
+      <div class="row" style="position:relative;z-index:1">
+        <a class="btn" href="#transmissao">${ico('transmissao')} Transmitir</a>
+        <button class="btn ${s.manutencao ? 'pri' : ''}" onclick="alternarManut()">🛠️ ${s.manutencao ? 'Desligar' : 'Ligar'} manutenção</button>
+      </div>
+    </div>
+    ${tmA ? `<div class="card mt"><div class="row"><b>📢 Transmissão em andamento</b><span class="muted small">${esc(tmA.atual || '')}</span><div class="grow"></div><span class="mnum">${tmA.done}/${tmA.total}</span><button class="btn sm" onclick="pararTm()">⏹ Parar</button></div><div class="prog mt" style="margin-top:10px"><i style="width:${tmA.total ? tmA.done / tmA.total * 100 : 0}%"></i></div></div>` : ''}
+    <div class="kpis mt">
+      ${kpi('relogio', 'Ligado há', dur(s.uptime), `conectado há ${dur(s.conectadoHa)}`)}
+      ${kpi('msg', 'Mensagens processadas', fmtN(s.mensagens), `${s.reconexoes} reconexões`)}
+      ${kpi('raio', 'Comandos hoje', fmtN(s.comandosHoje), s.top[0] ? `mais usado: ${esc(s.top[0][0])}` : 'nenhum ainda')}
+      ${kpi('grupos', 'Grupos', fmtN(s.grupos), `${fmtN(s.registrados)} usuários registrados`)}
+      ${kpi('chip', 'Memória do bot', s.memoria + ' MB', `PC: ${memPct}% da RAM usada`)}
+      ${kpi('fila', 'Fila agora', fmtN(s.fila), `${fmtN(s.errosFila)} erros na fila`)}
+      ${kpi('alerta', 'Erros recentes', fmtN(s.erros), `<a href="#console">ver no console →</a>`)}
+      ${kpi('cadeado', 'Bloqueados', fmtN(s.bloqueados), `<a href="#usuarios">gerenciar →</a>`)}
+    </div>
+    <div class="grid g3 mt" style="grid-template-columns:2fr 1fr">
+      <div class="card"><div class="row"><h3>${ico('estatisticas')} Atividade ao vivo</h3><div class="grow"></div><div class="legend"><span><i style="background:var(--ac)"></i>mensagens / 30s</span><span><i style="background:var(--info)"></i>CPU %</span></div></div>
+        <p class="hint">Últimos ${Math.round(am.length / 2)} minutos · atualiza sozinho</p>
+        ${am.length > 1 ? grafLinha([am.map(a => a.msgs), am.map(a => a.cpu)], { rotulos: am.map((a, i) => i % (innerWidth < 860 ? 20 : 10) === 0 ? new Date(a.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '') }) : '<div class="vazio">Juntando dados… volta em 1 minuto 📈</div>'}
+      </div>
+      <div class="card"><h3>🔥 Mais usados hoje</h3><p class="hint">${fmtN(s.comandosHoje)} comandos no total</p>${rank(s.top, t => `<span style="font-family:var(--fm)">${esc(s.bot.prefixo + t[0])}</span>`, t => t[1])}</div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><h3>⏰ Comandos por hora (hoje)</h3><p class="hint">Hora mais movimentada: ${s.porHora.indexOf(Math.max(...s.porHora))}h</p>${grafBarras(s.porHora, s.porHora.map((_, i) => i + 'h'), { h: 190, destaque: new Date().getHours() })}</div>
+      <div class="card"><div class="row"><h3>⚡ Últimos comandos</h3><div class="grow"></div><a class="btn sm" href="#historico">Ver tudo</a></div>
+        <div class="feed mt" style="margin-top:8px">${s.ultimos.map(c => `<div class="fi"><span class="hr">${c.hora}</span><div class="tx"><div><span class="cm">${esc(c.cmd || '?')}</span> <span class="muted small">${esc(c.nome || c.quem.split('@')[0])} · ${c.grupo ? 'grupo' : 'privado'}</span></div><div class="small muted">${esc(c.corpo)}</div></div></div>`).join('') || '<div class="vazio">Nenhum comando hoje ainda.</div>'}</div>
+      </div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><h3>💻 Computador</h3><p class="hint">${esc(s.sistema.host)}</p>
+        <div class="row" style="gap:22px;align-items:center"><div class="ring" style="--p:${memPct}"><div>${memPct}%</div></div>
+        <div class="col small" style="gap:7px"><div><b>Sistema:</b> ${esc(s.sistema.so)}</div><div><b>Processador:</b> ${esc(s.sistema.cpu)} (${s.sistema.nucleos} núcleos)</div><div><b>RAM:</b> ${fmtN(s.memSistema.total - s.memSistema.livre)} / ${fmtN(s.memSistema.total)} MB</div><div><b>Node:</b> ${esc(s.sistema.node)}</div></div></div>
+      </div>
+      <div class="card"><h3>🔌 Conexão</h3><p class="hint">Saúde da ligação com o WhatsApp</p>
+        <div class="col small" style="gap:9px">
+          <div class="row"><span class="muted" style="width:150px">Estado</span><b style="color:${s.bot.conectado ? 'var(--ok)' : 'var(--bad)'}">${s.bot.conectado ? 'Conectado' : 'Desconectado'}</b></div>
+          <div class="row"><span class="muted" style="width:150px">Reconexões</span><b>${s.reconexoes}</b></div>
+          <div class="row"><span class="muted" style="width:150px">Última queda</span><b>${s.ultimaQueda ? `${dataBR(s.ultimaQueda.at)} · código ${esc(s.ultimaQueda.code)}` : 'nenhuma 🎉'}</b></div>
+          <div class="row"><span class="muted" style="width:150px">Cache de figurinhas</span><b>${fmtN(s.figCache.hits)} reaproveitadas</b></div>
+          <div class="row"><span class="muted" style="width:150px">Transmissão (!tm)</span><b>${s.tmComando ? `${s.tmComando.done}/${s.tmComando.total}` : 'parada'}</b></div>
+        </div>
+      </div>
+    </div>`;
+  };
+  desenhar();
+  cada(async () => { if (document.querySelector('.mbg')) return; await atualizarStatus(); desenhar(); }, 5000);
+};
+async function alternarManut() { await acao(() => api('/api/config', { chave: 'manutencao' }), r => r.valor ? '🛠️ Manutenção ligada: só você usa o bot.' : '✅ Manutenção desligada.'); await atualizarStatus(); rota(); }
+async function pararTm() { await acao(() => api('/api/transmissao/parar', {}), '⏹ Transmissão parada.'); }
+
+/* ---------- grupos ---------- */
+let GR = null;
+VIEWS.grupos = async (v) => {
+  GR = await api('/api/grupos');
+  let filtro = '', ordem = 'membros';
+  const desenhar = () => {
+    let gs = GR.grupos.filter(g => !filtro || g.nome.toLowerCase().includes(filtro));
+    gs = gs.sort((a, b) => ordem === 'nome' ? a.nome.localeCompare(b.nome) : ordem === 'ativ' ? (b.ultimaAtividade || 0) - (a.ultimaAtividade || 0) : b.membros - a.membros);
+    $('#glist').innerHTML = gs.map(g => {
+      const on = Object.entries(g.flags).filter(([, x]) => x).map(([k]) => GR.opcoes[k]);
+      return `<div class="card gcard" onclick="abrirGrupo('${g.id}')"><div class="gtop"><div class="gav"><img loading="lazy" src="${img('/img/foto?jid=' + encodeURIComponent(g.id))}" onerror="this.replaceWith(document.createTextNode('${ini(g.nome)}'))"></div>
+        <div style="min-width:0;flex:1"><div class="gnome">${esc(g.nome)}</div><div class="small muted">👥 ${g.membros} · 👑 ${g.admins} adm · ${g.ultimaAtividade ? 'ativo ' + quando(g.ultimaAtividade) : 'sem atividade'}</div></div>
+        ${g.botAdmin ? '<span class="tag ok">bot adm</span>' : '<span class="tag">membro</span>'}</div>
+        <div class="chips">${on.slice(0, 6).map(o => `<span class="chip on">${o.icone} ${esc(o.nome)}</span>`).join('') || '<span class="chip">nada ligado</span>'}${on.length > 6 ? `<span class="chip">+${on.length - 6}</span>` : ''}</div></div>`;
+    }).join('') || '<div class="card vazio" style="grid-column:1/-1"><div class="e">🔎</div>Nenhum grupo encontrado.</div>';
+  };
+  const tot = GR.grupos.reduce((a, g) => a + g.membros, 0);
+  v.innerHTML = `<div class="kpis">${kpi('grupos', 'Grupos', fmtN(GR.grupos.length))}${kpi('usuarios', 'Membros somados', fmtN(tot))}${kpi('cadeado', 'Bot é admin em', fmtN(GR.grupos.filter(g => g.botAdmin).length))}${kpi('raio', 'Com boas-vindas', fmtN(GR.grupos.filter(g => g.flags.bemvindo).length))}</div>
+  <div class="row mt"><input class="inp" style="max-width:360px" placeholder="🔎 Buscar grupo..." id="gbusca"><div class="tabs" id="gord"><button data-o="membros" class="on">Mais membros</button><button data-o="ativ">Mais ativos</button><button data-o="nome">A–Z</button></div><div class="grow"></div><button class="btn" id="grec">↻ Atualizar lista</button></div>
+  <div class="gcards mt" id="glist"></div>`;
+  $('#gbusca').oninput = (e) => { filtro = e.target.value.toLowerCase(); desenhar(); };
+  $$('#gord button').forEach(b => b.onclick = () => { ordem = b.dataset.o; $$('#gord button').forEach(x => x.classList.toggle('on', x === b)); desenhar(); });
+  $('#grec').onclick = async () => { GR = await api('/api/grupos?forcar=1'); desenhar(); toast('Lista atualizada.'); };
+  desenhar();
+};
+async function abrirGrupo(id) {
+  const g = GR.grupos.find(x => x.id === id); if (!g) return;
+  const cats = {}; for (const [k, o] of Object.entries(GR.opcoes)) (cats[o.cat] = cats[o.cat] || []).push([k, o]);
+  let mods = null; try { mods = await api('/api/modelos'); } catch { }
+  const m = modal(`<div class="row" style="gap:12px;flex-wrap:nowrap"><div class="gav" style="width:42px;height:42px"><img src="${img('/img/foto?jid=' + encodeURIComponent(id))}" onerror="this.remove()"></div><div style="min-width:0"><div class="gnome">${esc(g.nome)}</div><div class="small muted" style="font-weight:400">${g.membros} membros · ${g.botAdmin ? 'bot é admin' : 'bot não é admin'}</div></div></div>`,
+    `<div class="tabs" id="gtabs"><button class="on" data-t="op">⚙️ Opções</button><button data-t="msg">✉️ Mensagem</button><button data-t="mem">👥 Membros</button><button data-t="ac">⚡ Ações</button></div><div id="gt" class="mt"></div>`);
+  const T = {
+    op: () => `${g.desc ? `<p class="small muted" style="white-space:pre-wrap;margin-top:0">${esc(g.desc)}</p>` : ''}
+      ${Object.entries(cats).map(([c, ops]) => `<div class="navsec" style="padding-left:2px">${c}</div><div class="grid g2" style="gap:10px">${ops.map(([k, o]) => `<label class="opt"><span class="oi">${o.icone}</span><span class="ot"><b>${esc(o.nome)}</b></span><span class="sw"><input type="checkbox" data-k="${k}" ${g.flags[k] ? 'checked' : ''}><i></i></span></label>`).join('')}</div>`).join('')}
+      <div class="navsec" style="padding-left:2px">Imagem das boas-vindas</div>
+      <select class="inp" id="gbv"><option value="padrao">⭐ Usar o padrão do dono</option><option value="0">0 — sem imagem</option>${(mods?.bv.itens || []).map(x => `<option value="${x.n}" ${g.bvModelo === x.n ? 'selected' : ''}>${x.n} — ${esc(x.nome)}</option>`).join('')}</select>`,
+    msg: () => `<label class="lb">Mensagem para o grupo</label><textarea class="inp" id="gmTx" placeholder="Escreva aqui... *negrito* _itálico_ ~riscado~"></textarea>
+      <div class="row mt"><label class="btn">🖼️ Imagem<input type="file" accept="image/*" id="gmIm" hidden></label><span class="small muted" id="gmImN"></span><div class="grow"></div><button class="btn pri" id="gmEnv">${ico('enviar')} Enviar</button></div>`,
+    mem: () => '<div class="vazio"><span class="spin"></span></div>',
+    ac: () => `<div class="col">
+      <div class="opt"><span class="oi">🔗</span><span class="ot"><b>Link de convite</b><span>Precisa que o bot seja admin</span></span><button class="btn sm" id="gaLink">Gerar</button></div>
+      <div class="opt"><span class="oi">${g.anuncio ? '🔓' : '🔒'}</span><span class="ot"><b>${g.anuncio ? 'Abrir o grupo' : 'Fechar o grupo'}</b><span>${g.anuncio ? 'Todos voltam a falar' : 'Só admins falam'}</span></span><button class="btn sm" id="gaFech">${g.anuncio ? 'Abrir' : 'Fechar'}</button></div>
+      <div class="opt" style="border-color:rgba(239,68,68,.35)"><span class="oi">🚪</span><span class="ot"><b>Sair do grupo</b><span>O bot sai e para de funcionar lá</span></span><button class="btn sm perigo" id="gaSair">Sair</button></div>
+      <div class="small muted">ID: <code>${esc(id)}</code></div></div>`
+  };
+  let img64 = null;
+  const abrir = async (t) => {
+    $$('#gtabs button', m).forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    const box = $('#gt', m); box.innerHTML = T[t]();
+    if (t === 'op') {
+      $$('input[data-k]', box).forEach(i => i.onchange = async () => { try { const r = await api('/api/grupo/opcao', { gid: id, chave: i.dataset.k, valor: i.checked }); g.flags[i.dataset.k] = r.valor; toast(`${GR.opcoes[i.dataset.k].icone} ${esc(GR.opcoes[i.dataset.k].nome)}: <b>${r.valor ? 'ligado' : 'desligado'}</b>`); } catch (e) { i.checked = !i.checked; toast('❌ ' + esc(e.message), 'erro'); } });
+      $('#gbv', box).onchange = async (e) => { const r = await acao(() => api('/api/grupo/opcao', { gid: id, chave: 'bvModelo', valor: e.target.value }), 'Modelo das boas-vindas salvo.'); g.bvModelo = r.valor; };
+    }
+    if (t === 'msg') {
+      $('#gmIm', box).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; img64 = await lerArquivo(f); $('#gmImN', box).textContent = '✅ ' + f.name; };
+      $('#gmEnv', box).onclick = async (e) => { e.target.disabled = true; try { await acao(() => api('/api/enviar', { para: id, texto: $('#gmTx', box).value, imagem: img64 }), '✉️ Mensagem enviada!'); $('#gmTx', box).value = ''; img64 = null; $('#gmImN', box).textContent = ''; } finally { e.target.disabled = false; } };
+    }
+    if (t === 'mem') {
+      try { const r = await api('/api/grupo/membros?gid=' + encodeURIComponent(id)); box.innerHTML = `<input class="inp" placeholder="🔎 Buscar número..." id="gmb"><div class="scroll mt" style="max-height:52vh"><table class="tbl"><tbody id="gmt"></tbody></table></div>`;
+        const pintar = (q = '') => { $('#gmt', box).innerHTML = r.membros.filter(x => x.numero.includes(q)).map(x => `<tr><td style="width:46px"><div class="gav" style="width:34px;height:34px;border-radius:50%;font-size:13px">${x.numero.slice(-2)}</div></td><td>+${esc(x.numero)}</td><td>${x.admin ? `<span class="tag ac">${x.admin === 'superadmin' ? 'dono' : 'admin'}</span>` : ''}</td><td style="text-align:right"><button class="btn sm" onclick="navigator.clipboard.writeText('${x.numero}');toast('Número copiado.')">Copiar</button></td></tr>`).join(''); };
+        pintar(); $('#gmb', box).oninput = (e) => pintar(e.target.value.replace(/\D/g, ''));
+      } catch (e) { box.innerHTML = `<div class="vazio">${esc(e.message)}</div>`; }
+    }
+    if (t === 'ac') {
+      $('#gaLink', box).onclick = async () => { const r = await acao(() => api('/api/grupo/convite', { gid: id })); modal('🔗 Link de convite', `<input class="inp" readonly value="${esc(r.link)}" onclick="this.select()"><div class="row mt"><button class="btn pri" onclick="navigator.clipboard.writeText('${esc(r.link)}');toast('Link copiado!')">Copiar link</button></div>`, { tam: 'sm' }); };
+      $('#gaFech', box).onclick = async () => { await acao(() => api('/api/grupo/fechar', { gid: id, fechar: !g.anuncio }), g.anuncio ? '🔓 Grupo aberto.' : '🔒 Grupo fechado.'); g.anuncio = !g.anuncio; abrir('ac'); };
+      $('#gaSair', box).onclick = async () => { if (!await confirmar('Sair do grupo?', `O bot vai sair de <b>${esc(g.nome)}</b>. Para voltar, alguém precisa adicionar ele de novo.`, { ok: 'Sair do grupo', perigo: true })) return; await acao(() => api('/api/grupo/sair', { gid: id }), '🚪 O bot saiu do grupo.'); m.fechar(); GR.grupos = GR.grupos.filter(x => x.id !== id); rota(); };
+    }
+  };
+  $$('#gtabs button', m).forEach(b => b.onclick = () => abrir(b.dataset.t));
+  m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-x]')) { if ($('#glist')) VIEWS.grupos($('#view')); } });
+  abrir('op');
+}
+
+/* ---------- transmissão ---------- */
+VIEWS.transmissao = async (v) => {
+  const [gr, ex] = await Promise.all([api('/api/grupos'), api('/api/transmissao/excluidos')]);
+  let img64 = null, modo = 'todos'; const escolhidos = new Set(); const excl = new Set(ex.excluidos);
+  v.innerHTML = `<div class="grid g2" style="grid-template-columns:1.25fr 1fr;align-items:start">
+    <div class="col">
+      <div class="card" id="tmProg" style="display:none"></div>
+      <div class="card"><h3>✍️ Escrever</h3><p class="hint">Use a formatação do WhatsApp. A prévia ao lado mostra como vai chegar.</p>
+        <div class="fmt"><button class="btn sm" data-f="*">𝐁 Negrito</button><button class="btn sm" data-f="_">𝘐 Itálico</button><button class="btn sm" data-f="~">S̶ Riscado</button><button class="btn sm" data-f="\`\`\`">{ } Mono</button><button class="btn sm" data-ins="📢 *AVISO*\n\n">📢 Aviso</button><button class="btn sm" data-ins="━━━━━━━━━━━━━━\n">━ Linha</button></div>
+        <textarea class="inp" id="tmTx" style="min-height:190px" placeholder="Olá, pessoal! 👋"></textarea>
+        <div class="row mt"><label class="btn">🖼️ Adicionar imagem<input type="file" accept="image/*" id="tmIm" hidden></label><button class="btn" id="tmImX" style="display:none">✕ Tirar imagem</button><div class="grow"></div><span class="small muted" id="tmCont">0 caracteres</span></div>
+      </div>
+      <div class="card"><h3>🎯 Para quem</h3><p class="hint">Intervalo entre grupos: <a href="#config">${'veja em Configurações'}</a></p>
+        <div class="tabs" id="tmModo"><button class="on" data-m="todos">Todos os grupos</button><button data-m="escolher">Escolher grupos</button><button data-m="excl">Grupos excluídos</button></div>
+        <div id="tmAlvo" class="mt"></div>
+      </div>
+      <div class="row"><div class="grow"></div><button class="btn pri" id="tmEnv" style="padding:12px 22px">${ico('transmissao')} Iniciar transmissão</button></div>
+    </div>
+    <div class="col" style="position:sticky;top:90px"><div class="phone"><div class="ph"><div class="gav">👥</div><div><b style="font-size:14.5px">Seus grupos</b><div style="font-size:12px;color:#8696a0">prévia da mensagem</div></div></div><div class="pb"><div class="bubble" id="tmPrev"><span class="muted">A mensagem aparece aqui…</span></div></div></div></div>
+  </div>`;
+  const tx = $('#tmTx');
+  const prev = () => { $('#tmPrev').innerHTML = (img64 ? `<img src="${img64}">` : '') + (tx.value ? wa(tx.value) : (img64 ? '' : '<span style="color:#8696a0">A mensagem aparece aqui…</span>')) + `<span class="hr">${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} ✓✓</span>`; $('#tmCont').textContent = `${tx.value.length} caracteres`; };
+  tx.oninput = prev;
+  $$('[data-f]').forEach(b => b.onclick = () => { const f = b.dataset.f, s = tx.selectionStart, e = tx.selectionEnd; tx.setRangeText(f + (tx.value.slice(s, e) || 'texto') + f, s, e, 'select'); tx.focus(); prev(); });
+  $$('[data-ins]').forEach(b => b.onclick = () => { tx.setRangeText(b.dataset.ins.replace(/\\n/g, '\n'), tx.selectionStart, tx.selectionEnd, 'end'); tx.focus(); prev(); });
+  $('#tmIm').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; img64 = await lerArquivo(f); $('#tmImX').style.display = ''; prev(); };
+  $('#tmImX').onclick = () => { img64 = null; $('#tmIm').value = ''; $('#tmImX').style.display = 'none'; prev(); };
+  const lista = (sel, onTog) => `<input class="inp" placeholder="🔎 Buscar grupo..." id="tmB"><div class="scroll mt" style="max-height:300px;display:flex;flex-direction:column;gap:6px" id="tmL">${gr.grupos.map(g => `<label class="opt" style="padding:9px 12px" data-n="${esc(g.nome.toLowerCase())}"><span class="ot"><b>${esc(g.nome)}</b><span>${g.membros} membros</span></span><span class="sw"><input type="checkbox" data-g="${g.id}" ${sel.has(g.id) ? 'checked' : ''}><i></i></span></label>`).join('')}</div>`;
+  const alvo = () => {
+    const box = $('#tmAlvo');
+    if (modo === 'todos') box.innerHTML = `<div class="opt"><span class="oi">📣</span><span class="ot"><b>${gr.grupos.length - [...excl].filter(x => gr.grupos.some(g => g.id === x)).length} grupos vão receber</b><span>${excl.size ? `${excl.size} excluído(s) ficam de fora` : 'Nenhum grupo excluído'}</span></span></div>`;
+    else {
+      const sel = modo === 'escolher' ? escolhidos : excl;
+      box.innerHTML = (modo === 'excl' ? '<p class="small muted" style="margin-top:0">Os marcados <b>nunca</b> recebem transmissões (nem do !tm).</p>' : '') + lista(sel);
+      $('#tmB').oninput = (e) => $$('#tmL label').forEach(l => l.style.display = l.dataset.n.includes(e.target.value.toLowerCase()) ? '' : 'none');
+      $$('#tmL input').forEach(i => i.onchange = async () => { i.checked ? sel.add(i.dataset.g) : sel.delete(i.dataset.g); if (modo === 'excl') await acao(() => api('/api/transmissao/excluidos', { excluidos: [...excl] })); });
+    }
+  };
+  $$('#tmModo button').forEach(b => b.onclick = () => { modo = b.dataset.m; $$('#tmModo button').forEach(x => x.classList.toggle('on', x === b)); alvo(); });
+  alvo(); prev();
+  $('#tmEnv').onclick = async () => {
+    if (!tx.value.trim() && !img64) return toast('Escreva a mensagem ou escolha uma imagem.', 'erro');
+    const n = modo === 'escolher' ? escolhidos.size : gr.grupos.length - excl.size;
+    if (modo === 'escolher' && !n) return toast('Marque pelo menos um grupo.', 'erro');
+    if (!await confirmar('Iniciar transmissão?', `A mensagem vai para <b>${n} grupo(s)</b>, um de cada vez.`, { ok: 'Enviar agora' })) return;
+    await acao(() => api('/api/transmissao', { texto: tx.value, imagem: img64, grupos: modo === 'escolher' ? [...escolhidos] : null }), r => `📢 Transmissão iniciada para ${r.total} grupo(s)!`);
+    progresso();
+  };
+  const progresso = async () => {
+    const s = await atualizarStatus(); const t = s?.transmissao; const box = $('#tmProg'); if (!box) return;
+    if (!t) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    const pct = t.total ? Math.round((t.done + t.falhas) / t.total * 100) : 100;
+    box.innerHTML = `<div class="row"><h3 style="margin:0">${t.ativa ? '📡 Enviando…' : t.stop ? '⏹ Parada' : '✅ Concluída'}</h3><div class="grow"></div><span class="mnum" style="font-size:20px">${pct}%</span></div>
+      <div class="prog mt" style="margin-top:12px"><i style="width:${pct}%"></i></div>
+      <div class="row small muted" style="margin-top:10px"><span>✅ ${t.done} enviados</span><span>❌ ${t.falhas} falhas</span><span>📦 ${t.total} grupos</span>${t.ativa ? `<span>agora: ${esc(t.atual || '')}</span><div class="grow"></div><button class="btn sm" onclick="pararTm()">⏹ Parar</button>` : ''}</div>`;
+  };
+  progresso(); cada(progresso, 3000);
+};
+
+/* ---------- enviar ---------- */
+VIEWS.enviar = async (v) => {
+  const gr = await api('/api/grupos'); let img64 = null;
+  v.innerHTML = `<div class="grid g2" style="align-items:start"><div class="card col">
+    <h3>✉️ Nova mensagem</h3>
+    <div class="tabs" id="enT"><button class="on" data-t="num">📱 Número</button><button data-t="gp">👥 Grupo</button></div>
+    <div id="enA"></div>
+    <div><label class="lb">Mensagem</label><textarea class="inp" id="enTx" placeholder="Escreva aqui…"></textarea></div>
+    <div class="row"><label class="btn">🖼️ Imagem<input type="file" accept="image/*" id="enIm" hidden></label><span class="small muted" id="enImN"></span><div class="grow"></div><button class="btn pri" id="enEnv">${ico('enviar')} Enviar</button></div>
+  </div><div class="phone"><div class="ph"><div class="gav" id="enAv">👤</div><div><b id="enPara" style="font-size:14.5px">Escolha o destino</b><div style="font-size:12px;color:#8696a0">prévia</div></div></div><div class="pb"><div class="bubble" id="enPrev"></div></div></div></div>`;
+  let tipo = 'num';
+  const alvo = () => { $('#enA').innerHTML = tipo === 'num' ? `<label class="lb">Número (com DDD)</label><input class="inp" id="enNum" placeholder="Ex.: 11 98765-4321">` : `<label class="lb">Grupo</label><select class="inp" id="enGp">${gr.grupos.map(g => `<option value="${g.id}">${esc(g.nome)} (${g.membros})</option>`).join('')}</select>`; ($('#enNum') || $('#enGp')).oninput = prev; ($('#enGp') || {}).onchange = prev; prev(); };
+  const destino = () => tipo === 'num' ? ($('#enNum')?.value || '') : ($('#enGp')?.value || '');
+  const prev = () => { const d = destino(); $('#enPara').textContent = tipo === 'gp' ? (gr.grupos.find(g => g.id === d)?.nome || 'Grupo') : (d ? '+' + d.replace(/\D/g, '') : 'Escolha o destino'); const t = $('#enTx').value; $('#enPrev').innerHTML = (img64 ? `<img src="${img64}">` : '') + (t ? wa(t) : img64 ? '' : '<span style="color:#8696a0">A mensagem aparece aqui…</span>') + `<span class="hr">${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} ✓✓</span>`; };
+  $$('#enT button').forEach(b => b.onclick = () => { tipo = b.dataset.t; $$('#enT button').forEach(x => x.classList.toggle('on', x === b)); alvo(); });
+  $('#enTx').oninput = prev;
+  $('#enIm').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; img64 = await lerArquivo(f); $('#enImN').textContent = '✅ ' + f.name; prev(); };
+  $('#enEnv').onclick = async (e) => { e.target.disabled = true; try { await acao(() => api('/api/enviar', { para: destino(), texto: $('#enTx').value, imagem: img64 }), '✉️ Mensagem enviada!'); $('#enTx').value = ''; img64 = null; $('#enImN').textContent = ''; prev(); } finally { e.target.disabled = false; } };
+  alvo();
+};
+
+/* ---------- modelos ---------- */
+VIEWS.modelos = async (v) => {
+  const M = await api('/api/modelos');
+  const NOMES = { bv: ['👋 Boas-vindas (padrão)', 'Vale para os grupos que não escolheram um modelo.'], reg: ['🪪 Registro de membro', 'Imagem que a pessoa recebe ao terminar o !registrar.'], regg: ['🏠 Registro de grupo', 'Certificado que o grupo recebe ao ser registrado.'] };
+  let tipo = (location.hash.split('/')[1]) || 'bv', cat = 'todos';
+  const desenhar = () => {
+    const d = M[tipo];
+    const cats = [...new Set(d.itens.map(x => x.cat).filter(Boolean))];
+    const itens = d.itens.filter(x => cat === 'todos' || x.cat === cat);
+    const atual = d.itens.find(x => x.n === d.atual);
+    v.innerHTML = `<div class="row"><div class="tabs" id="mT">${Object.entries(NOMES).map(([k, n]) => `<button data-t="${k}" class="${k === tipo ? 'on' : ''}">${n[0]}</button>`).join('')}</div><div class="grow"></div>${cats.length ? `<div class="tabs" id="mC"><button data-c="todos" class="${cat === 'todos' ? 'on' : ''}">Todos</button>${cats.map(c => `<button data-c="${c}" class="${cat === c ? 'on' : ''}">${c}</button>`).join('')}</div>` : ''}</div>
+      <div class="card hl mt row" style="gap:16px"><div style="flex:1;min-width:220px"><h3>${NOMES[tipo][0]}</h3><p class="hint" style="margin:0">${NOMES[tipo][1]}</p></div><div><div class="small muted">Em uso agora</div><div style="font-family:var(--fd);font-size:20px;font-weight:700">${atual ? `<span class="mnum">${atual.n}</span> — ${esc(atual.nome)}` : 'Nenhum (imagem antiga)'}</div></div>${tipo !== 'regg' ? `<button class="btn" onclick="usarModelo('${tipo}',0)">Desligar modelo</button>` : ''}</div>
+      <div class="mgrid mt">${itens.map(x => `<div class="card mcard ${x.n === d.atual ? 'atual' : ''}"><img class="im shim" loading="lazy" src="${img(`/img/modelo?tipo=${tipo}&n=${x.n}`)}" onload="this.classList.remove('shim')" onclick="zoom(this.src)"><div class="mi"><span class="mnum">${x.n}</span><b title="${esc(x.desc || '')}">${esc(x.nome)}</b>${x.n === d.atual ? '<span class="tag ac">em uso</span>' : `<button class="btn sm" onclick="usarModelo('${tipo}',${x.n})">Usar</button>`}</div></div>`).join('')}</div>`;
+    $$('#mT button').forEach(b => b.onclick = () => { tipo = b.dataset.t; cat = 'todos'; desenhar(); });
+    $$('#mC button').forEach(b => b.onclick = () => { cat = b.dataset.c; desenhar(); });
+  };
+  window.usarModelo = async (t, n) => { const r = await acao(() => api('/api/modelos', { tipo: t, n }), n ? `✅ Modelo ${n} escolhido!` : 'Modelo desligado.'); M[t].atual = r.atual; desenhar(); };
+  desenhar();
+};
+
+/* ---------- usuários ---------- */
+VIEWS.usuarios = async (v) => {
+  let aba = 'blq';
+  v.innerHTML = `<div class="tabs" id="uT"><button class="on" data-t="blq">🔒 Bloqueados</button><button data-t="reg">🪪 Registrados</button></div><div id="uB" class="mt"></div>`;
+  const U = { 'minuto': 'minutos', 'hora': 'horas', 'dia': 'dias', 'semana': 'semanas', 'mes': 'meses', 'ano': 'anos', 'permanente': 'para sempre' };
+  const blq = async () => {
+    const r = await api('/api/bloqueados');
+    $('#uB').innerHTML = `<div class="grid g2" style="grid-template-columns:380px 1fr;align-items:start">
+      <div class="card col"><h3>➕ Bloquear alguém</h3><p class="hint" style="margin:0">A pessoa fica sem usar nenhum comando do bot até o tempo acabar.</p>
+        <div><label class="lb">Número</label><input class="inp" id="bN" placeholder="Ex.: 11 98765-4321"></div>
+        <div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label class="lb">Quanto</label><input class="inp" id="bQ" type="number" min="1" value="1"></div><div style="flex:1.4"><label class="lb">Unidade</label><select class="inp" id="bU">${r.unidades.map(u => `<option value="${u}" ${/^dia/.test(u) ? 'selected' : ''}>${U[u] || u}</option>`).join('')}</select></div></div>
+        <div><label class="lb">Motivo (opcional)</label><input class="inp" id="bM" placeholder="Ex.: spam"></div>
+        <button class="btn pri" id="bOk">🔒 Bloquear</button></div>
+      <div class="card"><h3>Bloqueados agora <span class="tag">${r.itens.length}</span></h3><p class="hint">Os vencidos saem sozinhos.</p>
+        ${r.itens.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Número</th><th>Falta</th><th>Até</th><th>Motivo</th><th></th></tr></thead><tbody>${r.itens.map(i => `<tr><td><b>${esc(i.bonito || i.original || i.chave)}</b></td><td><span class="tag ${i.ate ? 'warn' : 'bad'}">${esc(i.falta)}</span></td><td class="small muted">${esc(i.ateTxt)}</td><td class="small">${esc(i.motivo || '—')}</td><td style="text-align:right"><button class="btn sm" data-d="${esc(i.chave || i.original)}">Desbloquear</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="vazio"><div class="e">🕊️</div>Ninguém bloqueado.</div>'}
+      </div></div>`;
+    $('#bU').onchange = (e) => { $('#bQ').disabled = e.target.value === 'permanente'; };
+    $('#bOk').onclick = async () => { await acao(() => api('/api/bloquear', { numero: $('#bN').value, qtd: Number($('#bQ').value), unidade: $('#bU').value, motivo: $('#bM').value }), '🔒 Bloqueado!'); blq(); };
+    $$('[data-d]').forEach(b => b.onclick = async () => { await acao(() => api('/api/desbloquear', { numero: b.dataset.d }), '🔓 Desbloqueado!'); blq(); });
+  };
+  const reg = async (q = '') => {
+    const r = await api('/api/registrados?q=' + encodeURIComponent(q));
+    if (!$('#rB')) $('#uB').innerHTML = `<div class="card"><div class="row"><h3>🪪 Registrados <span class="tag" id="rTot"></span></h3><div class="grow"></div><input class="inp" style="max-width:300px" id="rB" placeholder="🔎 Nome, número ou nº"></div><div class="scroll mt"><table class="tbl"><thead><tr><th>Nº</th><th>Nome</th><th>Idade</th><th>Número</th><th>Desde</th><th></th></tr></thead><tbody id="rT"></tbody></table></div></div>`;
+    $('#rTot').textContent = r.total;
+    $('#rT').innerHTML = r.itens.map(u => `<tr><td><span class="mnum">#${String(u.n).padStart(4, '0')}</span></td><td><b>${esc(u.nome)}</b></td><td>${esc(u.idade ?? '—')}</td><td class="small">+${esc(u.numero)}</td><td class="small muted">${dataBR(u.data)}</td><td style="text-align:right"><button class="btn sm" data-r="${esc(u.chave)}" data-nm="${esc(u.nome)}">Remover</button></td></tr>`).join('') || '<tr><td colspan="6"><div class="vazio">Nenhum registro.</div></td></tr>';
+    let t; $('#rB').oninput = (e) => { clearTimeout(t); t = setTimeout(() => reg(e.target.value), 250); };
+    $$('[data-r]').forEach(b => b.onclick = async () => { if (!await confirmar('Remover registro?', `<b>${b.dataset.nm}</b> vai precisar se registrar de novo.`, { ok: 'Remover', perigo: true })) return; await acao(() => api('/api/desregistrar', { chave: b.dataset.r }), 'Registro removido.'); reg($('#rB').value); });
+  };
+  $$('#uT button').forEach(b => b.onclick = () => { aba = b.dataset.t; $$('#uT button').forEach(x => x.classList.toggle('on', x === b)); $('#uB').innerHTML = ''; aba === 'blq' ? blq() : reg(); });
+  blq();
+};
+
+/* ---------- estatísticas ---------- */
+VIEWS.estatisticas = async (v) => {
+  let dias = 7;
+  const desenhar = async () => {
+    const r = await api('/api/estatisticas?dias=' + dias);
+    const pf = ST?.bot?.prefixo || '!';
+    const maxH = Math.max(1, ...r.horas);
+    const media = Math.round(r.total / dias);
+    v.innerHTML = `<div class="row"><div class="tabs" id="eD">${[1, 7, 15, 30].map(d => `<button data-d="${d}" class="${d === dias ? 'on' : ''}">${d === 1 ? 'Hoje' : d + ' dias'}</button>`).join('')}</div></div>
+    <div class="kpis mt">${kpi('raio', 'Comandos usados', fmtN(r.total), `${fmtN(media)} por dia em média`)}${kpi('usuarios', 'Pessoas diferentes', fmtN(r.ativosUnicos))}${kpi('comandos', 'Comando campeão', r.comandos[0] ? esc(pf + r.comandos[0][0]) : '—', r.comandos[0] ? `${fmtN(r.comandos[0][1])} usos` : '')}${kpi('grupos', 'Grupo mais ativo', r.grupos[0] ? esc(r.grupos[0].nome).slice(0, 22) : '—', r.grupos[0] ? `${fmtN(r.grupos[0].n)} comandos` : '')}</div>
+    ${dias > 1 ? `<div class="card mt"><h3>📅 Comandos por dia</h3><p class="hint">Dia com mais uso: ${(() => { const m = r.porDia.reduce((a, b) => b.total > a.total ? b : a, r.porDia[0]); return m ? `${m.dia.split('-').reverse().slice(0, 2).join('/')} (${fmtN(m.total)})` : '—'; })()}</p>${grafBarras(r.porDia.map(d => d.total), r.porDia.map(d => d.dia.slice(8) + '/' + d.dia.slice(5, 7)), { h: 220 })}</div>` : ''}
+    <div class="card mt"><h3>🌡️ Horários de pico</h3><p class="hint">Quanto mais forte, mais comandos naquela hora</p><div class="heat">${r.horas.map((h, i) => `<div title="${i}h: ${h} comandos" style="background:rgba(var(--acRgb),${.07 + .93 * h / maxH})"></div>`).join('')}</div><div class="heat-l">${r.horas.map((_, i) => `<span>${i % 3 === 0 ? i + 'h' : ''}</span>`).join('')}</div></div>
+    <div class="grid g3 mt">
+      <div class="card"><h3>🏆 Comandos mais usados</h3><p class="hint">Top 15</p>${rank(r.comandos, c => `<span style="font-family:var(--fm)">${esc(pf + c[0])}</span>`, c => c[1])}</div>
+      <div class="card"><h3>👤 Quem mais usa</h3><p class="hint">Top 10 pessoas</p>${rank(r.usuarios, u => `${esc(u.nome || 'sem nome')} <span class="muted small">+${esc(u.numero)}</span>`, u => u.n)}</div>
+      <div class="card"><h3>👥 Grupos mais ativos</h3><p class="hint">Top 10 grupos</p>${rank(r.grupos, g => esc(g.nome), g => g.n)}</div>
+    </div>`;
+    $$('#eD button').forEach(b => b.onclick = () => { dias = Number(b.dataset.d); desenhar(); });
+  };
+  if (!ST) await atualizarStatus();
+  await desenhar();
+};
+
+/* ---------- histórico ---------- */
+VIEWS.historico = async (v) => {
+  const hoje = new Date().toLocaleDateString('sv-SE');
+  v.innerHTML = `<div class="card"><div class="row"><input type="date" class="inp" style="max-width:190px" id="hD" value="${hoje}" max="${hoje}"><input class="inp" style="max-width:340px" id="hQ" placeholder="🔎 Buscar comando, nome ou número"><div class="grow"></div><span class="tag" id="hTot"></span><label class="row small muted" style="gap:8px"><span class="sw"><input type="checkbox" id="hAuto" checked><i></i></span>ao vivo</label></div>
+    <div class="scroll mt"><table class="tbl"><thead><tr><th>Hora</th><th>Comando</th><th>Quem</th><th>Onde</th><th>Mensagem</th></tr></thead><tbody id="hT"></tbody></table></div></div>`;
+  const carregar = async () => {
+    const r = await api(`/api/historico?dia=${$('#hD').value}&q=${encodeURIComponent($('#hQ').value)}`);
+    $('#hTot').textContent = `${fmtN(r.total)} registros`;
+    $('#hT').innerHTML = r.itens.map(c => `<tr><td class="small" style="font-family:var(--fm)">${c.hora}</td><td><span class="cm" style="font-family:var(--fm);font-size:12.5px;background:rgba(var(--acRgb),.12);color:var(--ac);padding:2px 8px;border-radius:6px;font-weight:600">${esc(c.cmd || '?')}</span></td><td><b class="small">${esc(c.nome || '—')}</b><div class="small muted">+${esc(c.quem)}</div></td><td class="small">${c.grupo ? `👥 ${esc(c.grupoNome || 'grupo')}` : '💬 privado'}</td><td class="small muted" style="max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.corpo)}</td></tr>`).join('') || '<tr><td colspan="5"><div class="vazio"><div class="e">📭</div>Nada neste dia.</div></td></tr>';
+  };
+  let t; $('#hQ').oninput = () => { clearTimeout(t); t = setTimeout(carregar, 250); }; $('#hD').onchange = carregar;
+  await carregar();
+  cada(() => { if ($('#hAuto')?.checked && $('#hD').value === hoje) carregar(); }, 6000);
+};
+
+/* ---------- comandos ---------- */
+VIEWS.comandos = async (v) => {
+  const r = await api('/api/comandos'); const pf = ST?.bot?.prefixo || '!';
+  let ord = 'uso';
+  const usados = r.comandos.filter(c => c.uso).length;
+  v.innerHTML = `<div class="kpis">${kpi('comandos', 'Comandos no código', fmtN(r.comandos.length), r.pkg ? `${fmtN(r.pkg)} na lista oficial` : '')}${kpi('raio', 'Usados na semana', fmtN(usados), `${Math.round(usados / Math.max(1, r.comandos.length) * 100)}% de todos`)}${kpi('alerta', 'Nunca usados (7 dias)', fmtN(r.comandos.length - usados))}</div>
+    <div class="card mt"><div class="row"><input class="inp" style="max-width:360px" id="cQ" placeholder="🔎 Buscar comando..."><div class="tabs" id="cO"><button data-o="uso" class="on">Mais usados</button><button data-o="az">A–Z</button></div><div class="grow"></div><span class="small muted">Clique para copiar</span></div>
+    <div class="cmds mt" id="cL"></div></div>`;
+  const pintar = () => {
+    const q = $('#cQ').value.toLowerCase().replace(pf, '');
+    let l = r.comandos.filter(c => c.c.includes(q));
+    l = ord === 'uso' ? l.sort((a, b) => b.uso - a.uso || a.c.localeCompare(b.c)) : l;
+    $('#cL').innerHTML = l.slice(0, 900).map(c => `<span class="cmd" onclick="navigator.clipboard.writeText('${esc(pf + c.c)}');toast('Copiado: <b>${esc(pf + c.c)}</b>','info')">${esc(pf + c.c)}${c.uso ? `<small>${c.uso}</small>` : ''}</span>`).join('') + (l.length > 900 ? `<span class="muted small" style="padding:8px">+${l.length - 900} — refine a busca</span>` : '');
+  };
+  $('#cQ').oninput = pintar; $$('#cO button').forEach(b => b.onclick = () => { ord = b.dataset.o; $$('#cO button').forEach(x => x.classList.toggle('on', x === b)); pintar(); });
+  pintar();
+};
+
+/* ---------- console ---------- */
+VIEWS.console = async (v) => {
+  let desde = 0, filtro = 'todos', pausado = false, linhas = [];
+  v.innerHTML = `<div class="row"><div class="tabs" id="kT"><button class="on" data-t="todos">Tudo</button><button data-t="info">Info</button><button data-t="aviso">Avisos</button><button data-t="erro">Erros</button></div><input class="inp" style="max-width:280px" id="kQ" placeholder="🔎 Filtrar texto"><div class="grow"></div><button class="btn" id="kP">⏸ Pausar</button><button class="btn" id="kL">🧹 Limpar tela</button><button class="btn" id="kE">🐞 Erros salvos</button></div>
+    <div class="term mt" id="kTerm"></div>`;
+  const term = $('#kTerm');
+  const hora = (t) => new Date(t).toLocaleTimeString('pt-BR');
+  const pintar = () => {
+    const q = $('#kQ').value.toLowerCase();
+    const l = linhas.filter(x => (filtro === 'todos' || x.tipo === filtro) && (!q || x.txt.toLowerCase().includes(q))).slice(-600);
+    const fim = term.scrollTop + term.clientHeight >= term.scrollHeight - 30;
+    term.innerHTML = l.map(x => `<div class="ln ${x.tipo}"><span class="t">${hora(x.at)}</span><span>${esc(x.txt)}</span></div>`).join('') || '<div class="muted">Esperando mensagens do bot…</div>';
+    if (fim) term.scrollTop = term.scrollHeight;
+  };
+  const puxar = async () => { if (pausado) return; const r = await api('/api/console?desde=' + desde); if (r.linhas.length) { linhas.push(...r.linhas); desde = r.linhas.at(-1).i; if (linhas.length > 1500) linhas = linhas.slice(-1500); pintar(); } };
+  $$('#kT button').forEach(b => b.onclick = () => { filtro = b.dataset.t; $$('#kT button').forEach(x => x.classList.toggle('on', x === b)); pintar(); });
+  $('#kQ').oninput = pintar;
+  $('#kP').onclick = (e) => { pausado = !pausado; e.target.textContent = pausado ? '▶ Continuar' : '⏸ Pausar'; };
+  $('#kL').onclick = () => { linhas = []; pintar(); };
+  $('#kE').onclick = async () => {
+    const r = await api('/api/erros');
+    const m = modal('🐞 Erros salvos', r.itens.length ? `<div class="col">${r.itens.map(e => `<div class="card" style="padding:12px 14px"><div class="small muted">${dataBR(e.at)}</div><pre style="white-space:pre-wrap;font-family:var(--fm);font-size:12px;margin:6px 0 0;color:#f87171">${esc(e.msg)}</pre></div>`).join('')}</div>` : '<div class="vazio"><div class="e">🎉</div>Nenhum erro.</div>', { botoes: r.itens.length ? '<button class="btn perigo" id="eL">Limpar erros</button>' : '' });
+    const b = $('#eL', m); if (b) b.onclick = async () => { await acao(() => api('/api/erros/limpar', {}), 'Erros limpos.'); m.fechar(); atualizarStatus(); };
+  };
+  await puxar(); term.scrollTop = term.scrollHeight;
+  cada(puxar, 2000);
+};
+
+/* ---------- configurações ---------- */
+VIEWS.config = async (v) => {
+  const c = await api('/api/config');
+  const grupos = {}; for (const [k, o] of Object.entries(c.opcoes)) (grupos[o.grupo] = grupos[o.grupo] || []).push([k, o]);
+  let fotoB = null, menuB = null;
+  v.innerHTML = `<div class="grid g2" style="align-items:start">
+   <div class="col">
+    <div class="card"><h3>🏷️ Identidade do bot</h3><p class="hint">Muda na hora, sem reiniciar.</p><div class="col">
+      ${Object.entries(c.campos).map(([k, f]) => `<div><label class="lb">${esc(f.nome)}</label><div class="row" style="flex-wrap:nowrap"><input class="inp" data-c="${k}" value="${esc(f.valor)}" ${f.num ? 'type="number"' : ''} ${f.max ? `maxlength="${f.max}"` : ''}><button class="btn" data-s="${k}">Salvar</button></div></div>`).join('')}
+    </div></div>
+    ${Object.entries(grupos).map(([g, ops]) => `<div class="card"><h3>${g === 'Geral' ? '⚙️' : g === 'Registro' ? '🪪' : '🔄'} ${g}</h3><div class="col mt" style="gap:10px">${ops.map(([k, o]) => `<label class="opt"><span class="oi">${o.icone}</span><span class="ot"><b>${esc(o.nome)}</b><span>${esc(o.desc)}</span></span><span class="sw"><input type="checkbox" data-o="${k}" ${o.valor ? 'checked' : ''}><i></i></span></label>`).join('')}</div></div>`).join('')}
+   </div>
+   <div class="col">
+    <div class="card"><h3>📱 Perfil do WhatsApp</h3><p class="hint">Nome, recado e foto da conta do bot.</p><div class="col">
+      <label class="upbox" id="pfBox"><input type="file" accept="image/*" id="pfF" hidden><div id="pfPrev">${ST?.bot?.jid ? `<img src="${img('/img/foto?jid=' + encodeURIComponent(ST.bot.jid))}" onerror="this.remove()" style="width:120px;height:120px;border-radius:50%;object-fit:cover">` : ''}<div class="small mt" style="margin-top:8px">📷 Clique para escolher uma foto nova</div></div></label>
+      <div><label class="lb">Nome no WhatsApp</label><input class="inp" id="pfN" maxlength="25" placeholder="${esc(ST?.bot?.nomeWa || '')}"></div>
+      <div><label class="lb">Recado (status)</label><input class="inp" id="pfR" maxlength="139" placeholder="Ex.: Bot online 24h ⚔️"></div>
+      <button class="btn pri" id="pfOk">Salvar perfil</button></div></div>
+    <div class="card"><h3>🖼️ Mídia do menu</h3><p class="hint">Imagem ou vídeo que aparece no !menu.</p>
+      <label class="upbox"><input type="file" accept="image/*,video/mp4" id="mnF" hidden><div id="mnPrev">${c.menu ? (c.menu.endsWith('mp4') ? `<video src="${img('/api/menu-midia')}" muted autoplay loop playsinline></video>` : `<img src="${img('/api/menu-midia')}&r=${Date.now()}">`) : '<div class="vazio" style="padding:20px">Sem mídia</div>'}<div class="small" style="margin-top:8px">📁 Clique para trocar</div></div></label>
+      <div class="row mt"><div class="grow"></div><button class="btn pri" id="mnOk" disabled>Salvar mídia</button></div></div>
+    <div class="card"><h3>🎨 Aparência do painel</h3><p class="hint">Fica salvo neste navegador.</p>
+      <label class="lb">Cor de destaque</label><div class="cores">${Object.entries(CORES).map(([n, cc]) => `<span class="cor ${localStorage.getItem('astaCor') === n || (!localStorage.getItem('astaCor') && n === 'vermelho') ? 'on' : ''}" title="${n}" data-cor="${n}" style="background:linear-gradient(135deg,${cc[0]},${cc[1]})"></span>`).join('')}</div>
+      <label class="opt mt"><span class="oi">☀️</span><span class="ot"><b>Tema claro</b><span>Fundo branco</span></span><span class="sw"><input type="checkbox" id="tmC" ${document.documentElement.classList.contains('claro') ? 'checked' : ''}><i></i></span></label>
+    </div>
+   </div></div>`;
+  $$('[data-s]').forEach(b => b.onclick = async () => { const k = b.dataset.s; const inp = $(`[data-c="${k}"]`); await acao(() => api('/api/config', { chave: k, valor: inp.value }), `✅ ${esc(c.campos[k].nome)} salvo!`); atualizarStatus(); });
+  $$('[data-o]').forEach(i => i.onchange = async () => { try { const r = await api('/api/config', { chave: i.dataset.o, valor: i.checked }); toast(`${c.opcoes[i.dataset.o].icone} ${esc(c.opcoes[i.dataset.o].nome)}: <b>${r.valor ? 'ligado' : 'desligado'}</b>`); } catch (e) { i.checked = !i.checked; toast('❌ ' + esc(e.message), 'erro'); } });
+  $('#pfF').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; fotoB = await lerArquivo(f); $('#pfPrev').innerHTML = `<img src="${fotoB}" style="width:120px;height:120px;border-radius:50%;object-fit:cover"><div class="small" style="margin-top:8px">Nova foto escolhida ✅</div>`; };
+  $('#pfOk').onclick = async (e) => { e.target.disabled = true; try { await acao(() => api('/api/perfil', { nome: $('#pfN').value || null, recado: $('#pfR').value || null, foto: fotoB }), '📱 Perfil atualizado!'); fotoB = null; } finally { e.target.disabled = false; } };
+  $('#mnF').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 19e6) return toast('Arquivo grande demais (máx. 19 MB).', 'erro'); menuB = await lerArquivo(f); $('#mnPrev').innerHTML = (f.type.startsWith('video') ? `<video src="${menuB}" muted autoplay loop playsinline></video>` : `<img src="${menuB}">`) + '<div class="small" style="margin-top:8px">Nova mídia escolhida ✅</div>'; $('#mnOk').disabled = false; };
+  $('#mnOk').onclick = async (e) => { e.target.disabled = true; await acao(() => api('/api/menu-midia', { arquivo: menuB }), '🖼️ Mídia do menu trocada!'); menuB = null; };
+  $$('[data-cor]').forEach(s => s.onclick = () => { aplicarCor(s.dataset.cor); $$('[data-cor]').forEach(x => x.classList.toggle('on', x === s)); });
+  $('#tmC').onchange = (e) => tema(e.target.checked);
+};
+
+/* ---------- atualização ---------- */
+VIEWS.atualizacao = async (v) => {
+  const r = await api('/api/atualizacao');
+  v.innerHTML = `<div class="grid g2" style="grid-template-columns:1fr 1.4fr;align-items:start">
+    <div class="col"><div class="card hl" style="text-align:center;padding:30px"><div class="logo-g">⚔️</div><div class="small muted">Versão instalada</div><div style="font-family:var(--fd);font-size:40px;font-weight:700;letter-spacing:-.03em">v${esc(r.atual)}</div>
+      <div id="upR" class="mt"></div><div class="row mt" style="justify-content:center"><button class="btn pri" id="upV">🔍 Procurar atualização</button></div></div>
+      <div class="card"><h3>💡 Como funciona</h3><p class="small muted" style="line-height:1.6;margin:0">O bot confere o GitHub sozinho o tempo todo. Com <b>Atualizar sozinho</b> ligado (em Configurações), ele instala e reinicia sem você fazer nada. Aqui você pode procurar e instalar na hora.</p></div></div>
+    <div class="card"><h3>📜 Novidades das últimas versões</h3><p class="hint">Direto do LEIA-ME do bot</p><div class="tl mt">${r.novidades.map(n => `<div class="ev"><h4><span class="mnum">v${esc(n.versao)}</span> — ${esc(n.titulo)}</h4><pre>${esc(n.texto)}</pre></div>`).join('') || '<div class="muted">Sem novidades.</div>'}</div></div></div>`;
+  $('#upV').onclick = async (e) => {
+    e.target.disabled = true; e.target.innerHTML = '<span class="spin"></span> Procurando…';
+    try {
+      const x = await api('/api/atualizacao?verificar=1');
+      $('#upR').innerHTML = x.erroVerificar ? `<span class="tag bad">Não consegui ver o GitHub: ${esc(x.erroVerificar)}</span>` : x.disponivel ? `<div class="tag ok" style="font-size:14px;padding:6px 14px">🆕 Versão nova: v${esc(x.nova)}</div><p class="small muted">${esc(x.mensagem || '')}</p><button class="btn pri" id="upI">⬇️ Instalar agora</button>` : `<div class="tag ok" style="font-size:14px;padding:6px 14px">✅ Você está na versão mais nova</div>`;
+      const bi = $('#upI'); if (bi) bi.onclick = async () => { if (!await confirmar('Instalar a atualização?', 'O bot baixa a versão nova e reinicia sozinho. Leva uns 30 segundos.', { ok: 'Instalar' })) return; bi.disabled = true; bi.innerHTML = '<span class="spin"></span> Instalando…'; const y = await acao(() => api('/api/atualizar', {})); if (y.nada) return toast('Já está atualizado.'); toast(`✅ v${esc(y.versao)} instalada! Reiniciando…`); esperarVoltar(); };
+    } finally { e.target.disabled = false; e.target.innerHTML = '🔍 Procurar de novo'; }
+  };
+};
+
+/* ================= ações globais ================= */
+async function reiniciar() {
+  if (!await confirmar('Reiniciar o bot?', 'O bot desliga e liga de novo. Leva uns 20 segundos.', { ok: 'Reiniciar' })) return;
+  await acao(() => api('/api/reiniciar', {}), '♻️ Reiniciando…'); esperarVoltar();
+}
+function esperarVoltar() {
+  const m = modal('♻️ Reiniciando', '<div class="vazio"><span class="spin" style="width:34px;height:34px;border-color:var(--line2);border-top-color:var(--ac)"></span><p>Esperando o bot voltar…</p></div>', { tam: 'sm' });
+  let n = 0; const t = setInterval(async () => { n++; try { const r = await fetch('/api/status', { headers: { 'x-token': TOKEN } }); if (r.ok && n > 2) { clearInterval(t); m.fechar(); toast('✅ O bot voltou!'); rota(); } } catch { } if (n > 60) { clearInterval(t); m.fechar(); toast('O bot está demorando. Confira o terminal.', 'erro'); } }, 2500);
+}
+function sair() { localStorage.removeItem('astaToken'); TOKEN = ''; telaLogin(); }
+function telaLogin(msg) {
+  if ($('.login')) return;
+  const d = document.createElement('div'); d.className = 'login';
+  d.innerHTML = `<div class="card"><div class="logo-g">⚔️</div><h2 style="font-family:var(--fd);margin:0 0 6px">Painel do bot</h2><p class="muted small" style="margin:0 0 20px">Cole a senha do link que o bot mandou<br>(a parte depois de <b>?t=</b>) ou abra o link de novo.</p>
+    ${msg ? `<p class="tag bad" style="margin-bottom:14px">${esc(msg)}</p>` : ''}<input class="inp" id="lgT" placeholder="Senha do painel" style="text-align:center"><button class="btn pri mt" style="width:100%" id="lgOk">Entrar</button>
+    <p class="small muted mt">No WhatsApp, mande <b>!painelweb on</b> no privado do bot para ganhar um link novo.</p></div>`;
+  document.body.appendChild(d);
+  const ir = () => { TOKEN = $('#lgT').value.trim().replace(/.*[?&]t=/, ''); localStorage.setItem('astaToken', TOKEN); d.remove(); iniciar(); };
+  $('#lgOk').onclick = ir; $('#lgT').onkeydown = (e) => { if (e.key === 'Enter') ir(); };
+}
+async function iniciar() {
+  if (!TOKEN) return telaLogin();
+  montarNav();
+  const s = await atualizarStatus(); if (!s) return;
+  rota();
+  setInterval(() => { if (!location.hash.startsWith('#inicio') && location.hash) atualizarStatus(); }, 15000);
+}
+iniciar();
+</script>
+</body>
+</html>

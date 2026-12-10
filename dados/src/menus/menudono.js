@@ -143,7 +143,7 @@ export default async function menuDono(prefix, botName = 'MeuBot', userName = 'U
     },
     {
       t: '🛠️ CONTROLE', i: [
-        'entrar <link> · sairgp',
+        'entrar <link> (ou marque o link) · sairgp',
         'gruposinativos — grupos parados (sair / continuar)',
         'gruposinativos dias 5 · auto on/off · on/off',
         'seradm · sermembro',

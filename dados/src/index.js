@@ -952,188 +952,10 @@ function astaQDRecord(group, sender, nome, texto) {
   } catch { }
 }
 
+// Painel web v2: servidor + interface em funcs/painel/ (!painelweb on)
 async function startAstaPainel(port, token) {
-  if (global.__astaPainel) { try { global.__astaPainel.close(); } catch { } global.__astaPainel = null; }
-  if (!port || !token) return null;
-  const http = await import('http');
-  const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const lerCfg = () => { try { return JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8')); } catch { return {}; } };
-  // chaves que o painel pode ligar/desligar (padrão = valor quando não existe no config)
-  const CHAVES = {
-    manutencao: { nome: '🛠️ Manutenção (só o dono usa)', padrao: false },
-    menuBotoes: { nome: '📋 Menu com botões', padrao: true },
-    avisosDono: { nome: '🔔 Avisos de erro no privado', padrao: true },
-    avisoAtualizacao: { nome: '🆕 Aviso de versão nova', padrao: true },
-    cacheFigurinhas: { nome: '⚡ Cache de figurinhas', padrao: true }
-  };
-  const ler = (cfg, k) => (cfg[k] === undefined ? CHAVES[k].padrao : !!cfg[k]);
-
-  // transmissão de texto pelo painel (em segundo plano)
-  const transmitir = async (texto) => {
-    const sock = global.__nazunaSock;
-    if (!sock) throw new Error('bot desconectado');
-    const excl = (() => { try { const v = JSON.parse(fs.readFileSync(pathz.join(DATABASE_DIR, 'tmExcluidos.json'), 'utf-8')); return Array.isArray(v) ? v : []; } catch { return []; } })();
-    const grupos = Object.keys(await sock.groupFetchAllParticipating()).filter(g => !excl.includes(g));
-    const st = global.__astaPainelTm = { total: grupos.length, done: 0, falhas: 0, stop: false, inicio: Date.now(), texto: texto.slice(0, 60) };
-    (async () => {
-      for (const g of grupos) {
-        if (st.stop) break;
-        try { await (global.__nazunaSock || sock).sendMessage(g, { text: texto }); st.done++; } catch { st.falhas++; }
-        await new Promise(r => setTimeout(r, (() => { try { return Math.max(1, Number(JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8')).tmIntervaloSeg) || 10); } catch { return 10; } })() * 1000));
-      }
-      st.fim = Date.now();
-    })().catch(() => { });
-    return grupos.length;
-  };
-
-  const lerCorpo = (req) => new Promise((resolve) => {
-    let b = '';
-    req.on('data', (d) => { b += d; if (b.length > 100_000) req.destroy(); });
-    req.on('end', () => resolve(new URLSearchParams(b)));
-    req.on('error', () => resolve(new URLSearchParams()));
-  });
-
-  const server = http.createServer(async (req, res) => {
-    try {
-      const url = new URL(req.url, 'http://x');
-      if (url.searchParams.get('t') !== token) { res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Acesso negado'); }
-      const volta = (msg) => { res.writeHead(303, { Location: `/?t=${encodeURIComponent(token)}&ok=${encodeURIComponent(msg)}` }); res.end(); };
-
-      // ---------- PRÉVIA DE MODELO (imagem) ----------
-      if (url.pathname === '/previa') {
-        const nPv = Number(url.searchParams.get('n')) || 1;
-        const BVp = await import('./funcs/utils/bvModelos.js');
-        if (!BVp.MODELOS_BV[nPv]) { res.writeHead(404); return res.end(); }
-        global.__astaPreviaCache = global.__astaPreviaCache || new Map();
-        let img = global.__astaPreviaCache.get(nPv);
-        if (!img) {
-          const cfgPv = lerCfg();
-          img = await sharp(await BVp.gerarModeloBV(nPv, { foto: null, nome: 'Novo Membro', grupo: cfgPv.nomebot || 'ASTA MD', numero: 128 })).resize(520).jpeg({ quality: 80 }).toBuffer();
-          global.__astaPreviaCache.set(nPv, img);
-        }
-        res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=3600' });
-        return res.end(img);
-      }
-
-      // ---------- AÇÕES ----------
-      if (req.method === 'POST' && url.pathname === '/acao') {
-        const f = await lerCorpo(req);
-        const acao = f.get('acao');
-        if (acao === 'tm') {
-          const texto = String(f.get('texto') || '').trim().slice(0, 4000);
-          if (!texto) return volta('Escreva o texto da transmissão.');
-          if (global.__astaPainelTm && !global.__astaPainelTm.fim && !global.__astaPainelTm.stop) return volta('Já tem uma transmissão do painel em andamento.');
-          const n = await transmitir(texto);
-          return volta(`Transmissão iniciada para ${n} grupo(s).`);
-        }
-        if (acao === 'tmparar') { if (global.__astaPainelTm) global.__astaPainelTm.stop = true; return volta('Transmissão parada.'); }
-        if (acao === 'toggle') {
-          const k = f.get('chave');
-          if (!CHAVES[k]) return volta('Opção inválida.');
-          const cfg = lerCfg();
-          cfg[k] = !ler(cfg, k);
-          salvarConfig(cfg);
-          return volta(`${CHAVES[k].nome}: ${cfg[k] ? 'LIGADO' : 'DESLIGADO'}`);
-        }
-        if (acao === 'bvpadrao') {
-          const nBp = Number(f.get('n')) || 0;
-          const cfg = lerCfg(); cfg.bvModeloPadrao = nBp; salvarConfig(cfg);
-          return volta(nBp ? `Modelo padrão das boas-vindas: ${nBp}` : 'Modelo padrão desligado.');
-        }
-        if (acao === 'grupo') {
-          const gid = String(f.get('gid') || '');
-          if (!/^\d+(-\d+)?@g\.us$/.test(gid)) return volta('Grupo inválido.');
-          const arqG = pathz.join(GRUPOS_DIR, `${gid}.json`);
-          let gd = {}; try { gd = JSON.parse(fs.readFileSync(arqG, 'utf-8')); } catch { }
-          const ch = f.get('chave');
-          if (['bemvindo', 'bvBotoes', 'antilinkgp', 'antiporn', 'modobrincadeira'].includes(ch)) gd[ch] = !gd[ch];
-          else if (ch === 'bvModelo') { const v = f.get('valor'); if (v === 'padrao') delete gd.bvModelo; else gd.bvModelo = Math.max(0, Math.min(30, Number(v) || 0)); }
-          else return volta('Opção inválida.');
-          writeJsonFile(arqG, gd);
-          try { global.__astaInvalidarGrupo?.(gid); } catch { }
-          return volta(`Grupo atualizado: ${ch}`);
-        }
-        if (acao === 'reiniciar') {
-          volta('Reiniciando o bot... atualize a página em uns 20 segundos.');
-          console.log('♻️ Reinício pedido pelo painel web');
-          setTimeout(() => process.exit(0), 1500);
-          return;
-        }
-        return volta('Ação desconhecida.');
-      }
-
-      // ---------- PÁGINA ----------
-      const st = global.__astaStats || {};
-      const qs = global.__astaQueue?.stats || {};
-      const cfg = lerCfg();
-      const div = (() => { try { return loadDonoDivulgacao(); } catch { return {}; } })();
-      const dur = (ms) => { if (!ms || ms < 0) return '—'; const s = Math.floor(ms / 1000); return `${Math.floor(s / 86400)}d ${Math.floor((s % 86400) / 3600)}h ${Math.floor((s % 3600) / 60)}min`; };
-      const mem = process.memoryUsage();
-      const erros = (global.__astaErrors || []).slice(-10).reverse();
-      const card = (t, v) => `<div class="c"><div class="t">${t}</div><div class="v">${v}</div></div>`;
-      const tm = global.__tmRunning;
-      const ptm = global.__astaPainelTm;
-      const fc = global.__astaFigCache || { hits: 0, misses: 0 };
-      const ok = url.searchParams.get('ok');
-      const T = esc(token);
-      const toggles = Object.entries(CHAVES).map(([k, d]) => {
-        const on = ler(cfg, k);
-        return `<form method="post" action="/acao?t=${T}"><input type="hidden" name="acao" value="toggle"><input type="hidden" name="chave" value="${k}"><button class="tg ${on ? 'on' : ''}">${esc(d.nome)}<b>${on ? 'LIGADO' : 'DESLIGADO'}</b></button></form>`;
-      }).join('');
-      const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel ASTA MD</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#0d0d10;color:#eee}header{padding:20px 16px;background:linear-gradient(90deg,#3a0000,#0d0d10);border-bottom:2px solid #c00}h1{margin:0;font-size:22px}small{color:#aaa}
-.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding:16px}.c{background:#17171c;border:1px solid #2a2a33;border-radius:10px;padding:12px}.t{font-size:12px;color:#999}.v{font-size:20px;font-weight:700;margin-top:4px}
-section{padding:0 16px 18px}h2{font-size:15px;color:#f55;margin:14px 0 8px}pre{white-space:pre-wrap;background:#17171c;border:1px solid #2a2a33;border-radius:8px;padding:10px;font-size:12px;color:#ccc}
-textarea{width:100%;box-sizing:border-box;min-height:110px;background:#17171c;color:#eee;border:1px solid #333;border-radius:8px;padding:10px;font:inherit}
-button{background:#c00;color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}button.sec{background:#2a2a33}
-.tgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.tg{width:100%;display:flex;justify-content:space-between;gap:8px;background:#17171c;border:1px solid #333;text-align:left}.tg b{color:#888}.tg.on{border-color:#2e7d32}.tg.on b{color:#4caf50}
-.grp{background:#17171c;border:1px solid #2a2a33;border-radius:10px;padding:10px;margin-bottom:8px}.gn{font-weight:600}.gn small{color:#999;font-weight:400}button.mini{padding:6px 9px;font-size:12px;background:#2a2a33}button.mini.on{background:#1f7a35}
-select{background:#17171c;color:#eee;border:1px solid #333;border-radius:8px;padding:8px}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}.gal img{width:100%;border-radius:8px}figure{margin:0}figcaption{font-size:12px;color:#aaa;margin-top:4px}summary{cursor:pointer;color:#f77}
-.ok{margin:12px 16px 0;padding:10px 12px;background:#12301a;border:1px solid #2e7d32;border-radius:8px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}a{color:#f77}</style></head><body>
-<header><h1>⚔️ ${esc(cfg.nomebot || 'ASTA MD')}</h1><small>Dono: ${esc(cfg.nomedono || '')} · <a href="/?t=${T}">🔄 atualizar</a></small></header>
-${ok ? `<div class="ok">✅ ${esc(ok)}</div>` : ''}
-<div class="g">${card('Bot ligado há', dur(Date.now() - (st.startedAt || Date.now())))}${card('Conectado há', dur(st.connectedAt ? Date.now() - st.connectedAt : 0))}${card('Reconexões', st.reconnects || 0)}${card('Mensagens processadas', qs.totalProcessed || 0)}${card('Erros', qs.totalErrors || 0)}${card('Fila agora', global.__astaQueue?.queue?.length ?? 0)}${card('Memória', (mem.rss / 1048576).toFixed(0) + ' MB')}${card('Transmissão (!tm)', tm ? `${tm.done || 0}/${tm.total}` : 'parada')}${card('Transmissão (painel)', ptm ? `${ptm.done}/${ptm.total}${ptm.fim ? ' ✓' : ptm.stop ? ' (parada)' : ''}` : '—')}${card('Cache de figurinhas', `${fc.hits} reaproveitadas`)}${card('Divulgação', div.schedule?.enabled ? esc(div.schedule.time) : 'desligada')}${card('Versão', esc((() => { try { return JSON.parse(fs.readFileSync(pathz.join(__dirname, '..', '..', 'package.json'), 'utf-8')).version; } catch { return '?'; } })()))}</div>
-<section><h2>📢 Transmissão para todos os grupos</h2>
-<form method="post" action="/acao?t=${T}"><input type="hidden" name="acao" value="tm"><textarea name="texto" placeholder="Escreva a mensagem (os grupos excluídos do !tm ficam de fora)"></textarea>
-<div class="row"><button>📢 Enviar para todos os grupos</button></div></form>
-${ptm && !ptm.fim && !ptm.stop ? `<form method="post" action="/acao?t=${T}"><input type="hidden" name="acao" value="tmparar"><div class="row"><button class="sec">⏹️ Parar transmissão (${ptm.done}/${ptm.total})</button></div></form>` : ''}
-<h2>⚙️ Ligar / desligar</h2><div class="tgs">${toggles}</div>
-${await (async () => {
-  const BVg = await import('./funcs/utils/bvModelos.js');
-  const opcoesM = (sel, incluiPadrao) => `${incluiPadrao ? `<option value="padrao"${sel === 'padrao' ? ' selected' : ''}>⭐ padrão do dono</option>` : ''}<option value="0"${String(sel) === '0' ? ' selected' : ''}>0 — sem modelo</option>` + Object.entries(BVg.MODELOS_BV).map(([n, m]) => `<option value="${n}"${String(sel) === n ? ' selected' : ''}>${n} — ${esc(m.nome)}</option>`).join('');
-  let grupos = {};
-  try {
-    if (!global.__astaPainelGrupos || Date.now() - global.__astaPainelGrupos.t > 5 * 60_000) global.__astaPainelGrupos = { t: Date.now(), g: await global.__nazunaSock.groupFetchAllParticipating() };
-    grupos = global.__astaPainelGrupos.g || {};
-  } catch { }
-  const nomesCh = { bemvindo: '👋 Boas-vindas', bvBotoes: '👇 Botões BV', antilinkgp: '🔗 Antilink', antiporn: '🔞 Antiporn', modobrincadeira: '🎮 Brincadeiras' };
-  const linhas = Object.entries(grupos).sort((a, b) => String(a[1].subject).localeCompare(String(b[1].subject))).map(([gid, meta]) => {
-    let gd = {}; try { gd = JSON.parse(fs.readFileSync(pathz.join(GRUPOS_DIR, `${gid}.json`), 'utf-8')); } catch { }
-    const bt = Object.entries(nomesCh).map(([k, nm]) => `<form method="post" action="/acao?t=${T}"><input type="hidden" name="acao" value="grupo"><input type="hidden" name="gid" value="${esc(gid)}"><input type="hidden" name="chave" value="${k}"><button class="mini ${gd[k] ? 'on' : ''}">${nm}</button></form>`).join('');
-    const selM = gd.bvModelo === undefined ? 'padrao' : gd.bvModelo;
-    return `<div class="grp"><div class="gn">${esc(meta.subject || gid)} <small>${(meta.participants || []).length} membros</small></div><div class="row">${bt}
-<form method="post" action="/acao?t=${T}" class="sel"><input type="hidden" name="acao" value="grupo"><input type="hidden" name="gid" value="${esc(gid)}"><input type="hidden" name="chave" value="bvModelo"><select name="valor" onchange="this.form.submit()">${opcoesM(selM, true)}</select></form></div></div>`;
-  }).join('');
-  const galeria = Object.entries(BVg.MODELOS_BV).filter(([n]) => Number(n) >= 6).map(([n, m]) => `<figure><img loading="lazy" src="/previa?t=${T}&n=${n}" alt=""><figcaption>${n} — ${esc(m.nome)}</figcaption></figure>`).join('');
-  return `<h2>🖼️ Modelo padrão das boas-vindas</h2>
-<form method="post" action="/acao?t=${T}" class="row"><input type="hidden" name="acao" value="bvpadrao"><select name="n" onchange="this.form.submit()">${opcoesM(String(Number(cfg.bvModeloPadrao) || 0), false)}</select><noscript><button>Salvar</button></noscript></form>
-<details><summary>Ver prévia de todos os modelos</summary><div class="gal">${galeria}</div></details>
-<h2>👥 Grupos (${Object.keys(grupos).length})</h2>${linhas || '<pre>Bot desconectado ou sem grupos.</pre>'}`;
-})()}
-<h2>♻️ Bot</h2><form method="post" action="/acao?t=${T}" onsubmit="return confirm('Reiniciar o bot agora?')"><input type="hidden" name="acao" value="reiniciar"><button class="sec">♻️ Reiniciar o bot</button></form>
-<h2>Última queda</h2><pre>${st.lastDisconnect ? esc(new Date(st.lastDisconnect.at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' — código ' + st.lastDisconnect.code) : 'nenhuma'}</pre>
-<h2>Últimos erros</h2><pre>${erros.length ? erros.map(e => esc(new Date(e.at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + '  ' + e.msg.split('\n')[0])).join('\n') : 'nenhum'}</pre></section>
-</body></html>`;
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(html);
-    } catch (e) {
-      res.writeHead(500); res.end('erro');
-    }
-  });
-  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '0.0.0.0', resolve); });
-  global.__astaPainel = server;
-  console.log(`🖥️ Painel web: http://localhost:${port}/?t=${token}`);
-  return server;
+  const PW = await import('./funcs/painel/servidor.js');
+  return PW.iniciarPainel(port, token);
 }
 
 const modules = await import('./funcs/exports.js');
@@ -1589,7 +1411,7 @@ const liveSock = (fallback) => global.__nazunaSock || fallback;
 // ===== .block (v10.37): perguntas com botões =====
 async function astaBlkPerguntarUnidade(nazu, from, info, prefix, num, nomebot) {
   const ch = BLKT.canonico(num);
-  const txt = `🔒 *BLOQUEAR* ${BLKT.bonito(ch, num)}\n\n⏳ Por quanto tempo? Toque numa opção 👇\n_(depois eu pergunto a quantidade)_\n\nOu digite direto, ex.: *3 dias* · *1 hora* · *permanente*`;
+  const txt = `⏳ Por quanto tempo bloquear ${BLKT.bonito(ch, num)}?`;
   const rows = Object.entries(BLKT.UNIDADES).map(([k, U]) => ({ title: `${U.emoji} ${k === 'permanente' ? 'PERMANENTE' : U.varios.toUpperCase()}`, description: k === 'permanente' ? 'nunca libera sozinho' : `escolher quantos ${U.varios}`, id: `${prefix}block ${num} ${k}` }));
   try {
     await sendButtons(nazu, from, { text: txt, footer: nomebot, quoted: info, buttons: [listButton('⏳ ESCOLHER O TEMPO', [{ title: 'Tempo do bloqueio', rows }]), quickReply('🕐 1 HORA', `${prefix}block ${num} 1 hora`), quickReply('📅 1 DIA', `${prefix}block ${num} 1 dia`)] });
@@ -1598,7 +1420,7 @@ async function astaBlkPerguntarUnidade(nazu, from, info, prefix, num, nomebot) {
 async function astaBlkAplicar(nazu, from, info, prefix, num, qtd, unidade, motivo, por, nomebot) {
   const it = BLKT.bloquear(num, { qtd, unidade, motivo, por });
   if (!it) return nazu.sendMessage(from, { text: '❌ Número inválido.' }, { quoted: info });
-  const txt = `🔒 *USUÁRIO BLOQUEADO*\n\n📱 ${BLKT.bonito(it.chave, num)}\n⏳ Tempo: *${BLKT.duracaoTexto(qtd, unidade)}*\n📅 Libera em: *${BLKT.dataBR(it.ate)}*${motivo ? `\n📝 Motivo: ${motivo}` : ''}\n\n✅ Vale em todos os grupos e no privado, com ou sem o 9 e com ou sem +55.`;
+  const txt = `🔒 ${BLKT.bonito(it.chave, num)} bloqueado por *${BLKT.duracaoTexto(qtd, unidade)}*.${it.ate ? `\nLibera em ${BLKT.dataBR(it.ate)}.` : ''}${motivo ? `\nMotivo: ${motivo}` : ''}`;
   try { await sendButtons(nazu, from, { text: txt, footer: nomebot, quoted: info, buttons: [quickReply('🔓 DESBLOQUEAR', `${prefix}desblock ${num}`), quickReply('📋 BLOQUEADOS', `${prefix}bloqueados`)] }); }
   catch { await nazu.sendMessage(from, { text: `${txt}\n\n🔓 ${prefix}desblock ${num}` }, { quoted: info }); }
 }
@@ -2950,7 +2772,7 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
     body = String(body || '').replace(/[\u200B-\u200F\u2060-\u2064\uFEFF\u00AD\u180E\u202A-\u202E]/g, '');
     var isCmd = body.trim().startsWith(groupPrefix);
     global.__astaPrefixoAtual = groupPrefix;
-    global.__astaTema = config.temaBot || 'grimorio';
+    global.__astaTema = config.temaBotEscolhido ? (config.temaBot || 'classico') : 'classico'; // padrão: respostas normais
 
     // ===== BOTÃO DE OUTRA PESSOA: só quem pediu o comando pode usar os botões =====
     if (typeof __astaCliqueId !== 'undefined' && __astaCliqueId) {
@@ -7830,7 +7652,7 @@ Entre em contato com o dono do bot:
       if (/^(cancelar|cancela|sair|parar)$/i.test(txtBK)) { fluxoBK.delete(chaveFluxoBK); return reply('❎ Bloqueio cancelado.'); }
       if (passoBK.etapa === 'numero') {
         const cBK = BLKT.canonico(txtBK);
-        if (!cBK) return reply(`❓ Não entendi esse número.\nMande o número *completo* com DDD (pode ser com ou sem +55, com ou sem o 9):\n• 5511987654321\n• 11 98765-4321\n• 1187654321\n\nOu digite *cancelar*.`);
+        if (!cBK) return reply('Número inválido. Mande com DDD (ex.: 11 98765-4321) ou *cancelar*.');
         if (cBK === BLKT.canonico(config.numerodono) || cBK === BLKT.canonico(String(nazu.user?.id || '').split(':')[0].split('@')[0])) { fluxoBK.delete(chaveFluxoBK); return reply('🙅 Não dá para bloquear o dono nem o próprio bot.'); }
         passoBK.num = txtBK.replace(/\D/g, ''); passoBK.chave = cBK; passoBK.etapa = 'unidade'; passoBK.exp = Date.now() + 300_000;
         return astaBlkPerguntarUnidade(nazu, from, info, prefix, passoBK.num, nomebot);
@@ -7839,12 +7661,12 @@ Entre em contato com o dono do bot:
         const tU = BLKT.lerTempo(txtBK), uU = BLKT.unidadeDe(txtBK);
         if (tU) { fluxoBK.delete(chaveFluxoBK); return astaBlkAplicar(nazu, from, info, prefix, passoBK.num, tU.qtd, tU.unidade, '', sender, nomebot); }
         if (uU === 'permanente') { fluxoBK.delete(chaveFluxoBK); return astaBlkAplicar(nazu, from, info, prefix, passoBK.num, 0, 'permanente', '', sender, nomebot); }
-        if (uU) { passoBK.unidade = uU; passoBK.etapa = 'quantidade'; passoBK.exp = Date.now() + 300_000; return reply(`🔢 Quantos *${BLKT.UNIDADES[uU].varios}*?\nDigite só o número (ex.: 3).`); }
-        return reply('⏳ Toque num botão de tempo ou digite, ex.: *3 dias*, *1 hora*, *permanente*.\nOu *cancelar*.');
+        if (uU) { passoBK.unidade = uU; passoBK.etapa = 'quantidade'; passoBK.exp = Date.now() + 300_000; return reply(`Quantos ${BLKT.UNIDADES[uU].varios}?`); }
+        return reply('Por quanto tempo? Ex.: 3 dias, 1 hora, permanente.');
       }
       if (passoBK.etapa === 'quantidade') {
         const tBK = BLKT.lerTempo(/^\d/.test(txtBK) && !/[a-z]/i.test(txtBK) ? `${txtBK} ${passoBK.unidade}` : txtBK);
-        if (!tBK || (tBK.unidade !== 'permanente' && !(tBK.qtd > 0 && tBK.qtd <= 100000))) return reply(`❓ Digite só a *quantidade* de ${BLKT.UNIDADES[passoBK.unidade].varios} (ex.: 3)\nOu *cancelar*.`);
+        if (!tBK || (tBK.unidade !== 'permanente' && !(tBK.qtd > 0 && tBK.qtd <= 100000))) return reply(`Quantos ${BLKT.UNIDADES[passoBK.unidade].varios}? Mande só o número.`);
         fluxoBK.delete(chaveFluxoBK);
         return astaBlkAplicar(nazu, from, info, prefix, passoBK.num, tBK.qtd, tBK.unidade, '', sender, nomebot);
       }
@@ -25153,18 +24975,110 @@ Precisa de ajuda? Entre em contato:
 
 
       case 'entrar':
+      case 'entrargp':
+      case 'joingp':
         try {
-          if (!isOwner) return reply("Este comando é apenas para o meu dono 💔");
-          if (!q || !q.includes('chat.whatsapp.com')) return reply('Digite um link de convite válido! Exemplo: ' + prefix + 'entrar https://chat.whatsapp.com/...');
-          const code = q.split('https://chat.whatsapp.com/')[1];
-          await nazu.groupAcceptInvite(code).then(res => {
-            reply(`✅ Entrei no grupo com sucesso!`);
-          }).catch(err => {
-            reply('❌ Erro ao entrar no grupo. Link inválido ou permissão negada.');
-          });
+          if (!isOwnerOrSub) return reply('🚫 Só o dono e os subdonos podem me colocar em grupos.');
+          // o link pode estar no comando, na mensagem marcada ou em qualquer parte do texto
+          const ctxE = Object.values(info.message || {}).find(v => v && typeof v === 'object' && v.contextInfo)?.contextInfo;
+          const qmE = ctxE?.quotedMessage || {};
+          const textoMarcado = [qmE.conversation, qmE.extendedTextMessage?.text, qmE.imageMessage?.caption, qmE.videoMessage?.caption, qmE.groupInviteMessage ? `chat.whatsapp.com/${qmE.groupInviteMessage.inviteCode}` : ''].filter(Boolean).join(' ');
+          const codigosE = [...new Set([...`${q || ''} ${body || ''} ${textoMarcado}`.matchAll(/chat\.whatsapp\.com\/(?:invite\/)?([A-Za-z0-9]{10,40})/g)].map(m => m[1]))];
+          if (!codigosE.length) return reply(`Mande o link do grupo junto, ou marque a mensagem que tem o link.\nEx.: ${prefix}entrar https://chat.whatsapp.com/AbCdEf123`);
+          const saidaE = [];
+          for (const code of codigosE.slice(0, 5)) {
+            let infoE = null; try { infoE = await nazu.groupGetInviteInfo(code); } catch { }
+            const nomeE = infoE?.subject ? `*${infoE.subject}*` : 'esse grupo';
+            try {
+              const r = await nazu.groupAcceptInvite(code);
+              saidaE.push(r ? `✅ Entrei no grupo${infoE?.subject ? ` *${infoE.subject}*` : ''}${infoE?.size ? ` (${infoE.size} membros)` : ''}.` : `📨 Pedi para entrar em ${nomeE}. Um admin precisa aprovar.`);
+            } catch (e) {
+              const m = String(e?.data || e?.output?.statusCode || e?.message || '');
+              saidaE.push(/409|conflict/i.test(m) ? `ℹ️ Já estou em ${nomeE}.`
+                : /410|gone/i.test(m) ? '❌ Esse link foi redefinido. Peça um link novo.'
+                : /404|item-not-found|bad-request|400/i.test(m) ? '❌ Link inválido ou expirado.'
+                : /401|403|not-authorized|forbidden/i.test(m) ? `❌ Não posso entrar em ${nomeE}: fui removido de lá ou o grupo bloqueia entrada.`
+                : /500|full|resource-limit/i.test(m) ? `❌ ${nomeE} está cheio.`
+                : `❌ Não consegui entrar em ${nomeE}.`);
+            }
+          }
+          await reply(saidaE.join('\n'));
         } catch (e) {
-          console.error(e);
-          await reply("Ocorreu um erro 💔");
+          console.error('[ENTRAR]', e);
+          await reply('❌ Não consegui entrar no grupo.');
+        }
+        break;
+      case 'add':
+      case 'adicionar':
+      case 'addmembro':
+      case 'adc':
+      case 'readd':
+        try {
+          if (!isGroup) return reply('Use este comando dentro do grupo.');
+          if (!isGroupAdmin && !isOwnerOrSub) return reply('Só admins podem adicionar pessoas.');
+          if (!isBotAdmin) return reply('Eu preciso ser admin do grupo para adicionar.');
+          // quem adicionar: números escritos, @menções, mensagem marcada (mesmo de quem já saiu) ou contato marcado
+          const ctxA = Object.values(info.message || {}).find(v => v && typeof v === 'object' && v.contextInfo)?.contextInfo || {};
+          const candA = [];
+          // vários números: separe com vírgula ou um por linha
+          for (const m of String(q || '').replace(/@\d+/g, '').split(/[,;\n]|\s+e\s+/)) { const d = m.replace(/\D/g, ''); if (d.length >= 10 && d.length <= 15) candA.push(d); }
+          for (const j of [...(ctxA.mentionedJid || []), ctxA.participant].filter(Boolean)) candA.push(j);
+          const qmA = ctxA.quotedMessage || {};
+          const vcards = [qmA.contactMessage?.vcard, ...(qmA.contactsArrayMessage?.contacts || []).map(c => c.vcard)].filter(Boolean);
+          for (const v of vcards) for (const m of v.matchAll(/waid=(\d+)/g)) candA.push(m[1]);
+          if (!candA.length) return reply(`Quem eu adiciono?\nMande o número (${prefix}add 11 98765-4321), marque a pessoa ou responda uma mensagem antiga dela.`);
+          // transforma tudo em número de telefone
+          const paraNumA = async (c) => {
+            const s0 = String(c);
+            if (/@s\.whatsapp\.net$/.test(s0)) return s0.split('@')[0].split(':')[0];
+            if (/@lid$/.test(s0)) {
+              const dg = s0.split('@')[0].split(':')[0];
+              let pn = global.__astaLidPn?.get(dg);
+              if (!pn) { try { pn = await nazu.signalRepository?.lidMapping?.getPNForLID?.(s0); } catch { } }
+              return pn ? String(pn).split('@')[0].split(':')[0] : null;
+            }
+            let d = s0.replace(/\D/g, '');
+            if (d.length === 10 || d.length === 11) d = '55' + d; // sem o +55
+            return d;
+          };
+          const variantesA = (d) => {
+            if (!/^55\d{10,11}$/.test(d)) return [d];
+            const ddd = d.slice(2, 4), r = d.slice(4);
+            return r.length === 9 ? [d, `55${ddd}${r.slice(1)}`] : [d, `55${ddd}9${r}`];
+          };
+          const alvosA = []; const falhasA = [];
+          for (const c of [...new Set(candA)].slice(0, 20)) {
+            const n = await paraNumA(c);
+            if (!n) { falhasA.push('❌ Não achei o número de quem mandou a mensagem marcada. Mande o número dele.'); continue; }
+            let jid = null;
+            try { const r = await nazu.onWhatsApp(...variantesA(n)); jid = (r || []).find(x => x?.exists)?.jid || null; } catch { jid = `${n}@s.whatsapp.net`; }
+            if (!jid) { falhasA.push(`❌ +${n} não tem WhatsApp.`); continue; }
+            if (!alvosA.includes(jid)) alvosA.push(jid);
+          }
+          if (!alvosA.length) return reply(falhasA.join('\n') || 'Não achei ninguém para adicionar.');
+          const resA = await nazu.groupParticipantsUpdate(from, alvosA, 'add');
+          const okA = [], linhasA = [...falhasA];
+          let linkA = null;
+          for (const r of resA || []) {
+            const n = String(r.jid || '').split('@')[0];
+            const st = String(r.status);
+            if (st === '200') okA.push(r.jid);
+            else if (st === '409') linhasA.push(`ℹ️ @${n} já está no grupo.`);
+            else if (st === '403') {
+              // a privacidade não deixa adicionar: manda o convite no privado
+              try { linkA = linkA || `https://chat.whatsapp.com/${await nazu.groupInviteCode(from)}`; await nazu.sendMessage(r.jid, { text: `Você foi convidado para o grupo *${groupName}*.\nEntre pelo link: ${linkA}` }); linhasA.push(`📨 @${n} não deixa ser adicionado. Mandei o convite no privado.`); }
+              catch { linhasA.push(`❌ @${n} não deixa ser adicionado (privacidade).`); }
+            }
+            else if (st === '408') linhasA.push(`❌ @${n} saiu há pouco tempo. O WhatsApp só deixa adicionar depois de um tempo.`);
+            else if (st === '401') linhasA.push(`❌ @${n} bloqueou o bot.`);
+            else if (st === '500') linhasA.push('❌ O grupo está cheio.');
+            else linhasA.push(`❌ Não consegui adicionar @${n} (código ${st}).`);
+          }
+          if (okA.length) linhasA.unshift(`✅ ${okA.map(j => '@' + j.split('@')[0]).join(', ')} ${okA.length > 1 ? 'foram adicionados' : 'foi adicionado(a)'}.`);
+          await nazu.sendMessage(from, { text: linhasA.join('\n'), mentions: (resA || []).map(r => r.jid).filter(Boolean) }, { quoted: info });
+        } catch (e) {
+          console.error('[ADD]', e);
+          await reply('❌ Não consegui adicionar. Confira o número e se eu sou admin.');
         }
         break;
       case 'sairgp':
@@ -36849,7 +36763,7 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           }
           if (!numB) {
             fluxoB.set(chFB, { etapa: 'numero', exp: Date.now() + 300_000 });
-            return reply(`🔒 *BLOQUEAR USUÁRIO*\n\n📱 Digite o *número* que deseja bloquear (sem comando):\n• 5511987654321\n• +55 11 98765-4321\n• 1187654321 (sem o 9 também serve)\n\nDigite *cancelar* para sair.`);
+            return reply('Qual número você quer bloquear?');
           }
           const chB = BLKT.canonico(numB);
           if (!chB) return reply(`❓ Número incompleto: *${numB}*\nPreciso do DDD + número (ex.: 11987654321).`);
@@ -36861,7 +36775,7 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           if (soUnidade) {
             if (soUnidade === 'permanente') { fluxoB.delete(chFB); return astaBlkAplicar(nazu, from, info, prefix, numB, 0, 'permanente', motivoP.join('|').trim(), sender, nomebot); }
             fluxoB.set(chFB, { etapa: 'quantidade', num: numB, chave: chB, unidade: soUnidade, exp: Date.now() + 300_000 });
-            return reply(`🔢 Quantos *${BLKT.UNIDADES[soUnidade].varios}*?\nDigite só o número (ex.: 3).\n\n📱 ${BLKT.bonito(chB, numB)}`);
+            return reply(`Quantos ${BLKT.UNIDADES[soUnidade].varios}?`);
           }
           fluxoB.set(chFB, { etapa: 'unidade', num: numB, chave: chB, exp: Date.now() + 300_000 });
           return astaBlkPerguntarUnidade(nazu, from, info, prefix, numB, nomebot);
@@ -36957,14 +36871,15 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           const vTM = String(args[0] || '').toLowerCase();
           if (['grimorio', 'grimório', 'classico', 'clássico'].includes(vTM)) {
             cfgTM.temaBot = vTM.startsWith('cl') ? 'classico' : 'grimorio';
-            salvarConfig(cfgTM); config.temaBot = cfgTM.temaBot; global.__astaTema = cfgTM.temaBot;
+            cfgTM.temaBotEscolhido = true;
+            salvarConfig(cfgTM); config.temaBot = cfgTM.temaBot; config.temaBotEscolhido = true; global.__astaTema = cfgTM.temaBot;
           }
-          const atualTM = cfgTM.temaBot || 'grimorio';
+          const atualTM = cfgTM.temaBotEscolhido ? (cfgTM.temaBot || 'classico') : 'classico';
           global.__astaTema = atualTM;
           const prevTM = atualTM === 'grimorio'
             ? `${TEMA.msg('sucesso', { nome: pushname || 'mago' })}\n\n${TEMA.msg('erro', {})}\n\n${TEMA.sessaoBarra().render(60, '🎨 Fazendo a figurinha...')}`
-            : '✅ Feito!\n\nOcorreu um erro 💔\n\n🎨 Fazendo a figurinha...\n[▰▰▰▰▰▰▱▱▱▱] 60%';
-          const txtTM = `🎨 *TEMA DAS RESPOSTAS:* ${atualTM === 'grimorio' ? '☘️ GRIMÓRIO' : '📄 CLÁSSICO'}\n\n• *Grimório:* menu e respostas no estilo Black Clover, com 20+ variações sorteadas (erros, permissões, barra de progresso, avisos, ping, como usar, rodapés...).\n• *Clássico:* textos antigos, sempre iguais.\n\n👀 *Prévia:*\n\n${prevTM}`;
+            : '✅ Pronto!\n\n🎨 Fazendo a figurinha...\n[▰▰▰▰▰▰▱▱▱▱] 60%';
+          const txtTM = `🎨 *TEMA DAS RESPOSTAS:* ${atualTM === 'grimorio' ? '☘️ GRIMÓRIO' : '📄 CLÁSSICO'}\n\n• *Grimório:* menu e respostas no estilo Black Clover, com 20+ variações sorteadas (erros, permissões, barra de progresso, avisos, ping, como usar, rodapés...).\n• *Clássico (padrão):* respostas normais e diretas, sem tema.\n\n👀 *Prévia:*\n\n${prevTM}`;
           try { await sendButtons(nazu, from, { text: txtTM, buttons: [quickReply('☘️ GRIMÓRIO', `${prefix}${command} grimorio`), quickReply('📄 CLÁSSICO', `${prefix}${command} classico`)] }); }
           catch { await reply(`${txtTM}\n\n💡 ${prefix}${command} grimorio | classico`); }
         } catch (e) { console.error('[TEMA]', e); await reply('Ocorreu um erro 💔'); }

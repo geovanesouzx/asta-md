@@ -6,6 +6,7 @@ export default async function menuadm(prefix, botName = 'MeuBot', userName = 'Us
     {
       t: '👮 MEMBROS', i: [
         'ban @user — remove do grupo',
+        'add <número> — adiciona (ou marque uma mensagem antiga da pessoa)',
         'ban2 @user',
         'bangeral — remove todos (menos admins), pede confirmação',
         'inativos [dias] — lista e remove quem não fala',

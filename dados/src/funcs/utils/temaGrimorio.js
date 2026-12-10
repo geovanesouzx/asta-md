@@ -182,7 +182,7 @@ export function enquadrar(tipo, texto, { comFrase = Math.random() < 0.35 } = {})
 /* =====================================================================
  *  TEMA NAS MENSAGENS: reconhece a resposta e troca pela versão Grimório
  * ===================================================================== */
-const ehTemaAtivo = () => (global.__astaTema || 'grimorio') !== 'classico';
+const ehTemaAtivo = () => (global.__astaTema || 'classico') !== 'classico';
 const tirarIcone = (t) => t.replace(/^\s*(✅|❌|⚠️|🚫|⛔|ℹ️|❗|💡|🔒)\s*/u, '').replace(/\s*💔\s*$/u, '').trim();
 const REGRAS = [
   { re: /^(❌\s*)?(🐝\s*)?(ops!?\s*)?(ocorreu|deu) (um )?erro( interno| inesperado| ao processar sua solicitação)?[\s.!💔🥺]*(tente novamente[^\n]*)?[\s.!💔🥺]*$/i, tipo: 'erro', max: 160 },
