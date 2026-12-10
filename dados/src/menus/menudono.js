@@ -53,6 +53,8 @@ export default async function menuDono(prefix, botName = 'MeuBot', userName = 'U
         'tm <texto> — ou responda qualquer mensagem',
         'tmm <texto> — igual ao tm, marcando todos (sem @)',
         'tmmsem <texto> — marca todos e envia a mensagem pura, sem enfeite',
+        'menucanal — 223 comandos para controlar seus canais',
+        'atualizar auto on/off — instala sozinho quando sair versão nova',
         'block — bloqueia alguém de usar o bot por um tempo (com botões)',
         'block <número> <tempo> — ex.: block 11987654321 3 dias',
         'desblock <número ou nº> · bloqueados — lista e libera',

@@ -111,7 +111,13 @@ export async function checkForUpdate() {
   };
   let commit = null;
   try {
-    ({ data: commit } = await http.get(src.commitUrl));
+    // 1º: o SHA pela consulta leve do Git (sem limite da API); a API só completa a mensagem do commit
+    let shaLeve = null;
+    try { shaLeve = await shaRemoto(); } catch { }
+    if (shaLeve) {
+      commit = { sha: shaLeve };
+      try { const { data } = await http.get(src.commitUrl.replace(/commits\/[^/]+$/, `commits/${shaLeve}`), { timeout: 15_000 }); if (data?.sha === shaLeve) commit = data; } catch { }
+    } else ({ data: commit } = await http.get(src.commitUrl));
   } catch (e) {
     // API do GitHub indisponível (limite de consultas, rede): compara só pela versão do package.json
     const latestV = await readPkgVersion(src.branch);

@@ -1403,3 +1403,34 @@ v10.37.2 — CORRIGIDO ERRO "READING '0'" + CORRIGIDO BACKUP NO WINDOWS + LOGS M
 - Outros 5 pontos com o mesmo tipo de risco (null[0]) foram blindados.
 - !logs: cada erro agora aparece numa linha só, com o arquivo:linha onde aconteceu e o começo
   da mensagem que causou (antes eram 4 linhas sem dizer onde).
+
+v10.38.0 — MENU DE CANAIS COM 223 COMANDOS + ATUALIZAÇÃO AUTOMÁTICA + MOLDURA NOVA
+==================================================
+CANAIS (!menucanal — só dono/subdono)
+- Deixe o número do bot como ADMIN do canal, use !addcanal <link> e pronto: o canal vira o
+  "canal ativo" e você controla tudo pelo privado do bot (ou de qualquer chat).
+- Gerenciar (28): !canais, !usarcanal, !canalinfo, !canalnome, !canaldesc, !canalfoto, !canalcriar,
+  !canalseguidores, !canaladmins, !canalmutar, !canalapagar, !canaldono, !canalrebaixar...
+- Postar (19): !cpost, !cfoto, !cvideo, !caudio, !cvoz, !cgif, !cfig, !cdoc, !clink, !cencaminhar,
+  !cenquete, !cenquetemulti, !ccontato, !ctodos (todos os canais), !cprevia/!cconfirmar...
+- Modelos prontos (20): !caviso, !cnoticia, !csorteio, !cevento, !cregras, !ccontagem...
+- Fontes (14): !cnegrito, !cgotico, !ccursiva, !cduplo, !cmono, !cinvertido, !criscado...
+- Estilo (11): !cestilo (13 molduras), !cassinatura, !crodape, !clinkfim, !cemojiauto...
+- Agenda (22): !cagendar 18:30 | texto (aceita foto/vídeo/áudio), !cagendarem 2h | texto,
+  !cdiario 08:00 | texto, !csemanal sexta 18:00 | texto, !cautopost cbomdia 07:00 (IA posta
+  sozinha todo dia), !cagendaria, !cpausar/!cretomar, !cespelho (no grupo: admins mandam
+  "#canal texto" e vai para o canal).
+- Reações e números (14): !cultimas, !creagir 🔥 1, !creagirtodas, !cautoreagir, !cviews,
+  !creacoes, !ctop, !crelatorio, !chistorico, !cseguidoreshist...
+- IA (12 ferramentas + 68 posts prontos + 13 horóscopos + 2 enquetes): !cbomdia, !crecanime,
+  !cquiz, !cnatal, !caries... Mostram a PRÉVIA com botão POSTAR / GERAR OUTRO
+  (ou use "agora" no fim para postar direto). !cenqueteia <tema> cria a enquete sozinha.
+- Experimental: digitar o comando DENTRO do canal (o bot precisa estar seguindo e ser admin).
+  O bot tenta apagar o post do comando e responde no seu privado.
+
+ATUALIZAÇÃO AUTOMÁTICA
+- Achou versão nova no GitHub (confere a cada 1 segundo), o bot INSTALA SOZINHO, reinicia e
+  manda a nota de atualização. Para só receber o aviso com botão: !atualizar auto off.
+
+VISUAL
+- A moldura com blocos (▛▀▀▜ ▌ ▙▄▄▟) que ficava torta no WhatsApp foi trocada por uma limpa.

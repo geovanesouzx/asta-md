@@ -245,7 +245,7 @@ MOLDURAS.push(
   { top: (t) => `◤━━━━━━ ☘️ ${t} ☘️ ━━━━━━◥`, mid: '┃ ', bot: '◣━━━━━━━━━ ⚔️ ━━━━━━━━━◢' },
   { top: (t) => `⟬ 📖 ⟭ ═══ ${t} ═══ ⟬ 📖 ⟭`, mid: '│ ⟡ ', bot: '╰═══════════ ☘️ ═══════════╯' },
   { top: (t) => `⋆｡˚ ☘️ ${t} ☘️ ˚｡⋆\n╭─────────────────────╮`, mid: '│ ', bot: '╰──────── ✧ ☘️ ✧ ────────╯' },
-  { top: (t) => `▛▀▀▀▀▀ ⚔️ ${t} ⚔️ ▀▀▀▀▀▜`, mid: '▌ ', bot: '▙▄▄▄▄▄▄▄▄ ☘️ ▄▄▄▄▄▄▄▄▟' }
+  { top: (t) => `╭━━━━ ⚔️ ${t} ⚔️ ━━━━╮`, mid: '┃ ', bot: '╰━━━━━━━━ ☘️ ━━━━━━━━╯' }
 );
 const MARCADORES = ['✦', '⟢', '➳', '◈', '❖', '✧', '⊹', '➤', '⚝', '♢'];
 
@@ -326,7 +326,7 @@ export function estilizar(texto, { cmd } = {}) {
   const bruto = texto.replace(/\r/g, '');
   const t = bruto.trim();
   if (t.length < 18 || t.length > 3500) return texto;
-  if (/☘️ ━|═ ☘️ ═|☘️ ═══|⋆ ☘️ ⋆|〘|◤━|▛▀|⟬ 📖/.test(t)) return texto;   // já está no tema
+  if (/☘️ ━|═ ☘️ ═|☘️ ═══|⋆ ☘️ ⋆|〘|◤━|▛▀|╭━━━━ ⚔️|⟬ 📖/.test(t)) return texto;   // já está no tema
   if (t.includes('```') || /^>/.test(t)) return texto;
   let linhas = t.split('\n');
   if (linhas.length > 80 || ehTabuleiro(linhas) || ehProsa(linhas)) return texto;

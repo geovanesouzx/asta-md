@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.37.2-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.38.0-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -43,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10372)
+  - [🆕 Última atualização](#-última-atualização-v10380)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -67,11 +67,14 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.37.2-blue?style=for-the-badge" alt="v10.37.2" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.38.0-blue?style=for-the-badge" alt="v10.38.0" />
 </p>
 
-### 🆕 Última atualização (v10.37.2)
+### 🆕 Última atualização (v10.38.0)
 
+- 📡 **`.menucanal`**: 223 comandos para canais — postar, modelos, fontes, agenda, posts diários e automáticos com IA, enquetes, reações e visualizações
+- ⚡ **Atualização automática**: achou versão nova no GitHub, o bot instala sozinho e manda a nota (`.atualizar auto off` para só avisar)
+- 🎨 Moldura de blocos (▛▀▜) trocada por uma limpa
 - 🐞 **Correções**: erro em mensagens com códigos/links (ex.: abcdef12) e backup da economia no Windows
 - ⚡ **Aviso de atualização na hora**: o bot confere o GitHub a cada 1 segundo (antes eram 2 minutos)
 - 🔒 **`.block`**: bloqueia alguém de usar o bot por tempo (minutos a anos, ou permanente), com botões e o número em qualquer formato
@@ -367,7 +370,7 @@
 </details>
 
 <details>
-  <summary><strong>👑 Dono e sistema (24)</strong></summary>
+  <summary><strong>👑 Dono e sistema (26)</strong></summary>
 
 <br>
 
@@ -397,6 +400,8 @@
 | `.sugestoes feita <nº>` | Marca a sugestão como adicionada e avisa quem deu a ideia. |
 | `.block` | Bloqueia alguém de usar o bot por minutos, horas, dias, meses, anos ou para sempre, com botões. |
 | `.desblock` `.bloqueados` | Lista quem está bloqueado e quanto falta; libera com um toque. |
+| `.menucanal` | 223 comandos para controlar canais pelo privado do bot: postar, agendar, IA, enquetes e números. |
+| `.atualizar auto on/off` | Com auto ligado, versão nova no GitHub é instalada sozinha e chega a nota. |
 
 </details>
 
@@ -442,8 +447,8 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.37.2-blue?style=flat-square) |
-| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1084_comandos_(2200_com_atalhos)-brightgreen?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.38.0-blue?style=flat-square) |
+| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1307_comandos_(2423_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |
 | 📝 Commits | ![Commits](https://img.shields.io/github/commit-activity/t/geovanesouzx/asta-md?style=flat-square&color=purple) |
@@ -465,11 +470,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 ## 📋 Todos os Comandos
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TOTAL-1084_COMANDOS-brightgreen?style=for-the-badge" alt="1084 comandos" />
-  <img src="https://img.shields.io/badge/COM_ATALHOS-2200-blue?style=for-the-badge" alt="2200 com atalhos" />
+  <img src="https://img.shields.io/badge/TOTAL-1307_COMANDOS-brightgreen?style=for-the-badge" alt="1307 comandos" />
+  <img src="https://img.shields.io/badge/COM_ATALHOS-2423-blue?style=for-the-badge" alt="2423 com atalhos" />
 </p>
 
-> 🔢 O ASTA MD tem **1.084 comandos** — ou **2.200** contando os atalhos (ex.: `.b` = `.ban`).
+> 🔢 O ASTA MD tem **1.307 comandos** — ou **2.423** contando os atalhos (ex.: `.b` = `.ban`).
 > O prefixo padrão é `.` (no seu bot pode ser outro). Mandando um comando sem nada, o bot explica pra que serve e como usar.
 
 <div align="center">
@@ -487,7 +492,8 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 | 🗡️ RPG e Economia | 125 |
 | 🛡️ Administração | 149 |
 | 👑 Dono | 173 |
-| **TOTAL** | **1084** |
+| 📡 Canais | 223 |
+| **TOTAL** | **1307** |
 
 </div>
 
@@ -587,6 +593,15 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 <br>
 
 `.atualizar` · `.reiniciar` · `.status` · `.logs` · `.avisos` · `.manutencao` · `.painelweb` · `.backup` · `.bvpadrao` · `.ytdlp` · `.dependencias` · `.economia` · `.backupdados` · `.backupsemanal` · `.limitecmd` · `.instalarfundo` · `.figfps` · `.menubotoes` · `.testebotoes` · `.formatobotoes` · `.tutorial` · `.addsubdono` · `.delsubdono` · `.listasubdonos` · `.permsub` · `.registropv` · `.registromodelo` · `.registrados` · `.desregistrar` · `.addpremium` · `.delpremium` · `.listprem` · `.resetgold` · `.tm` · `.tmm` · `.tmparar` · `.tmexcluir` · `.tmincluir` · `.tmexcluidos` · `.tmprevia` · `.tmcanal` · `.tmavisos` · `.tmconfig` · `.tm2` · `.statustm` · `.inscrevertm` · `.divdono` · `.divdonomidia` · `.prefixo` · `.nomebot` · `.nomedono` · `.numerodono` · `.fotobot` · `.fotomenu` · `.videomenu` · `.audiomenu` · `.lermais` · `.configcmdnotfound` · `.setcmdmsg` · `.personalizargrupo` · `.designmenu` · `.resetdesign` · `.setheader` · `.settitulo` · `.setitem` · `.setborda` · `.setbordameio` · `.setbordafim` · `.setseparador` · `.setpersonalidade` · `.criarpers` · `.novapers` · `.addauto` · `.addautomidia` · `.listauto` · `.delauto` · `.addreact` · `.listreact` · `.delreact` · `.addnopref` · `.listnopref` · `.delnopref` · `.addcmd` · `.addcmdmidia` · `.listcmd` · `.delcmd` · `.testcmd` · `.addcmd-subdono` · `.removecmd-subdono` · `.listcmd-subdono` · `.addalias` · `.listalias` · `.delalias` · `.addblackglobal` · `.listblackglobal` · `.rmblackglobal` · `.cmdlimitar` · `.cmddeslimitar` · `.cmdlimites` · `.modoaluguel` · `.addaluguel` · `.gerarcod` · `.listaraluguel` · `.listaluguel` · `.infoaluguel` · `.estenderaluguel` · `.removeraluguel` · `.limparaluguel` · `.dayfree` · `.setdiv` · `.divulgar` · `.addindicacao` · `.delindicacao` · `.topindica` · `.addsubbot` · `.removesubbot` · `.listarsubbots` · `.conectarsubbot` · `.gerarcodigo` · `.addcmdvip` · `.removecmdvip` · `.listcmdvip` · `.togglecmdvip` · `.statsvip` · `.infovip` · `.menuvip` · `.entrar` · `.sairgp` · `.gruposinativos` · `.seradm` · `.sermembro` · `.listagp` · `.bangp` · `.unbangp` · `.listbangp` · `.blockcmdg` · `.unblockcmdg` · `.blockuserg` · `.unblockuserg` · `.listblocks` · `.antibanmarcar` · `.antipv` · `.antipv2` · `.antipv3` · `.antipv4` · `.antipvmsg` · `.antispamcmd` · `.modoliteglobal` · `.msgprefix` · `.viewmsg` · `.cases` · `.getcase` · `.iaclear` · `.limpardb` · `.limparrankg` · `.reviverqr` · `.nuke` · `.registrogrupo` · `.gruposregistrados` · `.registrogrupomodelo` · `.aprovargp` · `.recusargp` · `.temabot` · `.enviarnovidades` · `.sugestoes` · `.modelostm` · `.tmmsem` · `.beta` · `.limitediario` · `.relatoriosemanal` · `.block` · `.desblock` · `.bloqueados`
+
+</details>
+
+<details>
+  <summary><strong>📡 Canais (223)</strong></summary>
+
+<br>
+
+`.menucanal` · `.canais` · `.addcanal` · `.delcanal` · `.usarcanal` · `.canalativo` · `.canalinfo` · `.canallink` · `.canalid` · `.canalnome` · `.canaldesc` · `.canalfoto` · `.canalsemfoto` · `.canalseguir` · `.canaldeixar` · `.canalmutar` · `.canaldesmutar` · `.canalseguidores` · `.canaladmins` · `.canalcriar` · `.canalapagar` · `.canaldono` · `.canalrebaixar` · `.canalstatus` · `.canalbuscar` · `.canalconvidar` · `.canalreset` · `.comousarcanal` · `.cpost` · `.cfoto` · `.cvideo` · `.caudio` · `.cvoz` · `.cgif` · `.cfig` · `.cdoc` · `.clink` · `.cencaminhar` · `.cenquete` · `.cenquetemulti` · `.ccontato` · `.cprevia` · `.cconfirmar` · `.cdescartar` · `.crascunho` · `.crepetir` · `.ctodos` · `.caviso` · `.cnoticia` · `.cnovidade` · `.cpromo` · `.cevento` · `.csorteio` · `.cregras` · `.cboasvindas` · `.cagradecimento` · `.cmanutencao` · `.clancamento` · `.cconvite` · `.clista` · `.ccitacao` · `.cdestaque` · `.cpergunta` · `.calerta` · `.cparabens` · `.cresultado` · `.ccontagem` · `.cnegrito` · `.citalico` · `.cnegritoitalico` · `.cgotico` · `.ccursiva` · `.cduplo` · `.cmono` · `.ccirculo` · `.cquadrado` · `.clargo` · `.cpequeno` · `.cinvertido` · `.criscado` · `.csublinhado` · `.cestilo` · `.cestilos` · `.cassinatura` · `.csemassinatura` · `.crodape` · `.csemrodape` · `.cemojiauto` · `.ctitulo` · `.clinkfim` · `.cconfig` · `.cpadrao` · `.cagendar` · `.cagendarem` · `.cagendados` · `.cdesagendar` · `.climparagenda` · `.cdiario` · `.cdiarios` · `.cdeldiario` · `.csemanal` · `.csemanais` · `.cdelsemanal` · `.cautopost` · `.cautoposts` · `.cdelautopost` · `.cagendaria` · `.cpausar` · `.cretomar` · `.cespelho` · `.cespelhos` · `.cdelespelho` · `.cfilapost` · `.chorario` · `.cultimas` · `.creagir` · `.creagirtodas` · `.cdesreagir` · `.cautoreagir` · `.cviews` · `.creacoes` · `.ctop` · `.crelatorio` · `.cestatisticas` · `.chistorico` · `.clerpost` · `.cseguidoreshist` · `.cmonitorar` · `.cia` · `.creescrever` · `.cresumir` · `.ctraduzir` · `.chashtags` · `.ctitulos` · `.cideias` · `.cmelhorar` · `.cencurtar` · `.cexpandir` · `.cemojis` · `.ccorrigir` · `.cbomdia` · `.cboatarde` · `.cboanoite` · `.cmotivacao` · `.creflexao` · `.cfrase` · `.cpiada` · `.ccharada` · `.ccuriosidade` · `.cfato` · `.cvocesabia` · `.cverdadeoumito` · `.cdica` · `.cdicaestudo` · `.cdicadinheiro` · `.cdicatech` · `.cdicawhats` · `.cdicaanime` · `.crecanime` · `.crecmanga` · `.crecfilme` · `.crecserie` · `.crecmusica` · `.crecjogo` · `.creclivro` · `.cquiz` · `.cquizanime` · `.chistoria` · `.cpoema` · `.cconselho` · `.cdesafio` · `.cperguntadia` · `.cgratidao` · `.camor` · `.camizade` · `.cfoco` · `.ccalma` · `.cautoestima` · `.cprodutividade` · `.cmetas` · `.csegunda` · `.csextou` · `.cfimdesemana` · `.cvoltaaulas` · `.cferias` · `.cprova` · `.cvoltamos` · `.cpausacanal` · `.cdesculpas` · `.cmeta` · `.cdivulgue` · `.cnatal` · `.canonovo` · `.cpascoa` · `.ccarnaval` · `.csaojoao` · `.cdiadasmaes` · `.cdiadospais` · `.cdiadascriancas` · `.cnamorados` · `.challoween` · `.cdiadoamigo` · `.cdiadamulher` · `.cdiadoprofessor` · `.cdiadotrabalho` · `.cindependencia` · `.cblackfriday` · `.caniversariocanal` · `.choroscopo` · `.caries` · `.ctouro` · `.cgemeos` · `.ccancer` · `.cleao` · `.cvirgem` · `.clibra` · `.cescorpiao` · `.csagitario` · `.ccapricornio` · `.caquario` · `.cpeixes` · `.cenqueteia` · `.cenquetequiz`
 
 </details>
 

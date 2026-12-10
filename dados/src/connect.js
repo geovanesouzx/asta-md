@@ -1715,8 +1715,9 @@ async function createBotSocket(authDir) {
         qrTimeout: 60_000,
         maxMsgRetryCount: 5,
         msgRetryCounterCache,
+        // canais: só escuta os canais salvos no .addcanal (para os comandos digitados dentro do canal)
         shouldIgnoreJid: (jid) =>
-            isJidBroadcast(jid) || isJidStatusBroadcast(jid) || isJidNewsletter(jid),
+            isJidBroadcast(jid) || isJidStatusBroadcast(jid) || (isJidNewsletter(jid) && !global.__astaCanaisGeridos?.has(jid)),
         // Baileys usa isso para reenviar mensagens que falharam ao descriptografar
         getMessage: async (key) => {
             const cached = messagesCache.get(`${key.remoteJid}_${key.id}`);
@@ -2066,6 +2067,24 @@ async function createBotSocket(authDir) {
                     if (m.type === 'append' && (info?.key?.fromMe || !info?.message || nowSec - (toUnixSeconds(info?.messageTimestamp) || 0) > 180)) {
                         if (info?.messageStubType !== 172) continue;
                     }
+                    // ===== comando digitado DENTRO de um canal gerido pelo bot (experimental) =====
+                    if (isJidNewsletter(info?.key?.remoteJid || '')) {
+                        (async () => {
+                            try {
+                                const CN = await import('./funcs/canal/canal.js');
+                                const { listButton } = await import('./funcs/utils/buttonMenu.js');
+                                const iaM = await import('./funcs/private/ia.js');
+                                const { downloadContentFromMessage } = await import('baileys');
+                                const baixar = async (m, tipo) => { const st = await downloadContentFromMessage(m, tipo); let b = Buffer.from([]); for await (const c of st) b = Buffer.concat([b, c]); return b; };
+                                const pfxC = config.prefixo || '!';
+                                await CN.viaCanal(NazunaSock, info, {
+                                    prefix: pfxC, ownerJid: buildUserId(numerodono, config),
+                                    executarCtx: (p) => CN.executar({ nazu: NazunaSock, sender: 'canal', prefix: pfxC, getFileBuffer: baixar, sendButtons, quickReply, listButton, ia: iaM, nomebot: config.nomebot, isGroup: false, isGroupAdmin: false, quotedMessageContent: info.message?.extendedTextMessage?.contextInfo?.quotedMessage, ...p })
+                                });
+                            } catch (eC) { console.log('[CANAL] comando no canal:', eC?.message); }
+                        })();
+                        continue;
+                    }
                     messageQueue.add(info, processMessage).catch(() => { /* já logado na fila */ });
                 }
 
@@ -2214,21 +2233,45 @@ async function createBotSocket(authDir) {
                                 }
                                 const verificar = async () => {
                                     try {
+                                        // SEMPRE o socket atual: depois de uma reconexão o socket antigo fica fechado
+                                        // (era por isso que o aviso parava de chegar e só o .atualizar funcionava)
+                                        const skA = currentSock || global.__nazunaSock || NazunaSock;
                                         const cfgA = JSON.parse(fsSync.readFileSync(path.join(__dirname, 'config.json'), 'utf-8'));
-                                        if (cfgA.avisoAtualizacao === false || !isSockOpen(NazunaSock)) return;
+                                        if (cfgA.avisoAtualizacao === false || !isSockOpen(skA)) return false;
                                         const inf = await upd.checkForUpdate();
                                         const st2 = upd.readState();
-                                        if (!inf.available || st2.notifiedSha === inf.sha) return;
+                                        const chaveAviso = inf.byVersion ? `v${inf.latest}` : inf.sha;
+                                        if (!inf.available || st2.notifiedSha === chaveAviso) return;
                                         const ownerJid = buildUserId(numerodono, config);
                                         const pfx = cfgA.prefixo || '!';
+                                        // ===== ATUALIZAÇÃO AUTOMÁTICA (padrão: ligada · .atualizar auto off desliga) =====
+                                        if (cfgA.autoAtualizar !== false && !global.__astaUpdating && !global.__astaUpdateRestarting) {
+                                            upd.writeState({ notifiedSha: chaveAviso });
+                                            console.log(`🆕 Versão nova ${inf.latest} no GitHub — instalando sozinho...`);
+                                            await skA.sendMessage(ownerJid, { text: `🆕 *Versão nova no GitHub:* ${inf.current} → *${inf.latest}*\n⬇️ Instalando sozinho... volto em instantes com a nota de atualização.\n\n🔕 Para só avisar (sem instalar): ${pfx}atualizar auto off` }).catch(() => { });
+                                            try {
+                                                const r = await upd.applyUpdate(async () => { }, { force: false });
+                                                if (r.nothing) return;
+                                                upd.writeState({ notify: ownerJid, notifyVersion: r.version, from: inf.current });
+                                                global.__astaUpdateRestarting = true;
+                                                try { messageQueue?.pause?.(); } catch { }
+                                                setTimeout(() => process.exit(0), 2500);
+                                                return;
+                                            } catch (eAu) {
+                                                global.__astaUpdating = false;
+                                                console.log('[ATUALIZAR] automática falhou:', eAu?.message);
+                                                await skA.sendMessage(ownerJid, { text: `⚠️ Não consegui instalar sozinho (${String(eAu?.message || eAu).slice(0, 120)}).\nUse *${pfx}atualizar* para tentar de novo.` }).catch(() => { });
+                                                return;
+                                            }
+                                        }
                                         const novs = await (upd.novidadesRemotas ? upd.novidadesRemotas(inf.tarRef || inf.sha, 10) : []);
                                         const txtUp = `🆕 *Tem atualização do ★彡 ASTA MD 彡★!*\n\n📦 Atual: *${inf.current}* → Nova: *${inf.latest}*\n${novs.length ? `\n✨ *O que mudou:*\n${novs.join('\n')}\n` : `📝 ${inf.message || '-'}\n`}\n👉 Toque em *ATUALIZAR* ou mande *${pfx}atualizar*`;
                                         try {
-                                            await sendButtons(NazunaSock, ownerJid, { text: txtUp.slice(0, 3800), footer: '★彡 ASTA MD 彡★', buttons: [quickReply('⬆️ ATUALIZAR AGORA', `${pfx}atualizar`), quickReply('🔕 NÃO AVISAR MAIS', `${pfx}atualizar aviso off`)] });
-                                        } catch { await NazunaSock.sendMessage(ownerJid, { text: `${txtUp}\n🔕 Para não receber este aviso: ${pfx}atualizar aviso off` }); }
-                                        upd.writeState({ notifiedSha: inf.sha });
+                                            await sendButtons(skA, ownerJid, { text: txtUp.slice(0, 3800), footer: '★彡 ASTA MD 彡★', buttons: [quickReply('⬆️ ATUALIZAR AGORA', `${pfx}atualizar`), quickReply('🔕 NÃO AVISAR MAIS', `${pfx}atualizar aviso off`)] });
+                                        } catch { await skA.sendMessage(ownerJid, { text: `${txtUp}\n🔕 Para não receber este aviso: ${pfx}atualizar aviso off` }); }
+                                        upd.writeState({ notifiedSha: chaveAviso });
                                         console.log(`🆕 Atualização disponível: ${inf.current} -> ${inf.latest} (${inf.shortSha})`);
-                                    } catch (e) { if (DEBUG_MODE) console.log('[ATUALIZAR] verificação falhou:', e.message); }
+                                    } catch (e) { console.log('[ATUALIZAR] verificação falhou:', e.message); }
                                 };
                                 await verificar();
                                 if (!global.__astaUpdateTimer) {
@@ -2246,7 +2289,7 @@ async function createBotSocket(authDir) {
                                         try {
                                             if (++contaCfg % 60 === 0) { const n = lerSeg(); if (n !== segA) { segA = n; clearInterval(global.__astaUpdateTimer); global.__astaUpdateTimer = setInterval(ciclo, segA * 1000); } }
                                             const shaR = await upd.shaRemoto();
-                                            if (ultimoShaR && shaR !== ultimoShaR) { console.log(`🛰️ Commit novo no GitHub (${shaR.slice(0, 7)}) — verificando...`); await verificar(); ultimaCompleta = Date.now(); }
+                                            if (ultimoShaR && shaR !== ultimoShaR) { console.log(`🛰️ Commit novo no GitHub (${shaR.slice(0, 7)}) — verificando...`); if (await verificar() === false) return; ultimaCompleta = Date.now(); }
                                             else if (Date.now() - ultimaCompleta > 30 * 60_000) { await verificar(); ultimaCompleta = Date.now(); }
                                             ultimoShaR = shaR;
                                         } catch (e) {

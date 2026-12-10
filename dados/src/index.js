@@ -167,6 +167,7 @@ import * as REGGP from './funcs/utils/registroGrupo.js';
 import * as TEMA from './funcs/utils/temaGrimorio.js';
 import * as NFX from './funcs/utils/novasFuncoes.js';
 import * as BLKT from './funcs/utils/bloqueioTempo.js';
+import * as CANAL from './funcs/canal/canal.js';
 import { aprenderGrupo as astaAprenderGrupo, aprenderMensagem as astaAprenderMsg } from './utils/mencoes.js';
 import { LEGENDAS_BV } from './funcs/utils/legendasBV.js';
 import * as BTA from './funcs/utils/botoesAuto.js';
@@ -7821,6 +7822,14 @@ Entre em contato com o dono do bot:
         fluxoBK.delete(chaveFluxoBK);
         return astaBlkAplicar(nazu, from, info, prefix, passoBK.num, tBK.qtd, tBK.unidade, '', sender, nomebot);
       }
+    }
+    // ===== CANAIS (.menucanal): comandos, espelho de grupo e agendador =====
+    if (!global.__astaCanalAg) { global.__astaCanalAg = true; try { CANAL.iniciarAgendador(() => liveSock(nazu), ia); } catch (e) { console.error('[CANAL agendador]', e?.message); } }
+    if (isGroup && !isCmd && body && /^\s*#canal\b/i.test(body)) { try { if (await CANAL.espelho({ nazu, from, info, body, isGroupAdmin: isGroupAdmin || isOwnerOrSub, getFileBuffer })) return; } catch (e) { console.error('[CANAL espelho]', e?.message); } }
+    if (isCmd && CANAL.COMANDOS.has(command)) {
+      if (!isOwnerOrSub) return reply(`📡 Os comandos de canal são só para o dono do bot.`);
+      await CANAL.executar({ nazu, from, info, command, q, args, prefix, reply, sender, getFileBuffer, quotedMessageContent, sendButtons, quickReply, listButton, ia, nomebot, isGroup, isGroupAdmin });
+      return;
     }
     // ===== modo beta: comandos novos só nos grupos de teste =====
     const NF_NOVOS = ['low', 'slote', 'sanimar', 'smeme', 'packgp', 'sremix', 'playlist', 'cortar', 'meusdownloads', 'restaurar', 'recortar', 'filtro', 'colagem', 'bandeira', 'emojifilme', 'missaodiaria', 'temporada', 'boss', 'atacar', 'painelgp', 'antispamgp', 'regrasprimeira', 'relatoriogp', 'backupgp', 'restaurargp', 'resumirlink', 'corrigir', 'traduzirfig'];
@@ -18760,7 +18769,13 @@ ${prefix}addsubbot @152656307871952`
           const upd = await import('./funcs/utils/autoUpdate.js');
 
           // aviso automático de versão nova (liga/desliga)
-          if (/^aviso(s)?\b/.test(subUp) || /^auto\b/.test(subUp)) {
+          if (/^(auto|automatico|automático|sozinho)\b/.test(subUp)) {
+            const ligaA = /\bon\b|ligar|ativar/.test(subUp), desligaA = /\boff\b|desligar|desativar/.test(subUp);
+            const cfgA2 = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
+            if (ligaA || desligaA) { cfgA2.autoAtualizar = ligaA; if (ligaA) cfgA2.avisoAtualizacao = true; salvarConfig(cfgA2); }
+            return reply(`⚡ *Atualização automática:* ${(cfgA2.autoAtualizar ?? true) ? 'LIGADA' : 'DESLIGADA'}\n\n${(cfgA2.autoAtualizar ?? true) ? 'Assim que sair versão nova no GitHub (o bot confere a cada 1 segundo), ele instala sozinho, reinicia e te manda a nota.' : 'Quando sair versão nova, o bot só te avisa com o botão ATUALIZAR.'}\n\n• ${prefix}atualizar auto on / off`);
+          }
+          if (/^aviso(s)?\b/.test(subUp)) {
             const liga = /\bon\b|ligar|ativar/.test(subUp), desliga = /\boff\b|desligar|desativar/.test(subUp);
             const cfgU = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
             if (liga || desliga) { cfgU.avisoAtualizacao = liga; salvarConfig(cfgU); }
