@@ -1275,3 +1275,14 @@ v10.34.1 — NOTA MARCANDO TODOS + AVISO DE VERSÃO A CADA 2 MIN
 - Aviso de atualização: o bot confere o GitHub a cada 2 MINUTOS (antes 30 min). Subiu versão
   nova, o dono recebe o aviso com o que mudou e o botão ⬆️ ATUALIZAR AGORA — 1 aviso por versão.
   Config: "intervaloAtualizacaoSeg" (padrão 120, mínimo 60).
+
+v10.35.0 — SUGESTÕES DOS USUÁRIOS
+==================================================
+- !sugestao <ideia> (atalhos: !sugerir, !ideia): qualquer pessoa manda uma ideia de comando.
+  O dono recebe no privado: número da sugestão, nome e @ de quem sugeriu, grupo, data e a ideia,
+  com os botões ✅ APROVAR / ❌ RECUSAR / 📋 VER TODAS. Uma sugestão a cada 3 min por pessoa.
+- !sugestoes (dono e subdonos): lista as pendentes e o total de aprovadas/recusadas.
+  !sugestoes aprovar <nº> [mensagem] · !sugestoes recusar <nº> [motivo] · !sugestoes ver <nº>
+  !sugestoes limpar (apaga as já respondidas)
+- Aprovou ou recusou: quem sugeriu é avisado no mesmo grupo (ou no privado), marcado, com o seu
+  recado. Fica salvo em dados/database/sugestoes.json.

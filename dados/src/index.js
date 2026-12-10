@@ -35928,6 +35928,60 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
             .catch((e) => nazu.sendMessage(from, { text: `❌ Envio da nota falhou: ${e.message}` }).catch(() => { }));
         } catch (e) { console.error('[NOTA GRUPOS]', e); await reply('❌ Não consegui preparar o envio da nota.'); }
         break;
+      case 'sugestao':
+      case 'sugerir':
+      case 'ideia':
+      case 'sugestaocmd':
+        try {
+          const txtS = String(q || '').trim();
+          if (txtS.length < 8) return reply(`💡 *Mande sua ideia para o dono do bot!*\n\nEscreva a sugestão depois do comando:\n• ${groupPrefix}sugestao um comando que transforma áudio em figurinha\n• ${groupPrefix}sugestao jogo de adivinhar a bandeira do país\n\nO dono recebe a ideia com o seu nome. Se ele aprovar, você é avisado aqui.`);
+          if (txtS.length > 1000) return reply('✂️ Sugestão grande demais. Resuma em até 1000 caracteres.');
+          global.__astaSugCd = global.__astaSugCd || new Map();
+          const espS = 3 * 60_000 - (Date.now() - (global.__astaSugCd.get(sender) || 0));
+          if (espS > 0 && !isOwnerOrSub) return reply(`⏳ Você já mandou uma sugestão agora há pouco. Espere ${Math.ceil(espS / 60000)} min para mandar outra.`);
+          global.__astaSugCd.set(sender, Date.now());
+          const dbS = plusRead('sugestoes.json', { n: 0, itens: {} });
+          dbS.itens = dbS.itens || {};
+          const idS = ++dbS.n;
+          dbS.itens[idS] = { id: idS, quem: sender, nome: pushname || getUserName(sender), chat: from, grupo: isGroup ? (groupName || from) : null, texto: txtS, em: Date.now(), status: 'pendente' };
+          plusWrite('sugestoes.json', dbS);
+          await reply(`💡 *Sugestão #${idS} enviada!*\n\n📝 ${txtS.length > 200 ? txtS.slice(0, 200) + '…' : txtS}\n\nObrigado pela ideia, @${getUserName(sender)}! O dono vai ver e você será avisado quando ele responder.`, { mentions: [sender] });
+          const donoS = `${String(numerodono).replace(/\D/g, '')}@s.whatsapp.net`;
+          const cardS = `💡 *NOVA SUGESTÃO #${idS}*\n\n👤 *De:* ${pushname || 'sem nome'} (@${getUserName(sender)})\n${isGroup ? `👥 *Grupo:* ${groupName || from}` : '💬 *No privado do bot*'}\n🕒 *Quando:* ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}\n\n📝 *Ideia:*\n${txtS}\n\n• Aprovar: ${prefix}sugestoes aprovar ${idS} [mensagem]\n• Recusar: ${prefix}sugestoes recusar ${idS} [motivo]\n• Todas: ${prefix}sugestoes`;
+          try { await sendButtons(nazu, donoS, { text: cardS, mentions: [sender], buttons: [quickReply('✅ APROVAR', `${prefix}sugestoes aprovar ${idS}`), quickReply('❌ RECUSAR', `${prefix}sugestoes recusar ${idS}`), quickReply('📋 VER TODAS', `${prefix}sugestoes`)] }); }
+          catch { await nazu.sendMessage(donoS, { text: cardS, mentions: [sender] }).catch(() => { }); }
+        } catch (e) { console.error('[SUGESTAO]', e); await reply('❌ Não consegui enviar sua sugestão agora.'); }
+        break;
+      case 'sugestoes':
+      case 'ideias':
+        try {
+          if (!isOwnerOrSub) return reply("Este comando é apenas para o meu dono 💔");
+          const dbS2 = plusRead('sugestoes.json', { n: 0, itens: {} });
+          dbS2.itens = dbS2.itens || {};
+          const acS = String(args[0] || '').toLowerCase(), nS = Number(args[1]);
+          const itS = dbS2.itens[nS];
+          if (['aprovar', 'aceitar', 'recusar', 'negar'].includes(acS)) {
+            if (!itS) return reply(`❌ Não achei a sugestão #${args[1] || '?'}.`);
+            const ok = ['aprovar', 'aceitar'].includes(acS);
+            const msgDono = args.slice(2).join(' ').trim();
+            itS.status = ok ? 'aprovada' : 'recusada'; itS.respondidaEm = Date.now(); if (msgDono) itS.resposta = msgDono;
+            plusWrite('sugestoes.json', dbS2);
+            const avisoS = ok
+              ? `🎉 @${getUserName(itS.quem)}, sua *sugestão #${itS.id}* foi *APROVADA* pelo dono do bot!\n\n📝 ${itS.texto.length > 200 ? itS.texto.slice(0, 200) + '…' : itS.texto}${msgDono ? `\n\n💬 *Dono:* ${msgDono}` : ''}\n\nValeu pela ideia! 💡`
+              : `📭 @${getUserName(itS.quem)}, sua *sugestão #${itS.id}* não foi aprovada desta vez.\n\n📝 ${itS.texto.length > 200 ? itS.texto.slice(0, 200) + '…' : itS.texto}${msgDono ? `\n\n💬 *Motivo:* ${msgDono}` : ''}\n\nPode mandar outras ideias quando quiser com ${prefix}sugestao`;
+            let avisou = true;
+            try { await nazu.sendMessage(itS.chat || itS.quem, { text: avisoS, mentions: [itS.quem] }); } catch { avisou = false; }
+            return reply(`${ok ? '✅ Sugestão aprovada' : '❌ Sugestão recusada'}: *#${itS.id}* de ${itS.nome}.\n${avisou ? '📨 A pessoa foi avisada.' : '⚠️ Não consegui avisar a pessoa (o bot pode ter saído do grupo).'}${msgDono ? '' : `\n💡 Dá para mandar um recado junto: ${prefix}sugestoes ${ok ? 'aprovar' : 'recusar'} ${itS.id} <mensagem>`}`);
+          }
+          if (acS === 'ver' && itS) return reply(`💡 *Sugestão #${itS.id}* (${itS.status})\n👤 ${itS.nome} (@${getUserName(itS.quem)})\n${itS.grupo ? `👥 ${itS.grupo}\n` : ''}🕒 ${new Date(itS.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}\n\n📝 ${itS.texto}${itS.resposta ? `\n\n💬 ${itS.resposta}` : ''}`, { mentions: [itS.quem] });
+          if (acS === 'limpar') { for (const [k, v] of Object.entries(dbS2.itens)) if (v.status !== 'pendente') delete dbS2.itens[k]; plusWrite('sugestoes.json', dbS2); return reply('🧹 Sugestões respondidas apagadas. As pendentes continuam.'); }
+          const todasS = Object.values(dbS2.itens).sort((a, b) => b.em - a.em);
+          const pend = todasS.filter(x => x.status === 'pendente');
+          if (!todasS.length) return reply('📭 Nenhuma sugestão recebida ainda.');
+          const linhaS = (x) => `*#${x.id}* · ${x.nome}${x.grupo ? ` · ${String(x.grupo).slice(0, 25)}` : ''}\n   ${x.texto.length > 90 ? x.texto.slice(0, 90) + '…' : x.texto}`;
+          return reply(`💡 *SUGESTÕES*\n⏳ Pendentes: ${pend.length} · ✅ Aprovadas: ${todasS.filter(x => x.status === 'aprovada').length} · ❌ Recusadas: ${todasS.filter(x => x.status === 'recusada').length}\n\n${pend.length ? `*PENDENTES*\n${pend.slice(0, 25).map(linhaS).join('\n\n')}` : '✅ Nenhuma pendente.'}\n\n• ${prefix}sugestoes ver <nº>\n• ${prefix}sugestoes aprovar <nº> [mensagem]\n• ${prefix}sugestoes recusar <nº> [motivo]\n• ${prefix}sugestoes limpar (apaga as respondidas)`);
+        } catch (e) { console.error('[SUGESTOES]', e); await reply('Ocorreu um erro 💔'); }
+        break;
       case 'temabot':
       case 'estilobot':
       case 'temarespostas':

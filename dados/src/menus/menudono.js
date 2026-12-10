@@ -36,6 +36,7 @@ export default async function menuDono(prefix, botName = 'MeuBot', userName = 'U
         'registromodelo — escolher o modelo da imagem do registro',
         'temabot — tema das respostas (grimório / clássico)',
         'enviarnovidades — nota de atualização para todos os grupos',
+        'sugestoes — ideias dos usuários (aprovar/recusar)',
         'registrogrupo on/off — registro obrigatório de grupos',
         'registrogrupo analise on/off — você aprova cada registro',
         'aprovargp — pedidos de registro em análise',

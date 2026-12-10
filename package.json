@@ -1,6 +1,6 @@
 {
   "name": "asta-md",
-  "version": "10.34.1",
+  "version": "10.35.0",
   "description": "★彡 ASTA MD 彡★ - Bot de WhatsApp atualizado (baseado no Nazuna)",
   "type": "module",
   "main": "dados/src/connect.js",
@@ -42,5 +42,5 @@
     "node": ">=20.0.0",
     "npm": ">=9.0.0"
   },
-  "astaComandos": 1041
+  "astaComandos": 1043
 }
