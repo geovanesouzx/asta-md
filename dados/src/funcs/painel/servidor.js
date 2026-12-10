@@ -26,6 +26,8 @@ const lerCfg = () => lerJ(CONFIG_FILE, {});
 const sock = () => global.__nazunaSock;
 const dataHoje = (d = new Date()) => d.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
 const semAnsi = (t) => String(t).replace(/\x1b\[[0-9;]*m/g, '');
+const _cl = new Map();
+const cacheLeve = (k, ms, fn) => { const c = _cl.get(k); if (c && Date.now() - c.t < ms) return c.v; const v = fn(); _cl.set(k, { v, t: Date.now() }); return v; };
 const numDe = (jid) => String(jid || '').split('@')[0].split(':')[0];
 
 /* ============ o que o painel pode mudar ============ */
@@ -69,6 +71,36 @@ const OPCOES_GRUPO = {
   modolite: { nome: 'Modo lite', icone: '🍃', cat: 'Automação' }
 };
 
+/* ============ TEMPO REAL: barramento + clientes conectados (SSE) ============ */
+const clientes = global.__astaPainelClientes = global.__astaPainelClientes || new Set();
+function enviarTodos(tipo, dado) {
+  if (!clientes.size) return;
+  const pacote = `event: ${tipo}\ndata: ${JSON.stringify(dado)}\n\n`;
+  for (const res of clientes) { try { res.write(pacote); } catch { clientes.delete(res); } }
+}
+// estatística de hoje sem ler o arquivo toda hora
+let DIA = null;
+function statsDia() {
+  const hoje = dataHoje();
+  if (!DIA || DIA.dia !== hoje) {
+    const l = lerLogComandos(hoje);
+    DIA = { dia: hoje, total: l.length, porHora: Array(24).fill(0), top: {}, ultimos: l.slice(-15).reverse(), pessoas: new Set() };
+    for (const c of l) { DIA.porHora[c.h]++; if (c.cmd) DIA.top[c.cmd] = (DIA.top[c.cmd] || 0) + 1; DIA.pessoas.add(c.quem); }
+  }
+  return DIA;
+}
+global.__astaPainelEmit = (tipo, dado) => {
+  try {
+    if (tipo === 'cmd') {
+      const d = statsDia();
+      d.total++; d.porHora[dado.h] = (d.porHora[dado.h] || 0) + 1; if (dado.cmd) d.top[dado.cmd] = (d.top[dado.cmd] || 0) + 1; d.pessoas.add(dado.quem);
+      d.ultimos.unshift(dado); if (d.ultimos.length > 15) d.ultimos.pop();
+    }
+    if (tipo === 'grupo') global.__astaPainelGrupos = null; // a lista de grupos muda: recarrega na próxima vez
+    enviarTodos(tipo, dado);
+  } catch { }
+};
+
 /* ============ console ao vivo + histórico de mensagens ============ */
 function instalarColetores() {
   if (global.__astaPainelColetor) return;
@@ -79,15 +111,17 @@ function instalarColetores() {
     try {
       const txt = semAnsi(args.map(a => a instanceof Error ? (a.stack || a.message) : typeof a === 'string' ? a : (() => { try { return JSON.stringify(a); } catch { return String(a); } })()).join(' ')).slice(0, 2000);
       if (!txt.trim()) return;
-      buf.push({ i: ++seq, at: Date.now(), tipo, txt });
+      const ln = { i: ++seq, at: Date.now(), tipo, txt };
+      buf.push(ln);
       if (buf.length > 800) buf.splice(0, buf.length - 800);
+      if (clientes.size) setImmediate(() => enviarTodos('log', ln));
     } catch { }
   };
   for (const [k, tipo] of [['log', 'info'], ['info', 'info'], ['warn', 'aviso'], ['error', 'erro']]) {
     const orig = console[k].bind(console);
     console[k] = (...a) => { guardar(tipo, a); orig(...a); };
   }
-  // amostras a cada 30s: mensagens processadas e CPU (gráfico do início)
+  // amostras a cada 5s: mensagens processadas e CPU (gráfico ao vivo do início)
   const amostras = global.__astaPainelAmostras = [];
   let ultMsgs = null, ultCpu = process.cpuUsage(), ultT = Date.now();
   const amostrar = () => {
@@ -97,12 +131,13 @@ function instalarColetores() {
       const cpu = process.cpuUsage(ultCpu);
       const pct = ((cpu.user + cpu.system) / 1000) / Math.max(1, agora - ultT) * 100 / Math.max(1, os.cpus().length);
       amostras.push({ at: agora, msgs: ultMsgs === null ? 0 : Math.max(0, tot - ultMsgs), cpu: Math.round(pct * 10) / 10, mem: Math.round(process.memoryUsage().rss / 1048576) });
-      if (amostras.length > 240) amostras.shift();
+      if (amostras.length > 180) amostras.shift();
+      enviarTodos('amostra', amostras[amostras.length - 1]);
       ultMsgs = tot; ultCpu = process.cpuUsage(); ultT = agora;
     } catch { }
   };
   amostrar();
-  setInterval(amostrar, 30_000).unref?.();
+  setInterval(amostrar, 5_000).unref?.();
 }
 
 /* ============ registro de comandos (logs-comandos/AAAA-MM-DD.log) ============ */
@@ -267,11 +302,10 @@ export async function iniciarPainel(port, token) {
       const qs = global.__astaQueue?.stats || {};
       const cfg = lerCfg();
       const mem = process.memoryUsage();
-      const hoje = lerLogComandos(dataHoje());
-      const porHora = Array(24).fill(0); hoje.forEach(c => { porHora[c.h]++; });
-      const top = {}; hoje.forEach(c => { if (c.cmd) top[c.cmd] = (top[c.cmd] || 0) + 1; });
+      const dia = statsDia();
+      if (!global.__astaPainelGrupos && !global.__astaPainelCarregandoG) { global.__astaPainelCarregandoG = true; listarGrupos().catch(() => { }).finally(() => { global.__astaPainelCarregandoG = false; }); }
       const g = global.__astaPainelGrupos?.g || {};
-      const reg = lerJ(path.join(DB, 'registros.json'), { users: {} });
+      const reg = cacheLeve('reg', 15000, () => lerJ(path.join(DB, 'registros.json'), { users: {} }));
       const tm = global.__tmRunning, ptm = global.__astaPainelTm;
       const botJid = s?.user?.id ? `${numDe(s.user.id)}@s.whatsapp.net` : null;
       return {
@@ -282,12 +316,12 @@ export async function iniciarPainel(port, token) {
         mensagens: qs.totalProcessed || 0, errosFila: qs.totalErrors || 0, fila: global.__astaQueue?.queue?.length ?? 0,
         memoria: Math.round(mem.rss / 1048576), memSistema: { total: Math.round(os.totalmem() / 1048576), livre: Math.round(os.freemem() / 1048576) },
         sistema: { so: `${os.type()} ${os.release()}`, cpu: os.cpus()[0]?.model || '?', nucleos: os.cpus().length, node: process.version, host: os.hostname() },
-        comandosHoje: hoje.length, porHora, top: Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 8),
-        ultimos: hoje.slice(-12).reverse(),
+        comandosHoje: dia.total, porHora: dia.porHora, top: Object.entries(dia.top).sort((a, b) => b[1] - a[1]).slice(0, 8),
+        ultimos: dia.ultimos.slice(0, 12), pessoasHoje: dia.pessoas.size,
         grupos: Object.keys(g).length, registrados: Object.keys(reg.users || {}).length,
-        bloqueados: (() => { try { return Object.keys(lerJ(path.join(DB, 'bloqueiosTempo.json'), { itens: {} }).itens || {}).length; } catch { return 0; } })(),
+        bloqueados: cacheLeve('blq', 10000, () => { try { return Object.keys(lerJ(path.join(DB, 'bloqueiosTempo.json'), { itens: {} }).itens || {}).length; } catch { return 0; } }),
         erros: (global.__astaErrors || []).length,
-        amostras: (global.__astaPainelAmostras || []).slice(-60),
+        amostras: (global.__astaPainelAmostras || []).slice(-120), cpu: (global.__astaPainelAmostras || []).at(-1)?.cpu ?? 0, agora: Date.now(),
         transmissao: ptm ? { ...ptm, ativa: !ptm.fim && !ptm.stop } : null,
         tmComando: tm ? { done: tm.done || 0, total: tm.total || 0 } : null,
         manutencao: !!cfg.manutencao, figCache: global.__astaFigCache || { hits: 0, misses: 0 }
@@ -545,6 +579,14 @@ export async function iniciarPainel(port, token) {
         return res.end();
       }
 
+      if (url.pathname === '/api/eventos') {
+        res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+        res.write('retry: 2000\n\n');
+        clientes.add(res);
+        try { res.write(`event: status\ndata: ${JSON.stringify(await rotas['GET /api/status']())}\n\n`); } catch { }
+        req.on('close', () => clientes.delete(res));
+        return;
+      }
       const fn = rotas[`${req.method} ${url.pathname}`];
       if (!fn) return falha(res, 'Não encontrado.', 404);
       const corpo = req.method === 'POST' ? await lerCorpo(req) : {};
@@ -557,6 +599,15 @@ export async function iniciarPainel(port, token) {
   });
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '0.0.0.0', resolve); });
   global.__astaPainel = server;
+  // status ao vivo: 1x por segundo para quem está com o painel aberto
+  if (global.__astaPainelTick) clearInterval(global.__astaPainelTick);
+  global.__astaPainelTick = setInterval(async () => {
+    if (!clientes.size) return;
+    try { enviarTodos('status', await rotas['GET /api/status']()); } catch { }
+    for (const res of clientes) { try { res.write(': ping\n\n'); } catch { } }
+  }, 1000);
+  global.__astaPainelTick.unref?.();
+  server.on('close', () => { for (const r of clientes) { try { r.end(); } catch { } } clientes.clear(); });
   console.log(`🖥️ Painel web: http://localhost:${port}/?t=${token}`);
   return server;
 }

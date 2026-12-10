@@ -3519,6 +3519,8 @@ Depois toque em ✅ LI E ACEITO (ou digite "aceito").`;
         const fileLog = pathz.join(X_DB_DIR, 'logs-comandos', `${dLog.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })}.log`);
         if (!fs.existsSync(pathz.dirname(fileLog))) fs.mkdirSync(pathz.dirname(fileLog), { recursive: true });
         fs.promises.appendFile(fileLog, `[${dLog.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })}] ${isGroup ? 'GRUPO ' + from : 'PV'} | ${sender} | ${(pushname || '').replace(/\s+/g, ' ')} | ${body.replace(/\s+/g, ' ').slice(0, 150)}\n`).catch(() => { });
+        // painel web: aparece na hora
+        global.__astaPainelEmit?.('cmd', { at: dLog.getTime(), hora: dLog.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }), h: Number(dLog.toLocaleString('en-US', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hour12: false })) % 24, cmd: String(command).toLowerCase(), grupo: isGroup ? from : null, grupoNome: isGroup ? groupName : null, quem: String(sender || '').split('@')[0], nome: pushname || '', corpo: body.replace(/\s+/g, ' ').slice(0, 160) });
       } catch { }
     }
     // ===== AVISOS PARA O DONO (opcional: !avisos on) =====

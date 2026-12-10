@@ -1544,3 +1544,13 @@ RESPOSTAS
 - As respostas voltaram a ser normais, sem o tema Black Clover e sem os símbolos que quebravam.
   Quem quiser o tema de volta: !temabot grimorio
 - O !block pergunta só o necessário ("Qual número?", "Por quanto tempo?", "Quantos dias?").
+
+v10.43.0 — PAINEL WEB NOVO VISUAL + TUDO EM TEMPO REAL
+==================================================
+- Visual novo: limpo e sóbrio (sem brilhos e emojis espalhados), com números que animam quando mudam.
+- No celular: barra de abas embaixo (Início, Grupos, Transmitir, Console, Mais), como um aplicativo,
+  e as janelas abrem de baixo para cima.
+- Tempo real de verdade: o painel fica conectado ao bot e recebe tudo na hora, sem recarregar:
+  cada comando usado (Início e Histórico), cada linha do console, mensagens, memória, CPU,
+  gráfico de atividade (a cada 5 segundos), entrada e saída de membros e o progresso da transmissão.
+- Indicador "Ao vivo" no topo; se a conexão cair, ele mostra "reconectando" e volta sozinho.

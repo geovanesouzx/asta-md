@@ -1957,6 +1957,7 @@ async function createBotSocket(authDir) {
 
 
         NazunaSock.ev.on('group-participants.update', async (inf) => {
+            try { global.__astaPainelEmit?.('grupo', { id: inf?.id, acao: inf?.action, n: (inf?.participants || []).length }); } catch { }
             if (!isCurrent()) return;
             if (inf?.id) groupMetadataCache.del(inf.id);
             if (DEBUG_MODE) {
