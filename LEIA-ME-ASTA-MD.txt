@@ -1582,3 +1582,29 @@ v10.44.1 — LEGENDABV: ADM DEFINE A LEGENDA PADRÃO DO GRUPO
 - !legendabv padrao → o grupo volta a usar a legenda padrão do bot.
 - !legendabv <texto> → continua valendo para escrever a sua.
 - Admins do grupo e o dono podem usar.
+
+v10.45.0 — CARTAS COLECIONÁVEIS + PROTEÇÃO POR NÍVEL + RANKING MENSAL + RELATÓRIO DIÁRIO + BOAS-VINDAS EM VÍDEO + FIGAUDIO + PAINEL: ECONOMIA, RESPOSTAS E ALUGUEL
+==================================================
+CARTAS COLECIONÁVEIS (menu de brincadeiras)
+- 51 cartas originais em 4 raridades (comum, rara, épica, lendária), cada uma com imagem própria.
+- !colecao on (adm): de vez em quando uma carta aparece no grupo; o primeiro a mandar !capturar leva.
+  !colecao 45 muda a frequência (a cada quantas mensagens).
+- !cartadiaria (uma grátis por dia), !album (álbum em imagem), !minhascartas, !vercarta <nº ou nome>,
+  !darcarta @pessoa <nº>, !trocarcarta @pessoa <sua> <dela> (+ !aceitartroca / !recusartroca), !rankcartas.
+
+ADMIN
+- !protecao leve | media | rigida | off: liga várias proteções de uma vez.
+- !rankmensal on: todo dia 1 ao meio-dia o bot posta o pódio de quem mais conversou no mês.
+- !bvvideo on: a imagem do modelo de boas-vindas vira um vídeo curto com movimento.
+
+DONO
+- !relatoriodiario on [hora]: todo dia (padrão 8h) chega no seu privado o resumo de ontem:
+  comandos, pessoas, grupos mais ativos, erros e quedas. !relatoriodiario agora mostra na hora.
+
+FIGURINHAS
+- !figaudio (marcando um áudio): figurinha com o texto falado. Estilos: fogo, neon, balao, caixa...
+
+PAINEL WEB
+- Economia: total de moedas, jogadores, mais ricos e dar/tirar moedas (carteira ou banco).
+- Respostas automáticas: adicionar e apagar as respostas globais.
+- Aluguel: ligar o modo aluguel, ver quem vence logo, ativar/renovar por dias ou para sempre e criar códigos.

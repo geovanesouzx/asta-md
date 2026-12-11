@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.44.1-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.45.0-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -43,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10441)
+  - [🆕 Última atualização](#-última-atualização-v10450)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -67,10 +67,18 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.44.1-blue?style=for-the-badge" alt="v10.44.1" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.45.0-blue?style=for-the-badge" alt="v10.45.0" />
 </p>
 
-### 🆕 Última atualização (v10.44.1)
+### 🆕 Última atualização (v10.45.0)
+
+- 🃏 **Cartas colecionáveis**: 51 cartas em 4 raridades aparecem no grupo (`.colecao on`), `.capturar`, `.cartadiaria`, `.album` em imagem, `.darcarta`, `.trocarcarta` e `.rankcartas`
+- 🛡️ **`.protecao leve|media|rigida`**: liga várias proteções de uma vez
+- 🏆 **`.rankmensal`**: pódio de quem mais conversou, postado sozinho todo dia 1
+- 📊 **`.relatoriodiario`**: resumo de ontem no seu privado todo dia
+- 🎬 **`.bvvideo`**: boas-vindas em vídeo
+- 🎙️ **`.figaudio`**: figurinha com o que foi falado num áudio
+- 🖥️ **Painel**: telas de Economia (dar/tirar moedas, mais ricos), Respostas automáticas e Aluguel (renovar, códigos, modo aluguel)
 
 - 📝 **`.legendabv`**: o adm escolhe na lista e a legenda já vira a padrão do grupo; `.legendabv 5` usa o modelo 5 e `.legendabv padrao` volta a do bot
 
@@ -480,8 +488,8 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.44.1-blue?style=flat-square) |
-| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1420_comandos_(2853_com_atalhos)-brightgreen?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.45.0-blue?style=flat-square) |
+| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1436_comandos_(2869_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |
 | 📝 Commits | ![Commits](https://img.shields.io/github/commit-activity/t/geovanesouzx/asta-md?style=flat-square&color=purple) |
@@ -503,31 +511,31 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 ## 📋 Todos os Comandos
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TOTAL-1420_COMANDOS-brightgreen?style=for-the-badge" alt="1420 comandos" />
-  <img src="https://img.shields.io/badge/COM_ATALHOS-2853-blue?style=for-the-badge" alt="2853 com atalhos" />
+  <img src="https://img.shields.io/badge/TOTAL-1436_COMANDOS-brightgreen?style=for-the-badge" alt="1436 comandos" />
+  <img src="https://img.shields.io/badge/COM_ATALHOS-2869-blue?style=for-the-badge" alt="2869 com atalhos" />
 </p>
 
-> 🔢 O ASTA MD tem **1.420 comandos** — ou **2.853** contando os atalhos (ex.: `.b` = `.ban`).
+> 🔢 O ASTA MD tem **1.436 comandos** — ou **2.869** contando os atalhos (ex.: `.b` = `.ban`).
 > O prefixo padrão é `.` (no seu bot pode ser outro). Mandando um comando sem nada, o bot explica pra que serve e como usar.
 
 <div align="center">
 
 | Categoria | Comandos |
 |-----------|:--------:|
-| 🎨 Figurinhas | 47 |
+| 🎨 Figurinhas | 48 |
 | 📥 Downloads | 22 |
-| 🎮 Jogos e Brincadeiras | 392 |
+| 🎮 Jogos e Brincadeiras | 403 |
 | 👥 Membros | 39 |
 | 🧰 Ferramentas | 48 |
 | 🎚️ Áudio e Vídeo | 45 |
 | 🎞️ Edições | 6 |
 | 🖌️ Logos | 38 |
 | 🗡️ RPG e Economia | 125 |
-| 🛡️ Administração | 150 |
-| 👑 Dono | 173 |
+| 🛡️ Administração | 153 |
+| 👑 Dono | 174 |
 | 📡 Canais | 112 |
 | ➕ Mais comandos da v10.40 (veja abaixo) | 223 |
-| **TOTAL** | **1420** |
+| **TOTAL** | **1436** |
 
 </div>
 

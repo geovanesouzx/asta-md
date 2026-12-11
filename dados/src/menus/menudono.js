@@ -63,6 +63,7 @@ export default async function menuDono(prefix, botName = 'MeuBot', userName = 'U
         'beta on/off · beta aqui — comandos novos só em grupos de teste',
         'limitediario <n>/off — limite de comandos por dia (grátis)',
         'relatoriosemanal on/off/agora — resumo da semana no seu PV',
+        'relatoriodiario on [hora]/off/agora — resumo de ontem todo dia',
         'tm enquete Pergunta | op1 | op2',
         'tm direto · tmparar',
         'tmexcluir · tmincluir · tmexcluidos',

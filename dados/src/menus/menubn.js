@@ -52,6 +52,19 @@ export default async function menubn(prefix, botName = 'MeuBot', userName = 'Usu
       ]
     },
     {
+      t: '🃏 CARTAS COLECIONÁVEIS', i: [
+        'colecao on/off — cartas aparecem no grupo (adm)',
+        'capturar — pega a carta que apareceu',
+        'cartadiaria — uma carta grátis por dia',
+        'album — seu álbum em imagem',
+        'minhascartas · vercarta <nº>',
+        'darcarta @user <nº>',
+        'trocarcarta @user <sua> <dela>',
+        'aceitartroca · recusartroca',
+        'rankcartas — maiores colecionadores'
+      ]
+    },
+    {
       t: '💞 RELACIONAMENTOS', i: [
         'brincadeira @user · namorar @user',
         'casar @user — com botões ACEITO/RECUSO',

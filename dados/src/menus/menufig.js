@@ -7,6 +7,7 @@ export default async function menuSticker(prefix, botName = 'MeuBot', userName =
       t: '🎨 FAZER FIGURINHA', i: [
         's — foto, vídeo, GIF ou áudio (vídeo e áudio saem com som 🔊)',
         's 0:15 10 — começa em 0:15 e dura 10s',
+        'figaudio — marque um áudio: figurinha com o que foi falado',
         'sc — figurinha redonda',
         'squadrado — corta em quadrado (cima/baixo/esquerda/direita)',
         'scorte — tira a tarja preta do vídeo',

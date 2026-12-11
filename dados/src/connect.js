@@ -594,6 +594,11 @@ async function createGroupMessage(NazunaSock, groupMetadata, participants, setti
       message.image = await gerarModeloBV(modeloBV, { foto, nome, grupo: groupMetadata?.subject || '', numero: groupMetadata?.participants?.length || 1 });
       message.caption = text;
       delete message.text;
+      // !bvvideo: a imagem do modelo vira um vídeo curto
+      if (settings.bvVideo) {
+        try { const { imagemParaVideo } = await import('./funcs/novos/index.js'); message.video = await imagemParaVideo(message.image); message.gifPlayback = true; delete message.image; }
+        catch (e) { console.log('⚠️ boas-vindas em vídeo:', e.message); }
+      }
       return message;
     } catch (e) { console.log('⚠️ modelo de boas-vindas:', e.message); }
   }

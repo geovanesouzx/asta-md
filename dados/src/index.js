@@ -164,6 +164,7 @@ import * as FOTOS from './funcs/downloads/fotos.js';
 import * as HDF from './funcs/utils/hd.js';
 import * as CARTOES from './funcs/utils/cartoes.js';
 import * as REGGP from './funcs/utils/registroGrupo.js';
+import * as NOVOS from './funcs/novos/index.js';
 import * as TEMA from './funcs/utils/temaGrimorio.js';
 import * as NFX from './funcs/utils/novasFuncoes.js';
 import * as BLKT from './funcs/utils/bloqueioTempo.js';
@@ -7687,6 +7688,10 @@ Entre em contato com o dono do bot:
       if (pn < pgs.length) { try { return await sendButtons(nazu, from, { text: txtMx, footer: nomebot, quoted: info, buttons: [quickReply(`➡️ PÁGINA ${pn + 1}`, `${prefix}menuextras ${mk} ${pn + 1}`)] }); } catch { } }
       return nazu.sendMessage(from, { text: txtMx, __semTema: true }, { quoted: info });
     }
+    // ===== NOVIDADES v10.45: cartas colecionáveis, proteção por nível, ranking mensal, relatório diário, bvvideo, figaudio =====
+    if (!global.__astaNovosIni) { global.__astaNovosIni = true; try { NOVOS.iniciar(() => liveSock(nazu)); } catch (e) { console.error('[NOVOS]', e?.message); } }
+    if (isGroup && !isCmd && groupData?.colecao) NOVOS.aoMensagem({ nazu: liveSock(nazu), from, isGroup, isCmd, groupData, prefix }).catch(() => { });
+    if (isCmd && NOVOS.COMANDOS.has(command)) { await NOVOS.executar({ ...megaCtx(), isOwner, groupName, sendButtons, quickReply, salvarConfig, upload, totext }); return; }
     if (isCmd && MEGA.tem(command)) { await MEGA.executar(megaCtx()); return; }
     // ===== CANAIS (.menucanal): comandos, espelho de grupo e agendador =====
     if (!global.__astaCanalAg) { global.__astaCanalAg = true; try { CANAL.iniciarAgendador(() => liveSock(nazu), ia); } catch (e) { console.error('[CANAL agendador]', e?.message); } }

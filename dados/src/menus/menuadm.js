@@ -36,6 +36,8 @@ export default async function menuadm(prefix, botName = 'MeuBot', userName = 'Us
         'bemvindo2 — boas-vindas só texto',
         'legendabv — escolher a legenda padrão das boas-vindas (nº, texto ou padrao)',
         'legendabvmodelos — 30 legendas de boas-vindas prontas',
+        'bvvideo on/off — boas-vindas em vídeo',
+        'rankmensal on/off — pódio do mês todo dia 1',
         'registrargp — registrar o grupo (aceitar os termos)',
         'desregistrargp — cancelar o registro do grupo',
         'termosgrupo — termos de uso do bot',
@@ -100,6 +102,7 @@ export default async function menuadm(prefix, botName = 'MeuBot', userName = 'Us
     },
     {
       t: '🔒 PROTEÇÃO', i: [
+        'protecao leve|media|rigida|off — várias proteções de uma vez',
         'anticategoria <links|midia|seguranca|todos>',
         { sub: 'LINKS' },
         'antilinkgp — links de outros grupos',

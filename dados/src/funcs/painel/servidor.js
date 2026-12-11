@@ -541,6 +541,70 @@ export async function iniciarPainel(port, token) {
     },
 
     /* ---------- subdonos ---------- */
+    /* ---------- economia ---------- */
+    'GET /api/economia': async (q) => {
+      const DBm = await import('../../utils/database.js');
+      const eco = DBm.loadEconomy(); const us = eco.users || {};
+      const busca = String(q.get('q') || '').replace(/\D/g, '');
+      const lista = Object.entries(us).map(([id, u]) => ({ id, numero: numDe(id), carteira: Number(u.wallet) || 0, banco: Number(u.bank) || 0, nivel: u.level || 0, trabalho: u.job || null }))
+        .map(x => ({ ...x, total: x.carteira + x.banco })).filter(x => !busca || x.numero.includes(busca)).sort((a, b) => b.total - a.total);
+      return { pessoas: Object.keys(us).length, totalMoedas: lista.reduce((a, x) => a + x.total, 0), itens: lista.slice(0, 100), loja: Object.keys(eco.shop || {}).length };
+    },
+    'POST /api/economia': async (_q, b) => {
+      const DBm = await import('../../utils/database.js');
+      const v = Math.trunc(Number(b.valor)); if (!Number.isFinite(v) || !v || Math.abs(v) > 1e12) throw new Error('Valor inválido.');
+      const eco = DBm.loadEconomy();
+      let id = b.id;
+      if (!id) { const d = String(b.numero || '').replace(/\D/g, ''); if (d.length < 10) throw new Error('Número inválido.'); const n = d.length <= 11 ? '55' + d : d; id = Object.keys(eco.users || {}).find(k => numDe(k) === n) || `${n}@s.whatsapp.net`; }
+      const u = DBm.getEcoUser(eco, id);
+      const campo = b.onde === 'banco' ? 'bank' : 'wallet';
+      u[campo] = Math.max(0, (Number(u[campo]) || 0) + v);
+      DBm.saveEconomy(eco);
+      return { carteira: u.wallet, banco: u.bank };
+    },
+
+    /* ---------- respostas automáticas (globais) ---------- */
+    'GET /api/autorespostas': async () => {
+      const DBm = await import('../../utils/database.js');
+      return { itens: (DBm.loadCustomAutoResponses() || []).map(r => ({ id: r.id, gatilho: r.trigger || r.received || '', tipo: r.response?.type || 'text', resposta: r.response?.content || r.response?.caption || r.response?.text || (typeof r.response === 'string' ? r.response : ''), em: r.createdAt || null })) };
+    },
+    'POST /api/autorespostas': async (_q, b) => {
+      const DBm = await import('../../utils/database.js');
+      if (b.apagar) { if (!DBm.deleteAutoResponse(null, String(b.apagar), true)) throw new Error('Não encontrei essa resposta.'); return {}; }
+      const g = String(b.gatilho || '').trim().slice(0, 200), r = String(b.resposta || '').trim().slice(0, 4000);
+      if (!g || !r) throw new Error('Preencha a mensagem que ativa e a resposta.');
+      if (!await DBm.addAutoResponse(null, g, { type: 'text', content: r }, true)) throw new Error('Não consegui salvar.');
+      return {};
+    },
+
+    /* ---------- aluguel ---------- */
+    'GET /api/alugueis': async () => {
+      const DBm = await import('../../utils/database.js');
+      const d = DBm.loadRentalData(); const g = await listarGrupos().catch(() => ({}));
+      const ids = new Set([...Object.keys(d.groups || {}), ...Object.keys(g)]);
+      const itens = [...ids].map(id => { const st = DBm.getGroupRentalStatus(id); const exp = d.groups?.[id]?.expiresAt; return { id, nome: g[id]?.subject || null, noBot: !!g[id], membros: g[id]?.participants?.length || 0, ativo: !!st.active, permanente: exp === 'permanent', expira: exp && exp !== 'permanent' ? new Date(exp).getTime() : null }; })
+        .sort((a, b) => (a.permanente ? 1 : 0) - (b.permanente ? 1 : 0) || (a.expira || 9e15) - (b.expira || 9e15));
+      let codigos = []; try { const c = DBm.loadActivationCodes(); codigos = Object.entries(c.codes || {}).filter(([, x]) => !x.used).map(([k, x]) => ({ codigo: k, dias: x.duration, grupo: x.targetGroup || x.targetGroupId || null })).slice(0, 50); } catch { }
+      return { modo: !!d.globalMode, itens, codigos };
+    },
+    'POST /api/aluguel': async (_q, b) => {
+      const DBm = await import('../../utils/database.js');
+      if (b.modo !== undefined) { DBm.setRentalMode(!!b.modo); return { modo: !!b.modo }; }
+      if (b.codigo) { const dias = b.dias === 'permanent' ? 'permanent' : Number(b.dias); const r = DBm.generateActivationCode(dias, gidOk(b.gid) ? b.gid : null); if (!r?.success && !r?.code) throw new Error(r?.message || 'Não consegui criar o código.'); return { codigo: r.code || r }; }
+      if (!gidOk(b.gid)) throw new Error('Grupo inválido.');
+      const dias = b.dias === 'permanent' ? 'permanent' : Number(b.dias);
+      if (dias !== 'permanent' && !(dias > 0 && dias <= 3650)) throw new Error('Dias inválidos.');
+      const st = DBm.getGroupRentalStatus(b.gid);
+      const r = (st.active && !st.permanent && dias !== 'permanent' && b.somar !== false) ? DBm.extendGroupRental(b.gid, dias) : DBm.setGroupRental(b.gid, dias);
+      if (r?.success === false) throw new Error(r.message || 'Não consegui salvar.');
+      return {};
+    },
+    'POST /api/aluguel/remover': async (_q, b) => {
+      const DBm = await import('../../utils/database.js');
+      const d = DBm.loadRentalData(); if (d.groups?.[b.gid]) { delete d.groups[b.gid]; DBm.saveRentalData(d); }
+      return {};
+    },
+
     'GET /api/subdonos': async () => {
       const DBm = await import('../../utils/database.js');
       return { itens: (DBm.loadSubdonos() || []).map(j => ({ jid: j, numero: numDe(j), lid: /@lid$/.test(j), pn: /@lid$/.test(j) ? (global.__astaLidPn?.get(numDe(j)) || null) : null })) };
