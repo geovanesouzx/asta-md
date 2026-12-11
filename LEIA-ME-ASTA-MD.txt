@@ -1608,3 +1608,19 @@ PAINEL WEB
 - Economia: total de moedas, jogadores, mais ricos e dar/tirar moedas (carteira ou banco).
 - Respostas automáticas: adicionar e apagar as respostas globais.
 - Aluguel: ligar o modo aluguel, ver quem vence logo, ativar/renovar por dias ou para sempre e criar códigos.
+
+v10.46.0 — INTERVALO ENTRE COMANDOS + ADVERTÊNCIAS + RESTRIÇÃO AUTOMÁTICA
+==================================================
+!intervalo (só o dono; também !interfavo, !intervalocmd, !cooldown)
+- !intervalo 5 → cada pessoa só usa outro comando 5 segundos depois (aceita 10s, 1m, 2min...).
+- Quem manda comando antes do tempo recebe um aviso. 3 avisos = 1 advertência.
+  3 advertências = 24h sem poder usar o bot. Cada advertência e restrição é avisada no seu privado.
+- !intervalo off → desliga · !intervalo on → liga de novo
+- !intervalo aqui → vale só nos grupos escolhidos (mande em cada grupo; de novo para tirar)
+- !intervalo todos → vale em todos os grupos · !intervalo pv on/off → no privado
+- !intervalo avisos 3 · !intervalo adv 3 · !intervalo restricao 24h → muda os números
+- !intervalo admins livres/seguem → se os admins dos grupos ficam fora
+- !intervalo avisardono on/off → avisos no seu privado
+- !intervalo restritos → quem está restrito e quem tem advertência
+- !intervalo liberar @pessoa → zera tudo · !intervalo restringir @pessoa 24h → restringe na mão
+- Vale com qualquer formato de número (com ou sem +55, com ou sem o 9). Dono e subdonos ficam livres.

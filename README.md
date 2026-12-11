@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.45.0-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.46.0-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -43,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10450)
+  - [🆕 Última atualização](#-última-atualização-v10460)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -67,10 +67,12 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.45.0-blue?style=for-the-badge" alt="v10.45.0" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.46.0-blue?style=for-the-badge" alt="v10.46.0" />
 </p>
 
-### 🆕 Última atualização (v10.45.0)
+### 🆕 Última atualização (v10.46.0)
+
+- ⏱️ **`.intervalo 5`** (dono): tempo mínimo entre um comando e outro. Quem flooda recebe avisos; 3 avisos = 1 advertência; 3 advertências = 24h sem usar o bot. Tudo configurável (tempo, grupos, avisos, advertências, duração) e avisado no seu privado
 
 - 🃏 **Cartas colecionáveis**: 51 cartas em 4 raridades aparecem no grupo (`.colecao on`), `.capturar`, `.cartadiaria`, `.album` em imagem, `.darcarta`, `.trocarcarta` e `.rankcartas`
 - 🛡️ **`.protecao leve|media|rigida`**: liga várias proteções de uma vez
@@ -488,8 +490,8 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.45.0-blue?style=flat-square) |
-| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1436_comandos_(2869_com_atalhos)-brightgreen?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.46.0-blue?style=flat-square) |
+| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1437_comandos_(2873_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |
 | 📝 Commits | ![Commits](https://img.shields.io/github/commit-activity/t/geovanesouzx/asta-md?style=flat-square&color=purple) |
@@ -511,11 +513,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 ## 📋 Todos os Comandos
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TOTAL-1436_COMANDOS-brightgreen?style=for-the-badge" alt="1436 comandos" />
-  <img src="https://img.shields.io/badge/COM_ATALHOS-2869-blue?style=for-the-badge" alt="2869 com atalhos" />
+  <img src="https://img.shields.io/badge/TOTAL-1437_COMANDOS-brightgreen?style=for-the-badge" alt="1437 comandos" />
+  <img src="https://img.shields.io/badge/COM_ATALHOS-2873-blue?style=for-the-badge" alt="2873 com atalhos" />
 </p>
 
-> 🔢 O ASTA MD tem **1.436 comandos** — ou **2.869** contando os atalhos (ex.: `.b` = `.ban`).
+> 🔢 O ASTA MD tem **1.437 comandos** — ou **2.873** contando os atalhos (ex.: `.b` = `.ban`).
 > O prefixo padrão é `.` (no seu bot pode ser outro). Mandando um comando sem nada, o bot explica pra que serve e como usar.
 
 <div align="center">
@@ -532,10 +534,10 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 | 🖌️ Logos | 38 |
 | 🗡️ RPG e Economia | 125 |
 | 🛡️ Administração | 153 |
-| 👑 Dono | 174 |
+| 👑 Dono | 175 |
 | 📡 Canais | 112 |
 | ➕ Mais comandos da v10.40 (veja abaixo) | 223 |
-| **TOTAL** | **1436** |
+| **TOTAL** | **1437** |
 
 </div>
 

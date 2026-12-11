@@ -168,6 +168,7 @@ import * as NOVOS from './funcs/novos/index.js';
 import * as TEMA from './funcs/utils/temaGrimorio.js';
 import * as NFX from './funcs/utils/novasFuncoes.js';
 import * as BLKT from './funcs/utils/bloqueioTempo.js';
+import * as ITV from './funcs/utils/intervaloCmd.js';
 import * as CANAL from './funcs/canal/canal.js';
 import * as MEGA from './funcs/mega/index.js';
 import { aprenderGrupo as astaAprenderGrupo, aprenderMensagem as astaAprenderMsg } from './utils/mencoes.js';
@@ -7642,6 +7643,35 @@ Entre em contato com o dono do bot:
         if (Date.now() - (avBK.get(sender) || 0) > 120_000) {
           avBK.set(sender, Date.now());
           await reply(`🚫 *Você está bloqueado de usar os comandos do bot.*\n\n⏳ ${blkT.ate ? `Libera em: *${BLKT.falta(blkT.ate)}* (${BLKT.dataBR(blkT.ate)})` : 'Bloqueio *permanente*.'}${blkT.motivo ? `\n📝 Motivo: ${blkT.motivo}` : ''}`);
+        }
+        return;
+      }
+    }
+    // ===== .intervalo: tempo mínimo entre comandos (avisos → advertências → restrição) =====
+    if (isCmd && !isOwnerOrSub && !info.key.fromMe) {
+      const lidI = String(sender || '').endsWith('@lid') ? String(sender).split('@')[0].split(':')[0] : null;
+      const pnI = [info.key?.participantAlt, info.key?.remoteJidAlt, info.key?.senderPn, info.key?.participantPn, String(sender || '').endsWith('@s.whatsapp.net') ? sender : null, lidI ? global.__astaLidPn?.get(lidI) : null].find(x => x && !String(x).endsWith('@lid'));
+      const kI = ITV.chave(pnI || sender);
+      const cI = ITV.cfg();
+      const isentoI = cI.isentarAdmins && isGroupAdmin;
+      const rI = isentoI ? { ok: true } : ITV.conferir(kI, from, isGroup, pnI || null);
+      if (!rI.ok) {
+        const avI = global.__astaItvAviso || (global.__astaItvAviso = new Map());
+        const quemI = `@${String(pnI || sender).split('@')[0].split(':')[0]}`;
+        const ondeI = isGroup ? `no grupo *${groupName || 'grupo'}*` : 'no privado';
+        const avisarDonoI = async (txt) => { if (!cI.avisarDono) return; try { await liveSock(nazu).sendMessage(`${String(numerodono).replace(/\D/g, '')}@s.whatsapp.net`, { text: txt, mentions: [pnI || sender] }); } catch { } };
+        if (rI.tipo === 'restrito') {
+          if (Date.now() - (avI.get(kI) || 0) > 120_000) { avI.set(kI, Date.now()); await reply(`🚫 Você está sem acesso ao bot por mais *${ITV.falta(rI.ate - Date.now())}* (mandou comandos rápido demais).`); }
+        } else if (rI.tipo === 'espera') {
+          await reply(`⏳ Espere *${ITV.falta(rI.espera)}* para usar outro comando.\nAviso ${rI.avisos}/${rI.c.avisosPorAdv}: com ${rI.c.avisosPorAdv} você leva uma advertência.`);
+        } else if (rI.tipo === 'adv') {
+          avI.set(kI, Date.now());
+          await nazu.sendMessage(from, { text: `⚠️ ${quemI} levou uma *advertência* (${rI.adv}/${rI.c.advPorRestricao}) por mandar comandos rápido demais.\nCom ${rI.c.advPorRestricao} advertências fica *${rI.c.restricaoHoras}h sem usar o bot*.`, mentions: [pnI || sender] }, { quoted: info });
+          await avisarDonoI(`⚠️ *Intervalo de comandos*\n${quemI} (${pushname || 'sem nome'}) levou a advertência *${rI.adv}/${rI.c.advPorRestricao}* ${ondeI}.\n\n💡 ${prefix}intervalo liberar ${String(pnI || sender).split('@')[0]} — zera`);
+        } else if (rI.tipo === 'restringiu') {
+          avI.set(kI, Date.now());
+          await nazu.sendMessage(from, { text: `🚫 ${quemI} juntou ${rI.c.advPorRestricao} advertências e ficou *${rI.c.restricaoHoras}h sem usar o bot*.\nLibera em ${new Date(rI.ate).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.`, mentions: [pnI || sender] }, { quoted: info });
+          await avisarDonoI(`🚫 *Intervalo de comandos*\n${quemI} (${pushname || 'sem nome'}) ficou *${rI.c.restricaoHoras}h sem usar o bot* ${ondeI} (${rI.c.advPorRestricao} advertências).\n\n💡 ${prefix}intervalo liberar ${String(pnI || sender).split('@')[0]} — tira a restrição`);
         }
         return;
       }
@@ -36805,6 +36835,62 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
         } catch (e) { console.error('[DESBLOCK]', e); await reply('Ocorreu um erro 💔'); }
         break;
 
+      case 'intervalo':
+      case 'interfavo':
+      case 'intervalocmd':
+      case 'cooldown':
+        try {
+          if (!isOwnerOrSub) return reply('Só o dono do bot configura o intervalo de comandos.');
+          const cI = ITV.cfg();
+          const a0 = String(args[0] || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+          const pfI = prefix;
+          const alvoNum = () => { const m = menc_os2 || args.slice(1).filter(x => !/^\d+(\.\d+)?\s*(h|m|min|s|seg|horas?|minutos?)$/i.test(x)).join(' '); const d = String(m || '').split('@')[0].replace(/\D/g, ''); return d.length >= 8 ? d : null; };
+          const statusI = () => {
+            const gr = cI.grupos === 'todos' ? 'todos os grupos' : `${(cI.grupos || []).length} grupo(s) escolhido(s)`;
+            return `⏱️ *INTERVALO ENTRE COMANDOS* — ${cI.ativo ? `ligado ✅ (${ITV.txtTempo(cI.seg)})` : 'desligado'}\n\n` +
+              `• Vale em: *${gr}*${cI.pv !== false ? ' e no privado' : ''}${isGroup ? (cI.grupos === 'todos' || (cI.grupos || []).includes(from) ? ' (este grupo está incluído)' : ' (este grupo está fora)') : ''}\n` +
+              `• *${cI.avisosPorAdv}* avisos = 1 advertência\n• *${cI.advPorRestricao}* advertências = *${cI.restricaoHoras}h* sem usar o bot\n• Admins dos grupos: ${cI.isentarAdmins ? 'livres' : 'também seguem'}\n• Avisar você: ${cI.avisarDono ? 'sim' : 'não'}\n• Restritos agora: *${ITV.restritos().length}*\n\n` +
+              `*Como usar*\n${pfI}intervalo 5 — liga com 5 seg (aceita 10s, 1m...)\n${pfI}intervalo off — desliga\n${pfI}intervalo aqui — só neste grupo (manda de novo para tirar)\n${pfI}intervalo todos — vale em todos os grupos\n${pfI}intervalo pv on/off — vale no privado\n${pfI}intervalo avisos 3 — avisos por advertência\n${pfI}intervalo adv 3 — advertências até a restrição\n${pfI}intervalo restricao 24h — tempo da restrição\n${pfI}intervalo admins livres/seguem\n${pfI}intervalo avisardono on/off\n${pfI}intervalo restritos — quem está restrito\n${pfI}intervalo liberar @pessoa — zera avisos e restrição\n${pfI}intervalo restringir @pessoa 24h — restringe na mão`;
+          };
+          if (!a0) {
+            try { return await sendButtons(nazu, from, { text: statusI(), footer: nomebot, quoted: info, buttons: [quickReply(cI.ativo ? '⏹️ DESLIGAR' : '▶️ LIGAR (5 SEG)', `${pfI}intervalo ${cI.ativo ? 'off' : '5'}`), quickReply('🚫 RESTRITOS', `${pfI}intervalo restritos`), ...(isGroup ? [quickReply('📍 SÓ ESTE GRUPO', `${pfI}intervalo aqui`)] : [])] }); } catch { return reply(statusI()); }
+          }
+          if (['off', 'desligar', 'desativar', '0'].includes(a0)) { ITV.mudar('ativo', false); return reply('⏱️ Intervalo entre comandos *desligado*.'); }
+          if (['on', 'ligar', 'ativar'].includes(a0)) { ITV.mudar('ativo', true); return reply(`⏱️ Intervalo *ligado*: ${ITV.txtTempo(cI.seg)} entre um comando e outro.`); }
+          const segI = ITV.lerSeg(args.join(''));
+          if (segI !== null && /^\d/.test(a0)) {
+            if (segI < 1 || segI > 3600) return reply('Use de 1 segundo a 1 hora.');
+            ITV.mudar('seg', segI); ITV.mudar('ativo', true);
+            return reply(`⏱️ Intervalo *ligado*: cada pessoa só usa outro comando *${ITV.txtTempo(segI)}* depois.\nVale em: ${cI.grupos === 'todos' ? 'todos os grupos' : `${cI.grupos.length} grupo(s)`}${cI.pv !== false ? ' e no privado' : ''}.\n${cI.avisosPorAdv} avisos = 1 advertência · ${cI.advPorRestricao} advertências = ${cI.restricaoHoras}h sem o bot.`);
+          }
+          if (a0 === 'aqui' || a0 === 'grupo') {
+            if (!isGroup) return reply('Mande dentro do grupo.');
+            let lista = cI.grupos === 'todos' ? [] : [...(cI.grupos || [])];
+            const tinha = lista.includes(from);
+            lista = tinha ? lista.filter(g => g !== from) : [...lista, from];
+            ITV.mudar('grupos', lista);
+            return reply(tinha ? `📍 *${groupName}* saiu da lista. ${lista.length ? `Agora vale em ${lista.length} grupo(s).` : 'Nenhum grupo na lista: o intervalo não vale em grupo nenhum (use ' + pfI + 'intervalo todos).'}` : `📍 Agora o intervalo vale *só nos grupos escolhidos* (${lista.length}), incluindo *${groupName}*.${cI.ativo ? '' : `\n⚠️ Está desligado. Ligue com ${pfI}intervalo 5`}`);
+          }
+          if (a0 === 'todos') { ITV.mudar('grupos', 'todos'); return reply('📍 O intervalo vale em *todos os grupos*.'); }
+          if (a0 === 'pv' || a0 === 'privado') { const v = !['off', 'nao', 'desligar'].includes(String(args[1] || '').toLowerCase()); ITV.mudar('pv', v); return reply(`💬 No privado: ${v ? 'o intervalo vale' : 'o intervalo não vale'}.`); }
+          if (a0 === 'avisos') { const n = parseInt(args[1]); if (!(n >= 1 && n <= 20)) return reply('Use de 1 a 20.'); ITV.mudar('avisosPorAdv', n); return reply(`⚠️ Agora *${n}* avisos = 1 advertência.`); }
+          if (a0 === 'adv' || a0 === 'advertencias') { const n = parseInt(args[1]); if (!(n >= 1 && n <= 20)) return reply('Use de 1 a 20.'); ITV.mudar('advPorRestricao', n); return reply(`🚫 Agora *${n}* advertências = ${cI.restricaoHoras}h sem usar o bot.`); }
+          if (a0 === 'restricao' || a0 === 'tempo') { const sg = ITV.lerSeg(args.slice(1).join('')); const h = sg === null ? null : /^\d+(\.\d+)?$/.test(String(args[1] || '')) ? Number(args[1]) : sg / 3600; if (!(h > 0 && h <= 720)) return reply(`Diga o tempo. Ex.: ${pfI}intervalo restricao 24h · 30m · 3`); ITV.mudar('restricaoHoras', +h.toFixed(2)); return reply(`🚫 A restrição agora dura *${ITV.txtTempo(Math.round(h * 3600))}*.`); }
+          if (a0 === 'admins') { const livres = /livre|isent|off|nao/.test(String(args[1] || '').toLowerCase()); ITV.mudar('isentarAdmins', livres); return reply(livres ? '👑 Admins dos grupos ficam *livres* do intervalo.' : '👑 Admins dos grupos *também seguem* o intervalo.'); }
+          if (a0 === 'avisardono' || a0 === 'avisos-dono') { const v = !['off', 'nao', 'desligar'].includes(String(args[1] || '').toLowerCase()); ITV.mudar('avisarDono', v); return reply(v ? '🔔 Vou te avisar no privado a cada advertência e restrição.' : '🔕 Não vou mais te avisar.'); }
+          if (a0 === 'restritos' || a0 === 'lista') {
+            const r = ITV.restritos(), a = ITV.comAdv();
+            if (!r.length && !a.length) return reply('✅ Ninguém restrito e ninguém com advertência.');
+            return reply(`🚫 *Restritos (${r.length})*\n${r.map(x => `• +${x.num || x.k} — falta ${ITV.falta(x.restritoAte - Date.now())}`).join('\n') || 'ninguém'}\n\n⚠️ *Com advertência (${a.length})*\n${a.map(x => `• +${x.num || x.k} — ${x.adv}/${cI.advPorRestricao}`).join('\n') || 'ninguém'}\n\n💡 ${pfI}intervalo liberar <número>`);
+          }
+          if (a0 === 'liberar' || a0 === 'zerar' || a0 === 'perdoar') { const n = alvoNum(); if (!n) return reply(`Marque a pessoa ou diga o número. Ex.: ${pfI}intervalo liberar @fulano`); return reply(ITV.liberar(ITV.chave(n)) ? `✅ +${n} está livre: avisos, advertências e restrição zerados.` : 'Essa pessoa não tinha nada.'); }
+          if (a0 === 'restringir') { const n = alvoNum(); if (!n) return reply(`Ex.: ${pfI}intervalo restringir @fulano 24h`); const ult = args[args.length - 1]; const sg = ITV.lerSeg(ult); const h = sg && /[hm]/i.test(ult) ? sg / 3600 : cI.restricaoHoras; const ate = ITV.restringir(ITV.chave(n), h, n); return reply(`🚫 +${n} restrito por ${ITV.txtTempo(Math.round(h * 3600))} (até ${new Date(ate).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}).`); }
+          return reply(statusI());
+        } catch (e) {
+          console.error('[INTERVALO]', e);
+          await reply('❌ Erro no intervalo de comandos.');
+        }
+        break;
       case 'bloqueados':
       case 'listablock':
       case 'blocks':
