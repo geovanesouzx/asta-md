@@ -40,13 +40,15 @@ const OPCOES_BOT = {
   autoAtualizar: { nome: 'Atualizar sozinho', desc: 'Instala a versão nova sem perguntar', icone: '🚀', padrao: true, grupo: 'Atualização' },
   registroPv: { nome: 'Registro no privado', desc: 'Quem não se registrou só usa !registrar no PV', icone: '🪪', padrao: false, grupo: 'Registro' },
   registroGrupo: { nome: 'Registro de grupos', desc: 'Grupo sem registro fica bloqueado', icone: '🏠', padrao: false, grupo: 'Registro' },
-  registroGrupoAnalise: { nome: 'Grupos em análise', desc: 'Você aprova cada grupo registrado', icone: '🕵️', padrao: false, grupo: 'Registro' }
+  registroGrupoAnalise: { nome: 'Grupos em análise', desc: 'Você aprova cada grupo registrado', icone: '🕵️', padrao: false, grupo: 'Registro' },
+  relatorioDiario: { nome: 'Relatório diário', desc: 'Resumo de ontem no seu privado todo dia', icone: '📊', padrao: false, grupo: 'Geral' }
 };
 const CAMPOS_BOT = {
   nomebot: { nome: 'Nome do bot', max: 60 },
   nomedono: { nome: 'Nome do dono', max: 60 },
   prefixo: { nome: 'Prefixo', max: 3 },
-  tmIntervaloSeg: { nome: 'Intervalo da transmissão (segundos)', num: [1, 600] }
+  tmIntervaloSeg: { nome: 'Intervalo da transmissão (segundos)', num: [1, 600] },
+  relatorioDiarioHora: { nome: 'Hora do relatório diário (0 a 23)', num: [0, 23] }
 };
 const OPCOES_GRUPO = {
   bemvindo: { nome: 'Boas-vindas', icone: '👋', cat: 'Boas-vindas' },
@@ -68,7 +70,10 @@ const OPCOES_GRUPO = {
   autodl: { nome: 'Baixar links sozinho', icone: '📥', cat: 'Automação' },
   autoSticker: { nome: 'Figurinha automática', icone: '🖼️', cat: 'Automação' },
   autotranscrever: { nome: 'Transcrever áudios', icone: '📝', cat: 'Automação' },
-  modolite: { nome: 'Modo lite', icone: '🍃', cat: 'Automação' }
+  modolite: { nome: 'Modo lite', icone: '🍃', cat: 'Automação' },
+  bvVideo: { nome: 'Boas-vindas em vídeo', icone: '🎬', cat: 'Boas-vindas' },
+  colecao: { nome: 'Cartas colecionáveis', icone: '🃏', cat: 'Diversão' },
+  rankMensal: { nome: 'Ranking mensal (todo dia 1)', icone: '🏆', cat: 'Diversão' }
 };
 
 /* ============ TEMPO REAL: barramento + clientes conectados (SSE) ============ */
@@ -386,6 +391,7 @@ export async function iniciarPainel(port, token) {
         amostras: (global.__astaPainelAmostras || []).slice(-120), cpu: (global.__astaPainelAmostras || []).at(-1)?.cpu ?? 0, agora: Date.now(),
         transmissao: ptm ? { ...ptm, ativa: !ptm.fim && !ptm.stop } : null,
         tmComando: tm ? { done: tm.done || 0, total: tm.total || 0 } : null,
+        intervalo: await (async () => { try { const ITV = await import('../utils/intervaloCmd.js'); const c = ITV.cfg(); return { ativo: c.ativo, seg: c.seg, restritos: ITV.restritos().length }; } catch { return null; } })(),
         manutencao: !!cfg.manutencao, figCache: global.__astaFigCache || { hits: 0, misses: 0 }
       };
     },
@@ -603,6 +609,41 @@ export async function iniciarPainel(port, token) {
       const DBm = await import('../../utils/database.js');
       const d = DBm.loadRentalData(); if (d.groups?.[b.gid]) { delete d.groups[b.gid]; DBm.saveRentalData(d); }
       return {};
+    },
+
+    /* ---------- intervalo entre comandos ---------- */
+    'GET /api/intervalo': async () => {
+      const ITV = await import('../utils/intervaloCmd.js');
+      const g = global.__astaPainelGrupos?.g || {};
+      const c = ITV.cfg();
+      const pessoas = (lista) => lista.map(x => ({ chave: x.k, numero: x.num || x.k, adv: x.adv || 0, avisos: x.avisos || 0, restritoAte: x.restritoAte || 0, total: x.total || 0, restricoes: x.restricoes || 0 }));
+      return { cfg: c, grupos: Object.entries(g).map(([id, m]) => ({ id, nome: m.subject || id, membros: (m.participants || []).length, on: c.grupos === 'todos' || (Array.isArray(c.grupos) && c.grupos.includes(id)) })).sort((a, b) => a.nome.localeCompare(b.nome)), restritos: pessoas(ITV.restritos()), comAdv: pessoas(ITV.comAdv()) };
+    },
+    'POST /api/intervalo': async (_q, b) => {
+      const ITV = await import('../utils/intervaloCmd.js');
+      const c = ITV.cfg();
+      if (b.liberar) { ITV.liberar(ITV.chave(b.liberar)); return {}; }
+      if (b.restringir) { const d = String(b.restringir).replace(/\D/g, ''); if (d.length < 8) throw new Error('Número inválido.'); const h = Number(b.horas) || c.restricaoHoras; return { ate: ITV.restringir(ITV.chave(d), h, d) }; }
+      if (b.grupo) { let l = c.grupos === 'todos' ? [] : [...(c.grupos || [])]; l = b.on ? [...new Set([...l, b.grupo])] : l.filter(x => x !== b.grupo); ITV.mudar('grupos', l); return { grupos: l }; }
+      const ok = { ativo: 'b', seg: [1, 3600], grupos: 'g', pv: 'b', avisosPorAdv: [1, 20], advPorRestricao: [1, 20], restricaoHoras: [0.02, 720], avisarDono: 'b', isentarAdmins: 'b' };
+      const t = ok[b.chave]; if (!t) throw new Error('Opção inválida.');
+      let v = b.valor;
+      if (t === 'b') v = !!v; else if (t === 'g') v = v === 'todos' ? 'todos' : (Array.isArray(v) ? v : []); else { v = Number(v); if (!(v >= t[0] && v <= t[1])) throw new Error(`Use um valor entre ${t[0]} e ${t[1]}.`); }
+      ITV.mudar(b.chave, v);
+      return { cfg: ITV.cfg() };
+    },
+
+    /* ---------- cartas colecionáveis ---------- */
+    'GET /api/cartas': async () => {
+      const NV = await import('../novos/index.js');
+      let d = {}; try { d = JSON.parse(fs.readFileSync(path.join(DB, 'extras', 'novos.json'), 'utf-8')); } catch { }
+      const users = d.cartas || {};
+      const pts = (u) => Object.entries(u.c || {}).reduce((a, [id, q]) => a + (q > 0 ? NV.RARIDADES[NV.CARTAS[id - 1]?.rar]?.pts || 0 : 0), 0);
+      const rank = Object.entries(users).map(([n, u]) => ({ numero: n, pontos: pts(u), unicas: Object.values(u.c || {}).filter(q => q > 0).length, total: u.total || 0 })).filter(x => x.unicas).sort((a, b) => b.pontos - a.pontos).slice(0, 30);
+      const posse = {}; for (const u of Object.values(users)) for (const [id, q] of Object.entries(u.c || {})) if (q > 0) posse[id] = (posse[id] || 0) + 1;
+      const g = global.__astaPainelGrupos?.g || {};
+      const ligados = []; try { for (const f of fs.readdirSync(GRUPOS_DIR)) { if (!f.endsWith('.json')) continue; const gd = lerJ(path.join(GRUPOS_DIR, f), {}); if (gd.colecao) { const id = f.slice(0, -5); ligados.push({ id, nome: g[id]?.subject || id.split('@')[0], freq: gd.colecaoFreq || 45 }); } } } catch { }
+      return { cartas: NV.CARTAS.map(c => ({ ...c, donos: posse[c.id] || 0 })), raridades: NV.RARIDADES, rank, colecionadores: rank.length, grupos: ligados };
     },
 
     'GET /api/subdonos': async () => {
@@ -833,6 +874,15 @@ export async function iniciarPainel(port, token) {
         if (!img) { res.writeHead(404); return res.end(); }
         res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=3600' });
         return res.end(img);
+      }
+      if (url.pathname === '/img/carta') {
+        const NV = await import('../novos/index.js');
+        const c = NV.CARTAS[Number(url.searchParams.get('id')) - 1];
+        if (!c) { res.writeHead(404); return res.end(); }
+        const k = 'carta:' + c.id; let b = previas.get(k);
+        if (!b) { b = await sharp(await NV.cartaImagem(c)).resize(300).webp({ quality: 85 }).toBuffer(); previas.set(k, b); }
+        res.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400' });
+        return res.end(b);
       }
       if (url.pathname === '/img/foto') {
         const u = await urlFoto(url.searchParams.get('jid'));

@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.46.0-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.47.0-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -43,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10460)
+  - [🆕 Última atualização](#-última-atualização-v10470)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -67,10 +67,15 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.46.0-blue?style=for-the-badge" alt="v10.46.0" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.47.0-blue?style=for-the-badge" alt="v10.47.0" />
 </p>
 
-### 🆕 Última atualização (v10.46.0)
+### 🆕 Última atualização (v10.47.0)
+
+- 🖥️ **Painel web com visual todo novo**: maior e mais espaçoso, início com boas-vindas, "Saúde do bot" e cartões ao vivo; no celular o menu abre de lado. Testado em 5 tamanhos de tela
+- ⏱️ **Intervalo de comandos no painel**: ligar, tempo, avisos, advertências, restrição, grupos, privado, admins, restritos e liberar
+- 🃏 **Cartas no painel**: todas as cartas, colecionadores e grupos com cartas; opções novas nos grupos (cartas, ranking mensal, boas-vindas em vídeo) e relatório diário nas configurações
+- 💬 **`.intervalo` por botões e respostas sem comando**: toque na opção e responda só digitando (ex.: 10, 12h, o número da pessoa)
 
 - ⏱️ **`.intervalo 5`** (dono): tempo mínimo entre um comando e outro. Quem flooda recebe avisos; 3 avisos = 1 advertência; 3 advertências = 24h sem usar o bot. Tudo configurável (tempo, grupos, avisos, advertências, duração) e avisado no seu privado
 
@@ -490,7 +495,7 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.46.0-blue?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.47.0-blue?style=flat-square) |
 | 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1437_comandos_(2873_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |

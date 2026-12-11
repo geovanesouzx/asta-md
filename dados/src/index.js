@@ -7676,6 +7676,17 @@ Entre em contato com o dono do bot:
         return;
       }
     }
+    // respostas do .intervalo (o dono responde a pergunta sem comando)
+    const fluxoItv = global.__astaItvFluxo || (global.__astaItvFluxo = new Map());
+    const passoItv = !isCmd && isOwnerOrSub && body ? fluxoItv.get(`${from}|${sender}`) : null;
+    if (passoItv && Date.now() < passoItv.exp) {
+      const tItv = String(body).trim();
+      if (/^(cancelar|cancela|sair|parar|❎ cancelar)$/i.test(tItv)) { fluxoItv.delete(`${from}|${sender}`); return reply('❎ Cancelado.'); }
+      const rItv = ITV.aplicar(passoItv.campo, tItv, { mencao: menc_os2 });
+      if (!rItv.ok) return reply(`${rItv.msg}\nOu mande *cancelar*.`);
+      fluxoItv.delete(`${from}|${sender}`);
+      try { return await sendButtons(nazu, from, { text: rItv.msg, footer: nomebot, quoted: info, buttons: [quickReply('⚙️ VOLTAR AO PAINEL', `${prefix}intervalo`)] }); } catch { return reply(rItv.msg); }
+    }
     // respostas do assistente do .block (o dono digita sem comando)
     const fluxoBK = global.__astaBlkFluxo || (global.__astaBlkFluxo = new Map());
     const chaveFluxoBK = `${from}|${sender}`;
@@ -36852,9 +36863,34 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
               `• *${cI.avisosPorAdv}* avisos = 1 advertência\n• *${cI.advPorRestricao}* advertências = *${cI.restricaoHoras}h* sem usar o bot\n• Admins dos grupos: ${cI.isentarAdmins ? 'livres' : 'também seguem'}\n• Avisar você: ${cI.avisarDono ? 'sim' : 'não'}\n• Restritos agora: *${ITV.restritos().length}*\n\n` +
               `*Como usar*\n${pfI}intervalo 5 — liga com 5 seg (aceita 10s, 1m...)\n${pfI}intervalo off — desliga\n${pfI}intervalo aqui — só neste grupo (manda de novo para tirar)\n${pfI}intervalo todos — vale em todos os grupos\n${pfI}intervalo pv on/off — vale no privado\n${pfI}intervalo avisos 3 — avisos por advertência\n${pfI}intervalo adv 3 — advertências até a restrição\n${pfI}intervalo restricao 24h — tempo da restrição\n${pfI}intervalo admins livres/seguem\n${pfI}intervalo avisardono on/off\n${pfI}intervalo restritos — quem está restrito\n${pfI}intervalo liberar @pessoa — zera avisos e restrição\n${pfI}intervalo restringir @pessoa 24h — restringe na mão`;
           };
-          if (!a0) {
-            try { return await sendButtons(nazu, from, { text: statusI(), footer: nomebot, quoted: info, buttons: [quickReply(cI.ativo ? '⏹️ DESLIGAR' : '▶️ LIGAR (5 SEG)', `${pfI}intervalo ${cI.ativo ? 'off' : '5'}`), quickReply('🚫 RESTRITOS', `${pfI}intervalo restritos`), ...(isGroup ? [quickReply('📍 SÓ ESTE GRUPO', `${pfI}intervalo aqui`)] : [])] }); } catch { return reply(statusI()); }
+          const fluxoItvC = global.__astaItvFluxo || (global.__astaItvFluxo = new Map());
+          fluxoItvC.delete(`${from}|${sender}`);
+          // pergunta com botões; a resposta pode vir pelo botão ou digitada sem comando
+          const perguntar = async (campo) => {
+            const P = ITV.PERGUNTAS[campo];
+            fluxoItvC.set(`${from}|${sender}`, { campo, exp: Date.now() + 300_000 });
+            const txtP = `${P.p}\n\n_${P.dica}_\nOu toque num botão. Para sair: *cancelar*`;
+            try { return await sendButtons(nazu, from, { text: txtP, footer: nomebot, quoted: info, buttons: [...P.bot.map(([l, v]) => quickReply(l, `${pfI}intervalo ${campo} ${v}`)), quickReply('❎ CANCELAR', 'cancelar')] }); } catch { return reply(txtP); }
+          };
+          if (!a0 || a0 === 'painel' || a0 === 'menu') {
+            const resumoI = `⏱️ *INTERVALO ENTRE COMANDOS*\n\n${cI.ativo ? `✅ Ligado: *${ITV.txtTempo(cI.seg)}* entre comandos` : '⏹️ Desligado'}\n📍 Vale em: *${cI.grupos === 'todos' ? 'todos os grupos' : `${(cI.grupos || []).length} grupo(s)`}*${cI.pv !== false ? ' + privado' : ''}${isGroup ? (cI.grupos === 'todos' || (cI.grupos || []).includes(from) ? ' (este incluído)' : ' (este fora)') : ''}\n⚠️ *${cI.avisosPorAdv}* avisos = 1 advertência\n🚫 *${cI.advPorRestricao}* advertências = *${ITV.txtTempo(Math.round(cI.restricaoHoras * 3600))}* sem o bot\n👑 Admins: ${cI.isentarAdmins ? 'livres' : 'também seguem'} · 🔔 Te avisar: ${cI.avisarDono ? 'sim' : 'não'}\n👥 Restritos agora: *${ITV.restritos().length}*\n\nToque em *⚙️ CONFIGURAR* para mudar.`;
+            const L = (t, d, id) => ({ title: t, description: d, id: `${pfI}intervalo ${id}` });
+            try {
+              return await sendButtons(nazu, from, { text: resumoI, footer: nomebot, quoted: info, buttons: [
+                { name: 'single_select', buttonParamsJson: JSON.stringify({ title: '⚙️ CONFIGURAR', sections: [
+                  { title: 'Ligar e tempo', rows: [L(cI.ativo ? '⏹️ Desligar' : '▶️ Ligar', cI.ativo ? 'para de contar o intervalo' : `liga com ${ITV.txtTempo(cI.seg)}`, cI.ativo ? 'off' : 'on'), L('⏱️ Tempo entre comandos', `agora: ${ITV.txtTempo(cI.seg)}`, 'tempo')] },
+                  { title: 'Onde vale', rows: [...(isGroup ? [L((cI.grupos === 'todos' || !(cI.grupos || []).includes(from)) ? '📍 Só neste grupo' : '📍 Tirar este grupo', 'lista de grupos escolhidos', 'aqui')] : []), L('🌐 Todos os grupos', 'vale em qualquer grupo', 'todos'), L(cI.pv !== false ? '💬 Não valer no privado' : '💬 Valer no privado', `agora: ${cI.pv !== false ? 'vale' : 'não vale'}`, cI.pv !== false ? 'pv off' : 'pv on')] },
+                  { title: 'Punições', rows: [L('⚠️ Avisos por advertência', `agora: ${cI.avisosPorAdv}`, 'avisos'), L('🚫 Advertências até a restrição', `agora: ${cI.advPorRestricao}`, 'adv'), L('⏳ Tempo da restrição', `agora: ${ITV.txtTempo(Math.round(cI.restricaoHoras * 3600))}`, 'restricao')] },
+                  { title: 'Pessoas', rows: [L('👥 Ver restritos', 'restritos e com advertência', 'restritos'), L('✅ Liberar alguém', 'zera avisos e restrição', 'liberar'), L('🚫 Restringir alguém', 'tira o acesso na mão', 'restringir'), L(cI.isentarAdmins ? '👑 Admins também seguem' : '👑 Deixar admins livres', 'admins dos grupos', cI.isentarAdmins ? 'admins seguem' : 'admins livres'), L(cI.avisarDono ? '🔕 Não me avisar' : '🔔 Me avisar', 'avisos no seu privado', cI.avisarDono ? 'avisardono off' : 'avisardono on')] }
+                ] }) },
+                quickReply(cI.ativo ? '⏹️ DESLIGAR' : '▶️ LIGAR', `${pfI}intervalo ${cI.ativo ? 'off' : 'on'}`)
+              ] });
+            } catch { return reply(statusI()); }
           }
+          if (a0 === 'ajuda' || a0 === 'comandos') return reply(statusI());
+          if (ITV.PERGUNTAS[a0] && !args[1] && !(a0 === 'liberar' || a0 === 'restringir') ) return perguntar(a0);
+          if ((a0 === 'liberar' || a0 === 'restringir') && !args[1] && !menc_os2) return perguntar(a0);
+          if (a0 === 'tempo') { const r = ITV.aplicar('tempo', args.slice(1).join('')); return reply(r.msg); }
           if (['off', 'desligar', 'desativar', '0'].includes(a0)) { ITV.mudar('ativo', false); return reply('⏱️ Intervalo entre comandos *desligado*.'); }
           if (['on', 'ligar', 'ativar'].includes(a0)) { ITV.mudar('ativo', true); return reply(`⏱️ Intervalo *ligado*: ${ITV.txtTempo(cI.seg)} entre um comando e outro.`); }
           const segI = ITV.lerSeg(args.join(''));
@@ -36875,7 +36911,7 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           if (a0 === 'pv' || a0 === 'privado') { const v = !['off', 'nao', 'desligar'].includes(String(args[1] || '').toLowerCase()); ITV.mudar('pv', v); return reply(`💬 No privado: ${v ? 'o intervalo vale' : 'o intervalo não vale'}.`); }
           if (a0 === 'avisos') { const n = parseInt(args[1]); if (!(n >= 1 && n <= 20)) return reply('Use de 1 a 20.'); ITV.mudar('avisosPorAdv', n); return reply(`⚠️ Agora *${n}* avisos = 1 advertência.`); }
           if (a0 === 'adv' || a0 === 'advertencias') { const n = parseInt(args[1]); if (!(n >= 1 && n <= 20)) return reply('Use de 1 a 20.'); ITV.mudar('advPorRestricao', n); return reply(`🚫 Agora *${n}* advertências = ${cI.restricaoHoras}h sem usar o bot.`); }
-          if (a0 === 'restricao' || a0 === 'tempo') { const sg = ITV.lerSeg(args.slice(1).join('')); const h = sg === null ? null : /^\d+(\.\d+)?$/.test(String(args[1] || '')) ? Number(args[1]) : sg / 3600; if (!(h > 0 && h <= 720)) return reply(`Diga o tempo. Ex.: ${pfI}intervalo restricao 24h · 30m · 3`); ITV.mudar('restricaoHoras', +h.toFixed(2)); return reply(`🚫 A restrição agora dura *${ITV.txtTempo(Math.round(h * 3600))}*.`); }
+          if (a0 === 'restricao') { const sg = ITV.lerSeg(args.slice(1).join('')); const h = sg === null ? null : /^\d+(\.\d+)?$/.test(String(args[1] || '')) ? Number(args[1]) : sg / 3600; if (!(h > 0 && h <= 720)) return reply(`Diga o tempo. Ex.: ${pfI}intervalo restricao 24h · 30m · 3`); ITV.mudar('restricaoHoras', +h.toFixed(2)); return reply(`🚫 A restrição agora dura *${ITV.txtTempo(Math.round(h * 3600))}*.`); }
           if (a0 === 'admins') { const livres = /livre|isent|off|nao/.test(String(args[1] || '').toLowerCase()); ITV.mudar('isentarAdmins', livres); return reply(livres ? '👑 Admins dos grupos ficam *livres* do intervalo.' : '👑 Admins dos grupos *também seguem* o intervalo.'); }
           if (a0 === 'avisardono' || a0 === 'avisos-dono') { const v = !['off', 'nao', 'desligar'].includes(String(args[1] || '').toLowerCase()); ITV.mudar('avisarDono', v); return reply(v ? '🔔 Vou te avisar no privado a cada advertência e restrição.' : '🔕 Não vou mais te avisar.'); }
           if (a0 === 'restritos' || a0 === 'lista') {

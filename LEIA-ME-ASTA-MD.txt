@@ -1624,3 +1624,22 @@ v10.46.0 — INTERVALO ENTRE COMANDOS + ADVERTÊNCIAS + RESTRIÇÃO AUTOMÁTICA
 - !intervalo restritos → quem está restrito e quem tem advertência
 - !intervalo liberar @pessoa → zera tudo · !intervalo restringir @pessoa 24h → restringe na mão
 - Vale com qualquer formato de número (com ou sem +55, com ou sem o 9). Dono e subdonos ficam livres.
+
+v10.47.0 — PAINEL WEB COM VISUAL NOVO + INTERVALO E CARTAS NO PAINEL + INTERVALO POR BOTÕES
+==================================================
+PAINEL WEB
+- Visual todo refeito: letras maiores, mais espaço, menu lateral com seções, sua ficha no rodapé.
+- Início: boas-vindas com atalhos (Transmitir, Enviar, Agendar, Intervalo, Manutenção), quadro "Saúde do bot"
+  (conexão, erros, fila, intervalo, manutenção) e cartões que mudam ao vivo.
+- Celular: o menu abre de lado (botão ☰) e as janelas sobem de baixo.
+- Testado em 5 larguras de tela (computador, notebook, tablet e celular) sem nada estourando.
+- Nova tela "Intervalo de comandos": ligar/desligar, tempo, avisos, advertências, tempo da restrição,
+  em quais grupos vale, privado, admins livres, avisos no seu privado, restritos, com advertência,
+  liberar e restringir. Atualiza sozinho.
+- Nova tela "Cartas": todas as cartas em imagem, maiores colecionadores e grupos com cartas ligadas.
+- Grupos ganharam as opções: cartas colecionáveis, ranking mensal e boas-vindas em vídeo.
+- Configurações ganharam: relatório diário e a hora dele.
+
+!INTERVALO POR BOTÕES
+- !intervalo abre um painel com a lista ⚙️ CONFIGURAR. Cada opção faz uma pergunta com botões e você
+  também pode responder só digitando (ex.: 10, 12h, 4, o número da pessoa). "cancelar" sai.

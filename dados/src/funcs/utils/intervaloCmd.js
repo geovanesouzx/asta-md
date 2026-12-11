@@ -66,3 +66,30 @@ export function liberar(k) { const u = ler().users[k]; if (!u) return false; u.a
 export function restringir(k, horas, numOrig) { const u = usuario(k); if (numOrig) u.num = numOrig; u.restritoAte = Date.now() + horas * 3600_000; u.avisos = 0; u.adv = 0; salvar(); return u.restritoAte; }
 export const restritos = () => Object.entries(ler().users).filter(([, u]) => u.restritoAte > Date.now()).map(([k, u]) => ({ k, ...u }));
 export const comAdv = () => Object.entries(ler().users).filter(([, u]) => (u.adv || 0) > 0 && !(u.restritoAte > Date.now())).map(([k, u]) => ({ k, ...u }));
+
+/* ===== perguntas por botão / resposta sem comando ===== */
+export const PERGUNTAS = {
+  tempo: { p: '⏱️ Quanto tempo entre um comando e outro?', dica: 'Responda só com o tempo: 5 · 10s · 1m', bot: [['3 seg', '3'], ['5 seg', '5'], ['10 seg', '10'], ['30 seg', '30']] },
+  avisos: { p: '⚠️ Quantos avisos valem 1 advertência?', dica: 'Responda só com o número (1 a 20)', bot: [['2', '2'], ['3', '3'], ['5', '5']] },
+  adv: { p: '🚫 Quantas advertências até ficar sem o bot?', dica: 'Responda só com o número (1 a 20)', bot: [['2', '2'], ['3', '3'], ['5', '5']] },
+  restricao: { p: '⏳ Quanto tempo a pessoa fica sem usar o bot?', dica: 'Responda com o tempo: 30m · 12h · 24h · 48h', bot: [['1 hora', '1h'], ['12 horas', '12h'], ['24 horas', '24h'], ['48 horas', '48h']] },
+  liberar: { p: '✅ Quem você quer liberar?', dica: 'Mande o número (com DDD) ou marque a pessoa', bot: [] },
+  restringir: { p: '🚫 Quem você quer restringir?', dica: 'Mande o número e o tempo. Ex.: 11 98765-4321 24h', bot: [] }
+};
+/** aplica a resposta de uma pergunta. Devolve { ok, msg } */
+export function aplicar(campo, txt, { mencao } = {}) {
+  const t = String(txt || '').trim();
+  const c = cfg();
+  if (campo === 'tempo') { const s = lerSeg(t.replace(/\s+/g, '')); if (!(s >= 1 && s <= 3600)) return { ok: false, msg: 'Não entendi o tempo. Ex.: 5 · 10s · 1m (de 1 seg a 1 hora)' }; mudar('seg', s); mudar('ativo', true); return { ok: true, msg: `⏱️ Intervalo *ligado*: ${txtTempo(s)} entre um comando e outro.` }; }
+  if (campo === 'avisos' || campo === 'adv') { const n = parseInt(t); if (!(n >= 1 && n <= 20)) return { ok: false, msg: 'Mande um número de 1 a 20.' }; mudar(campo === 'avisos' ? 'avisosPorAdv' : 'advPorRestricao', n); return { ok: true, msg: campo === 'avisos' ? `⚠️ Agora *${n}* avisos = 1 advertência.` : `🚫 Agora *${n}* advertências = ${c.restricaoHoras}h sem usar o bot.` }; }
+  if (campo === 'restricao') { const s = /^\d+(\.\d+)?$/.test(t) ? Number(t) * 3600 : lerSeg(t.replace(/\s+/g, '')); if (!(s >= 60 && s <= 720 * 3600)) return { ok: false, msg: 'Não entendi o tempo. Ex.: 30m · 12h · 24h' }; mudar('restricaoHoras', +(s / 3600).toFixed(2)); return { ok: true, msg: `⏳ A restrição agora dura *${txtTempo(s)}*.` }; }
+  if (campo === 'liberar') { const d = String(mencao || t).split('@')[0].replace(/\D/g, ''); if (d.length < 8) return { ok: false, msg: 'Mande o número com DDD ou marque a pessoa.' }; return { ok: true, msg: liberar(chave(d)) ? `✅ +${d} está livre: avisos, advertências e restrição zerados.` : `+${d} não tinha aviso nem restrição.` }; }
+  if (campo === 'restringir') {
+    const partes = t.split(/\s+/); const tok = partes.length > 1 && /^\d+(\.\d+)?\s*(h|m|min|s|seg|horas?|minutos?)$/i.test(partes.at(-1)) ? partes.pop() : null;
+    const d = String(mencao || partes.join(' ')).split('@')[0].replace(/\D/g, ''); if (d.length < 8) return { ok: false, msg: 'Mande o número com DDD (e o tempo, se quiser). Ex.: 11 98765-4321 24h' };
+    const h = tok ? (lerSeg(tok) || 0) / 3600 : c.restricaoHoras; if (!(h > 0)) return { ok: false, msg: 'Tempo inválido.' };
+    const ate = restringir(chave(d), h, d);
+    return { ok: true, msg: `🚫 +${d} restrito por ${txtTempo(Math.round(h * 3600))} (até ${new Date(ate).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}).` };
+  }
+  return { ok: false, msg: 'Opção inválida.' };
+}
