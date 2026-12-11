@@ -1,5 +1,5 @@
 /**
- * ★彡 ASTA MD 彡★ — 30 MODELOS DE LEGENDA DE BOAS-VINDAS (!legendabvmodelos)
+ * ★彡 ASTA MD 彡★ — 70 MODELOS DE LEGENDA DE BOAS-VINDAS (!legendabvmodelos)
  * Variáveis: #numerodele# (marca quem entrou) · #nomedogp# · #membros# · #desc#
  */
 export const LEGENDAS_BV = [
@@ -32,5 +32,46 @@ export const LEGENDAS_BV = [
   { nome: 'Terror', texto: `🦇 *A porta rangeu...* 🕯️\n\n👻 #numerodele# entrou no *#nomedogp#*\n💀 Agora não pode mais sair... 😈\n\n🕸️ Almas presas: #membros#` },
   { nome: 'Caixa', texto: `┏━━━━━━━━━━━━━━━━┓\n┃ 🎊 *BEM-VINDO(A)* 🎊\n┣━━━━━━━━━━━━━━━━┫\n┃ 👤 #numerodele#\n┃ 🏠 #nomedogp#\n┃ 👥 #membros# membros\n┗━━━━━━━━━━━━━━━━┛` },
   { nome: 'Carta', texto: `💌 *Uma carta para você*\n\nQuerido(a) #numerodele#,\n\nestávamos te esperando! O *#nomedogp#* fica ainda melhor com você aqui. 🫶\n\nCom carinho,\n#membros# amigos` },
-  { nome: 'Completo', texto: `╔═══ 🌟 *BEM-VINDO(A)* 🌟 ═══╗\n\n👤 *Membro:* #numerodele#\n🏠 *Grupo:* #nomedogp#\n👥 *Total:* #membros#\n\n📜 *Descrição:*\n#desc#\n\n✅ Leia as regras\n🙋 Se apresente\n💬 Divirta-se!\n\n╚══════════════════════╝` }
+  { nome: 'Completo', texto: `╔═══ 🌟 *BEM-VINDO(A)* 🌟 ═══╗\n\n👤 *Membro:* #numerodele#\n🏠 *Grupo:* #nomedogp#\n👥 *Total:* #membros#\n\n📜 *Descrição:*\n#desc#\n\n✅ Leia as regras\n🙋 Se apresente\n💬 Divirta-se!\n\n╚══════════════════════╝` },
+  // ── 31 a 50: simples ── 51 a 70: com enfeites (✦) ──
+  { nome: "Direta", texto: "👋 Olá, #numerodele#!\nSeja bem-vindo(a) ao *#nomedogp#*.\nAgora somos #membros# membros. Leia as regras e aproveite!" },
+  { nome: "Com as regras", texto: "✨ Bem-vindo(a), #numerodele#!\n\nVocê entrou no *#nomedogp#* 🎉\n📌 Antes de tudo, dá uma olhada na descrição:\n#desc#\n\nQualquer dúvida, chama um admin." },
+  { nome: "Calorosa", texto: "🤗 Que bom ter você aqui, #numerodele#!\nO *#nomedogp#* ficou ainda melhor com a sua chegada.\nFica à vontade e se apresenta pra galera 💬" },
+  { nome: "Curtinha", texto: "Chegou mais um! 🎉 Bem-vindo(a), #numerodele#." },
+  { nome: "Número do membro", texto: "🎟️ #numerodele#, você é o membro nº *#membros#* do *#nomedogp#*!\nSeja muito bem-vindo(a) 💜" },
+  { nome: "Amigos", texto: "🍻 Olha quem chegou: #numerodele#!\nAqui no *#nomedogp#* a regra é uma só: ser gente boa.\nPuxa uma cadeira e fica à vontade 😄" },
+  { nome: "Formal 2", texto: "Olá, #numerodele#.\nSeja bem-vindo(a) ao grupo *#nomedogp#*.\nPedimos que leia as regras na descrição e mantenha o respeito com todos.\nObrigado por fazer parte!" },
+  { nome: "Estudos 2", texto: "📚 Bem-vindo(a) ao *#nomedogp#*, #numerodele#!\nAqui a gente compartilha conteúdo, tira dúvidas e se ajuda.\nBons estudos! ✏️" },
+  { nome: "Games", texto: "🎮 Novo jogador na área: #numerodele#!\nBem-vindo(a) ao *#nomedogp#*.\nManda seu nick e seu jogo favorito aí 👾" },
+  { nome: "Okaeri", texto: "🌸 Okaeri, #numerodele#!\nBem-vindo(a) ao *#nomedogp#*.\nQual anime você está assistindo agora? Conta pra gente!" },
+  { nome: "Ofertas", texto: "🛍️ Olá, #numerodele#! Bem-vindo(a) ao *#nomedogp#*.\nAqui você encontra ofertas e novidades primeiro.\n📌 Leia as regras antes de anunciar." },
+  { nome: "Apresentação", texto: "👋 Seja bem-vindo(a), #numerodele#!\n\nSe apresenta pra galera do *#nomedogp#*:\n• Nome\n• Idade\n• De onde é\n• Um hobby" },
+  { nome: "Animada", texto: "🎉🎉🎉\n#numerodele# CHEGOU NO *#nomedogp#*!\nAgora somos #membros#! Bora fazer barulho 🔥" },
+  { nome: "Tranquila", texto: "🌙 Oi, #numerodele#.\nSeja bem-vindo(a) ao *#nomedogp#*.\nAqui o clima é tranquilo, fica à vontade ☕" },
+  { nome: "Respeito", texto: "✅ Bem-vindo(a), #numerodele#!\nNo *#nomedogp#* respeito vem em primeiro lugar.\n🚫 Sem spam, sem links e sem ofensas.\nDivirta-se!" },
+  { nome: "Comunidade", texto: "🏡 #numerodele#, seja bem-vindo(a) à comunidade *#nomedogp#*!\nSomos #membros# pessoas com algo em comum. Que bom que você veio!" },
+  { nome: "Toc toc", texto: "🚪 *toc toc*\nQuem é? É #numerodele#! 😄\nEntra, a casa é sua. Bem-vindo(a) ao *#nomedogp#*!" },
+  { nome: "Equipe", texto: "💼 Olá, #numerodele#! Bem-vindo(a) ao *#nomedogp#*.\nEste grupo é para assuntos de trabalho.\nMantenha as mensagens objetivas, por favor. Obrigado!" },
+  { nome: "Playlist", texto: "🎧 Bem-vindo(a) ao *#nomedogp#*, #numerodele#!\nManda aí a música que você mais está ouvindo 🎶" },
+  { nome: "Destaque", texto: "━━━━━━━━━━━━\n👤 #numerodele#\n🏠 *#nomedogp#*\n👥 #membros# membros\n━━━━━━━━━━━━\nSeja muito bem-vindo(a)! ✨" },
+  { nome: "✦ Moldura clássica", texto: "╭─────── ✦ ───────╮\n      *BEM-VINDO(A)!*\n╰─────── ✦ ───────╯\n➤ 👤 #numerodele#\n➤ 🏠 *#nomedogp#*\n➤ 👥 #membros# membros\n✧ Leia as regras e divirta-se ✧" },
+  { nome: "✦ Estrelinhas", texto: "⋆｡˚ ☁︎ ˚｡⋆｡˚☽˚｡⋆\n  *Seja bem-vindo(a)!*\n⋆｡˚ ☁︎ ˚｡⋆｡˚☽˚｡⋆\n\n✦ #numerodele#\n✦ chegou no *#nomedogp#*\n✦ agora somos #membros#" },
+  { nome: "✦ Floral", texto: "✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿\n    *Bem-vindo(a)!* 🌷\n✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿\n\n🌸 Oi, #numerodele#!\n🌸 Que bom ter você no\n     *#nomedogp#*\n🌸 Fica à vontade ♡" },
+  { nome: "✦ Ficha de entrada", texto: "┏━━━━━━━━━━━━━━┓\n   📋 *NOVO MEMBRO*\n┗━━━━━━━━━━━━━━┛\n┃ 👤 #numerodele#\n┃ 🏠 #nomedogp#\n┃ 🔢 Membro nº #membros#\n┗━━━━━━━━━━━━━━\n✅ Entrada confirmada!" },
+  { nome: "✦ Fofinha", texto: "꒰ঌ ♡ ໒꒱ *bem-vindo(a)!* ꒰ঌ ♡ ໒꒱\n\n₊˚⊹ #numerodele#\n₊˚⊹ você chegou no *#nomedogp#*\n₊˚⊹ somos #membros# agora ♡\n\n૮ ˶ᵔ ᵕ ᵔ˶ ა se apresenta pra gente!" },
+  { nome: "✦ Lua e estrelas", texto: "☾ ⋆ ✧ ⋆ ☽ ⋆ ✧ ⋆ ☾\n   *Boas-vindas!* ✨\n☾ ⋆ ✧ ⋆ ☽ ⋆ ✧ ⋆ ☾\n\n⟡ #numerodele#\n⟡ entrou no *#nomedogp#*\n⟡ a noite ficou mais bonita 🌙" },
+  { nome: "✦ Linha dupla", texto: "╔══════════════╗\n    🎉 *CHEGOU!* 🎉\n╚══════════════╝\n◈ Quem: #numerodele#\n◈ Onde: *#nomedogp#*\n◈ Membros: #membros#\n╚══ Seja bem-vindo(a)! ══╝" },
+  { nome: "✦ Gamer", texto: "▄▀▄▀▄▀▄▀▄▀▄▀▄▀▄\n🎮 *NOVO JOGADOR!*\n▀▄▀▄▀▄▀▄▀▄▀▄▀▄▀\n▸ Player: #numerodele#\n▸ Servidor: *#nomedogp#*\n▸ Online: #membros#\n▸ Status: ✅ conectado\n」 Bem-vindo(a) ao time! 「" },
+  { nome: "✦ Corações", texto: "♡⃛ ━━━━━━━━━━━━ ♡⃛\n  *Seja bem-vindo(a)!* 💕\n♡⃛ ━━━━━━━━━━━━ ♡⃛\n\n💌 #numerodele#\n💌 o *#nomedogp#* te recebe\n     de braços abertos\n💌 somos #membros# agora" },
+  { nome: "✦ Elegante", texto: "❖ ─────────── ❖\n   *B E M - V I N D O (A)*\n❖ ─────────── ❖\n\n✦ #numerodele#\n✦ *#nomedogp#*\n✦ #membros# membros\n\n“ Que sua estadia seja ótima ”" },
+  { nome: "✦ Brilhos", texto: "✨ ˚ · . ✨ ˚ · . ✨\n     *Bem-vindo(a)!*\n✨ ˚ · . ✨ ˚ · . ✨\n\n💫 #numerodele#\n💫 brilhando no *#nomedogp#*\n💫 agora com #membros# membros" },
+  { nome: "✦ Caixa com cantos", texto: "┌ ⋆ ─────────── ⋆ ┐\n   🏠 *#nomedogp#*\n└ ⋆ ─────────── ⋆ ┘\n  ◦ Bem-vindo(a), #numerodele#!\n  ◦ Você é o nº #membros#\n  ◦ Leia as regras 📌\n┌ ⋆ ─────────── ⋆ ┐\n     aproveite ♡\n└ ⋆ ─────────── ⋆ ┘" },
+  { nome: "✦ Natureza", texto: "🍃 ・ ・ 🌿 ・ ・ 🍃\n   *Seja bem-vindo(a)!*\n🍃 ・ ・ 🌿 ・ ・ 🍃\n\n🌱 #numerodele#\n🌱 chegou no *#nomedogp#*\n🌱 crescemos para #membros# 🌳" },
+  { nome: "✦ Convite VIP", texto: "◆━━━━━◆❃◆━━━━━◆\n   👑 *ENTRADA VIP* 👑\n◆━━━━━◆❃◆━━━━━◆\n✧ Convidado(a): #numerodele#\n✧ Local: *#nomedogp#*\n✧ Lista: #membros# pessoas\n◆━━━━━◆❃◆━━━━━◆" },
+  { nome: "✦ Setinhas", texto: "» » » ✦ « « «\n  *Bem-vindo(a)!*\n» » » ✦ « « «\n\n➜ #numerodele#\n➜ *#nomedogp#*\n➜ #membros# membros\n➜ se apresenta pra galera 👋" },
+  { nome: "✦ Regras em destaque", texto: "╭─❍ *BEM-VINDO(A)!* ❍─╮\n│ 👤 #numerodele#\n│ 🏠 #nomedogp#\n╰──────────────╯\n╭─❍ *REGRAS* ❍─╮\n│ ✅ Respeito sempre\n│ 🚫 Sem spam e links\n│ 📌 Leia a descrição\n╰──────────────╯" },
+  { nome: "✦ Pontilhada", texto: "┊ ┊ ┊ ┊ ┊\n┊ ┊ ✧ ┊ ✧\n┊ ✧     ✧\n✧  *Bem-vindo(a)!*\n\n↳ #numerodele#\n↳ *#nomedogp#*\n↳ #membros# membros" },
+  { nome: "✦ Festa", texto: "🎊 ━━━━━━━━━━━ 🎊\n  *TEMOS GENTE NOVA!*\n🎊 ━━━━━━━━━━━ 🎊\n\n🥳 #numerodele#\n🎈 bem-vindo(a) ao *#nomedogp#*\n🎁 agora somos #membros#!" },
+  { nome: "✦ Minimalista", texto: "— ✧ —\n*bem-vindo(a), #numerodele#*\n— ✧ —\nvocê chegou no *#nomedogp#*\nsomos #membros# ・ fique à vontade" },
+  { nome: "✦ Com descrição", texto: "╭━━━━ ⊱ ✦ ⊰ ━━━━╮\n     *BEM-VINDO(A)!*\n╰━━━━ ⊱ ✦ ⊰ ━━━━╯\n⊹ #numerodele#\n⊹ *#nomedogp#* · #membros# membros\n\n📜 *Sobre o grupo:*\n#desc#" }
 ];

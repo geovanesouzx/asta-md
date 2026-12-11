@@ -794,8 +794,15 @@ function saveJsonFileSafe(filePath, data, createBackupFile = true) {
       return false;
     }
     
-    // Move arquivo temporário para destino final (operação atômica)
-    fs.renameSync(tempPath, filePath);
+    // Move arquivo temporário para destino final (operação atômica).
+    // No Windows o rename falha às vezes (antivírus/outro processo com o arquivo aberto: EPERM/EBUSY/EACCES):
+    // tenta de novo e, se não der, grava direto — nunca perde o que foi salvo.
+    let movido = false;
+    for (let t = 0; t < 4 && !movido; t++) {
+      try { fs.renameSync(tempPath, filePath); movido = true; }
+      catch (eRen) { if (!/EPERM|EBUSY|EACCES|EEXIST/.test(eRen.code || '')) throw eRen; try { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40 * (t + 1)); } catch { } }
+    }
+    if (!movido) { fs.writeFileSync(filePath, jsonString, 'utf-8'); try { fs.unlinkSync(tempPath); } catch { } }
     
     return true;
     

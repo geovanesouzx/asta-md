@@ -169,10 +169,15 @@ import * as TEMA from './funcs/utils/temaGrimorio.js';
 import * as NFX from './funcs/utils/novasFuncoes.js';
 import * as BLKT from './funcs/utils/bloqueioTempo.js';
 import * as ITV from './funcs/utils/intervaloCmd.js';
+import * as IDENT from './utils/identidade.js';
 import * as CANAL from './funcs/canal/canal.js';
 import * as MEGA from './funcs/mega/index.js';
 import { aprenderGrupo as astaAprenderGrupo, aprenderMensagem as astaAprenderMsg } from './utils/mencoes.js';
 import { LEGENDAS_BV } from './funcs/utils/legendasBV.js';
+// seções da lista de legendas (até 15 por seção): 1-15, 16-30, 31-40, 41-50 (simples), 51-60, 61-70 (com enfeites)
+const secoesLegendasBV = (linha) => [[0, 15, 'Modelos 1 a 15'], [15, 30, 'Modelos 16 a 30'], [30, 40, 'Simples 31 a 40'], [40, 50, 'Simples 41 a 50'], [50, 60, 'Com enfeites 51 a 60'], [60, 70, 'Com enfeites 61 a 70'], [70, 999, 'Mais modelos']]
+  .map(([a, b, t]) => ({ title: t, rows: LEGENDAS_BV.slice(a, b).map((m, i) => linha(m, a + i)) })).filter(x => x.rows.length);
+
 import * as BTA from './funcs/utils/botoesAuto.js';
 import { pegarVaga, estadoFila, limparTemporarios } from './funcs/utils/filaPesada.js';
 import { salvarConfig, salvarMidia } from './utils/configSalvo.js';
@@ -1728,6 +1733,7 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
       if (item.effect.huntBonus) huntBonus += item.effect.huntBonus * qty;
       if (item.effect.forgeBonus) forgeBonus += item.effect.forgeBonus * qty;
     }
+    bankCapacity += Number(user.bankExtra) || 0; // limite extra dado pelo dono (painel / .addbanco)
 
     // Verifica ferramenta equipada (picareta)
     if (user.tools?.pickaxe) {
@@ -1778,9 +1784,9 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
         platformName = 'Instagram';
       }
       // Kwai
-      else if (urlLower.includes('kwai.com') || urlLower.includes('kwa.am')) {
+      else if (/kwai\.com|kwai-video\.com|kwai\.app|kw\.ai|kwa\.am/.test(urlLower)) {
         downloadModule = kwai;
-        platformName = 'kwai';
+        platformName = 'Kwai';
       }
       // Facebook
       else if (urlLower.includes('facebook.com') || urlLower.includes('fb.watch')) {
@@ -3414,7 +3420,7 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
     const astaListaLegendasBV = async () => {
       const txtL = `📝 *MODELOS DE LEGENDA DE BOAS-VINDAS* (${LEGENDAS_BV.length})\n\n${LEGENDAS_BV.map((m, i) => `*${i + 1}.* ${m.nome} — _${m.texto.split('\n').find(l => /\p{L}/u.test(l.replace(/#\w+#/g, ''))).replace(/[*_~`]/g, '').replace(/\s+/g, ' ').trim().replace(/#numerodele#/g, '@fulano').replace(/#nomedogp#/g, 'Grupo').replace(/#membros#/g, '50').slice(0, 42)}_`).join('\n')}\n\n👀 Ver um: ${groupPrefix}legendabvmodelos <nº>\n✅ Usar: ${groupPrefix}legendabvmodelos usar <nº>\n✍️ Escrever a sua: ${groupPrefix}legendabv <texto>\n\n🔤 *Variáveis:* #numerodele# (marca quem entrou) · #nomedogp# · #membros# · #desc#`;
       try {
-        await sendButtons(nazu, from, { text: txtL, footer: '★彡 ASTA MD 彡★', buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '👀 VER UM MODELO', sections: [{ title: 'Modelos 1 a 15', rows: LEGENDAS_BV.slice(0, 15).map((m, i) => ({ title: `${i + 1}. ${m.nome}`, id: `${groupPrefix}legendabvmodelos ${i + 1}` })) }, { title: 'Modelos 16 a 30', rows: LEGENDAS_BV.slice(15).map((m, i) => ({ title: `${i + 16}. ${m.nome}`, id: `${groupPrefix}legendabvmodelos ${i + 16}` })) }] }) }] });
+        await sendButtons(nazu, from, { text: txtL, footer: '★彡 ASTA MD 彡★', buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '👀 VER UM MODELO', sections: secoesLegendasBV((m, i) => ({ title: `${i + 1}. ${m.nome}`, id: `${groupPrefix}legendabvmodelos ${i + 1}` })) }) }] });
       } catch { await reply(txtL); }
     };
     const astaDonoJid = () => `${String(numerodono).replace(/\D/g, '')}@s.whatsapp.net`;
@@ -8632,7 +8638,8 @@ Entre em contato com o dono do bot:
             if (scope.includes('all') || scope.includes('todos')) {
               let count = 0;
               for (const p of (AllgroupMembers || [])) {
-                if (econ.users[p]) { delete econ.users[p]; count++; }
+                const ks = IDENT.formas(p).filter(k => econ.users[k]);
+                if (ks.length) { for (const k of ks) delete econ.users[k]; count++; }
               }
               saveEconomy(econ);
               return reply(`✅ Resetado os dados RPG de ${count} membros do grupo.`);
@@ -8820,7 +8827,7 @@ Entre em contato com o dono do bot:
             if (amount > me.wallet) return reply('❌ Você não tem tudo isso na carteira.');
             const cap = isFinite(bankCapacity) ? bankCapacity : Infinity;
             const space = cap - me.bank;
-            if (space <= 0) return reply('⚠️ Seu banco está cheio. Compre um Cofre na loja para aumentar a capacidade.');
+            if (space <= 0) return reply(`⚠️ Seu banco está cheio (${fmt(me.bank)} de ${fmt(cap)}).\n\n🔐 Compre um *Cofre* para guardar mais: ${prefix}comprar vault\n💡 Seu dinheiro continua seguro na carteira.`);
             const toDep = Math.min(amount, space);
             me.wallet -= toDep; me.bank += toDep;
             saveEconomy(econ);
@@ -13700,8 +13707,9 @@ Entre em contato com o dono do bot:
 
         const econ = loadEconomy();
 
-        if (econ.users[target]) {
-          delete econ.users[target];
+        const formasRT = IDENT.formas(target).filter(k => econ.users[k]);
+        if (formasRT.length) {
+          for (const k of formasRT) delete econ.users[k];
           saveEconomy(econ);
           return reply(`╭━━━⊱ ✅ *JOGADOR RESETADO* ⊱━━━╮\n│\n│ 👤 @${target.split('@')[0]}\n│ 🗑️ Todos os dados RPG removidos\n│\n╰━━━━━━━━━━━━━━━━━━━━━━━━━╯`, { mentions: [target] });
         } else {
@@ -37080,6 +37088,35 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           await nazu.sendMessage(from, { image: await astaRegGrupoGerar(nRM2, dPrev), caption: `✅ Modelo *${nRM2} — ${await astaRegGrupoNome(nRM2)}* escolhido para o registro de grupos!` }, { quoted: info });
         } catch (e) { console.error('[REG GRUPO MODELO]', e); await reply('Ocorreu um erro 💔'); }
         break;
+      case 'legendabvpadrao':
+      case 'bvlegendapadrao':
+      case 'legendapadrao':
+        try {
+          if (!isOwnerOrSub) return reply('Só o dono do bot escolhe a legenda padrão de todos os grupos.');
+          const gpPath = DATABASE_DIR + '/global.json';
+          let gj = {}; try { gj = JSON.parse(fs.readFileSync(gpPath, 'utf-8')); } catch { }
+          const salvarGJ = () => fs.writeFileSync(gpPath, JSON.stringify(gj, null, 2));
+          const qP = String(q || '').trim();
+          const previaP = (t) => t.replace(/#numerodele#/g, `@${getUserName(sender)}`).replace(/#nomedogp#/g, groupName || 'Grupo').replace(/#membros#/g, String(groupMetadata?.participants?.length || 50)).replace(/#desc#/g, (groupMetadata?.desc || 'Descrição do grupo').slice(0, 200));
+          const atualP = gj.textbv ? (LEGENDAS_BV.findIndex(m => m.texto === gj.textbv) + 1) : 0;
+          if (!qP || /^(ver|atual|lista)$/i.test(qP)) {
+            const txtP = `📝 *Legenda padrão das boas-vindas (todos os grupos)*\n\nAgora: ${!gj.textbv ? '*a original do bot*' : atualP ? `*modelo ${atualP} — ${LEGENDAS_BV[atualP - 1].nome}*` : '*texto próprio*'}\n\nVale para os grupos que *não* escolheram a própria legenda no ${prefix}legendabv.\n\n• Toque em *ESCOLHER LEGENDA*\n• ${prefix}legendabvpadrao <nº> → usa um modelo (1 a ${LEGENDAS_BV.length})\n• ${prefix}legendabvpadrao <texto> → escreve a sua\n• ${prefix}legendabvpadrao original → volta a do bot\n• ${prefix}legendabvmodelos <nº> → ver a prévia antes\n\n🔤 Variáveis: #numerodele# · #nomedogp# · #membros# · #desc#`;
+            const linhaP = (m, i) => ({ title: `${i + 1}. ${m.nome}${i + 1 === atualP ? ' ✅' : ''}`, description: (m.texto.split('\n').find(l => /\p{L}/u.test(l.replace(/#\w+#/g, ''))) || '').replace(/[*_~`]/g, '').replace(/#numerodele#/g, '@fulano').replace(/#nomedogp#/g, 'Grupo').replace(/#membros#/g, '50').replace(/\s+/g, ' ').trim().slice(0, 60), id: `${prefix}legendabvpadrao ${i + 1}` });
+            try {
+              await sendButtons(nazu, from, { text: txtP, footer: nomebot, quoted: info, buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '✅ ESCOLHER LEGENDA', sections: [...secoesLegendasBV(linhaP), { title: 'Outros', rows: [{ title: '↩️ Legenda original do bot', description: 'tira a legenda padrão escolhida', id: `${prefix}legendabvpadrao original` }] }] }) }] });
+            } catch { await reply(txtP); }
+            break;
+          }
+          if (/^(original|padr[aã]o|resetar|reset|limpar)$/i.test(qP)) { delete gj.textbv; salvarGJ(); await reply('✅ Os grupos sem legenda própria voltaram a usar a *legenda original do bot*.'); break; }
+          let novaP = qP;
+          if (/^\d{1,2}$/.test(qP)) { const m = LEGENDAS_BV[Number(qP) - 1]; if (!m) return reply(`Escolha um modelo de 1 a ${LEGENDAS_BV.length}.`); novaP = m.texto; }
+          gj.textbv = novaP; salvarGJ();
+          await reply(`✅ *Legenda padrão salva!*${/^\d{1,2}$/.test(qP) ? ` Modelo ${qP} — ${LEGENDAS_BV[Number(qP) - 1].nome}.` : ''}\nVale para todos os grupos que não escolheram a própria no ${prefix}legendabv.\n\n👀 Como vai ficar:\n\n${previaP(novaP)}`, { mentions: [sender] });
+        } catch (e) {
+          console.error('[LEGENDABVPADRAO]', e);
+          await reply('❌ Não consegui salvar a legenda padrão.');
+        }
+        break;
       case 'legendabv':
       case 'textbv':
       case 'welcomemsg':
@@ -37092,10 +37129,10 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           // sem texto: legenda atual + lista em que tocar já define como padrão do grupo
           if (!qLB || /^(ver|atual|lista|modelos)$/i.test(qLB)) {
             const atualLB = groupData.textbv ? (LEGENDAS_BV.findIndex(m => m.texto === groupData.textbv) + 1) : 0;
-            const txtLB = `📝 *Legenda das boas-vindas deste grupo*\n\nAgora: ${!groupData.textbv ? '*padrão do bot*' : atualLB ? `*modelo ${atualLB} — ${LEGENDAS_BV[atualLB - 1].nome}*` : '*texto próprio*'}\n\n• Toque em *ESCOLHER LEGENDA* e ela já vira a padrão do grupo\n• ${groupPrefix}legendabv <nº> → usa um modelo (1 a ${LEGENDAS_BV.length})\n• ${groupPrefix}legendabv <texto> → escreve a sua\n• ${groupPrefix}legendabv padrao → volta a legenda do bot\n• ${groupPrefix}legendabvmodelos <nº> → ver a prévia antes\n\n🔤 Variáveis: #numerodele# · #nomedogp# · #membros# · #desc#`;
+            const txtLB = `📝 *Legenda das boas-vindas deste grupo*\n\nAgora: ${!groupData.textbv ? '*padrão do dono do bot*' : atualLB ? `*modelo ${atualLB} — ${LEGENDAS_BV[atualLB - 1].nome}*` : '*texto próprio*'}\n\n• Toque em *ESCOLHER LEGENDA* e ela já vira a padrão do grupo\n• ${groupPrefix}legendabv <nº> → usa um modelo (1 a ${LEGENDAS_BV.length})\n• ${groupPrefix}legendabv <texto> → escreve a sua\n• ${groupPrefix}legendabv padrao → volta a legenda do bot\n• ${groupPrefix}legendabvmodelos <nº> → ver a prévia antes\n\n🔤 Variáveis: #numerodele# · #nomedogp# · #membros# · #desc#`;
             const linhaLB = (m, i) => ({ title: `${i + 1}. ${m.nome}${i + 1 === atualLB ? ' ✅' : ''}`, description: m.texto.split('\n').find(l => /\p{L}/u.test(l.replace(/#\w+#/g, ''))).replace(/[*_~`]/g, '').replace(/#numerodele#/g, '@fulano').replace(/#nomedogp#/g, 'Grupo').replace(/#membros#/g, '50').replace(/\s+/g, ' ').trim().slice(0, 60), id: `${groupPrefix}legendabv ${i + 1}` });
             try {
-              await sendButtons(nazu, from, { text: txtLB, footer: '★彡 ASTA MD 彡★', buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '✅ ESCOLHER LEGENDA', sections: [{ title: 'Modelos 1 a 15', rows: LEGENDAS_BV.slice(0, 15).map((m, i) => linhaLB(m, i)) }, { title: `Modelos 16 a ${LEGENDAS_BV.length}`, rows: LEGENDAS_BV.slice(15).map((m, i) => linhaLB(m, i + 15)) }, { title: 'Outros', rows: [{ title: '↩️ Padrão do bot', description: 'tira a legenda deste grupo', id: `${groupPrefix}legendabv padrao` }] }] }) }] });
+              await sendButtons(nazu, from, { text: txtLB, footer: '★彡 ASTA MD 彡★', buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '✅ ESCOLHER LEGENDA', sections: [...secoesLegendasBV(linhaLB), { title: 'Outros', rows: [{ title: '↩️ Padrão do bot', description: 'tira a legenda deste grupo', id: `${groupPrefix}legendabv padrao` }] }] }) }] });
             } catch { await reply(txtLB); }
             return;
           }

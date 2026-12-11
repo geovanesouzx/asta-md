@@ -1643,3 +1643,21 @@ PAINEL WEB
 !INTERVALO POR BOTÕES
 - !intervalo abre um painel com a lista ⚙️ CONFIGURAR. Cada opção faz uma pergunta com botões e você
   também pode responder só digitando (ex.: 10, 12h, 4, o número da pessoa). "cancelar" sai.
+
+v10.47.1 — LEGENDABVPADRAO: O DONO ESCOLHE A LEGENDA PADRÃO DE TODOS OS GRUPOS
+==================================================
+- !legendabvpadrao (também !legendapadrao): mostra a legenda padrão atual e a lista dos 30 modelos.
+  Tocou, vira a padrão de todos os grupos que não escolheram a própria no !legendabv.
+- !legendabvpadrao 7 → usa o modelo 7 · !legendabvpadrao <texto> → escreve a sua
+- !legendabvpadrao original → volta a legenda original do bot
+- Variáveis: #numerodele# #nomedogp# #membros# #desc#
+
+v10.48.0 — ECONOMIA CONSERTADA + TODOS OS GRUPOS NO PAINEL + 40 LEGENDAS + KWAI
+- Saldo zerado / "saldo insuficiente": a mesma pessoa tinha duas contas (LID e número). Agora é uma conta só e as repetidas são juntadas sozinhas (o dinheiro é somado, nada se perde).
+- O bot lembra quem é quem (LID ↔ número) mesmo depois de reiniciar (arquivo dados/database/identidades.json).
+- Economia mais segura: um comando não apaga mais o que outro acabou de salvar; no Windows, se o arquivo estiver preso, tenta de novo.
+- Painel → Economia: número certo e botão ➕ para dar/tirar moedas na conta exata.
+- Painel → Grupos → "Todos os grupos de uma vez": liga/desliga qualquer função em todos, atividade somada, mensagem para todos, abrir/fechar todos.
+- 40 legendas de boas-vindas novas (31 a 70).
+- Kwai: link com texto junto não dá mais "Invalid URL".
+====================================================================

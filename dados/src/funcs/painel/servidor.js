@@ -73,8 +73,38 @@ const OPCOES_GRUPO = {
   modolite: { nome: 'Modo lite', icone: '🍃', cat: 'Automação' },
   bvVideo: { nome: 'Boas-vindas em vídeo', icone: '🎬', cat: 'Boas-vindas' },
   colecao: { nome: 'Cartas colecionáveis', icone: '🃏', cat: 'Diversão' },
-  rankMensal: { nome: 'Ranking mensal (todo dia 1)', icone: '🏆', cat: 'Diversão' }
+  rankMensal: { nome: 'Ranking mensal (todo dia 1)', icone: '🏆', cat: 'Diversão' },
+  // mais boas-vindas
+  'exit.enabled': { nome: 'Mensagem quando alguém sai', icone: '👋', cat: 'Boas-vindas' },
+  bvFig: { nome: 'Figurinha nas boas-vindas', icone: '🖼️', cat: 'Boas-vindas' },
+  bvCard: { nome: 'Cartão com foto nas boas-vindas', icone: '🪪', cat: 'Boas-vindas' },
+  regrasAceite: { nome: 'Novato precisa aceitar as regras', icone: '📜', cat: 'Boas-vindas' },
+  // mais proteção
+  antilinksoft: { nome: 'Anti link (só apaga)', icone: '🔗', cat: 'Proteção' },
+  antilinkPro: { nome: 'Anti link inteligente', icone: '🧠', cat: 'Proteção' },
+  antibtn: { nome: 'Anti mensagem com botões', icone: '🔘', cat: 'Proteção' },
+  antigore: { nome: 'Anti conteúdo violento', icone: '🚫', cat: 'Proteção' },
+  antistickerplus: { nome: 'Anti figurinha +18', icone: '🔞', cat: 'Proteção' },
+  'antifig.enabled': { nome: 'Anti flood de figurinhas', icone: '🌊', cat: 'Proteção' },
+  modoADV: { nome: 'Modo advertência (3 = remove)', icone: '⚠️', cat: 'Proteção' },
+  // monitoramento e atividade
+  x9: { nome: 'X9 (avisa quem promoveu/removeu)', icone: '🕵️', cat: 'Monitoramento' },
+  preservarContador: { nome: 'Guardar mensagens de quem sai', icone: '📊', cat: 'Monitoramento' },
+  // diversão / automação
+  modorpg: { nome: 'Modo RPG (economia)', icone: '⚔️', cat: 'Diversão' },
+  autorepo: { nome: 'Respostas automáticas do grupo', icone: '💬', cat: 'Automação' },
+  aniversarioAuto: { nome: 'Parabéns automático', icone: '🎂', cat: 'Automação', padrao: true }
 };
+// lê/grava opção, aceitando "exit.enabled" (dentro de outro objeto)
+function lerOpcao(gd, k) {
+  const [a, b] = k.split('.'); const v = b ? gd?.[a]?.[b] : gd?.[a];
+  return v === undefined || v === null ? !!OPCOES_GRUPO[k]?.padrao : !!v;
+}
+function gravarOpcao(gd, k, v) {
+  const [a, b] = k.split('.');
+  if (b) { gd[a] = gd[a] && typeof gd[a] === 'object' ? gd[a] : {}; gd[a][b] = v; if (a === 'antifig' && v && !gd.antifig.limite) gd.antifig.limite = 5; }
+  else gd[a] = v;
+}
 
 /* ============ TEMPO REAL: barramento + clientes conectados (SSE) ============ */
 const clientes = global.__astaPainelClientes = global.__astaPainelClientes || new Set();
@@ -407,7 +437,7 @@ export async function iniciarPainel(port, token) {
           const gd = lerJ(arqGrupo(id), {});
           const parts = m.participants || [];
           const botP = parts.find(p => [botN, botL].includes(numDe(p.id)) || [botN, botL].includes(numDe(p.phoneNumber || p.lid)));
-          const flags = {}; for (const k of Object.keys(OPCOES_GRUPO)) flags[k] = !!gd[k];
+          const flags = {}; for (const k of Object.keys(OPCOES_GRUPO)) flags[k] = lerOpcao(gd, k);
           return { id, nome: m.subject || id, membros: parts.length, admins: parts.filter(p => p.admin).length, botAdmin: !!botP?.admin, criado: m.creation ? m.creation * 1000 : null, desc: String(m.desc || '').slice(0, 300), anuncio: !!m.announce, flags, bvModelo: gd.bvModelo === undefined ? null : gd.bvModelo, ultimaAtividade: ativ[id]?.last || null };
         }).sort((a, b) => b.membros - a.membros)
       };
@@ -416,11 +446,52 @@ export async function iniciarPainel(port, token) {
       if (!gidOk(b.gid)) throw new Error('Grupo inválido.');
       const gd = lerJ(arqGrupo(b.gid), {});
       if (b.chave === 'bvModelo') { if (b.valor === null || b.valor === 'padrao') delete gd.bvModelo; else gd.bvModelo = Math.max(0, Math.min(30, Number(b.valor) || 0)); }
-      else if (OPCOES_GRUPO[b.chave]) gd[b.chave] = typeof b.valor === 'boolean' ? b.valor : !gd[b.chave];
+      else if (OPCOES_GRUPO[b.chave]) gravarOpcao(gd, b.chave, typeof b.valor === 'boolean' ? b.valor : !lerOpcao(gd, b.chave));
       else throw new Error('Opção inválida.');
       gravarJ(arqGrupo(b.gid), gd);
       try { global.__astaInvalidarGrupo?.(b.gid); } catch { }
-      return { valor: b.chave === 'bvModelo' ? (gd.bvModelo ?? null) : gd[b.chave] };
+      return { valor: b.chave === 'bvModelo' ? (gd.bvModelo ?? null) : lerOpcao(gd, b.chave) };
+    },
+    /* ---------- TODOS OS GRUPOS DE UMA VEZ ---------- */
+    'POST /api/grupos/opcao': async (_q, b) => {
+      const g = await listarGrupos();
+      const alvos = (Array.isArray(b.gids) && b.gids.length ? b.gids : Object.keys(g)).filter(gidOk);
+      if (b.chave !== 'bvModelo' && !OPCOES_GRUPO[b.chave]) throw new Error('Opção inválida.');
+      let n = 0;
+      for (const gid of alvos) {
+        try {
+          const gd = lerJ(arqGrupo(gid), {});
+          if (b.chave === 'bvModelo') { if (b.valor === null || b.valor === 'padrao') delete gd.bvModelo; else gd.bvModelo = Math.max(0, Math.min(99, Number(b.valor) || 0)); }
+          else gravarOpcao(gd, b.chave, !!b.valor);
+          gravarJ(arqGrupo(gid), gd); n++;
+          try { global.__astaInvalidarGrupo?.(gid); } catch { }
+        } catch { }
+      }
+      return { grupos: n };
+    },
+    'POST /api/grupos/fechar': async (_q, b) => {
+      const g = await listarGrupos(); let n = 0, falhou = 0;
+      for (const gid of (Array.isArray(b.gids) && b.gids.length ? b.gids : Object.keys(g)).filter(gidOk)) {
+        try { await sock().groupSettingUpdate(gid, b.fechar ? 'announcement' : 'not_announcement'); if (g[gid]) g[gid].announce = !!b.fechar; n++; } catch { falhou++; }
+        await new Promise(r => setTimeout(r, 700)); // calma para o WhatsApp não bloquear
+      }
+      return { grupos: n, falhou };
+    },
+    'GET /api/grupos/stats': async () => {
+      const g = await listarGrupos();
+      const cmds = {}, users = {}, porGrupo = {}; let total = 0; const porDia = [];
+      for (let i = 6; i >= 0; i--) { const d = diasAtras(i); let n = 0; for (const c of lerLogComandos(d)) { if (!c.grupo || !String(c.grupo).endsWith('@g.us')) continue; n++; total++; porGrupo[c.grupo] = (porGrupo[c.grupo] || 0) + 1; if (c.cmd) cmds[c.cmd] = (cmds[c.cmd] || 0) + 1; const u = users[c.quem] || (users[c.quem] = { nome: c.nome, n: 0 }); u.n++; if (c.nome) u.nome = c.nome; } porDia.push({ dia: d, total: n }); }
+      const ativ = lerJ(path.join(DB, 'grupos-atividade.json'), {});
+      const agora = Date.now(), ids = Object.keys(g);
+      return {
+        total, porDia, grupos: ids.length,
+        membros: ids.reduce((a, id) => a + (g[id].participants?.length || 0), 0),
+        ativos24h: ids.filter(id => ativ[id]?.last && agora - ativ[id].last < 864e5).length,
+        parados7d: ids.filter(id => !ativ[id]?.last || agora - ativ[id].last > 7 * 864e5).map(id => ({ id, nome: g[id].subject || id, ultima: ativ[id]?.last || null })).slice(0, 30),
+        comandos: Object.entries(cmds).sort((a, b) => b[1] - a[1]).slice(0, 8),
+        usuarios: Object.entries(users).sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([j, u]) => ({ numero: numDe(j), nome: u.nome, n: u.n })),
+        topGrupos: Object.entries(porGrupo).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, n]) => ({ id, nome: g[id]?.subject || id, n }))
+      };
     },
     'GET /api/grupo/membros': async (q) => {
       const gid = q.get('gid'); if (!gidOk(gid)) throw new Error('Grupo inválido.');
@@ -552,7 +623,8 @@ export async function iniciarPainel(port, token) {
       const DBm = await import('../../utils/database.js');
       const eco = DBm.loadEconomy(); const us = eco.users || {};
       const busca = String(q.get('q') || '').replace(/\D/g, '');
-      const lista = Object.entries(us).map(([id, u]) => ({ id, numero: numDe(id), carteira: Number(u.wallet) || 0, banco: Number(u.bank) || 0, nivel: u.level || 0, trabalho: u.job || null }))
+      const IDENT = await import('../../utils/identidade.js');
+      const lista = Object.entries(us).map(([id, u]) => ({ id, numero: IDENT.pnDe(id) || numDe(id), lid: /@lid$/.test(id) && !IDENT.pnDe(id), carteira: Number(u.wallet) || 0, banco: Number(u.bank) || 0, nivel: u.level || 0, trabalho: u.job || null }))
         .map(x => ({ ...x, total: x.carteira + x.banco })).filter(x => !busca || x.numero.includes(busca)).sort((a, b) => b.total - a.total);
       return { pessoas: Object.keys(us).length, totalMoedas: lista.reduce((a, x) => a + x.total, 0), itens: lista.slice(0, 100), loja: Object.keys(eco.shop || {}).length };
     },
@@ -561,10 +633,13 @@ export async function iniciarPainel(port, token) {
       const v = Math.trunc(Number(b.valor)); if (!Number.isFinite(v) || !v || Math.abs(v) > 1e12) throw new Error('Valor inválido.');
       const eco = DBm.loadEconomy();
       let id = b.id;
-      if (!id) { const d = String(b.numero || '').replace(/\D/g, ''); if (d.length < 10) throw new Error('Número inválido.'); const n = d.length <= 11 ? '55' + d : d; id = Object.keys(eco.users || {}).find(k => numDe(k) === n) || `${n}@s.whatsapp.net`; }
+      if (!id) { const d = String(b.numero || '').replace(/\D/g, ''); if (d.length < 10) throw new Error('Número inválido.'); const n = d.length <= 11 ? '55' + d : d; id = `${n}@s.whatsapp.net`; }
+      // getEcoUser acha a conta certa (LID ou número, com ou sem o 9) e junta contas repetidas
       const u = DBm.getEcoUser(eco, id);
       const campo = b.onde === 'banco' ? 'bank' : 'wallet';
       u[campo] = Math.max(0, (Number(u[campo]) || 0) + v);
+      // dinheiro dado pelo dono direto no banco aumenta o limite do banco junto (senão o banco fica "cheio")
+      if (campo === 'bank' && v > 0) u.bankExtra = (Number(u.bankExtra) || 0) + v;
       DBm.saveEconomy(eco);
       return { carteira: u.wallet, banco: u.bank };
     },

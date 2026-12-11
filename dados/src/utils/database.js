@@ -1,3 +1,4 @@
+import * as IDENT from './identidade.js';
 import fs from 'fs';
 import pathz from 'path';
 import crypto from 'crypto';
@@ -1492,8 +1493,13 @@ function getPatent(level, patents) {
 }
 
 // ====== Economia (Gold) Helpers ======
+// 💾 Uma cópia só da economia na memória: todos os comandos mexem no MESMO objeto,
+// então um comando não apaga mais o que outro acabou de gravar.
+let __ecoCache = null, __ecoMtime = 0;
+const __ecoMt = () => { try { return fs.statSync(ECONOMY_FILE).mtimeMs; } catch { return 0; } };
 function loadEconomy() {
   const defaultEconomy = { users: {}, shop: {}, jobCatalog: {}, stockMarket: {}, treasury: 0, auctions: [], lottery: null };
+  if (__ecoCache && __ecoMt() === __ecoMtime) return __ecoCache;
   try {
     const data = loadJsonFileSafe(ECONOMY_FILE, defaultEconomy);
 
@@ -1507,10 +1513,12 @@ function loadEconomy() {
     const needsSave = ensureEconomyDefaults(data);
 
     // Se houve mudanças, salva automaticamente
+    __ecoCache = data;
     if (needsSave) {
       console.log('🔧 Sistema de migração detectou e corrigiu dados faltantes/incorretos');
       saveEconomy(data);
     }
+    __ecoMtime = __ecoMt();
 
     return data;
   } catch (error) {
@@ -1521,17 +1529,42 @@ function loadEconomy() {
 
 function saveEconomy(data) {
   try {
+    if (data && data.__juntou) delete data.__juntou;
     if (!data || typeof data !== 'object') {
       console.error('❌ Tentativa de salvar economia com dados inválidos');
       return false;
     }
 
-    // Usa função segura com backup automático
-    return saveJsonFileSafe(ECONOMY_FILE, data, true);
+    // quem salvou um objeto diferente (raro) passa a ser a cópia oficial
+    if (data !== __ecoCache && data.users) __ecoCache = data;
+    // backup no máximo a cada 10 min (antes era a cada gravação: lento e travava no Windows)
+    const agora = Date.now(), fazerBackup = agora - (saveEconomy.__ultBk || 0) > 600_000;
+    if (fazerBackup) saveEconomy.__ultBk = agora;
+    const ok = saveJsonFileSafe(ECONOMY_FILE, data, fazerBackup);
+    __ecoMtime = __ecoMt();
+    if (!ok) console.error('❌ Não consegui salvar a economia (economy.json). Veja se o arquivo não está aberto em outro programa.');
+    return ok;
   } catch (e) {
     console.error('❌ Erro ao salvar economy.json:', e.message);
     return false;
   }
+}
+
+// junta duas contas da mesma pessoa: soma dinheiro e itens; o resto fica da conta mais "rica"
+function juntarContas(a, b) {
+  // a = conta que o bot usa (fica com emprego, classe, clã…); b = conta repetida (só completa o que faltar)
+  const base = a, outra = b;
+  const r = { ...outra, ...base };
+  for (const [k, v] of Object.entries(outra || {})) if ((r[k] === null || r[k] === undefined) && v !== null && v !== undefined) r[k] = v;
+  r.wallet = (Number(a?.wallet) || 0) + (Number(b?.wallet) || 0);
+  r.bank = (Number(a?.bank) || 0) + (Number(b?.bank) || 0);
+  for (const campo of ['inventory', 'items']) {
+    const m = { ...(outra?.[campo] || {}) };
+    for (const [k, v] of Object.entries(base?.[campo] || {})) m[k] = (typeof v === 'number' && typeof m[k] === 'number') ? m[k] + v : (v ?? m[k]);
+    r[campo] = m;
+  }
+  for (const campo of ['xp', 'level', 'streak', 'bestStreak']) if (typeof a?.[campo] === 'number' || typeof b?.[campo] === 'number') r[campo] = Math.max(Number(a?.[campo]) || 0, Number(b?.[campo]) || 0);
+  return r;
 }
 
 function getEcoUser(econ, userId) {
@@ -1547,6 +1580,22 @@ function getEcoUser(econ, userId) {
     }
 
     econ.users = econ.users || {};
+
+    // 🔗 MESMA PESSOA = MESMA CONTA: LID e número (com ou sem o 9) caem na mesma chave.
+    // Se existirem contas separadas da mesma pessoa, junta tudo na chave certa (somando o dinheiro).
+    try {
+      const chaveCerta = IDENT.canon(userId);
+      for (const outra of IDENT.formas(userId)) {
+        if (outra === chaveCerta || !econ.users[outra]) continue;
+        econ.users[chaveCerta] = econ.users[chaveCerta] ? juntarContas(econ.users[chaveCerta], econ.users[outra]) : econ.users[outra];
+        delete econ.users[outra];
+        econ.__juntou = true;
+      }
+      userId = chaveCerta || userId;
+      // contas antigas com mais dinheiro no banco que o limite (dado pelo painel): o limite acompanha
+      const uu = econ.users[userId];
+      if (uu && Number(uu.bank) > 10000 && !uu.bankExtra) uu.bankExtra = Number(uu.bank) - 10000;
+    } catch { }
 
     // Se usuário não existe, cria com estrutura completa
     if (!econ.users[userId]) {

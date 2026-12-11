@@ -665,7 +665,9 @@ V.grupos = async (v) => {
   GR = await api('/api/grupos');
   let filtro = '', ord = 'membros';
   v.innerHTML = `<div class="row"><input class="inp" style="max-width:340px" id="gB" placeholder="Buscar grupo"><div class="seg" id="gO"><button class="on" data-o="membros">Membros</button><button data-o="ativ">Atividade</button><button data-o="nome">A–Z</button></div><div class="grow hide-m"></div><span class="mut sm" id="gTot"></span></div>
+    <div class="box mt"><div class="it click" id="gTodos" style="background:var(--acs, rgba(120,120,255,.08))"><span class="nic ac">${ic('grupos')}</span><div class="t"><b>Todos os grupos de uma vez</b><span>Ligar/desligar funções, ver a atividade somada, mandar mensagem, abrir/fechar</span></div>${ic('chev', 'class="i chev"')}</div></div>
     <div class="box mt"><div class="list" id="gL"></div></div>`;
+  $('#gTodos').onclick = () => abrirTodos();
   const pintar = () => {
     let gs = GR.grupos.filter(g => !filtro || g.nome.toLowerCase().includes(filtro));
     gs.sort((a, b) => ord === 'nome' ? a.nome.localeCompare(b.nome) : ord === 'ativ' ? (b.ultimaAtividade || 0) - (a.ultimaAtividade || 0) : b.membros - a.membros);
@@ -761,6 +763,66 @@ async function abrirG(id) {
   };
   const ir = (t) => { $$('#gT button', o).forEach(b => b.classList.toggle('on', b.dataset.t === t)); abas[t]($('#gC', o)); };
   $$('#gT button', o).forEach(b => b.onclick = () => ir(b.dataset.t));
+  ir('op');
+}
+
+/* ---------- TODOS OS GRUPOS: tudo de uma vez ---------- */
+async function abrirTodos() {
+  if (!GR) GR = await api('/api/grupos');
+  let mods = null; try { mods = await api('/api/modelos'); } catch { }
+  const tot = () => GR.grupos.length;
+  const cats = {}; for (const [k, o] of Object.entries(GR.opcoes)) (cats[o.cat] = cats[o.cat] || []).push([k, o]);
+  const o = dlg(`<div class="row" style="gap:10px;flex-wrap:nowrap"><span class="nic ac">${ic('grupos')}</span><span>Todos os grupos (${tot()})</span></div>`, `<div style="padding:12px 18px;border-bottom:1px solid var(--bd)"><div class="seg" id="tdT"><button class="on" data-t="op">Opções</button><button data-t="st">Atividade</button><button data-t="msg">Mensagem</button><button data-t="ac">Ações</button></div></div><div id="tdC"></div>`, { np: true });
+  const contar = (k) => GR.grupos.filter(g => g.flags[k]).length;
+  const aplicar = async (chave, valor, rotulo) => {
+    const r = await faz(() => api('/api/grupos/opcao', { chave, valor }), x => `${rotulo}: ${valor === true ? 'ligado' : valor === false ? 'desligado' : 'salvo'} em ${x.grupos} grupos`);
+    if (chave !== 'bvModelo') GR.grupos.forEach(g => g.flags[chave] = !!valor); else GR.grupos.forEach(g => g.bvModelo = valor === 'padrao' ? null : Number(valor));
+    return r;
+  };
+  const abas = {
+    op: (c) => {
+      const linha = ([k, x]) => { const n = contar(k); return `<div class="op"><div class="t"><b>${esc(x.nome)}</b><span class="sm mut">${n === tot() ? 'ligado em todos' : n ? `ligado em ${n} de ${tot()}` : 'desligado em todos'}</span></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm" data-on="${k}" ${n === tot() ? 'disabled' : ''}>Ligar todos</button><button class="btn sm ghost" data-off="${k}" ${!n ? 'disabled' : ''}>Desligar</button></div></div>`; };
+      c.innerHTML = `<div class="sm mut" style="padding:12px 18px">O que você mudar aqui vale para <b>todos os ${tot()} grupos</b> de uma vez. Depois dá para ajustar grupo por grupo.</div>` + Object.entries(cats).map(([n, ops]) => `<div class="ophd">${n}</div>${ops.map(linha).join('')}`).join('') + `<div class="ophd">Imagem das boas-vindas</div><div style="padding:12px 18px" class="row"><select class="inp" id="tdBv" style="flex:1"><option value="padrao">Usar o padrão</option><option value="0">Sem imagem</option>${(mods?.bv.itens || []).map(x => `<option value="${x.n}">${x.n} — ${esc(x.nome)}</option>`).join('')}</select><button class="btn pri" id="tdBvOk">Aplicar em todos</button></div>`;
+      $$('[data-on]', c).forEach(b => b.onclick = async () => { b.disabled = true; await aplicar(b.dataset.on, true, GR.opcoes[b.dataset.on].nome); abas.op(c); });
+      $$('[data-off]', c).forEach(b => b.onclick = async () => { b.disabled = true; await aplicar(b.dataset.off, false, GR.opcoes[b.dataset.off].nome); abas.op(c); });
+      $('#tdBvOk', c).onclick = () => aplicar('bvModelo', $('#tdBv', c).value, 'Imagem das boas-vindas');
+    },
+    st: async (c) => {
+      c.innerHTML = '<div class="empty"><span class="spin"></span></div>';
+      const r = await api('/api/grupos/stats'), pf = ST?.bot.prefixo || '!';
+      c.innerHTML = `<div class="mini" style="border-radius:0;border-left:0;border-right:0;border-top:0"><div><div class="l">Grupos</div><div class="v num">${N(r.grupos)}</div></div><div><div class="l">Membros (soma)</div><div class="v num">${N(r.membros)}</div></div><div><div class="l">Ativos nas últimas 24h</div><div class="v num">${N(r.ativos24h)}</div></div><div><div class="l">Comandos (7 dias)</div><div class="v num">${N(r.total)}</div></div></div>
+        <div style="padding:16px 18px" id="tdSd"></div>
+        <div class="grid c2" style="padding:0 18px 18px"><div><div class="ophd" style="margin:0 -18px 12px;background:none;border:0;padding-top:0">Grupos mais ativos</div>${rk(r.topGrupos, x => esc(x.nome), x => x.n)}</div><div><div class="ophd" style="margin:0 -18px 12px;background:none;border:0;padding-top:0">Comandos mais usados</div>${rk(r.comandos, x => `<span class="cmd">${esc(pf + x[0])}</span>`, x => x[1])}</div><div><div class="ophd" style="margin:0 -18px 12px;background:none;border:0;padding-top:0">Quem mais usa</div>${rk(r.usuarios, u => esc(u.nome || '+' + u.numero), u => u.n)}</div><div><div class="ophd" style="margin:0 -18px 12px;background:none;border:0;padding-top:0">Parados há 7+ dias (${r.parados7d.length})</div>${r.parados7d.length ? `<div class="list">${r.parados7d.slice(0, 10).map(x => `<div class="it click" data-g="${esc(x.id)}"><div class="t"><b>${esc(x.nome)}</b><span>${x.ultima ? 'ativo ' + quando(x.ultima) : 'sem atividade registrada'}</span></div>${ic('chev', 'class="i chev"')}</div>`).join('')}</div>` : '<div class="empty">Todos os grupos estão ativos</div>'}</div></div>`;
+      $('#tdSd', c).innerHTML = barras(r.porDia.map(d => d.total), r.porDia.map(d => d.dia.slice(8) + '/' + d.dia.slice(5, 7)), { h: 150, W: largura($('#tdSd', c)) - 36 });
+      $$('[data-g]', c).forEach(x => x.onclick = () => { o.fechar(); abrirG(x.dataset.g); });
+    },
+    msg: (c) => {
+      c.innerHTML = `<div class="col" style="padding:18px"><div class="sm mut">Vai para os ${tot()} grupos (menos os excluídos da transmissão), com uma pausa entre cada um.</div><textarea class="inp" id="tdM" placeholder="Mensagem para todos os grupos"></textarea><div class="row"><div id="tdA"></div><div class="grow"></div><label class="row sm" style="gap:8px;flex-wrap:nowrap">${sw('id="tdMt"', false)}Marcar todos</label><button class="btn pri" id="tdE">${ic('enviar')}Enviar a todos</button></div></div>`;
+      const ax = anexo($('#tdA', c), () => { }, { voz: false });
+      $('#tdE', c).onclick = async (e) => {
+        const t = $('#tdM', c).value; if (!t.trim() && !ax.arquivo) return toast('Escreva a mensagem ou anexe um arquivo', 'erro');
+        if (!await confirma('Enviar para todos os grupos?', `A mensagem vai para <b>${tot()} grupos</b>.`, { ok: 'Enviar' })) return;
+        e.currentTarget.disabled = true;
+        await faz(() => api('/api/transmissao', { texto: t, arquivo: ax.arquivo, nomeArq: ax.nomeArq, marcarTodos: $('#tdMt', c).checked }), 'Transmissão começou — acompanhe na página Transmissão');
+        o.fechar();
+      };
+    },
+    ac: (c) => {
+      const fech = GR.grupos.filter(g => g.anuncio).length, adm = GR.grupos.filter(g => g.botAdmin).length;
+      c.innerHTML = `<div class="sm mut" style="padding:12px 18px">O bot é admin em <b>${adm}</b> de ${tot()} grupos — só nesses dá para abrir e fechar.</div><div class="list">
+        <div class="it"><span class="nic ac">${ic('tranca')}</span><div class="t"><b>Fechar todos os grupos</b><span>Só admins mandam mensagem · ${fech} já fechados</span></div><button class="btn sm" id="tdF">Fechar</button></div>
+        <div class="it"><span class="nic ac">${ic('destranca')}</span><div class="t"><b>Abrir todos os grupos</b><span>Todos voltam a mandar mensagem</span></div><button class="btn sm" id="tdAb">Abrir</button></div></div>`;
+      const mudar = async (fechar) => {
+        if (!await confirma(fechar ? 'Fechar todos os grupos?' : 'Abrir todos os grupos?', `Vale para os ${adm} grupos em que o bot é admin. Pode levar ${Math.ceil(adm * 0.8)} segundos.`, { ok: fechar ? 'Fechar' : 'Abrir', perigo: fechar })) return;
+        const gids = GR.grupos.filter(g => g.botAdmin).map(g => g.id);
+        const r = await faz(() => api('/api/grupos/fechar', { fechar, gids }), x => `${fechar ? 'Fechados' : 'Abertos'}: ${x.grupos}${x.falhou ? ` · ${x.falhou} não deixaram` : ''}`);
+        GR.grupos.forEach(g => { if (gids.includes(g.id)) g.anuncio = fechar; }); abas.ac(c); return r;
+      };
+      $('#tdF', c).onclick = () => mudar(true); $('#tdAb', c).onclick = () => mudar(false);
+    }
+  };
+  const ir = (t) => { $$('#tdT button', o).forEach(b => b.classList.toggle('on', b.dataset.t === t)); abas[t]($('#tdC', o)); };
+  $$('#tdT button', o).forEach(b => b.onclick = () => ir(b.dataset.t));
   ir('op');
 }
 
@@ -1064,8 +1126,8 @@ V.economia = async (v) => {
         <div class="box"><div class="hd"><h2>Mais ricos</h2><div class="grow"></div><input class="inp" style="max-width:200px;height:32px" id="ecB" placeholder="Buscar número"></div><div class="list" id="ecL"></div></div></div>`;
     anima($('#ecT'), r.totalMoedas); anima($('#ecP'), r.pessoas); anima($('#ecLj'), r.loja);
     const med = ['🥇', '🥈', '🥉'];
-    $('#ecL').innerHTML = r.itens.map((x, i) => `<div class="it"><span class="num mut sm" style="width:26px;text-align:center">${med[i] || i + 1}</span>${avatar(x.numero.slice(-4), null, 30)}<div class="t"><b class="num">+${esc(x.numero)}</b><span>${ic('carteira', 'style="width:12px;height:12px;vertical-align:-2px"')} ${N(x.carteira)} · ${ic('banco2', 'style="width:12px;height:12px;vertical-align:-2px"')} ${N(x.banco)}${x.trabalho ? ' · ' + esc(x.trabalho) : ''}</span></div><b class="num">${N(x.total)}</b><button class="btn ic sm ghost" title="Dar moedas" data-n="${esc(x.numero)}">${ic('plus')}</button></div>`).join('') || '<div class="empty">Ninguém na economia ainda</div>';
-    $$('[data-n]', v).forEach(b => b.onclick = () => { $('#ecN').value = b.dataset.n; $('#ecV').focus(); });
+    $('#ecL').innerHTML = r.itens.map((x, i) => `<div class="it"><span class="num mut sm" style="width:26px;text-align:center">${med[i] || i + 1}</span>${avatar(x.numero.slice(-4), null, 30)}<div class="t"><b class="num">${x.lid ? 'Conta ' + esc(x.numero.slice(-6)) : '+' + esc(x.numero)}</b><span>${ic('carteira', 'style="width:12px;height:12px;vertical-align:-2px"')} ${N(x.carteira)} · ${ic('banco2', 'style="width:12px;height:12px;vertical-align:-2px"')} ${N(x.banco)}${x.trabalho ? ' · ' + esc(x.trabalho) : ''}</span></div><b class="num">${N(x.total)}</b><button class="btn ic sm ghost" title="Dar ou tirar moedas" data-id="${esc(x.id)}" data-nm="${x.lid ? 'esta conta' : '+' + esc(x.numero)}">${ic('plus')}</button></div>`).join('') || '<div class="empty">Ninguém na economia ainda</div>';
+    $$('[data-id]', v).forEach(b => b.onclick = () => { const o = dlg(`Moedas para ${b.dataset.nm}`, `<div class="col"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label class="lb">Quantidade</label><input class="inp" id="dV" type="number" placeholder="1000 ou -500"></div><div style="flex:1"><label class="lb">Onde</label><select class="inp" id="dO"><option value="carteira">Carteira</option><option value="banco">Banco</option></select></div></div><div class="sm mut">Número negativo tira.</div></div>`, { tam: 'sm', pes: '<button class="btn" data-x>Cancelar</button><button class="btn pri" id="dOk">Aplicar</button>' }); $('#dV', o).focus(); $('#dOk', o).onclick = async () => { const val = Number($('#dV', o).value); await faz(() => api('/api/economia', { id: b.dataset.id, valor: val, onde: $('#dO', o).value }), x => `Carteira: ${N(x.carteira)} · Banco: ${N(x.banco)}`); o.fechar(); pintar(); }; });
   };
   await pintar();
   $('#ecOk').onclick = async () => { const val = Number($('#ecV').value); await faz(() => api('/api/economia', { numero: $('#ecN').value, valor: val, onde: $('#ecO').value }), r => `${val > 0 ? 'Adicionado' : 'Tirado'}! Carteira: ${N(r.carteira)} · Banco: ${N(r.banco)}`); pintar(); };

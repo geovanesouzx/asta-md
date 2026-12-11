@@ -64,6 +64,7 @@ export default async function menuDono(prefix, botName = 'MeuBot', userName = 'U
         'limitediario <n>/off — limite de comandos por dia (grátis)',
         'relatoriosemanal on/off/agora — resumo da semana no seu PV',
         'relatoriodiario on [hora]/off/agora — resumo de ontem todo dia',
+        'legendabvpadrao — legenda padrão das boas-vindas de todos os grupos (nº, texto ou original)',
         'intervalo 5 — tempo mínimo entre comandos (avisos, advertências e restrição)',
         'intervalo aqui · todos · restritos · liberar @user',
         'tm enquete Pergunta | op1 | op2',

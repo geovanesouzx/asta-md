@@ -15,7 +15,7 @@ const ehLid = (j) => /@lid$/.test(String(j));
 
 export function aprenderPar(lid, pn) {
   const l = usuario(lid), p = usuario(pn);
-  if (l && p && l !== p && /^\d{5,}$/.test(l) && /^\d{7,15}$/.test(p)) PARES.set(l, p);
+  if (l && p && l !== p && /^\d{5,}$/.test(l) && /^\d{7,15}$/.test(p)) { PARES.set(l, p); try { global.__astaIdentAprender?.(l, p); } catch { } }
 }
 export function aprenderMensagem(m) {
   try {
