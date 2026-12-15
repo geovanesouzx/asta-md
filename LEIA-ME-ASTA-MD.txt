@@ -1661,3 +1661,18 @@ v10.48.0 — ECONOMIA CONSERTADA + TODOS OS GRUPOS NO PAINEL + 40 LEGENDAS + KWA
 - 40 legendas de boas-vindas novas (31 a 70).
 - Kwai: link com texto junto não dá mais "Invalid URL".
 ====================================================================
+
+v10.49.0 — PROTEÇÃO DAS TRANSMISSÕES + 3 AVISOS ANTES DA ADVERTÊNCIA + .LOW COM SOM + ECONOMIA PROTEGIDA
+- .protecaotm (dono): admins que apagarem transmissões/divdono recebem 3 avisos; depois o grupo leva advertências.
+  Punições: admins sem comandos, comandos bloqueados (tempo em horas/dias/semanas/meses/anos) e o bot sai do grupo
+  avisando para falarem com o dono. Configura por comando, botões, resposta sem comando ou painel web (Proteção das transmissões).
+- .advgrupo: situação do grupo (avisos, advertências e punição).
+- Intervalo de comandos: 3 avisos de spam antes da advertência.
+- .low mantém o som (vídeo, figurinha animada com som, figurinha parada com som).
+- SEGURANÇA: .adicionardinheiro/.removerdinheiro/.adicionaritem/.removeritem/.setlevel/.resetarjogador
+  estavam liberados para qualquer membro. Agora só dono e subdonos.
+- Consertados: .rankrep, .rep, .denunciar, .denuncias, .presente, fixar nota, .subbots, .removesubbot,
+  respostas da IA quando ela não responde, menus sem a foto do menu.
+- Atalhos novos: .aposta .dinheiro .antilink .antispam .fecha .itens .citar .filho .habilidade .doardinheiro e outros.
+====================================================================
+

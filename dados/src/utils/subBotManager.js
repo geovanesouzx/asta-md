@@ -297,4 +297,31 @@ async function generatePairingCodeForSubBot(userLid) {
     }
 }
 
-export { addSubBot, removeSubBot, initializeAllSubBots, generatePairingCodeForSubBot, activeSubBots };
+/** lista os sub-bots cadastrados (usado por !subbots e !removesubbot) */
+function listSubBots() {
+    try {
+        const subbots = loadSubBots();
+        const lista = Object.entries(subbots).map(([id, b]) => ({
+            id, phoneNumber: b.phoneNumber || '?', status: b.status || 'registrado', isActive: activeSubBots.has(id),
+            createdAt: b.createdAt || new Date().toISOString(), lastConnection: b.lastConnection || 'Nunca', number: b.number || null, ownerNumber: b.ownerNumber || null
+        }));
+        return { success: true, subbots: lista };
+    } catch (e) { return { success: false, message: `❌ Erro ao listar sub-bots: ${e.message}`, subbots: [] }; }
+}
+
+/** reconecta um sub-bot que já foi pareado (tem a sessão salva) */
+async function reconnectSubBot(botId) {
+    try {
+        const subbots = loadSubBots();
+        const bot = subbots[botId];
+        if (!bot) return { success: false, message: '❌ Sub-bot não encontrado.' };
+        const credsFile = path.join(SUBBOTS_DIR, botId, 'auth', 'creds.json');
+        if (!fs.existsSync(credsFile)) return { success: false, message: '❌ Esse sub-bot ainda não foi pareado. Gere o código de pareamento primeiro.' };
+        const antigo = activeSubBots.get(botId);
+        if (antigo) { try { antigo.end?.(); } catch (e) { } activeSubBots.delete(botId); }
+        await initializeSubBot(botId, bot.phoneNumber, bot.ownerNumber, false);
+        return { success: true, message: '🔄 Reconectando o sub-bot... em alguns segundos ele volta.' };
+    } catch (e) { return { success: false, message: `❌ Erro ao reconectar: ${e.message}` }; }
+}
+
+export { addSubBot, removeSubBot, initializeAllSubBots, generatePairingCodeForSubBot, activeSubBots, listSubBots, reconnectSubBot };

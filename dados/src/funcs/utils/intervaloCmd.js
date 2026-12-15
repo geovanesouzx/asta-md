@@ -56,7 +56,8 @@ export function conferir(k, from, isGroup, numOrig) {
   if (espera <= 0) { u.ultimo = agora; salvar(); return { ok: true }; }
   // mandou antes do tempo
   u.avisos = (u.avisos || 0) + 1; u.total = (u.total || 0) + 1;
-  if (u.avisos < c.avisosPorAdv) { salvar(); return { ok: false, tipo: 'espera', espera, avisos: u.avisos, c, u }; }
+  // primeiro avisa N vezes que é spam; só na vez seguinte vem a advertência
+  if (u.avisos <= c.avisosPorAdv) { salvar(); return { ok: false, tipo: 'espera', espera, avisos: u.avisos, c, u }; }
   u.avisos = 0; u.adv = (u.adv || 0) + 1;
   if (u.adv < c.advPorRestricao) { salvar(); return { ok: false, tipo: 'adv', adv: u.adv, c, u }; }
   u.adv = 0; u.restritoAte = agora + c.restricaoHoras * 3600_000; u.restricoes = (u.restricoes || 0) + 1; salvar();
@@ -70,7 +71,7 @@ export const comAdv = () => Object.entries(ler().users).filter(([, u]) => (u.adv
 /* ===== perguntas por botão / resposta sem comando ===== */
 export const PERGUNTAS = {
   tempo: { p: '⏱️ Quanto tempo entre um comando e outro?', dica: 'Responda só com o tempo: 5 · 10s · 1m', bot: [['3 seg', '3'], ['5 seg', '5'], ['10 seg', '10'], ['30 seg', '30']] },
-  avisos: { p: '⚠️ Quantos avisos valem 1 advertência?', dica: 'Responda só com o número (1 a 20)', bot: [['2', '2'], ['3', '3'], ['5', '5']] },
+  avisos: { p: '⚠️ Quantos avisos de spam antes da advertência?', dica: 'Responda só com o número (1 a 20)', bot: [['2', '2'], ['3', '3'], ['5', '5']] },
   adv: { p: '🚫 Quantas advertências até ficar sem o bot?', dica: 'Responda só com o número (1 a 20)', bot: [['2', '2'], ['3', '3'], ['5', '5']] },
   restricao: { p: '⏳ Quanto tempo a pessoa fica sem usar o bot?', dica: 'Responda com o tempo: 30m · 12h · 24h · 48h', bot: [['1 hora', '1h'], ['12 horas', '12h'], ['24 horas', '24h'], ['48 horas', '48h']] },
   liberar: { p: '✅ Quem você quer liberar?', dica: 'Mande o número (com DDD) ou marque a pessoa', bot: [] },

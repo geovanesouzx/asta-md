@@ -67,6 +67,8 @@ export default async function menuDono(prefix, botName = 'MeuBot', userName = 'U
         'legendabvpadrao — legenda padrão das boas-vindas de todos os grupos (nº, texto ou original)',
         'intervalo 5 — tempo mínimo entre comandos (avisos, advertências e restrição)',
         'intervalo aqui · todos · restritos · liberar @user',
+        'protecaotm — admins que apagarem transmissões/divdono: avisos, advertências e punições',
+        'protecaotm grupos · perdoar <nº> · advertir <nº>',
         'tm enquete Pergunta | op1 | op2',
         'tm direto · tmparar',
         'tmexcluir · tmincluir · tmexcluidos',

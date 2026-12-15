@@ -103,6 +103,7 @@ export default async function menuadm(prefix, botName = 'MeuBot', userName = 'Us
     {
       t: '🔒 PROTEÇÃO', i: [
         'protecao leve|media|rigida|off — várias proteções de uma vez',
+        'advgrupo — situação do grupo (transmissões apagadas e advertências)',
         'anticategoria <links|midia|seguranca|todos>',
         { sub: 'LINKS' },
         'antilinkgp — links de outros grupos',

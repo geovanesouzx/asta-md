@@ -459,12 +459,12 @@ const rk = (it, nome, q) => { const m = Math.max(1, ...it.map(q)); return `<div 
 /* =============== navegação =============== */
 const PAGS = [
   ['Geral'], ['inicio', 'Início', 'inicio'], ['estatisticas', 'Estatísticas', 'estat'], ['historico', 'Histórico', 'hist'],
-  ['Gerenciar'], ['grupos', 'Grupos', 'grupos'], ['usuarios', 'Usuários', 'users'], ['intervalo', 'Intervalo de comandos', 'relogio'], ['cartas', 'Cartas', 'modelos'], ['economia', 'Economia', 'moedas'], ['aluguel', 'Aluguel', 'chave'], ['modelos', 'Modelos', 'modelos'],
+  ['Gerenciar'], ['grupos', 'Grupos', 'grupos'], ['usuarios', 'Usuários', 'users'], ['intervalo', 'Intervalo de comandos', 'relogio'], ['protecaotm', 'Proteção das transmissões', 'escudo'], ['cartas', 'Cartas', 'modelos'], ['economia', 'Economia', 'moedas'], ['aluguel', 'Aluguel', 'chave'], ['modelos', 'Modelos', 'modelos'],
   ['Mensagens'], ['transmissao', 'Transmissão', 'tm'], ['enviar', 'Enviar mensagem', 'enviar'], ['agendados', 'Agendados', 'agenda'], ['autorespostas', 'Respostas automáticas', 'resposta'],
   ['Sistema'], ['comandos', 'Comandos', 'cmds'], ['console', 'Console', 'console'], ['sistema', 'Manutenção', 'disco'], ['config', 'Configurações', 'config'], ['aparencia', 'Aparência', 'paleta'], ['atualizacao', 'Atualização', 'update']
 ];
 // ícones do menu: Uicons by Flaticon (regular rounded)
-const FIN = { intervalo: 'stopwatch', cartas: 'playing-cards', economia: 'coins', aluguel: 'key', autorespostas: 'comment-alt-dots', inicio: 'home', estatisticas: 'chart-line-up', historico: 'time-past', grupos: 'users-alt', usuarios: 'user', modelos: 'picture', transmissao: 'megaphone', enviar: 'paper-plane', agendados: 'calendar-clock', comandos: 'terminal', console: 'square-terminal', sistema: 'database', config: 'settings-sliders', aparencia: 'palette', atualizacao: 'download', mais: 'apps' };
+const FIN = { protecaotm: 'shield-check', intervalo: 'stopwatch', cartas: 'playing-cards', economia: 'coins', aluguel: 'key', autorespostas: 'comment-alt-dots', inicio: 'home', estatisticas: 'chart-line-up', historico: 'time-past', grupos: 'users-alt', usuarios: 'user', modelos: 'picture', transmissao: 'megaphone', enviar: 'paper-plane', agendados: 'calendar-clock', comandos: 'terminal', console: 'square-terminal', sistema: 'database', config: 'settings-sliders', aparencia: 'palette', atualizacao: 'download', mais: 'apps' };
 const fi = (n, tam) => `<i class="fi fi-rr-${n}"${tam ? ` style="font-size:${tam}px"` : ''}></i>`;
 const TAB = ['inicio', 'grupos', 'transmissao', 'console'];
 function montarNav() {
@@ -644,6 +644,7 @@ V.inicio = async (v) => {
       sdLinha(s.erros ? 'warn' : true, s.erros ? `${N(s.erros)} erro(s) recente(s)` : 'Nenhum erro recente', 'console'),
       sdLinha(s.fila > 20 ? 'warn' : true, s.fila ? `${N(s.fila)} mensagens na fila` : 'Fila de mensagens vazia', 'sistema'),
       sdLinha(itv.ativo ? true : 'warn', itv.ativo ? `Intervalo de ${itv.seg}s ligado · ${N(itv.restritos || 0)} restrito(s)` : 'Intervalo entre comandos desligado', 'intervalo'),
+      sdLinha(s.protecaoTm?.ativo ? true : 'warn', s.protecaoTm?.ativo ? `Proteção das transmissões ligada · ${N(s.protecaoTm.grupos || 0)} grupo(s) com advertência` : 'Proteção das transmissões desligada', 'protecaotm'),
       sdLinha(s.manutencao ? 'warn' : true, s.manutencao ? 'Manutenção ligada: só você usa o bot' : 'Bot aberto para todos', 'config')
     ].join('');
     kc('msgs', s.mensagens, `${s.reconexoes} reconexões`); kc('cmds', s.comandosHoje, s.top[0] ? `mais usado: ${esc(s.bot.prefixo + s.top[0][0])}` : 'nenhum ainda'); kc('pessoas', s.pessoasHoje || 0, 'usaram comandos'); kc('grupos', s.grupos, `${N(s.bloqueados)} bloqueados`); kc('reg', s.registrados, 'pessoas registradas'); kc('mem', s.memoria, `CPU ${s.cpu}% · fila ${s.fila}`, x => N(x) + ' MB');
@@ -1060,7 +1061,7 @@ V.intervalo = async (v) => {
       <div class="row mt" style="margin-top:22px"><span class="lb" style="margin:0 6px 0 0">Tempo:</span><div class="seg" id="iT">${[3, 5, 10, 15, 30, 60].map(x => `<button data-s="${x}" class="${c.seg === x ? 'on' : ''}">${tempoTxt(x)}</button>`).join('')}</div><input class="inp num" id="iTo" type="number" min="1" max="3600" style="width:110px;height:42px" placeholder="outro" value="${[3, 5, 10, 15, 30, 60].includes(c.seg) ? '' : c.seg}"><span class="mut sm">segundos</span></div></div>
     <div class="grid c2 mt" style="align-items:start">
       <div class="box"><div class="hd"><h2>Punições</h2></div>
-        <div class="op"><div class="t"><b>Avisos até 1 advertência</b><span>quantas vezes a pessoa pode furar o tempo</span></div><div class="seg" data-n="avisosPorAdv">${[2, 3, 5].map(x => `<button data-v="${x}" class="${c.avisosPorAdv === x ? 'on' : ''}">${x}</button>`).join('')}</div></div>
+        <div class="op"><div class="t"><b>Avisos de spam antes da advertência</b><span>a pessoa é avisada essas vezes; na próxima leva advertência</span></div><div class="seg" data-n="avisosPorAdv">${[2, 3, 5].map(x => `<button data-v="${x}" class="${c.avisosPorAdv === x ? 'on' : ''}">${x}</button>`).join('')}</div></div>
         <div class="op"><div class="t"><b>Advertências até a restrição</b><span>depois disso fica sem usar o bot</span></div><div class="seg" data-n="advPorRestricao">${[2, 3, 5].map(x => `<button data-v="${x}" class="${c.advPorRestricao === x ? 'on' : ''}">${x}</button>`).join('')}</div></div>
         <div class="op" style="flex-wrap:wrap"><div class="t"><b>Tempo da restrição</b><span>agora: ${tempoTxt(Math.round(c.restricaoHoras * 3600))}</span></div><div class="seg" data-n="restricaoHoras">${[[1, '1h'], [6, '6h'], [12, '12h'], [24, '24h'], [48, '48h']].map(([x, n]) => `<button data-v="${x}" class="${c.restricaoHoras === x ? 'on' : ''}">${n}</button>`).join('')}</div></div>
         <label class="op"><div class="t"><b>Me avisar no privado</b><span>a cada advertência e restrição</span></div>${sw('data-b="avisarDono"', c.avisarDono)}</label>
@@ -1090,6 +1091,54 @@ V.intervalo = async (v) => {
   };
   pintar();
   cada(async () => { if (document.activeElement?.closest('#view input,#view select')) return; const n = await api('/api/intervalo').catch(() => null); if (n && (n.restritos.length !== r.restritos.length || n.comAdv.length !== r.comAdv.length || n.comAdv.some((x, i) => x.adv !== r.comAdv[i]?.adv))) { r = n; pintar(); } }, 8000);
+};
+
+/* ---------- proteção das transmissões ---------- */
+V.protecaotm = async (v) => {
+  let r = await api('/api/protecaotm');
+  const H = 3600e3, D = 24 * H;
+  const tt = (ms) => { if (!ms) return 'nunca'; const p = (n, a, b) => `${+n.toFixed(1)} ${n === 1 ? a : b}`; if (ms >= 365 * D && ms % (365 * D) === 0) return p(ms / (365 * D), 'ano', 'anos'); if (ms >= 30 * D && ms % (30 * D) === 0) return p(ms / (30 * D), 'mês', 'meses'); if (ms >= 7 * D && ms % (7 * D) === 0) return p(ms / (7 * D), 'semana', 'semanas'); if (ms >= D) return p(ms / D, 'dia', 'dias'); if (ms >= H) return p(ms / H, 'hora', 'horas'); return p(ms / 60e3, 'minuto', 'minutos'); };
+  const salvar = async (chave, valor, msg = 'Salvo') => { const x = await faz(() => api('/api/protecaotm', { chave, valor }), msg); r.cfg = x.cfg; pintar(); };
+  // campo de tempo: número + unidade (horas, dias, semanas, meses, anos)
+  const UNS = [['h', 'horas', H], ['d', 'dias', D], ['semanas', 'semanas', 7 * D], ['mes', 'meses', 30 * D], ['ano', 'anos', 365 * D]];
+  const decompor = (ms) => { for (const [k, , m] of [...UNS].reverse()) if (ms && ms % m === 0) return [ms / m, k]; return [Math.max(1, Math.round(ms / H)), 'h']; };
+  const tempoCampo = (chave, ms, permiteNunca) => { const [n, u] = ms ? decompor(ms) : [1, 'mes']; return `<div class="row" style="gap:6px;flex-wrap:nowrap" data-tc="${chave}"><input class="inp num" type="number" min="1" max="999" value="${ms ? n : ''}" placeholder="${permiteNunca ? 'nunca' : ''}" style="width:78px;height:38px"><select class="inp" style="width:118px;height:38px">${UNS.map(([k, nm]) => `<option value="${k}" ${k === u ? 'selected' : ''}>${nm}</option>`).join('')}</select><button class="btn sm">OK</button></div>`; };
+  const numCampo = (chave, n, opcoes, zeroTxt) => `<div class="seg" data-nc="${chave}">${opcoes.map(x => `<button data-v="${x}" class="${n === x ? 'on' : ''}">${x === 0 ? zeroTxt : x}</button>`).join('')}</div>`;
+  const punTxt = (p) => !p ? '' : p.tipo === 'saida' ? '<span class="tag bad">bot saiu</span>' : `<span class="tag ${p.tipo === 'bloqueio' ? 'bad' : 'warn'}">${p.tipo === 'bloqueio' ? 'comandos bloqueados' : 'admins sem comandos'} · ${emQuanto(p.ate)}</span>`;
+  const pintar = () => {
+    const c = r.cfg;
+    v.innerHTML = `<div class="box hero" style="padding:26px 28px"><div class="row" style="gap:18px;flex-wrap:nowrap;align-items:flex-start"><div class="nic ac hide-m" style="width:52px;height:52px;border-radius:15px">${fi('shield-check', 24)}</div>
+      <div class="grow" style="min-width:0"><div class="eb">Transmissões e divulgação</div><h2 style="font-size:24px;margin:6px 0 6px">Proteção das transmissões</h2><p style="margin:0">Se os admins de um grupo apagarem as mensagens de transmissão ou de divulgação do bot, o grupo leva advertências e punições: admins sem comandos, comandos bloqueados e, no fim, o bot sai do grupo avisando para falarem com você.</p></div>
+      <label style="padding-top:4px">${sw('id="vA"', c.ativo)}</label></div>
+      <div class="row" style="margin-top:18px;gap:18px"><label class="row sm" style="gap:8px;flex-wrap:nowrap">${sw('data-b="tm"', c.tm)}Contar transmissões (!tm, painel, avisos)</label><label class="row sm" style="gap:8px;flex-wrap:nowrap">${sw('data-b="divdono"', c.divdono)}Contar divulgação do dono (!divdono)</label></div></div>
+    <div class="grid c2 mt" style="align-items:start">
+      <div class="box"><div class="hd"><h2>Quando vira advertência</h2></div>
+        <div class="op"><div class="t"><b>Avisos antes da advertência</b><span>cada mensagem apagada é 1 aviso; depois deles, a próxima vira advertência</span></div>${numCampo('limite', c.limite, [1, 2, 3, 5, 10])}</div>
+        <div class="op" style="flex-wrap:wrap;row-gap:10px"><div class="t" style="flex:1 1 220px"><b>Os avisos contam por</b><span>agora: ${tt(c.periodo)}</span></div>${tempoCampo('periodo', c.periodo)}</div>
+        <div class="op" style="flex-wrap:wrap;row-gap:10px"><div class="t" style="flex:1 1 220px"><b>Validade da advertência</b><span>agora: ${c.validadeAdv ? tt(c.validadeAdv) : 'nunca some'} · vazio = nunca</span></div>${tempoCampo('validadeAdv', c.validadeAdv, true)}</div>
+        <label class="op"><div class="t"><b>Avisar o grupo</b><span>mensagem no grupo quando apagam</span></div>${sw('data-b="avisarGrupo"', c.avisarGrupo)}</label>
+        <label class="op"><div class="t"><b>Me avisar no privado</b><span>cada mensagem apagada, advertência e punição</span></div>${sw('data-b="avisarDono"', c.avisarDono)}</label>
+      </div>
+      <div class="box"><div class="hd"><h2>Punições</h2></div>
+        <div class="op" style="flex-wrap:wrap;row-gap:10px"><div class="t" style="flex:1 1 220px"><b>🔒 Admins sem comandos</b><span>com quantas advertências</span></div>${numCampo('advRestricao', c.advRestricao, [0, 1, 2, 3], 'Não usar')}</div>
+        <div class="op" style="flex-wrap:wrap;row-gap:10px"><div class="t" style="flex:1 1 220px"><b>Por quanto tempo</b><span>agora: ${tt(c.tempoRestricao)}</span></div>${tempoCampo('tempoRestricao', c.tempoRestricao)}</div>
+        <div class="op" style="flex-wrap:wrap;row-gap:10px"><div class="t" style="flex:1 1 220px"><b>🚫 Comandos bloqueados no grupo</b><span>com quantas advertências</span></div>${numCampo('advBloqueio', c.advBloqueio, [0, 2, 3, 4], 'Não usar')}</div>
+        <div class="op" style="flex-wrap:wrap;row-gap:10px"><div class="t" style="flex:1 1 220px"><b>Por quanto tempo</b><span>agora: ${tt(c.tempoBloqueio)}</span></div>${tempoCampo('tempoBloqueio', c.tempoBloqueio)}</div>
+        <div class="op" style="flex-wrap:wrap;row-gap:10px"><div class="t" style="flex:1 1 220px"><b>🚪 O bot sai do grupo</b><span>com quantas advertências (avisa e passa seu contato)</span></div>${numCampo('advSaida', c.advSaida, [0, 3, 4, 5], 'Nunca')}</div>
+      </div>
+    </div>
+    <div class="secT"><h3>Grupos</h3><span>atualiza sozinho</span></div>
+    <div class="box"><div class="list">${r.grupos.map(g => `<div class="it" style="flex-wrap:wrap">${avatar(g.nome, g.gid, 38)}<div class="t" style="min-width:180px"><b>${esc(g.nome)}</b><span>⚠️ ${g.adv} advertência(s) · 🗑️ ${g.apagadas}/${c.limite} aviso(s)${g.ultimo ? ` · ${esc(g.ultimo.txt)} ${quando(g.ultimo.em)}` : ''}</span></div>${punTxt(g.punicao)}<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm ghost" data-hist="${esc(g.gid)}">Histórico</button><button class="btn sm" data-adv="${esc(g.gid)}">Advertir</button><button class="btn sm pri" data-perd="${esc(g.gid)}">Perdoar</button></div></div>`).join('') || '<div class="empty">Nenhum grupo apagou transmissões 🎉</div>'}</div></div>`;
+    $('#vA').onchange = (e) => salvar('ativo', e.target.checked, e.target.checked ? 'Proteção ligada' : 'Proteção desligada');
+    $$('[data-b]', v).forEach(i => i.onchange = () => salvar(i.dataset.b, i.checked));
+    $$('[data-nc]', v).forEach(g => $$('button', g).forEach(b => b.onclick = () => salvar(g.dataset.nc, Number(b.dataset.v))));
+    $$('[data-tc]', v).forEach(g => { const [inp, sel, ok] = [$('input', g), $('select', g), $('button', g)]; ok.onclick = () => { const n = inp.value.trim(); if (!n && g.dataset.tc === 'validadeAdv') return salvar('validadeAdv', 'nunca'); if (!(Number(n) > 0)) return toast('Coloque um número', 'erro'); salvar(g.dataset.tc, `${n} ${sel.value}`); }; });
+    $$('[data-perd]', v).forEach(b => b.onclick = async () => { await faz(() => api('/api/protecaotm', { perdoar: b.dataset.perd }), 'Grupo perdoado'); r = await api('/api/protecaotm'); pintar(); });
+    $$('[data-adv]', v).forEach(b => b.onclick = async () => { const g = r.grupos.find(x => x.gid === b.dataset.adv); if (!await confirma('Dar uma advertência?', `<b>${esc(g.nome)}</b> vai levar mais uma advertência e pode ser punido.`, { ok: 'Advertir', perigo: true })) return; await faz(() => api('/api/protecaotm', { advertir: b.dataset.adv }), x => `Advertência ${x.adv} aplicada`); r = await api('/api/protecaotm'); pintar(); });
+    $$('[data-hist]', v).forEach(b => b.onclick = () => { const g = r.grupos.find(x => x.gid === b.dataset.hist); dlg(esc(g.nome), `<div class="list">${g.historico.map(h => `<div class="it"><div class="t"><b>${esc(h.txt)}</b><span>${quando(h.em)}</span></div></div>`).join('') || '<div class="empty">Sem histórico</div>'}</div>`, { tam: 'sm', np: true }); });
+  };
+  pintar();
+  cada(async () => { if (document.activeElement?.closest('#view input,#view select')) return; const n = await api('/api/protecaotm').catch(() => null); if (n && JSON.stringify(n.grupos.map(g => [g.gid, g.adv, g.apagadas, g.punicao?.tipo])) !== JSON.stringify(r.grupos.map(g => [g.gid, g.adv, g.apagadas, g.punicao?.tipo]))) { r = n; pintar(); } }, 8000);
 };
 
 /* ---------- cartas colecionáveis ---------- */

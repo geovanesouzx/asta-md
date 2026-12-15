@@ -292,14 +292,17 @@ export const sendPrepared = async (nazu, jid, payload, decorate = (s) => s, { me
  * Envia para vários chats com pausa entre eles.
  * @returns {{ sent: number, failed: number, total: number }}
  */
-export const broadcastPrepared = async (nazuOrGetter, jids, payload, { decorate, delayMs = [1000, 2000], onError, shouldStop, onProgress, mentionsFor } = {}) => {
+export const broadcastPrepared = async (nazuOrGetter, jids, payload, { decorate, delayMs = [1000, 2000], onError, shouldStop, onProgress, mentionsFor, registrar } = {}) => {
+  // registrar = 'tm' | 'divdono': guarda o ID das mensagens para saber se um admin apagar (!protecaotm)
+  const VIGIA = registrar ? await import('./vigiaTm.js').catch(() => null) : null;
   let sent = 0;
   let failed = 0;
   let stopped = false;
   const list = [...jids];
   for (let i = 0; i < list.length; i++) {
     if (shouldStop?.()) { stopped = true; break; }
-    const sock = typeof nazuOrGetter === 'function' ? nazuOrGetter() : nazuOrGetter;
+    const sock0 = typeof nazuOrGetter === 'function' ? nazuOrGetter() : nazuOrGetter;
+    const sock = VIGIA ? VIGIA.comRegistro(sock0, registrar) : sock0;
     try {
       const mentions = mentionsFor ? await mentionsFor(list[i]) : undefined;
       await sendPrepared(sock, list[i], payload, decorate, { mentions });

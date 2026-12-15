@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.48.0-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.49.0-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -43,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10480)
+  - [🆕 Última atualização](#-última-atualização-v10490)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -67,10 +67,18 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.48.0-blue?style=for-the-badge" alt="v10.48.0" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.49.0-blue?style=for-the-badge" alt="v10.49.0" />
 </p>
 
-### 🆕 Última atualização (v10.48.0)
+### 🆕 Última atualização (v10.49.0)
+
+- 🛡️ **Proteção das transmissões** (`.protecaotm`): se os admins de um grupo apagarem as mensagens de transmissão ou de `.divdono`, o bot avisa *3 vezes* e depois o **grupo** leva advertências. Punições configuráveis: admins sem comandos, comandos bloqueados no grupo (o tempo você escolhe — horas, dias, semanas, meses ou anos) e, no fim, o bot **sai do grupo** avisando para falarem com você. Configura por comando, por botões, respondendo sem comando ou pelo **painel web**. `.advgrupo` mostra a situação do grupo
+- ⏱️ **Intervalo de comandos**: agora a pessoa recebe *3 avisos de spam* antes de levar a advertência (antes eram só 2)
+- 🥔 **`.low` com som**: a figurinha low de vídeo, de figurinha animada com som e de figurinha parada com som agora mantém o áudio
+- 🔒 **Economia protegida**: `.adicionardinheiro`, `.removerdinheiro`, `.adicionaritem`, `.removeritem`, `.setlevel` e `.resetarjogador` estavam abertos para **qualquer membro** — agora só dono e subdonos (com limite de 1 trilhão por vez)
+- 🐛 **Comandos que davam erro, consertados**: `.rankrep`, `.rep`, `.denunciar`, `.denuncias`, `.presente`, fixar nota, `.subbots`, `.removesubbot`, `.resumirchat`/`.historia`/`.recomendar`/tradução quando a IA não responde, e todos os menus depois do `.removerfotomenu`
+- ⌨️ Atalhos novos para nomes que o pessoal digitava e não existiam: `.aposta`, `.dinheiro`, `.antilink`, `.antispam`, `.fecha`, `.itens`, `.citar`, `.filho(s)`, `.habilidade`, `.doardinheiro` e outros
+
 
 - 💰 **Economia do RPG consertada**: a mesma pessoa podia ter duas contas (uma pelo LID e outra pelo número, com ou sem o 9) — o dinheiro entrava numa e o saldo era lido na outra, por isso aparecia tudo zerado. Agora é **uma conta só por pessoa** e as contas repetidas são juntadas automaticamente (somando carteira, banco e itens)
 - 🏦 Carteira, banco, depositar, sacar, pix, comprar e salário testados com uma economia de verdade; dinheiro dado pelo painel direto no banco também aumenta o limite do banco (antes ficava "banco cheio")
@@ -506,8 +514,8 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 
 | Métrica | Valor |
 |---------|-------|
-| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.48.0-blue?style=flat-square) |
-| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1438_comandos_(2876_com_atalhos)-brightgreen?style=flat-square) |
+| 🏷️ Versão atual | ![Versão](https://img.shields.io/badge/v10.49.0-blue?style=flat-square) |
+| 🧩 Comandos | ![Comandos](https://img.shields.io/badge/1440_comandos_(2902_com_atalhos)-brightgreen?style=flat-square) |
 | ⭐ Estrelas | ![Stars](https://img.shields.io/github/stars/geovanesouzx/asta-md?style=flat-square&color=yellow) |
 | 🍴 Forks | ![Forks](https://img.shields.io/github/forks/geovanesouzx/asta-md?style=flat-square&color=blue) |
 | 📝 Commits | ![Commits](https://img.shields.io/github/commit-activity/t/geovanesouzx/asta-md?style=flat-square&color=purple) |
@@ -529,11 +537,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 ## 📋 Todos os Comandos
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TOTAL-1438_COMANDOS-brightgreen?style=for-the-badge" alt="1438 comandos" />
-  <img src="https://img.shields.io/badge/COM_ATALHOS-2876-blue?style=for-the-badge" alt="2876 com atalhos" />
+  <img src="https://img.shields.io/badge/TOTAL-1440_COMANDOS-brightgreen?style=for-the-badge" alt="1440 comandos" />
+  <img src="https://img.shields.io/badge/COM_ATALHOS-2902-blue?style=for-the-badge" alt="2902 com atalhos" />
 </p>
 
-> 🔢 O ASTA MD tem **1.438 comandos** — ou **2.876** contando os atalhos (ex.: `.b` = `.ban`).
+> 🔢 O ASTA MD tem **1.440 comandos** — ou **2.902** contando os atalhos (ex.: `.b` = `.ban`).
 > O prefixo padrão é `.` (no seu bot pode ser outro). Mandando um comando sem nada, o bot explica pra que serve e como usar.
 
 <div align="center">
@@ -549,11 +557,11 @@ Este repositório é **público e open source**. O ASTA MD **não é a versão o
 | 🎞️ Edições | 6 |
 | 🖌️ Logos | 38 |
 | 🗡️ RPG e Economia | 125 |
-| 🛡️ Administração | 153 |
-| 👑 Dono | 176 |
+| 🛡️ Administração | 154 |
+| 👑 Dono | 177 |
 | 📡 Canais | 112 |
 | ➕ Mais comandos da v10.40 (veja abaixo) | 223 |
-| **TOTAL** | **1438** |
+| **TOTAL** | **1440** |
 
 </div>
 

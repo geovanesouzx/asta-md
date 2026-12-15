@@ -170,6 +170,7 @@ import * as NFX from './funcs/utils/novasFuncoes.js';
 import * as BLKT from './funcs/utils/bloqueioTempo.js';
 import * as ITV from './funcs/utils/intervaloCmd.js';
 import * as IDENT from './utils/identidade.js';
+import * as VIGIA from './funcs/utils/vigiaTm.js';
 import * as CANAL from './funcs/canal/canal.js';
 import * as MEGA from './funcs/mega/index.js';
 import { aprenderGrupo as astaAprenderGrupo, aprenderMensagem as astaAprenderMsg } from './utils/mencoes.js';
@@ -1448,6 +1449,19 @@ async function astaRelatorioSemanalTexto(sock) {
 // horas eram milhares rodando a cada 5s, travando o bot e derrubando a conexão)
 const autoAcceptIntervals = global.__nazunaAutoAcceptIntervals || (global.__nazunaAutoAcceptIntervals = new Map());
 
+// texto da resposta da IA sem travar quando a IA não responde (antes: "Cannot read properties of undefined (reading 'choices')")
+function astaTextoIA(resp) {
+  const t = resp?.data?.choices?.[0]?.message?.content ?? resp?.choices?.[0]?.message?.content ?? resp?.data?.response ?? resp?.response;
+  return typeof t === 'string' && t.trim() ? t : '⚠️ A IA não respondeu agora. Tente de novo daqui a pouco.';
+}
+// imagem do menu quando a foto foi removida (!removerfotomenu) ou sumiu: os menus continuam funcionando
+async function astaImagemMenuPadrao(nome = 'MENU') {
+  if (global.__astaImgMenuPadrao) return global.__astaImgMenuPadrao;
+  const esc = (t) => String(t).replace(/[<>&"']/g, '');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14141c"/><stop offset="1" stop-color="#2a1f4a"/></linearGradient></defs><rect width="900" height="500" fill="url(#g)"/><text x="450" y="270" font-family="sans-serif" font-size="64" font-weight="700" fill="#ffffff" text-anchor="middle">${esc(nome).slice(0, 24)}</text></svg>`;
+  global.__astaImgMenuPadrao = await sharp(Buffer.from(svg)).jpeg({ quality: 85 }).toBuffer();
+  return global.__astaImgMenuPadrao;
+}
 async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirationManager = null) {
   // ===== DESEMBRULHA A MENSAGEM =====
   // Fotos/vídeos enviados JUNTOS (álbum) chegam dentro de "associatedChildMessage"; em grupos com
@@ -3191,6 +3205,70 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
     if (isGroup && isCmd && isOnlyAdmin && !isGroupAdmin && !soadmBypassCommands.includes(command)) {
       return;
     }
+    async function astaVigiaReagir(rV, quemV) {
+      const c = rV.c, nm = `@${String(quemV).split('@')[0]}`, tipoV = VIGIA.nomeTipo(rV.tipo);
+      const donoJid = `${String(numerodono).replace(/\D/g, '')}@s.whatsapp.net`;
+      const nomeG = groupName || 'grupo';
+      const avisarDono = async (txt) => { if (!c.avisarDono) return; try { await liveSock(nazu).sendMessage(donoJid, { text: txt, mentions: [quemV] }); } catch { } };
+      const sit = VIGIA.situacao(from);
+      const p = rV.punicao;
+      if (!rV.novaAdv) {
+        const ultV = rV.apagadas >= rV.limite;
+        if (c.avisarGrupo) await nazu.sendMessage(from, { text: `⚠️ *AVISO ${rV.apagadas}/${rV.limite}*\n\n${nm}, você apagou uma *${tipoV}* do bot. Isso não é permitido.\n${ultV ? `🚨 *Último aviso!* Se apagar mais uma em ${VIGIA.txtTempo(c.periodo)}, o *grupo* leva uma advertência.` : `Depois de ${rV.limite} avisos, o *grupo* leva uma advertência.`}\n📋 Advertências do grupo: *${sit.adv}*\n\n💡 ${prefix}advgrupo mostra as regras.`, mentions: [quemV] }).catch(() => { });
+        await avisarDono(`🗑️ *Proteção das transmissões*\n${nm} apagou uma *${tipoV}* no grupo *${nomeG}*.\nAviso ${rV.apagadas}/${rV.limite} · Advertências: ${sit.adv}
+
+💡 ${prefix}protecaotm ver ${from}`);
+        return;
+      }
+      const txtP = !p ? '' : p.tipo === 'restricao' ? `
+
+🔒 *Punição:* os admins ficam *sem usar os comandos do bot* por *${VIGIA.txtTempo(c.tempoRestricao)}* (até ${VIGIA.dataBR(p.ate)}).` : p.tipo === 'bloqueio' ? `
+
+🚫 *Punição:* *ninguém* usa os comandos do bot neste grupo por *${VIGIA.txtTempo(c.tempoBloqueio)}* (até ${VIGIA.dataBR(p.ate)}).` : '';
+      const proxV = [c.advRestricao && rV.adv < c.advRestricao ? `${c.advRestricao} = admins sem comandos` : null, c.advBloqueio && rV.adv < c.advBloqueio ? `${c.advBloqueio} = comandos bloqueados` : null, c.advSaida && rV.adv < c.advSaida ? `${c.advSaida} = o bot sai do grupo` : null].filter(Boolean);
+      if (p?.tipo === 'saida') {
+        const contato = String(numerodono).replace(/\D/g, '');
+        await nazu.sendMessage(from, { text: `🚪 *O bot está saindo deste grupo.*
+
+Os admins apagaram as transmissões do bot várias vezes e o grupo chegou a *${rV.adv} advertências*.
+
+📞 Se acha que foi um engano, fale com o dono do bot para analisar a situação:
+wa.me/${contato}
+
+Até mais 👋` }).catch(() => { });
+        await avisarDono(`🚪 *Proteção das transmissões*
+O bot *saiu* do grupo *${nomeG}* (${rV.adv} advertências por apagar transmissões).
+Último a apagar: ${nm}
+
+💡 Para perdoar: ${prefix}protecaotm perdoar ${from}`);
+        await new Promise(r => setTimeout(r, 1500));
+        try { await nazu.groupLeave(from); } catch (eS) { console.error('[PROTEÇÃO TM sair]', eS?.message || eS); }
+        return;
+      }
+      await nazu.sendMessage(from, { text: `🚨 *O GRUPO LEVOU UMA ADVERTÊNCIA* (${rV.adv})
+
+Os admins continuaram apagando as transmissões/divulgações do bot depois de *${rV.limite} aviso(s)* em ${VIGIA.txtTempo(c.periodo)}.
+Último a apagar: ${nm}${txtP}${proxV.length ? `
+
+📌 Próximas: ${proxV.join(' · ')}` : ''}
+
+💡 ${prefix}advgrupo mostra a situação do grupo.`, mentions: [quemV] }).catch(() => { });
+      await avisarDono(`🚨 *Proteção das transmissões*
+O grupo *${nomeG}* levou a advertência *${rV.adv}*.
+Último a apagar: ${nm}${p ? `
+Punição: *${VIGIA.nomePunicao(p)}*${p.ate ? ` até ${VIGIA.dataBR(p.ate)}` : ''}` : ''}
+
+💡 Perdoar: ${prefix}protecaotm perdoar ${from}`);
+    }
+    // ===== !protecaotm: um admin apagou uma transmissão / divulgação do dono? =====
+    if (isGroup && info.message?.protocolMessage?.type === 0 && !info.key.fromMe && !isOwnerOrSub) {
+      try {
+        const lidV = String(sender || '').endsWith('@lid') ? String(sender).split('@')[0].split(':')[0] : null;
+        const quemV = [info.key?.participantAlt, info.key?.participantPn, info.key?.senderPn, String(sender || '').endsWith('@s.whatsapp.net') ? sender : null, lidV && global.__astaLidPn?.get(lidV) ? `${global.__astaLidPn.get(lidV)}@s.whatsapp.net` : null].find(x => x && String(x).includes('@s.whatsapp.net')) || sender;
+        const rV = VIGIA.apagou(from, info.message.protocolMessage.key?.id, quemV);
+        if (rV) await astaVigiaReagir(rV, quemV);
+      } catch (eV) { console.error('[PROTEÇÃO TM]', eV?.message || eV); }
+    }
     if (isGroup && info.message.protocolMessage && info.message.protocolMessage.type === 0 && isAntiDel) {
       const deletedMsgKey = info.message.protocolMessage.key;
       const cacheKey = `${deletedMsgKey.remoteJid || from}_${deletedMsgKey.id}`;
@@ -3648,6 +3726,9 @@ Depois toque em ✅ LI E ACEITO (ou digite "aceito").`;
     var __midiaIndisponivel = false; // (var: o reply() pode ser chamado antes desta linha) marcado pelo getFileBuffer quando o WhatsApp não mandou a mídia
     async function reply(text, options = {}) {
       try {
+        // muitos módulos devolvem { message, mentions } em vez de texto: aceita os dois (antes travava com "text.trim is not a function")
+        if (text && typeof text === 'object') { if (Array.isArray(text.mentions) && !options.mentions) options = { ...options, mentions: text.mentions }; text = text.message ?? text.text ?? text.msg ?? JSON.stringify(text); }
+        if (typeof text !== 'string') text = String(text ?? '');
         // erro genérico depois de mídia indisponível (visualização única bloqueada / mídia expirada) → explica direito
         if (__midiaIndisponivel && typeof text === 'string' && /^❌ (Ocorreu um erro|Erro|Não consegui)/.test(text.trim())) {
           __midiaIndisponivel = false;
@@ -4913,7 +4994,7 @@ Código: *${roleCode}*`,
           const payload = mediaType === 'video'
             ? { video: mediaBuffer, caption, mimetype: mimetype || 'video/mp4' }
             : { image: mediaBuffer, caption };
-          await liveSock(nazuInstance).sendMessage(groupId, payload);
+          VIGIA.registrar('divdono', groupId, await liveSock(nazuInstance).sendMessage(groupId, payload));
           sent++;
         } catch (e) {
           failed++;
@@ -4955,6 +5036,7 @@ Código: *${roleCode}*`,
           } : undefined;
           r = await broadcastPrepared(sockNow, job.groupIds, job.payload, {
             decorate: job.decorate,
+            registrar: 'tm',
             mentionsFor: mencoesDo,
             delayMs: [astaTmIntervalo() * 1000, astaTmIntervalo() * 1000],
             shouldStop: () => state.stop,
@@ -4999,6 +5081,7 @@ Código: *${roleCode}*`,
       }
       const result = await broadcastPrepared(() => liveSock(nazuInstance), groups, payload, {
         delayMs: [1500, 2500],
+        registrar: 'divdono',
         onError: (gid, err) => console.error(`[DivDono] Falha (item ${idx + 1}) em ${gid}:`, err?.message || err)
       });
       const fresh = loadDonoDivulgacao();
@@ -7640,6 +7723,24 @@ Entre em contato com o dono do bot:
     };
     const nfSalvarGp = () => { try { fs.writeFileSync(groupFile, JSON.stringify(groupData, null, 2)); optimizer?.invalidateGroup?.(from); } catch (e) { console.error('[GRUPO salvar]', e?.message); } };
     const nfPagar = (quem, valor) => { try { const econ = loadEconomy(); const eu = getEcoUser(econ, quem); eu.wallet = (eu.wallet || 0) + valor; saveEconomy(econ); return true; } catch { return false; } };
+    // ===== !protecaotm: grupo punido por apagar transmissões =====
+    if (isGroup && isCmd && !isOwnerOrSub && !info.key.fromMe && !['advgrupo', 'situacaobot', 'dono', 'owner', 'criador'].includes(command)) {
+      const pV = VIGIA.punicaoDe(from);
+      if (pV && (pV.tipo === 'bloqueio' || (pV.tipo === 'restricao' && isGroupAdmin))) {
+        const avV = global.__astaVigiaAviso || (global.__astaVigiaAviso = new Map());
+        if (Date.now() - (avV.get(from + (pV.tipo === 'restricao' ? sender : '')) || 0) > 10 * 60_000) {
+          avV.set(from + (pV.tipo === 'restricao' ? sender : ''), Date.now());
+          await reply(pV.tipo === 'bloqueio' ? `🚫 *Os comandos do bot estão bloqueados neste grupo* por apagarem as transmissões.
+⏳ Libera em *${VIGIA.falta(pV.ate)}* (${VIGIA.dataBR(pV.ate)}).
+
+💡 ${prefix}advgrupo mostra a situação.` : `🔒 *Os admins deste grupo estão sem os comandos do bot* por apagarem as transmissões.
+⏳ Libera em *${VIGIA.falta(pV.ate)}* (${VIGIA.dataBR(pV.ate)}).
+
+💡 ${prefix}advgrupo mostra a situação.`);
+        }
+        return;
+      }
+    }
     // ===== .block: bloqueio por tempo (vale em todos os grupos e no PV) =====
     if (isCmd && !isOwnerOrSub && !info.key.fromMe) {
       const lidDig = String(sender || '').endsWith('@lid') ? String(sender).split('@')[0].split(':')[0] : null;
@@ -7669,10 +7770,11 @@ Entre em contato com o dono do bot:
         if (rI.tipo === 'restrito') {
           if (Date.now() - (avI.get(kI) || 0) > 120_000) { avI.set(kI, Date.now()); await reply(`🚫 Você está sem acesso ao bot por mais *${ITV.falta(rI.ate - Date.now())}* (mandou comandos rápido demais).`); }
         } else if (rI.tipo === 'espera') {
-          await reply(`⏳ Espere *${ITV.falta(rI.espera)}* para usar outro comando.\nAviso ${rI.avisos}/${rI.c.avisosPorAdv}: com ${rI.c.avisosPorAdv} você leva uma advertência.`);
+          const ultI = rI.avisos >= rI.c.avisosPorAdv;
+          await nazu.sendMessage(from, { text: `🚫 ${quemI}, você está fazendo *spam de comandos*!\n⏳ Espere *${ITV.falta(rI.espera)}* entre um comando e outro.\n\n⚠️ *Aviso ${rI.avisos}/${rI.c.avisosPorAdv}*${ultI ? ' — *último aviso!* No próximo você leva uma advertência.' : ` — depois de ${rI.c.avisosPorAdv} avisos você leva uma advertência.`}`, mentions: [pnI || sender] }, { quoted: info }).catch(() => reply(`⏳ Espere ${ITV.falta(rI.espera)}. Aviso ${rI.avisos}/${rI.c.avisosPorAdv}.`));
         } else if (rI.tipo === 'adv') {
           avI.set(kI, Date.now());
-          await nazu.sendMessage(from, { text: `⚠️ ${quemI} levou uma *advertência* (${rI.adv}/${rI.c.advPorRestricao}) por mandar comandos rápido demais.\nCom ${rI.c.advPorRestricao} advertências fica *${rI.c.restricaoHoras}h sem usar o bot*.`, mentions: [pnI || sender] }, { quoted: info });
+          await nazu.sendMessage(from, { text: `⚠️ ${quemI} levou uma *advertência* (${rI.adv}/${rI.c.advPorRestricao}) por continuar fazendo spam de comandos depois de ${rI.c.avisosPorAdv} avisos.\nCom ${rI.c.advPorRestricao} advertências fica *${rI.c.restricaoHoras}h sem usar o bot*.`, mentions: [pnI || sender] }, { quoted: info });
           await avisarDonoI(`⚠️ *Intervalo de comandos*\n${quemI} (${pushname || 'sem nome'}) levou a advertência *${rI.adv}/${rI.c.advPorRestricao}* ${ondeI}.\n\n💡 ${prefix}intervalo liberar ${String(pnI || sender).split('@')[0]} — zera`);
         } else if (rI.tipo === 'restringiu') {
           avI.set(kI, Date.now());
@@ -7681,6 +7783,18 @@ Entre em contato com o dono do bot:
         }
         return;
       }
+    }
+    // respostas do .protecaotm (o dono responde a pergunta sem comando)
+    const fluxoVg = global.__astaVigiaFluxo || (global.__astaVigiaFluxo = new Map());
+    const passoVg = !isCmd && isOwnerOrSub && body ? fluxoVg.get(`${from}|${sender}`) : null;
+    if (passoVg && Date.now() < passoVg.exp) {
+      const tVg = String(body).trim();
+      if (/^(cancelar|cancela|sair|parar|❎ cancelar)$/i.test(tVg)) { fluxoVg.delete(`${from}|${sender}`); return reply('❎ Cancelado.'); }
+      const rVg = VIGIA.aplicar(passoVg.campo, tVg);
+      if (!rVg.ok) return reply(`${rVg.msg}
+Ou mande *cancelar*.`);
+      fluxoVg.delete(`${from}|${sender}`);
+      try { return await sendButtons(nazu, from, { text: rVg.msg, footer: nomebot, quoted: info, buttons: [quickReply('⚙️ VOLTAR AO PAINEL', `${prefix}protecaotm`)] }); } catch { return reply(rVg.msg); }
     }
     // respostas do .intervalo (o dono responde a pergunta sem comando)
     const fluxoItv = global.__astaItvFluxo || (global.__astaItvFluxo = new Map());
@@ -8482,6 +8596,7 @@ Entre em contato com o dono do bot:
       }
 
       case 'perfilrpg':
+      case 'dinheiro': // atalho
       case 'carteira':
       case 'banco':
       case 'depositar':
@@ -8494,8 +8609,10 @@ Entre em contato com o dono do bot:
       case 'lojarps':
       case 'comprar':
       case 'buy':
+      case 'itens': // atalho
       case 'inventario':
       case 'inv':
+      case 'aposta': // atalho
       case 'apostar':
       case 'bet':
       case 'slots':
@@ -8525,6 +8642,7 @@ Entre em contato com o dono do bot:
       case 'cprop':
       case 'coletarpropriedades':
       case 'cprops':
+      case 'habilidade': // atalho
       case 'habilidades':
       case 'desafiosemanal':
       case 'desafiomensal':
@@ -12900,6 +13018,9 @@ Entre em contato com o dono do bot:
       }
 
       // Sistema de Família
+      case 'filho': // atalho
+      case 'filha': // atalho
+      case 'filhos': // atalho
       case 'familia':
       case 'family': {
         if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
@@ -13359,6 +13480,8 @@ Entre em contato com o dono do bot:
         break;
       }
 
+      case 'beijarpg': // atalho
+      case 'beijorpg': // atalho
       case 'beijarrpg':
       case 'kissrpg': {
         if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
@@ -13583,13 +13706,13 @@ Entre em contato com o dono do bot:
       case 'rpgadd':
       case 'rpgaddmoney':
       case 'adicionardinheiro': {
-
+        if (!isOwnerOrSub) return reply('🚫 Só o dono do bot (ou subdono) pode mexer no dinheiro, nível e itens dos jogadores.');
 
         const target = (menc_jid2 && menc_jid2[0]) || null;
         if (!target) return reply(`❌ Marque um usuário!\n\n💡 Uso: ${prefix}rpgadd @user <valor>`);
 
-        const amount = parseInt(args[args.length - 1]) || 0;
-        if (amount <= 0) return reply('❌ Informe um valor válido maior que 0!');
+        const amount = Math.min(parseInt(String(args[args.length - 1] || '').replace(/[.,]/g, '')) || 0, 1_000_000_000_000);
+        if (amount <= 0) return reply('❌ Informe um valor válido maior que 0! (máximo 1 trilhão por vez)');
 
         const econ = loadEconomy();
         const targetData = getEcoUser(econ, target);
@@ -13604,13 +13727,13 @@ Entre em contato com o dono do bot:
       case 'rpgremove':
       case 'rpgremovemoney':
       case 'removerdinheiro': {
-
+        if (!isOwnerOrSub) return reply('🚫 Só o dono do bot (ou subdono) pode mexer no dinheiro, nível e itens dos jogadores.');
 
         const target = (menc_jid2 && menc_jid2[0]) || null;
         if (!target) return reply(`❌ Marque um usuário!\n\n💡 Uso: ${prefix}rpgremove @user <valor>`);
 
-        const amount = parseInt(args[args.length - 1]) || 0;
-        if (amount <= 0) return reply('❌ Informe um valor válido maior que 0!');
+        const amount = Math.min(parseInt(String(args[args.length - 1] || '').replace(/[.,]/g, '')) || 0, 1_000_000_000_000);
+        if (amount <= 0) return reply('❌ Informe um valor válido maior que 0! (máximo 1 trilhão por vez)');
 
         const econ = loadEconomy();
         const targetData = getEcoUser(econ, target);
@@ -13626,7 +13749,7 @@ Entre em contato com o dono do bot:
       case 'rpgsetlevel':
       case 'setlevel':
       case 'definirnivelrpg': {
-
+        if (!isOwnerOrSub) return reply('🚫 Só o dono do bot (ou subdono) pode mexer no dinheiro, nível e itens dos jogadores.');
 
         const target = (menc_jid2 && menc_jid2[0]) || null;
         if (!target) return reply(`❌ Marque um usuário!\n\n💡 Uso: ${prefix}rpgsetlevel @user <nivel>`);
@@ -13654,7 +13777,7 @@ Entre em contato com o dono do bot:
       // Adicionar item ao jogador
       case 'rpgadditem':
       case 'adicionaritem': {
-
+        if (!isOwnerOrSub) return reply('🚫 Só o dono do bot (ou subdono) pode mexer no dinheiro, nível e itens dos jogadores.');
 
         const target = (menc_jid2 && menc_jid2[0]) || null;
         if (!target) return reply(`❌ Marque um usuário!\n\n💡 Uso: ${prefix}rpgadditem @user <item> <quantidade>`);
@@ -13677,7 +13800,7 @@ Entre em contato com o dono do bot:
       // Remover item do jogador
       case 'rpgremoveitem':
       case 'removeritem': {
-
+        if (!isOwnerOrSub) return reply('🚫 Só o dono do bot (ou subdono) pode mexer no dinheiro, nível e itens dos jogadores.');
 
         const target = (menc_jid2 && menc_jid2[0]) || null;
         if (!target) return reply(`❌ Marque um usuário!\n\n💡 Uso: ${prefix}rpgremoveitem @user <item> <quantidade>`);
@@ -13700,7 +13823,7 @@ Entre em contato com o dono do bot:
       // Reset total do jogador
       case 'rpgresetplayer':
       case 'resetarjogador': {
-
+        if (!isOwnerOrSub) return reply('🚫 Só o dono do bot (ou subdono) pode mexer no dinheiro, nível e itens dos jogadores.');
 
         const target = (menc_jid2 && menc_jid2[0]) || null;
         if (!target) return reply(`❌ Marque um usuário!\n\n💡 Uso: ${prefix}rpgresetplayer @user`);
@@ -14547,6 +14670,7 @@ Entre em contato com o dono do bot:
       }
 
       // Sistema de Doação
+      case 'doardinheiro': // atalho
       case 'doar':
       case 'donate':
       case 'doacao': {
@@ -15628,7 +15752,7 @@ Faça um resumo conciso mas completo, destacando o que é mais relevante.`;
           return ia.makeCognimaRequest('meta/llama-3.3-70b-instruct', prompt, null);
 
         }).then(response => {
-          return reply(`💬 *Resumo da Conversa* (últimas mensagens)\n\n${formatAIResponse(response.data.choices[0].message.content)}`);
+          return reply(`💬 *Resumo da Conversa* (últimas mensagens)\n\n${formatAIResponse(astaTextoIA(response))}`);
         }).catch(e => {
           console.error('Erro ao resumir conversa:', e);
           if (e.message?.includes('API key inválida')) {
@@ -15692,7 +15816,7 @@ Seja criativo e original. Não use clichês. A história deve ser envolvente do 
 
           const response = await ia.makeCognimaRequest('meta/llama-3.3-70b-instruct', prompt, null);
 
-          await reply(`📖✨ *Sua História*\n\n${formatAIResponse(response.data.choices[0].message.content)}`);
+          await reply(`📖✨ *Sua História*\n\n${formatAIResponse(astaTextoIA(response))}`);
         } catch (e) {
           console.error('Erro ao gerar história:', e);
           if (e.message?.includes('API key inválida')) {
@@ -15749,7 +15873,7 @@ Para cada recomendação, forneça:
 Seja específico e recomende opções variadas (populares e menos conhecidas). Formate de forma clara e organizada.`;
           const response = await ia.makeCognimaRequest('meta/llama-3.3-70b-instruct', prompt, null);
 
-          await reply(`${tipoInfo.emoji} *Recomendações de ${tipoInfo.nome.charAt(0).toUpperCase() + tipoInfo.nome.slice(1)}*\n\n${formatAIResponse(response.data.choices[0].message.content)}`);
+          await reply(`${tipoInfo.emoji} *Recomendações de ${tipoInfo.nome.charAt(0).toUpperCase() + tipoInfo.nome.slice(1)}*\n\n${formatAIResponse(astaTextoIA(response))}`);
         } catch (e) {
           console.error('Erro ao gerar recomendações:', e);
           if (e.message?.includes('API key inválida')) {
@@ -17809,7 +17933,7 @@ Exemplo: ${prefix}tradutor espanhol | Olá mundo! ✨`);
           reply('Aguarde um momentinho... ☀️').then(() => {
             const prompt = `Traduza o seguinte texto para ${idioma}:\n\n${texto}\n\nForneça apenas a tradução, sem explicações adicionais.`;
             ia.makeCognimaRequest('meta/llama-3.3-70b-instruct', prompt, null).then((bahz) => {
-              reply(`🌐✨ *Prontinho! Sua tradução para ${idioma.toUpperCase()} está aqui:*\n\n${formatAIResponse(bahz.data.choices[0].message.content)}`);
+              reply(`🌐✨ *Prontinho! Sua tradução para ${idioma.toUpperCase()} está aqui:*\n\n${formatAIResponse(astaTextoIA(bahz))}`);
             }).catch((e) => {
               console.error("Erro ao traduzir texto:", e);
               reply("❌ Não foi possível realizar a tradução no momento. Tente novamente mais tarde.");
@@ -22816,7 +22940,8 @@ Se não definir cores, a API usa padrão automaticamente.`
             const menuImagePath = __dirname + '/../midias/menu.jpg';
             useVideo = fs.existsSync(menuVideoPath);
             mediaPath = useVideo ? menuVideoPath : menuImagePath;
-            mediaBuffer = fs.readFileSync(mediaPath);
+            // sem foto do menu (ex.: depois do !removerfotomenu): manda o menu só em texto em vez de dar erro
+            if (fs.existsSync(mediaPath)) mediaBuffer = fs.readFileSync(mediaPath); else { useVideo = false; mediaBuffer = await astaImagemMenuPadrao(nomebot); }
           }
 
           // ===== MENU COM BOTÕES (padrão). "!menu texto" mostra o menu antigo em texto =====
@@ -24030,6 +24155,7 @@ ${lerMaisPrefix}
 
       case 'menubn':
       case 'menubrincadeira':
+      case 'brincadeiras': // atalho
       case 'menubrincadeiras':
       case 'gamemenu':
         try {
@@ -24898,7 +25024,7 @@ Precisa de ajuda? Entre em contato:
             const menuImagePath = __dirname + '/../midias/menu.jpg';
             useVideo = fs.existsSync(menuVideoPath);
             mediaPath = useVideo ? menuVideoPath : menuImagePath;
-            mediaBuffer = fs.readFileSync(mediaPath);
+            if (fs.existsSync(mediaPath)) mediaBuffer = fs.readFileSync(mediaPath); else { useVideo = false; mediaBuffer = await astaImagemMenuPadrao(nomebot); }
           }
 
           // Obtém o design personalizado do menu
@@ -24913,7 +25039,7 @@ Precisa de ajuda? Entre em contato:
 
           const lerMaisPrefix = getMenuLerMaisText();
 
-          await nazu.sendMessage(from, {
+          if (mediaBuffer) await nazu.sendMessage(from, {
             [useVideo ? 'video' : 'image']: mediaBuffer,
             caption: lerMaisPrefix + menuText,
             gifPlayback: useVideo,
@@ -24921,6 +25047,7 @@ Precisa de ajuda? Entre em contato:
           }, {
             quoted: info
           });
+          else await nazu.sendMessage(from, { text: lerMaisPrefix + menuText }, { quoted: info });
 
           // botões de navegação abaixo do submenu
           if (config.menuBotoes !== false) {
@@ -25471,7 +25598,7 @@ Precisa de ajuda? Entre em contato:
               if (mensagem.caption) mensagem.caption = `${mensagem.caption}\n\n> ID: ${sufixo}`;
               if (mensagem.text) mensagem.text = `${mensagem.text}\n\n> ID: ${sufixo}`;
 
-              await nazu.sendMessage(grupo.id, mensagem);
+              VIGIA.registrar('tm', grupo.id, await nazu.sendMessage(grupo.id, mensagem));
               enviadosAviso++;
 
               if (enviadosAviso < totalGruposAviso) {
@@ -28556,7 +28683,7 @@ ${prefix}togglecmdvip premium_ia off`);
           const menuImagePath = __dirname + '/../midias/menu.jpg';
           const useVideo = fs.existsSync(menuVideoPath);
           const mediaPath = useVideo ? menuVideoPath : menuImagePath;
-          const mediaBuffer = fs.readFileSync(mediaPath);
+          const mediaBuffer = fs.existsSync(mediaPath) ? fs.readFileSync(mediaPath) : await astaImagemMenuPadrao(nomebot);
           const menuText = await menuTopCmd(prefix, nomebot, pushname, topCommands);
           await nazu.sendMessage(from, {
             [useVideo ? 'video' : 'image']: mediaBuffer,
@@ -30314,6 +30441,7 @@ break;
           return reply(`📜 *REGRAS COM ACEITE:* ${groupData.regrasAceite ? 'LIGADO' : 'DESLIGADO'}\n⏳ Esperando aceitar: ${pend}\n\n• ${prefix}regrasaceite on/off\n• ${prefix}addregra <texto> → adiciona regra\n• ${prefix}regras → mostra as regras`);
         } catch (e) { console.error(e); await reply('❌ Erro.'); }
         break;
+      case 'aceito': // atalho
       case 'aceitoregras':
       case 'aceitarregras':
       case 'liaceito':
@@ -32246,6 +32374,7 @@ break;
         }
         break;
       case 'closegp':
+      case 'fecha': // atalho
       case 'fechargp':
         try {
           if (!isGroup) return reply('Este comando só pode ser usado em grupos 💔');
@@ -32797,6 +32926,7 @@ A mensagem será enviada todos os dias às ${normalizedTime} (horário de São P
         break;
 
       case 'totag':
+      case 'citar': // atalho
       case 'cita':
       case 'hidetag':
         try {
@@ -33298,6 +33428,7 @@ A mensagem será enviada todos os dias às ${normalizedTime} (horário de São P
             const validGroups = groups.filter(id => isGroupId(id));
             const divResult = await broadcastPrepared(() => liveSock(nazu), validGroups, divPayload, {
               delayMs: [1500, 2500],
+              registrar: 'divdono',
               onError: (gid, err) => console.error(`[DivDono] Falha ao enviar para ${gid}:`, err?.message || err)
             });
             const freshCfg = loadDonoDivulgacao();
@@ -34863,6 +34994,7 @@ Exemplos:
           await reply("Ocorreu um erro 💔");
         }
         break;
+      case 'antilink': // atalho
       case 'antilinkgp':
         try {
           if (!isGroup) return reply("isso so pode ser usado em grupo 💔");
@@ -35387,6 +35519,7 @@ Marcar mina: ${prefix}minado flag b3`);
         }
         break;
       }
+      case 'apostarcorrida': // atalho
       case 'apostacorrida': {
         if (!isGroup) return reply('🏇 A corrida de apostas é para grupos!');
         global.__astaCorrida = global.__astaCorrida || {};
@@ -36282,14 +36415,47 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           const nivLW = Math.min(Math.max(parseInt(args.find(a => /^[123]$/.test(a))) || 2, 1), 3);
           const semSomLW = args.some(a => /^(mudo|semsom|off)$/i.test(a));
           const qLW = quotedMessageContent || {};
-          const vidLW = info.message?.videoMessage || qLW.videoMessage;
-          const stLW = qLW.stickerMessage;
-          if (stLW?.isAnimated) return reply(`🎞️ Figurinha animada eu não consigo estragar direto.\nResponda o *vídeo/GIF original* com ${prefix}low`);
+          const vidLW = info.message?.videoMessage || qLW.videoMessage || qLW.viewOnceMessageV2?.message?.videoMessage;
+          // figurinha marcada: comum OU com som (a com som vem embrulhada em audioStickerMessage)
+          const stLW = quotedStickerOf(qLW);
           await reply(['📉 Estragando a qualidade...', '🥔 Gravando com uma batata...', '📠 Passando pelo xerox 47 vezes...', '🦴 Fritando os pixels...'][Math.floor(Math.random() * 4)]);
+          const exifLW = (b) => writeStickerExif(b, { packname: `${nomebot}`, author: `${pushname}` });
+          const maxLW = Math.max(1, Math.min(15, Number(config.figVideoSomMaxSeg ?? 15) || 15));
+          // vídeo estragado -> figurinha animada COM o som estragado (igual ao !s). Sem som utilizável -> figurinha animada comum.
+          const enviarVideoLW = async (mp4, durSeg, somReserva = null) => {
+            const secs = Math.max(1, Math.min(maxLW, Math.ceil(Number(durSeg) || 8)));
+            if (!semSomLW) {
+              let clip = null;
+              try { clip = await prepareSoundClip(mp4, 'mp4', { start: 0, seconds: secs }); } catch (eC) { clip = somReserva; if (!somReserva) console.log('[LOW] vídeo sem som utilizável:', eC?.message || eC); }
+              if (clip) {
+                const w = await exifLW(await convertStickerWebp(mp4, true, true, secs, {}));
+                return sendSoundSticker(nazu, from, { webp: w, clip, quoted: info, size: 320 });
+              }
+            }
+            return sendSticker(nazu, from, { sticker: mp4, author: `${pushname}`, packname: `${nomebot}`, type: 'video', maxDuration: secs }, { quoted: info });
+          };
+          if (stLW && !vidLW) {
+            const webpLW = await getFileBuffer(stLW, 'sticker');
+            const somLW = semSomLW ? null : await stickerAudioPack(stLW);
+            const metaLW = await sharp(webpLW, { animated: true }).metadata();
+            if ((metaLW.pages || 1) > 1) {
+              // animada: vira vídeo (com o som dela), estraga e volta a ser figurinha
+              const vLW = await stickerToVideo(webpLW, somLW?.ogg || null);
+              const outA = await NFX.lowVideo(vLW.video, nivLW, !!somLW);
+              return enviarVideoLW(outA, somLW ? somLW.seconds : vLW.frames / Math.max(1, vLW.fps), somLW);
+            }
+            // parada: estraga a imagem e mantém o som que ela tinha
+            const outS = await NFX.lowImg(await sharp(webpLW).png().toBuffer(), nivLW);
+            if (somLW) {
+              const w = await exifLW(await convertStickerWebp(await sharp(outS).png().toBuffer(), false, false, 8, {}));
+              return sendSoundSticker(nazu, from, { webp: w, clip: somLW, quoted: info });
+            }
+            return sendSticker(nazu, from, { sticker: outS, author: `${pushname}`, packname: `${nomebot}`, type: 'image' }, { quoted: info });
+          }
           if (vidLW) {
             const bLW = await getFileBuffer(vidLW, 'video');
             const outV = await NFX.lowVideo(bLW, nivLW, !semSomLW);
-            return sendSticker(nazu, from, { sticker: outV, author: `${pushname}`, packname: `${nomebot}`, type: 'video', maxDuration: 10 }, { quoted: info });
+            return enviarVideoLW(outV, Number(vidLW.seconds) || 8);
           }
           const imgLW = await nfPegarImagem();
           if (!imgLW) return reply(`🥔 *FIGURINHA LOW (qualidade de meme)*\n\nMande ou responda uma *foto, vídeo, GIF ou figurinha* com:\n• ${prefix}low → estragada\n• ${prefix}low 1 → só um pouco\n• ${prefix}low 3 → destruída 💀\n• ${prefix}low 3 mudo → vídeo sem som`);
@@ -36550,6 +36716,7 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
         } catch (e) { console.error('[BOSS]', e); await reply('Ocorreu um erro 💔'); }
         break;
 
+      case 'antispam': // atalho
       case 'antispamgp':
       case 'regrasprimeira':
         try {
@@ -36854,6 +37021,104 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
         } catch (e) { console.error('[DESBLOCK]', e); await reply('Ocorreu um erro 💔'); }
         break;
 
+      case 'protecaotm':
+      case 'protecaotransmissao':
+      case 'antiapagartm':
+      case 'vigiatm':
+      case 'advtm':
+        try {
+          if (!isOwnerOrSub) return reply('Só o dono do bot configura a proteção das transmissões.');
+          const cV = VIGIA.cfg();
+          const a0 = String(args[0] || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+          const pfV = prefix, CMDV = `${pfV}protecaotm`;
+          const fluxoV = global.__astaVigiaFluxo || (global.__astaVigiaFluxo = new Map());
+          fluxoV.delete(`${from}|${sender}`);
+          const perguntarV = async (campo) => {
+            const P = VIGIA.PERGUNTAS[campo];
+            fluxoV.set(`${from}|${sender}`, { campo, exp: Date.now() + 300_000 });
+            const txtP = `${P.p}\n\n_${P.dica}_\nOu toque num botão. Para sair: *cancelar*`;
+            try { return await sendButtons(nazu, from, { text: txtP, footer: nomebot, quoted: info, buttons: [...P.bot.map(([l, v]) => quickReply(l, `${CMDV} ${campo} ${v}`)), quickReply('❎ CANCELAR', 'cancelar')] }); } catch { return reply(txtP); }
+          };
+          const nomesGV = async () => { try { const g = await nazu.groupFetchAllParticipating(); return Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.subject])); } catch { return {}; } };
+          // grupo alvo: "aqui", número da lista (.protecaotm grupos) ou o ID
+          const alvoGV = (t) => { t = String(t || '').trim(); if (!t || /^aqui$/i.test(t)) return isGroup ? from : null; if (/@g\.us$/.test(t)) return t; const ult = (global.__astaVigiaLista || {})[sender] || []; const n = parseInt(t, 10); return n >= 1 && ult[n - 1] ? ult[n - 1] : null; };
+          const ajudaV = () => `🛡️ *PROTEÇÃO DAS TRANSMISSÕES* — ${cV.ativo ? 'ligada ✅' : 'desligada'}\n\nSe os admins de um grupo apagarem as mensagens de ${[cV.tm ? 'transmissão' : null, cV.divdono ? 'divulgação do dono' : null].filter(Boolean).join(' e ') || 'nenhum tipo'}, o grupo leva advertências e punições:\n\n${VIGIA.resumoRegras(cV)}\n\n` +
+            `*Comandos*\n${CMDV} on / off\n${CMDV} tm on/off — conta as transmissões\n${CMDV} divdono on/off — conta a divulgação\n${CMDV} limite 3 — avisos antes da advertência\n${CMDV} periodo 1 semana — em quanto tempo (horas, dias, semanas, meses, anos)\n${CMDV} restricao 1 1d — adv. e tempo dos admins sem comandos (off desliga)\n${CMDV} bloqueio 2 3d — adv. e tempo do bloqueio de comandos (off desliga)\n${CMDV} saida 3 — adv. para o bot sair (off = nunca)\n${CMDV} validade 1 mes — quando a advertência some (nunca)\n${CMDV} avisargrupo on/off · avisardono on/off\n${CMDV} grupos — grupos com advertências\n${CMDV} ver <nº|aqui> — histórico de um grupo\n${CMDV} perdoar <nº|aqui> — zera tudo do grupo\n${CMDV} advertir <nº|aqui> — dá uma advertência na mão\n\n💡 Mande só ${CMDV} para configurar pelos botões.`;
+          if (!a0 || a0 === 'painel' || a0 === 'menu') {
+            const L = (t, d, id) => ({ title: t, description: d, id: `${CMDV} ${id}` });
+            const resumoV = `🛡️ *PROTEÇÃO DAS TRANSMISSÕES*\n\n${cV.ativo ? '✅ Ligada' : '⏹️ Desligada'} · conta: ${[cV.tm ? 'transmissões' : null, cV.divdono ? 'divulgação do dono' : null].filter(Boolean).join(' + ') || 'nada'}\n\n${VIGIA.resumoRegras(cV)}\n\n📣 Avisar o grupo: ${cV.avisarGrupo ? 'sim' : 'não'} · Avisar você: ${cV.avisarDono ? 'sim' : 'não'}\n👥 Grupos com advertência: *${VIGIA.lista().length}*\n\nToque em *CONFIGURAR* ou mande ${CMDV} ajuda.`;
+            try {
+              return await sendButtons(nazu, from, { text: resumoV, footer: nomebot, quoted: info, buttons: [
+                { name: 'single_select', buttonParamsJson: JSON.stringify({ title: '⚙️ CONFIGURAR', sections: [
+                  { title: 'Ligar e o que conta', rows: [L(cV.ativo ? '⏹️ Desligar' : '▶️ Ligar', cV.ativo ? 'para de vigiar' : 'começa a vigiar as mensagens apagadas', cV.ativo ? 'off' : 'on'), L(cV.tm ? '📡 Não contar transmissões' : '📡 Contar transmissões', '!tm, painel e avisos', `tm ${cV.tm ? 'off' : 'on'}`), L(cV.divdono ? '📢 Não contar divulgação' : '📢 Contar divulgação do dono', '!divdono', `divdono ${cV.divdono ? 'off' : 'on'}`)] },
+                  { title: 'Quando vira advertência', rows: [L('⚠️ Avisos antes da advertência', `agora: ${cV.limite}`, 'limite'), L('📅 Período', `agora: ${VIGIA.txtTempo(cV.periodo)}`, 'periodo'), L('🧹 Validade da advertência', `agora: ${cV.validadeAdv ? VIGIA.txtTempo(cV.validadeAdv) : 'nunca some'}`, 'validade')] },
+                  { title: 'Punições', rows: [L('🔒 Admins sem comandos: advertências', `agora: ${cV.advRestricao || 'não usa'}`, 'advRestricao'), L('⏳ Admins sem comandos: tempo', `agora: ${VIGIA.txtTempo(cV.tempoRestricao)}`, 'tempoRestricao'), L('🚫 Bloqueio de comandos: advertências', `agora: ${cV.advBloqueio || 'não usa'}`, 'advBloqueio'), L('⏳ Bloqueio de comandos: tempo', `agora: ${VIGIA.txtTempo(cV.tempoBloqueio)}`, 'tempoBloqueio'), L('🚪 Bot sai do grupo: advertências', `agora: ${cV.advSaida || 'nunca sai'}`, 'advSaida')] },
+                  { title: 'Avisos e grupos', rows: [L(cV.avisarGrupo ? '📣 Não avisar o grupo' : '📣 Avisar o grupo', 'mensagem no grupo quando apagam', `avisargrupo ${cV.avisarGrupo ? 'off' : 'on'}`), L(cV.avisarDono ? '🔕 Não me avisar' : '🔔 Me avisar no privado', 'tudo o que acontecer', `avisardono ${cV.avisarDono ? 'off' : 'on'}`), L('👥 Grupos com advertência', 'ver, perdoar ou advertir', 'grupos'), ...(isGroup ? [L('📋 Este grupo', 'situação e histórico', 'ver aqui')] : [])] }
+                ] }) },
+                quickReply(cV.ativo ? '⏹️ DESLIGAR' : '▶️ LIGAR', `${CMDV} ${cV.ativo ? 'off' : 'on'}`)
+              ] });
+            } catch { return reply(ajudaV()); }
+          }
+          if (a0 === 'ajuda' || a0 === 'comandos') return reply(ajudaV());
+          const onOff = (v) => /^(on|ligar|ativar|sim|1)$/i.test(v || '') ? true : /^(off|desligar|desativar|nao|não|0)$/i.test(v || '') ? false : null;
+          const voltar = async (txt) => { try { return await sendButtons(nazu, from, { text: txt, footer: nomebot, quoted: info, buttons: [quickReply('⚙️ VOLTAR AO PAINEL', CMDV)] }); } catch { return reply(txt); } };
+          if (['on', 'ligar', 'ativar'].includes(a0)) { VIGIA.mudar('ativo', true); return voltar(`🛡️ Proteção das transmissões *ligada*.\n\n${VIGIA.resumoRegras(VIGIA.cfg())}\n\n_Vale para as transmissões e divulgações enviadas a partir de agora._`); }
+          if (['off', 'desligar', 'desativar'].includes(a0)) { VIGIA.mudar('ativo', false); return voltar('🛡️ Proteção das transmissões *desligada*. As punições que já estão valendo continuam até acabar (use perdoar para tirar).'); }
+          if (['tm', 'divdono', 'avisargrupo', 'avisardono'].includes(a0)) {
+            const ch = { tm: 'tm', divdono: 'divdono', avisargrupo: 'avisarGrupo', avisardono: 'avisarDono' }[a0];
+            const v = onOff(args[1]); const nv = v === null ? !cV[ch] : v; VIGIA.mudar(ch, nv);
+            const nomes = { tm: 'Contar transmissões', divdono: 'Contar divulgação do dono', avisarGrupo: 'Avisar o grupo', avisarDono: 'Avisar você no privado' };
+            return voltar(`✅ ${nomes[ch]}: *${nv ? 'sim' : 'não'}*`);
+          }
+          // atalhos com 2 valores: restricao 1 1d · bloqueio 2 3d · saida 3
+          if (['restricao', 'bloqueio'].includes(a0)) {
+            const pre = a0 === 'restricao' ? 'Restricao' : 'Bloqueio';
+            if (!args[1]) return perguntarV(`adv${pre}`);
+            if (onOff(args[1]) === false) { VIGIA.mudar(`adv${pre}`, 0); return voltar(`✅ ${a0 === 'restricao' ? 'Admins sem comandos' : 'Bloqueio de comandos'}: *desligado*.`); }
+            const r1 = VIGIA.aplicar(`adv${pre}`, args[1]); if (!r1.ok) return reply(r1.msg);
+            if (args[2]) { const r2 = VIGIA.aplicar(`tempo${pre}`, args.slice(2).join(' ')); if (!r2.ok) return reply(r2.msg); return voltar(`${r1.msg}\n${r2.msg}`); }
+            return voltar(r1.msg);
+          }
+          if (a0 === 'saida' || a0 === 'sair') { if (!args[1]) return perguntarV('advSaida'); const r = VIGIA.aplicar('advSaida', onOff(args[1]) === false ? '0' : args[1]); return r.ok ? voltar(r.msg) : reply(r.msg); }
+          if (a0 === 'validade') { if (!args[1]) return perguntarV('validadeAdv'); const r = VIGIA.aplicar('validadeAdv', args.slice(1).join(' ')); return r.ok ? voltar(r.msg) : reply(r.msg); }
+          const campoV = Object.keys(VIGIA.PERGUNTAS).find(k => k.toLowerCase() === a0);
+          if (campoV) { if (!args[1]) return perguntarV(campoV); const r = VIGIA.aplicar(campoV, args.slice(1).join(' ')); return r.ok ? voltar(r.msg) : reply(r.msg); }
+          if (a0 === 'grupos' || a0 === 'lista') {
+            const l = VIGIA.lista(); const nomes = await nomesGV();
+            (global.__astaVigiaLista || (global.__astaVigiaLista = {}))[sender] = l.map(x => x.gid);
+            if (!l.length) return voltar('✅ Nenhum grupo com mensagens apagadas ou advertências agora.');
+            const txt = `👥 *GRUPOS NA PROTEÇÃO DAS TRANSMISSÕES*\n\n${l.map((x, i) => `*${i + 1}.* ${nomes[x.gid] || x.gid}\n    ⚠️ ${x.adv} adv. · 🗑️ ${x.apagadas} apagada(s)${x.punicao ? ` · ${x.punicao.tipo === 'saida' ? '🚪 bot saiu' : `🔒 ${VIGIA.nomePunicao(x.punicao)} até ${VIGIA.dataBR(x.punicao.ate)}`}` : ''}`).join('\n')}\n\n💡 ${CMDV} ver <nº> · ${CMDV} perdoar <nº> · ${CMDV} advertir <nº>`;
+            try { return await sendButtons(nazu, from, { text: txt, footer: nomebot, quoted: info, buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '👥 ESCOLHER GRUPO', sections: [{ title: 'Ver histórico', rows: l.slice(0, 10).map((x, i) => ({ title: `${i + 1}. ${String(nomes[x.gid] || 'Grupo').slice(0, 60)}`, description: `${x.adv} adv. · ${x.apagadas} apagada(s)`, id: `${CMDV} ver ${i + 1}` })) }, { title: 'Perdoar (zera tudo)', rows: l.slice(0, 10).map((x, i) => ({ title: `✅ Perdoar ${i + 1}. ${String(nomes[x.gid] || 'Grupo').slice(0, 50)}`, id: `${CMDV} perdoar ${i + 1}` })) }] }) }] }); } catch { return reply(txt); }
+          }
+          if (['ver', 'perdoar', 'liberar', 'advertir'].includes(a0)) {
+            const gid = alvoGV(args.slice(1).join(' '));
+            if (!gid) return reply(`❌ Diga qual grupo: *aqui* (dentro do grupo), o número da lista (${CMDV} grupos) ou o ID do grupo.`);
+            const nomeGV = (await nomesGV())[gid] || gid;
+            if (a0 === 'perdoar' || a0 === 'liberar') { VIGIA.perdoar(gid); try { if (gid !== from) await nazu.sendMessage(gid, { text: '✅ O dono do bot perdoou o grupo: advertências e punições zeradas. Os comandos voltaram ao normal.' }); } catch { } return voltar(`✅ *${nomeGV}* foi perdoado: apagadas, advertências e punição zeradas.`); }
+            if (a0 === 'advertir') {
+              const r = VIGIA.advertir(gid);
+              if (r.punicao?.tipo === 'saida') { try { await nazu.sendMessage(gid, { text: `🚪 *O bot está saindo deste grupo* (${r.adv} advertências por apagar as transmissões).\n\n📞 Para analisar a situação, fale com o dono: wa.me/${String(numerodono).replace(/\D/g, '')}` }); await new Promise(x => setTimeout(x, 1500)); await nazu.groupLeave(gid); } catch { } return voltar(`🚪 *${nomeGV}* chegou a ${r.adv} advertências e o bot saiu.`); }
+              try { await nazu.sendMessage(gid, { text: `🚨 *O GRUPO LEVOU UMA ADVERTÊNCIA* (${r.adv}) do dono do bot, por apagar as transmissões.${r.punicao ? `\n🔒 Punição: *${VIGIA.nomePunicao(r.punicao)}* até ${VIGIA.dataBR(r.punicao.ate)}.` : ''}` }); } catch { }
+              return voltar(`⚠️ *${nomeGV}* levou a advertência *${r.adv}*.${r.punicao ? `\nPunição: *${VIGIA.nomePunicao(r.punicao)}* até ${VIGIA.dataBR(r.punicao.ate)}.` : ''}`);
+            }
+            const sv = VIGIA.situacao(gid);
+            return voltar(`📋 *${nomeGV}*\n\n⚠️ Avisos no período: *${sv.apagadas}/${sv.c.limite}*\n⚠️ Advertências: *${sv.adv}*\n🔒 Punição: *${VIGIA.nomePunicao(sv.punicao)}*${sv.punicao?.ate ? ` até ${VIGIA.dataBR(sv.punicao.ate)}` : ''}\n\n*Histórico*\n${sv.historico.slice(0, 12).map(h => `• ${VIGIA.dataBR(h.em)} — ${h.txt}`).join('\n') || '• nada ainda'}\n\n💡 ${CMDV} perdoar ${gid === from ? 'aqui' : gid}`);
+          }
+          return reply(ajudaV());
+        } catch (e) {
+          console.error('[PROTEÇÃO TM]', e);
+          return reply('❌ Erro na proteção das transmissões.');
+        }
+        break;
+
+      case 'advgrupo':
+      case 'situacaobot': {
+        if (!isGroup) return reply('Use dentro de um grupo.');
+        const cG = VIGIA.cfg(), sG = VIGIA.situacao(from);
+        if (!cG.ativo && !sG.adv && !sG.punicao) return reply('✅ A proteção das transmissões está desligada. Este grupo não tem advertências.');
+        return reply(`🛡️ *SITUAÇÃO DO GRUPO COM O BOT*\n\n⚠️ Avisos no período: *${sG.apagadas}/${cG.limite}*\n⚠️ Advertências: *${sG.adv}*\n🔒 Punição: *${VIGIA.nomePunicao(sG.punicao)}*${sG.punicao?.ate ? ` — libera em ${VIGIA.falta(sG.punicao.ate)}` : ''}\n\n*Regras*\n${VIGIA.resumoRegras(cG)}\n\n🙏 Por favor, não apaguem as transmissões e divulgações do bot.\n📞 Dúvidas: fale com o dono do bot (${prefix}dono).`);
+      }
+
       case 'intervalo':
       case 'interfavo':
       case 'intervalocmd':
@@ -36868,7 +37133,7 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
             const gr = cI.grupos === 'todos' ? 'todos os grupos' : `${(cI.grupos || []).length} grupo(s) escolhido(s)`;
             return `⏱️ *INTERVALO ENTRE COMANDOS* — ${cI.ativo ? `ligado ✅ (${ITV.txtTempo(cI.seg)})` : 'desligado'}\n\n` +
               `• Vale em: *${gr}*${cI.pv !== false ? ' e no privado' : ''}${isGroup ? (cI.grupos === 'todos' || (cI.grupos || []).includes(from) ? ' (este grupo está incluído)' : ' (este grupo está fora)') : ''}\n` +
-              `• *${cI.avisosPorAdv}* avisos = 1 advertência\n• *${cI.advPorRestricao}* advertências = *${cI.restricaoHoras}h* sem usar o bot\n• Admins dos grupos: ${cI.isentarAdmins ? 'livres' : 'também seguem'}\n• Avisar você: ${cI.avisarDono ? 'sim' : 'não'}\n• Restritos agora: *${ITV.restritos().length}*\n\n` +
+              `• *${cI.avisosPorAdv}* avisos de spam antes da advertência\n• *${cI.advPorRestricao}* advertências = *${cI.restricaoHoras}h* sem usar o bot\n• Admins dos grupos: ${cI.isentarAdmins ? 'livres' : 'também seguem'}\n• Avisar você: ${cI.avisarDono ? 'sim' : 'não'}\n• Restritos agora: *${ITV.restritos().length}*\n\n` +
               `*Como usar*\n${pfI}intervalo 5 — liga com 5 seg (aceita 10s, 1m...)\n${pfI}intervalo off — desliga\n${pfI}intervalo aqui — só neste grupo (manda de novo para tirar)\n${pfI}intervalo todos — vale em todos os grupos\n${pfI}intervalo pv on/off — vale no privado\n${pfI}intervalo avisos 3 — avisos por advertência\n${pfI}intervalo adv 3 — advertências até a restrição\n${pfI}intervalo restricao 24h — tempo da restrição\n${pfI}intervalo admins livres/seguem\n${pfI}intervalo avisardono on/off\n${pfI}intervalo restritos — quem está restrito\n${pfI}intervalo liberar @pessoa — zera avisos e restrição\n${pfI}intervalo restringir @pessoa 24h — restringe na mão`;
           };
           const fluxoItvC = global.__astaItvFluxo || (global.__astaItvFluxo = new Map());
@@ -36881,7 +37146,7 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
             try { return await sendButtons(nazu, from, { text: txtP, footer: nomebot, quoted: info, buttons: [...P.bot.map(([l, v]) => quickReply(l, `${pfI}intervalo ${campo} ${v}`)), quickReply('❎ CANCELAR', 'cancelar')] }); } catch { return reply(txtP); }
           };
           if (!a0 || a0 === 'painel' || a0 === 'menu') {
-            const resumoI = `⏱️ *INTERVALO ENTRE COMANDOS*\n\n${cI.ativo ? `✅ Ligado: *${ITV.txtTempo(cI.seg)}* entre comandos` : '⏹️ Desligado'}\n📍 Vale em: *${cI.grupos === 'todos' ? 'todos os grupos' : `${(cI.grupos || []).length} grupo(s)`}*${cI.pv !== false ? ' + privado' : ''}${isGroup ? (cI.grupos === 'todos' || (cI.grupos || []).includes(from) ? ' (este incluído)' : ' (este fora)') : ''}\n⚠️ *${cI.avisosPorAdv}* avisos = 1 advertência\n🚫 *${cI.advPorRestricao}* advertências = *${ITV.txtTempo(Math.round(cI.restricaoHoras * 3600))}* sem o bot\n👑 Admins: ${cI.isentarAdmins ? 'livres' : 'também seguem'} · 🔔 Te avisar: ${cI.avisarDono ? 'sim' : 'não'}\n👥 Restritos agora: *${ITV.restritos().length}*\n\nToque em *⚙️ CONFIGURAR* para mudar.`;
+            const resumoI = `⏱️ *INTERVALO ENTRE COMANDOS*\n\n${cI.ativo ? `✅ Ligado: *${ITV.txtTempo(cI.seg)}* entre comandos` : '⏹️ Desligado'}\n📍 Vale em: *${cI.grupos === 'todos' ? 'todos os grupos' : `${(cI.grupos || []).length} grupo(s)`}*${cI.pv !== false ? ' + privado' : ''}${isGroup ? (cI.grupos === 'todos' || (cI.grupos || []).includes(from) ? ' (este incluído)' : ' (este fora)') : ''}\n⚠️ *${cI.avisosPorAdv}* avisos de spam antes da advertência\n🚫 *${cI.advPorRestricao}* advertências = *${ITV.txtTempo(Math.round(cI.restricaoHoras * 3600))}* sem o bot\n👑 Admins: ${cI.isentarAdmins ? 'livres' : 'também seguem'} · 🔔 Te avisar: ${cI.avisarDono ? 'sim' : 'não'}\n👥 Restritos agora: *${ITV.restritos().length}*\n\nToque em *⚙️ CONFIGURAR* para mudar.`;
             const L = (t, d, id) => ({ title: t, description: d, id: `${pfI}intervalo ${id}` });
             try {
               return await sendButtons(nazu, from, { text: resumoI, footer: nomebot, quoted: info, buttons: [
@@ -36905,7 +37170,7 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           if (segI !== null && /^\d/.test(a0)) {
             if (segI < 1 || segI > 3600) return reply('Use de 1 segundo a 1 hora.');
             ITV.mudar('seg', segI); ITV.mudar('ativo', true);
-            return reply(`⏱️ Intervalo *ligado*: cada pessoa só usa outro comando *${ITV.txtTempo(segI)}* depois.\nVale em: ${cI.grupos === 'todos' ? 'todos os grupos' : `${cI.grupos.length} grupo(s)`}${cI.pv !== false ? ' e no privado' : ''}.\n${cI.avisosPorAdv} avisos = 1 advertência · ${cI.advPorRestricao} advertências = ${cI.restricaoHoras}h sem o bot.`);
+            return reply(`⏱️ Intervalo *ligado*: cada pessoa só usa outro comando *${ITV.txtTempo(segI)}* depois.\nVale em: ${cI.grupos === 'todos' ? 'todos os grupos' : `${cI.grupos.length} grupo(s)`}${cI.pv !== false ? ' e no privado' : ''}.\n${cI.avisosPorAdv} avisos de spam antes da advertência · ${cI.advPorRestricao} advertências = ${cI.restricaoHoras}h sem o bot.`);
           }
           if (a0 === 'aqui' || a0 === 'grupo') {
             if (!isGroup) return reply('Mande dentro do grupo.');
@@ -36917,7 +37182,7 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           }
           if (a0 === 'todos') { ITV.mudar('grupos', 'todos'); return reply('📍 O intervalo vale em *todos os grupos*.'); }
           if (a0 === 'pv' || a0 === 'privado') { const v = !['off', 'nao', 'desligar'].includes(String(args[1] || '').toLowerCase()); ITV.mudar('pv', v); return reply(`💬 No privado: ${v ? 'o intervalo vale' : 'o intervalo não vale'}.`); }
-          if (a0 === 'avisos') { const n = parseInt(args[1]); if (!(n >= 1 && n <= 20)) return reply('Use de 1 a 20.'); ITV.mudar('avisosPorAdv', n); return reply(`⚠️ Agora *${n}* avisos = 1 advertência.`); }
+          if (a0 === 'avisos') { const n = parseInt(args[1]); if (!(n >= 1 && n <= 20)) return reply('Use de 1 a 20.'); ITV.mudar('avisosPorAdv', n); return reply(`⚠️ Agora *${n}* avisos antes da advertência.`); }
           if (a0 === 'adv' || a0 === 'advertencias') { const n = parseInt(args[1]); if (!(n >= 1 && n <= 20)) return reply('Use de 1 a 20.'); ITV.mudar('advPorRestricao', n); return reply(`🚫 Agora *${n}* advertências = ${cI.restricaoHoras}h sem usar o bot.`); }
           if (a0 === 'restricao') { const sg = ITV.lerSeg(args.slice(1).join('')); const h = sg === null ? null : /^\d+(\.\d+)?$/.test(String(args[1] || '')) ? Number(args[1]) : sg / 3600; if (!(h > 0 && h <= 720)) return reply(`Diga o tempo. Ex.: ${pfI}intervalo restricao 24h · 30m · 3`); ITV.mudar('restricaoHoras', +h.toFixed(2)); return reply(`🚫 A restrição agora dura *${ITV.txtTempo(Math.round(h * 3600))}*.`); }
           if (a0 === 'admins') { const livres = /livre|isent|off|nao/.test(String(args[1] || '').toLowerCase()); ITV.mudar('isentarAdmins', livres); return reply(livres ? '👑 Admins dos grupos ficam *livres* do intervalo.' : '👑 Admins dos grupos *também seguem* o intervalo.'); }
@@ -37651,8 +37916,7 @@ Use ${prefix}inventario para ver seus itens!`);
 
         const tipoGift = args[1]?.toLowerCase();
         if (!tipoGift) {
-          const tipos = gifts.getGiftTypes();
-          return reply(`🎁 *Tipos de Presente*\n\n${tipos}\n\nUso: ${prefix}presente @user <tipo>`);
+          return reply(gifts.listGifts(prefix).message);
         }
 
         const resultGift = gifts.sendGift(sender, menc_os2, tipoGift);
@@ -37682,12 +37946,8 @@ Use ${prefix}inventario para ver seus itens!`);
         if (!actionRep || (!menc_os2 && actionRep !== '+' && actionRep !== '-')) {
           // Ver própria reputação ou de alguém
           const target = menc_os2 || sender;
-          const rep = reputation.getReputation(target);
-          const name = menc_os2 ? `@${menc_os2.split('@')[0]}` : pushname;
-          return nazu.sendMessage(from, {
-            text: `⭐ *Reputação de ${name}*\n\n${rep}`,
-            mentions: menc_os2 ? [menc_os2] : []
-          });
+          const rep = reputation.getRep(target);
+          return nazu.sendMessage(from, { text: rep.message, mentions: rep.mentions || [] }, { quoted: info });
         }
 
         if ((actionRep === '+' || actionRep === 'mais') && menc_os2) {
@@ -37707,7 +37967,7 @@ Use ${prefix}inventario para ver seus itens!`);
       case 'rankrep':
         if (!reputation) return reply("Sistema de reputação temporariamente indisponível.");
         const ranking = reputation.getRepRanking(10);
-        return reply(ranking);
+        return nazu.sendMessage(from, { text: ranking.message, mentions: ranking.mentions || [] }, { quoted: info });
         break;
 
       case 'denunciar':
@@ -37718,7 +37978,7 @@ Use ${prefix}inventario para ver seus itens!`);
         const motivoDenuncia = args.slice(1).join(' ');
         if (!motivoDenuncia) return reply("❌ Informe o motivo da denúncia!");
 
-        const resultReport = reputation.reportUser(sender, menc_os2, from, motivoDenuncia);
+        const resultReport = reputation.createReport(sender, menc_os2, motivoDenuncia, '', from);
         return reply(resultReport.message);
         break;
 
@@ -37727,8 +37987,8 @@ Use ${prefix}inventario para ver seus itens!`);
         if (!reputation) return reply("Sistema de reputação temporariamente indisponível.");
         if (!isGroupAdmin && !isOwnerOrSub) return reply("❌ Apenas admins podem ver denúncias!");
 
-        const reportsData = reputation.getReports(from);
-        return reply(reportsData);
+        const reportsData = reputation.listPendingReports();
+        return nazu.sendMessage(from, { text: reportsData.message, mentions: reportsData.mentions || [] }, { quoted: info });
         break;
 
       // ═══════════════════════════════════════════════════════════════
@@ -37822,7 +38082,7 @@ ${prefix}nota buscar <termo> - Busca nas notas`);
           case 'pin': {
             const id = parseInt(args[1]);
             if (isNaN(id)) return reply("❌ Informe o ID da nota!");
-            const resultNotePin = notes.togglePin(sender, id);
+            const resultNotePin = notes.togglePinNote(sender, id);
             return reply(resultNotePin.message);
           }
           case 'buscar':
@@ -39426,6 +39686,7 @@ ${nivelSorte >= 70 ? '🎉 Hoje é seu dia de sorte!' : nivelSorte >= 40 ? '🤔
       case 'misterioso':
       case 'carinhoso':
       case 'desumilde':
+      case 'humildade': // atalho
       case 'humilde':
       case 'ciumento':
       case 'corajoso':
@@ -39879,6 +40140,7 @@ ${nivelSorte >= 70 ? '🎉 Hoje é seu dia de sorte!' : nivelSorte >= 40 ? '🤔
       case 'beijob':
       case 'beijarb':
       case 'abraco':
+      case 'abraça': // atalho
       case 'abracar':
       case 'mata':
       case 'matar':

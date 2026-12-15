@@ -269,8 +269,9 @@ async function transmitir(texto, midia, gruposEscolhidos, marcarTodos = false) {
       try {
         const so = global.__nazunaSock || s;
         let mentions; if (marcarTodos) { try { mentions = (await so.groupMetadata(g)).participants.map(p => p.id); } catch { } }
-        await so.sendMessage(g, midia ? { ...midia, mentions } : { text: texto, mentions });
-        if (midia?.audio && texto) await so.sendMessage(g, { text: texto, mentions });
+        const VG = await import('../utils/vigiaTm.js').catch(() => null); // guarda o ID (!protecaotm)
+        VG?.registrar('tm', g, await so.sendMessage(g, midia ? { ...midia, mentions } : { text: texto, mentions }));
+        if (midia?.audio && texto) VG?.registrar('tm', g, await so.sendMessage(g, { text: texto, mentions }));
         st.done++;
       } catch { st.falhas++; }
       const seg = Math.max(1, Number(lerCfg().tmIntervaloSeg) || 10);
@@ -421,6 +422,7 @@ export async function iniciarPainel(port, token) {
         amostras: (global.__astaPainelAmostras || []).slice(-120), cpu: (global.__astaPainelAmostras || []).at(-1)?.cpu ?? 0, agora: Date.now(),
         transmissao: ptm ? { ...ptm, ativa: !ptm.fim && !ptm.stop } : null,
         tmComando: tm ? { done: tm.done || 0, total: tm.total || 0 } : null,
+        protecaoTm: await (async () => { try { const V = await import('../utils/vigiaTm.js'); return { ativo: V.cfg().ativo, grupos: V.lista().length }; } catch { return null; } })(),
         intervalo: await (async () => { try { const ITV = await import('../utils/intervaloCmd.js'); const c = ITV.cfg(); return { ativo: c.ativo, seg: c.seg, restritos: ITV.restritos().length }; } catch { return null; } })(),
         manutencao: !!cfg.manutencao, figCache: global.__astaFigCache || { hits: 0, misses: 0 }
       };
@@ -687,6 +689,27 @@ export async function iniciarPainel(port, token) {
     },
 
     /* ---------- intervalo entre comandos ---------- */
+    /* ---------- proteção das transmissões (!protecaotm) ---------- */
+    'GET /api/protecaotm': async () => {
+      const V = await import('../utils/vigiaTm.js');
+      const g = await listarGrupos().catch(() => ({}));
+      return { cfg: V.cfg(), grupos: V.lista().map(x => ({ ...x, nome: g[x.gid]?.subject || x.gid, membros: g[x.gid]?.participants?.length || 0, saiu: !g[x.gid], historico: V.situacao(x.gid).historico.slice(0, 8) })) };
+    },
+    'POST /api/protecaotm': async (_q, b) => {
+      const V = await import('../utils/vigiaTm.js');
+      if (b.perdoar) { if (!gidOk(b.perdoar)) throw new Error('Grupo inválido.'); V.perdoar(b.perdoar); try { await sock()?.sendMessage(b.perdoar, { text: '✅ O dono do bot perdoou o grupo: advertências e punições zeradas. Os comandos voltaram ao normal.' }); } catch { } return {}; }
+      if (b.advertir) {
+        if (!gidOk(b.advertir)) throw new Error('Grupo inválido.');
+        const r = V.advertir(b.advertir), so = sock();
+        if (r.punicao?.tipo === 'saida') { try { await so.sendMessage(b.advertir, { text: `🚪 *O bot está saindo deste grupo* (${r.adv} advertências por apagar as transmissões).\n\n📞 Para analisar a situação, fale com o dono: wa.me/${numDe(lerCfg().numerodono)}` }); await new Promise(x => setTimeout(x, 1500)); await so.groupLeave(b.advertir); } catch { } }
+        else { try { await so.sendMessage(b.advertir, { text: `🚨 *O GRUPO LEVOU UMA ADVERTÊNCIA* (${r.adv}) do dono do bot, por apagar as transmissões.${r.punicao ? `\n🔒 Punição: *${V.nomePunicao(r.punicao)}* até ${V.dataBR(r.punicao.ate)}.` : ''}` }); } catch { } }
+        return r;
+      }
+      const BOOL = ['ativo', 'tm', 'divdono', 'avisarGrupo', 'avisarDono'];
+      if (BOOL.includes(b.chave)) { V.mudar(b.chave, !!b.valor); return { cfg: V.cfg() }; }
+      if (V.PERGUNTAS[b.chave]) { const r = V.aplicar(b.chave, String(b.valor)); if (!r.ok) throw new Error(r.msg.replace(/^❌\s*/, '').replace(/\*/g, '')); return { cfg: V.cfg() }; }
+      throw new Error('Opção inválida.');
+    },
     'GET /api/intervalo': async () => {
       const ITV = await import('../utils/intervaloCmd.js');
       const g = global.__astaPainelGrupos?.g || {};
