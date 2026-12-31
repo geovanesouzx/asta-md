@@ -2154,3 +2154,6 @@ v10.99.2 — gestor e robô trabalham a cada 1 segundo em todos os planos; grupo
 
 v10.99.3 — app: campos de valor com teclado normal (aceita 1k, 2m, 3b)
 =====
+
+v10.99.4 — link dos jogadores em hospedagem: usa a porta pública (SERVER_PORT) e o IP do servidor; .linkpublico modo/ip/porta
+=====

@@ -16,7 +16,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-success?style=for-the-badge" alt="Status: Ativo" />
-  <img src="https://img.shields.io/badge/VERSÃO-v10.99.3-blue?style=for-the-badge" alt="Versão" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.99.4-blue?style=for-the-badge" alt="Versão" />
   <img src="https://img.shields.io/github/stars/geovanesouzx/asta-md?style=for-the-badge&color=yellow&label=Estrelas" alt="Estrelas" />
   <img src="https://img.shields.io/github/forks/geovanesouzx/asta-md?style=for-the-badge&color=blue&label=Forks" alt="Forks" />
 </p>
@@ -43,7 +43,7 @@
 ## 📚 Sumário
 
 - [🆕 Novidades](#-novidades)
-  - [🆕 Última atualização](#-última-atualização-v10993)
+  - [🆕 Última atualização](#-última-atualização-v10994)
   - [📖 O novo menu](#-o-novo-menu)
   - [📋 Tudo o que foi adicionado, melhorado e consertado](#-tudo-o-que-foi-adicionado-melhorado-e-consertado)
 - [⚔️ Sobre o ASTA MD](#️-sobre-o-asta-md)
@@ -67,10 +67,18 @@
 
 <!-- NOVIDADES:INICIO (última versão + tudo o que foi adicionado, organizado por assunto; detalhes de cada versão no LEIA-ME-ASTA-MD.txt) -->
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSÃO-v10.99.3-blue?style=for-the-badge" alt="v10.99.3" />
+  <img src="https://img.shields.io/badge/VERSÃO-v10.99.4-blue?style=for-the-badge" alt="v10.99.4" />
 </p>
 
-### 🆕 Última atualização (v10.99.3)
+### 🆕 Última atualização (v10.99.4)
+
+- **Link dos jogadores funcionando em hospedagem** (BoxMine World, Pterodactyl e parecidos).
+  - Quando o bot roda num servidor que dá uma porta pública (a da aba **Rede**), o site passa a ouvir nessa porta e o link vira `http://IP:PORTA`, sem depender do Cloudflare.
+  - O bot descobre a porta e o IP sozinho. Se não der, use `.linkpublico porta 25565` e `.linkpublico ip 1.2.3.4`.
+  - Se a hospedagem der um domínio (aba **Domínios e proxy**) apontando para essa porta, use `.linkpublico url https://seu-dominio`.
+  - `.linkpublico modo auto|direto|tunel` escolhe o jeito. No PC continua usando o Cloudflare.
+
+### 🔙 v10.99.3
 
 - **App: campos de valor com o teclado normal.** Dá para digitar `1k`, `2m`, `3b`, `4t`, `5 mil` ou `tudo`, que é mais rápido. Os campos de quantidade (cotas, estoque) continuam com o teclado de números.
 

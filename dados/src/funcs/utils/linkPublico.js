@@ -24,13 +24,25 @@ const BIN = path.resolve(__dirname, '..', '..', '..', 'bin');
 const F_CFG = path.resolve(__dirname, '..', '..', '..', 'database', 'link-publico.json');
 const HTML_BANCO = path.resolve(__dirname, '..', 'painel', 'banco.html');
 const lerJ = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf-8')); } catch { return d; } };
-export const PADRAO = { ligado: true, acoes: true, urlFixa: '', porta: 3131 };
+export const PADRAO = { ligado: true, acoes: true, urlFixa: '', porta: 3131, modo: 'auto', portaPublica: 0, ipPublico: '' };
+/* v10.99.4 — hospedagem (BoxMine, Pterodactyl e parecidos): o painel da hospedagem dá uma porta pública (SERVER_PORT).
+ * Nesse caso o site escuta em 0.0.0.0 nessa porta e o link é http://IP:PORTA (ou o domínio do "Domínios e proxy" em urlFixa).
+ * modo: 'auto' = hospedagem usa a porta pública, PC usa o túnel do Cloudflare · 'tunel' = sempre o túnel · 'direto' = sempre a porta pública */
+const portaHosp = () => { const c = cfg(); const n = Number(c.portaPublica) || Number(process.env.SERVER_PORT) || 0; return n > 0 && n < 65536 ? n : 0; };
+export const direto = () => { const c = cfg(); if (c.modo === 'tunel') return false; return !!portaHosp() && (c.modo === 'direto' || c.modo === 'auto' || !c.modo); };
+const ipPrivado = (ip) => !ip || ip === '0.0.0.0' || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1|fc|fd)/i.test(ip);
+async function ipPublico() {
+  const c = cfg(); if (c.ipPublico) return c.ipPublico; if (process.env.SERVER_IP && !ipPrivado(process.env.SERVER_IP)) return process.env.SERVER_IP;
+  if (S.ip && Date.now() - S.ipEm < 6 * 36e5) return S.ip;
+  for (const u of ['https://api.ipify.org', 'https://ifconfig.me/ip', 'https://icanhazip.com']) { try { const t = (await (await fetch(u, { signal: AbortSignal.timeout(6000) })).text()).trim(); if (/^[\d.]{7,15}$/.test(t)) { S.ip = t; S.ipEm = Date.now(); return t; } } catch { } }
+  return null;
+}
 export const cfg = () => ({ ...PADRAO, ...lerJ(F_CFG, {}) });
 export function salvarCfg(p) { const a = { ...lerJ(F_CFG, {}), ...p }; try { fs.mkdirSync(path.dirname(F_CFG), { recursive: true }); fs.writeFileSync(F_CFG, JSON.stringify(a, null, 2)); } catch { } return cfg(); }
 
 const S = global.__astaLinkPub || (global.__astaLinkPub = { srv: null, porta: null, proc: null, url: null, esperando: null, erro: null, baixando: false, tentativas: 0 });
-export const estado = () => ({ url: link(), tunel: !!S.proc, servidor: !!S.srv, porta: S.porta, erro: S.erro, baixando: S.baixando, cfg: cfg() });
-export function link() { const c = cfg(); if (c.urlFixa) return c.urlFixa.replace(/\/+$/, ''); return S.url; }
+export const estado = () => ({ url: link(), tunel: !!S.proc, servidor: !!S.srv, porta: S.porta, erro: S.erro, baixando: S.baixando, cfg: cfg(), direto: direto(), portaPublica: portaHosp(), ip: S.ip || cfg().ipPublico || null });
+export function link() { const c = cfg(); if (c.urlFixa) return c.urlFixa.replace(/\/+$/, ''); if (direto()) { const ip = c.ipPublico || S.ip; return ip && S.srv ? `http://${ip}:${S.porta}` : null; } return S.url; }
 
 /* ======================= DADOS PÚBLICOS ======================= */
 async function econ() { const DBm = await import('../../utils/database.js'); return DBm.loadEconomy(); }
@@ -102,11 +114,13 @@ export async function servidor() {
       return json(404, { erro: 'Não encontrado.' });
     } catch (e) { try { json(500, { erro: 'Erro: ' + e.message }); } catch { } }
   });
-  let porta = cfg().porta;
+  /* na hospedagem escuta em todas as interfaces na porta pública (o túnel também funciona por 127.0.0.1); no PC, só em 127.0.0.1 */
+  const ph = portaHosp(); let porta = ph || cfg().porta; const host = ph ? '0.0.0.0' : '127.0.0.1';
   for (let i = 0; i < 10; i++) {
-    try { await new Promise((ok, no) => { srv.once('error', no); srv.listen(porta, '127.0.0.1', ok); }); break; }
-    catch (e) { if (e.code !== 'EADDRINUSE' || i === 9) throw e; porta++; }
+    try { await new Promise((ok, no) => { srv.once('error', no); srv.listen(porta, host, ok); }); break; }
+    catch (e) { if (ph) { lg('LINK', `porta pública ${ph} ocupada: ${e.message}`); throw new Error(`A porta ${ph} da hospedagem está ocupada (${e.code}).`); } if (e.code !== 'EADDRINUSE' || i === 9) throw e; porta++; }
   }
+  if (ph) { console.log(`🌐 Site dos jogadores ouvindo na porta pública ${porta}`); lg('LINK', `ouvindo em 0.0.0.0:${porta} (hospedagem)`); }
   S.srv = srv; S.porta = porta; srv.unref?.();
   return porta;
 }
@@ -174,6 +188,7 @@ export async function garantirLink(espera = 120e3) {
   if (process.env.ASTA_SEM_TUNEL) return null; // testes
   const c = cfg(); if (c.urlFixa) { await servidor().catch(() => { }); return link(); }
   if (!c.ligado) return null;
+  if (direto()) { try { await servidor(); const ip = await ipPublico(); if (!ip) { S.erro = 'não consegui descobrir o IP público: use .linkpublico ip <IP do servidor>'; return null; } S.erro = null; return link(); } catch (e) { S.erro = e.message; return null; } }
   try { return await Promise.race([ligarTunel(), new Promise(r => setTimeout(() => r(null), espera))]); } catch (e) { S.erro = e.message; return null; }
 }
 export const linkCarteira = (base, id) => `${base}/i/${PORT.tokenDe(id)}`;
