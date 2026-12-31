@@ -125,17 +125,21 @@ export async function animarFoto(buf, efeito = 'zoom') {
 }
 /* ===== .low: qualidade de meme (bem estragada de propósito) ===== */
 const NIVEIS_LOW = { 1: { w: 96, q: 12, passes: 3, sat: 1.25, fps: 12, vw: 120, crf: 44, ab: '16k', ar: 16000 }, 2: { w: 56, q: 6, passes: 5, sat: 1.45, fps: 9, vw: 80, crf: 48, ab: '10k', ar: 11025 }, 3: { w: 42, q: 3, passes: 6, sat: 1.7, fps: 6, vw: 64, crf: 51, ab: '8k', ar: 8000 } };
+// .low em FOTO: reduz bem a foto e estica de volta suavizando (fica borrada, "foto de 20 pixels esticada"),
+// com um pouco de compressão JPEG por cima. Mantém as cores (antes a compressão extrema virava quadrados cinza).
+const LOW_FOTO = { 1: { w: 120, q: 46 }, 2: { w: 84, q: 38 }, 3: { w: 56, q: 30 } };
 export async function lowImg(buf, nivel = 2) {
-  const N = NIVEIS_LOW[nivel] || NIVEIS_LOW[2];
-  let img = await sharp(buf, { failOn: 'none' }).rotate().flatten({ background: '#ffffff' }).resize(512, 512, { fit: 'inside' }).toBuffer();
-  const meta = await sharp(img).metadata();
+  const N = LOW_FOTO[nivel] || LOW_FOTO[2];
+  const base = await sharp(buf, { failOn: 'none' }).rotate().flatten({ background: '#ffffff' }).resize(512, 512, { fit: 'inside' }).toBuffer();
+  const meta = await sharp(base).metadata();
   const W = meta.width || 512, H = meta.height || 512;
-  for (let i = 0; i < N.passes; i++) {
-    const w = Math.max(16, Math.round(N.w * (0.85 + Math.random() * 0.3)));
-    img = await sharp(img).resize(w, null, { kernel: 'nearest' }).modulate({ saturation: i === 0 ? N.sat : 1.03 }).sharpen({ sigma: 1.2 }).jpeg({ quality: N.q, chromaSubsampling: '4:2:0', mozjpeg: false }).toBuffer();
-    img = await sharp(img).resize(Math.round(W * 0.6), null, { kernel: 'cubic' }).jpeg({ quality: N.q + 2 }).toBuffer();
-  }
-  return sharp(img).resize(W, H, { kernel: 'cubic' }).jpeg({ quality: Math.max(2, N.q) }).toBuffer();
+  const w = Math.max(14, Math.round(N.w * (W >= H ? 1 : W / H) * (0.92 + Math.random() * 0.16)));
+  // 1) bem pequena (média dos pixels, sem serrilhado) + JPEG fraco
+  let img = await sharp(base).resize(w, null, { kernel: 'cubic' }).modulate({ saturation: 1.06 }).jpeg({ quality: N.q, chromaSubsampling: '4:2:0' }).toBuffer();
+  // 2) volta a meio caminho e comprime de novo (dá os "borrões" de foto repassada)
+  img = await sharp(img).resize(Math.max(w * 3, Math.round(W * 0.35)), null, { kernel: 'cubic' }).blur(0.6).jpeg({ quality: N.q + 8, chromaSubsampling: '4:2:0' }).toBuffer();
+  // 3) tamanho final suave
+  return sharp(img).resize(W, H, { kernel: 'cubic' }).blur(1.1).jpeg({ quality: Math.min(80, N.q + 30) }).toBuffer();
 }
 export async function lowVideo(buf, nivel = 2, comSom = true) {
   const N = NIVEIS_LOW[nivel] || NIVEIS_LOW[2];

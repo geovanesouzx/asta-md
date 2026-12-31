@@ -1,3 +1,4 @@
+import * as ECOPRO from '../funcs/utils/economiaPro.js';
 import * as IDENT from './identidade.js';
 import fs from 'fs';
 import pathz from 'path';
@@ -1511,9 +1512,11 @@ function loadEconomy() {
 
     // 🔧 AUTO-REPARO: Aplica migração automática
     const needsSave = ensureEconomyDefaults(data);
+    for (const u of Object.values(data.users)) arrumarEmpresas(u);
 
     // Se houve mudanças, salva automaticamente
-    __ecoCache = data;
+    __ecoCache = data; globalThis.__astaEcon = data;
+    try { ECOPRO.iniciarFoto(data); } catch { } // ponto de partida do registro de movimentações
     if (needsSave) {
       console.log('🔧 Sistema de migração detectou e corrigiu dados faltantes/incorretos');
       saveEconomy(data);
@@ -1536,7 +1539,9 @@ function saveEconomy(data) {
     }
 
     // quem salvou um objeto diferente (raro) passa a ser a cópia oficial
-    if (data !== __ecoCache && data.users) __ecoCache = data;
+    if (data !== __ecoCache && data.users) { __ecoCache = data; globalThis.__astaEcon = data; }
+    // registra tudo o que mudou (quem, quanto, comando, quem fez) — e cobra a dívida de quem está negativado
+    try { ECOPRO.registrarSalvamento(data); } catch (e) { console.error('[ECONOMIA] registro:', e.message); }
     // backup no máximo a cada 10 min (antes era a cada gravação: lento e travava no Windows)
     const agora = Date.now(), fazerBackup = agora - (saveEconomy.__ultBk || 0) > 600_000;
     if (fazerBackup) saveEconomy.__ultBk = agora;
@@ -1548,6 +1553,15 @@ function saveEconomy(data) {
     console.error('❌ Erro ao salvar economy.json:', e.message);
     return false;
   }
+}
+
+// v10.91: empresas da pessoa sempre em ordem. Sem a principal, a próxima da lista assume (antes as outras sumiam dos comandos)
+function arrumarEmpresas(u) {
+  if (!u || typeof u !== 'object' || (u.empresasExtra === undefined && !u.empresa?.__extra)) return;
+  if (!Array.isArray(u.empresasExtra)) u.empresasExtra = u.empresasExtra && typeof u.empresasExtra === 'object' ? Object.values(u.empresasExtra) : [];
+  if (u.empresasExtra.some(e => !e?.tipo)) u.empresasExtra = u.empresasExtra.filter(e => e?.tipo);
+  if (!u.empresa && u.empresasExtra.length) u.empresa = u.empresasExtra.shift();
+  if (u.empresa) { delete u.empresa.__extra; delete u.empresa.emUso; }
 }
 
 // junta duas contas da mesma pessoa: soma dinheiro e itens; o resto fica da conta mais "rica"
@@ -1563,6 +1577,8 @@ function juntarContas(a, b) {
     for (const [k, v] of Object.entries(base?.[campo] || {})) m[k] = (typeof v === 'number' && typeof m[k] === 'number') ? m[k] + v : (v ?? m[k]);
     r[campo] = m;
   }
+  const emps = [a?.empresa, b?.empresa, ...(a?.empresasExtra || []), ...(b?.empresasExtra || [])].filter(e => e?.tipo); // as empresas das duas contas ficam
+  if (emps.length) { r.empresa = emps[0]; r.empresasExtra = emps.slice(1).map(e => { e.__extra = true; return e; }); }
   for (const campo of ['xp', 'level', 'streak', 'bestStreak']) if (typeof a?.[campo] === 'number' || typeof b?.[campo] === 'number') r[campo] = Math.max(Number(a?.[campo]) || 0, Number(b?.[campo]) || 0);
   return r;
 }
@@ -1604,7 +1620,7 @@ function getEcoUser(econ, userId) {
     }
 
     // Migra e valida usuário existente
-    econ.users[userId] = migrateAndValidateEcoUser(econ.users[userId]);
+    econ.users[userId] = migrateAndValidateEcoUser(econ.users[userId]); arrumarEmpresas(econ.users[userId]);
 
     return econ.users[userId];
   } catch (error) {
@@ -1619,7 +1635,7 @@ function getEcoUser(econ, userId) {
 function createDefaultEcoUser() {
   return {
     // Financeiro
-    wallet: 0,
+    wallet: 1000, // todo mundo começa com 1k de moedas
     bank: 0,
 
     // Sistema de itens

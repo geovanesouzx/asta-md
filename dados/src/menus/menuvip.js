@@ -1,5 +1,5 @@
 import { secoes as extrasSecoes, lista as extrasLista } from '../funcs/mega/index.js';
-const extrasVip = (prefix) => extrasSecoes('vip', prefix)[0]?.i.map(x => `┊ ✦ ${x.txt}`).join('\n') || '';
+const extrasVip = (prefix) => extrasSecoes('vip', prefix)[0]?.i.map(x => `┊ ✦ ${x?.txt ?? x}`).join('\n') || '';
 import { groupVipCommandsByCategory, getVipStats } from '../utils/vipCommandsManager.js';
 
 /**

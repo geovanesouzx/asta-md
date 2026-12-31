@@ -12,12 +12,13 @@ const saida = process.argv[2];
 if (!saida) { console.error('Informe o arquivo de saída.'); process.exit(2); }
 const c = JSON.parse(fs.readFileSync(path.join(AQUI, '..', 'config.json'), 'utf-8'));
 c.apikey_vex = '';
-c.registroPv = false;
+c.apikey_nvidia = ''; // chave da IA (NVIDIA) também não vai para o GitHub
 c.botoesBotNode = false;
-c.registroGrupo = false;
+c.registroGrupo = true; // registro de grupo e de PV ligados por padrão
+c.registroPv = true;
 c.registroGrupoAnalise = false;
 for (const k of ['painelToken', 'painelPorta', 'botoesFormato']) delete c[k];
 const pub = { _configModelo: true, ...c };
 fs.writeFileSync(saida, JSON.stringify(pub, null, 2));
-if (JSON.parse(fs.readFileSync(saida, 'utf-8')).apikey_vex !== '') { console.error('apikey ainda preenchida'); process.exit(1); }
+{ const o = JSON.parse(fs.readFileSync(saida, 'utf-8')); if (o.apikey_vex !== '' || o.apikey_nvidia !== '') { console.error('apikey ainda preenchida'); process.exit(1); } }
 console.log('Config publico pronto (apikey removida).');

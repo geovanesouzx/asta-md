@@ -3,7 +3,7 @@
 // Estilos: credencial, passaporte, certificado, cartão black, ingresso, crachá, suíço, vidro, dossiê, diploma.
 import sharp from 'sharp';
 import crypto from 'crypto';
-import { texto as X, medir } from './textoCurvas.js';
+import { texto as X, medir, registrarNome, CTX_MOLDURA } from './textoCurvas.js';
 
 const W = 1200, H = 760;
 const limpar = (t, n = 40) => String(t ?? '').replace(/[\u0000-\u001f]/g, '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{1D400}-\u{1D7FF}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -58,18 +58,38 @@ export const ESTILOS = [
 
 /* ---------------- montar ---------------- */
 // d: { tipo: 'user'|'grupo', foto, nome, numero, data, codigo, bot, membros, admins, quem }
+// d.contexto: 'registro' (padrão) | 'bv' (boas-vindas) | 'saida' (despedida) — muda os textos fixos
 export async function gerarRegistroPro(n, d) {
+  const c = CTX_MOLDURA.getStore();
+  if (!c?.tel || d.tipo === 'grupo') return gerarRegistroProInterno(n, d, false);
+  const antes = c.injetou;
+  const r = await gerarRegistroProInterno(n, d, false);
+  if (c.injetou > antes) return r; // o telefone já saiu embaixo do nome grande
+  return gerarRegistroProInterno(n, d, true); // layout sem nome grande: o telefone vira o campo NÚMERO
+}
+async function gerarRegistroProInterno(n, d, campoTel) {
   const e = ESTILOS[(n - 1) % ESTILOS.length]; const [c1, c2, c3, c4] = e.c;
   const grupo = d.tipo === 'grupo';
-  const nome = limpar(d.nome, 34) || (grupo ? 'Grupo' : 'Usuário');
+  const nome = limpar(d.nome, 34) || (grupo ? 'Grupo' : (d.contexto === 'saida' ? 'Ex-membro' : d.contexto === 'bv' ? 'Novo membro' : 'Usuário'));
+  registrarNome(nome, nome.toUpperCase());
   const bot = limpar(d.bot, 24) || 'ASTA MD';
   const codigo = String(d.codigo || crypto.createHash('sha1').update(nome + (d.numero || '')).digest('hex').slice(0, 10)).toUpperCase();
   const num = String(d.numero || '0001');
   const data = d.data || new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-  const titulo = grupo ? 'REGISTRO DE GRUPO' : 'REGISTRO DE MEMBRO';
+  const ctx = grupo ? 'registro' : (d.contexto || 'registro');
+  const TX = {
+    registro: { titulo: 'REGISTRO DE MEMBRO', frase: 'Registrado e pronto para usar o bot', feito: `REGISTRADO NO ${bot.toUpperCase()}!`, selo: 'MEMBRO REGISTRADO', jornal: 'Registro confirmado pela redação; o novo membro já pode usar o bot', status: 'REGISTRO CONCLUÍDO ✓', manchete: 'O NOVO MEMBRO', novo: 'NOVO MEMBRO', cmd: '--membro', diploma: 'DIPLOMA DE MEMBRO', regN: `Registro nº ${num}`, passa: 'PASSAPORTE DE MEMBRO', carta: 'CARTA DE MEMBRO', embarque: 'CARTÃO DE EMBARQUE · MEMBRO' },
+    bv: { titulo: 'BEM-VINDO(A) AO GRUPO', frase: 'Acabou de chegar. Seja bem-vindo(a)!', feito: `CHEGOU NO ${bot.toUpperCase()}!`, selo: 'BEM-VINDO(A)!', jornal: 'Chegada confirmada pela redação: o grupo tem gente nova', status: 'ENTRADA CONCLUÍDA ✓', manchete: 'CHEGOU GENTE NOVA', novo: 'BEM-VINDO(A)', cmd: '--entrar', diploma: 'DIPLOMA DE BOAS-VINDAS', regN: `Membro nº ${num}`, passa: 'PASSAPORTE DE ENTRADA', carta: 'CARTA DE NOVO MEMBRO', embarque: 'CARTÃO DE EMBARQUE · BEM-VINDO(A)' },
+    saida: { titulo: 'ATÉ LOGO', frase: 'Saiu do grupo. Até a próxima!', feito: `SAIU DO ${bot.toUpperCase()}`, selo: 'ATÉ LOGO!', jornal: 'Saída confirmada pela redação: um membro deixou o grupo', status: 'SAÍDA REGISTRADA ✓', manchete: 'DESPEDIDA', novo: 'ATÉ LOGO', cmd: '--sair', diploma: 'DIPLOMA DE EX-MEMBRO', regN: `Agora somos ${num}`, passa: 'PASSAPORTE DE SAÍDA', carta: 'CARTA DE EX-MEMBRO', embarque: 'CARTÃO DE EMBARQUE · ATÉ LOGO' }
+  }[ctx] || {};
+  const titulo = grupo ? 'REGISTRO DE GRUPO' : TX.titulo;
+  const tel = CTX_MOLDURA.getStore()?.tel || '';
   const campos = grupo
     ? [['GRUPO', nome], ['MEMBROS · ADMS', `${d.membros ?? 0} · ${d.admins ?? 0}`], ['REGISTRADO POR', limpar(d.quem, 26) || '—'], ['DATA', data], ['CÓDIGO', codigo]]
-    : [['NOME', nome], ['Nº DE REGISTRO', `#${num}`], ['DATA', data], ['EMITIDO POR', bot], ['CÓDIGO', codigo]];
+    : ctx === 'bv' ? [['NOME', nome], ['GRUPO', bot], ['MEMBRO Nº', `#${num}`], ['DATA', data], ['CÓDIGO', codigo]]
+      : ctx === 'saida' ? [['NOME', nome], ['SAIU DE', bot], ['AGORA SOMOS', num], ['DATA', data], ['CÓDIGO', codigo]]
+        : [['NOME', nome], ['Nº DE REGISTRO', `#${num}`], ['DATA', data], ['EMITIDO POR', bot], ['CÓDIGO', codigo]];
+  if (campoTel && tel) campos.splice(1, 0, ['NÚMERO', tel]);
   const F = (t, x, y, o) => X(t, x, y, { fonte: o.f || 'poppinsBold', tam: o.t || 24, cor: o.c || c3, ancora: o.a || 'start', espaco: o.e || 0, max: o.m, contorno: o.cont, grossura: o.g });
   const campo = (x, y, [r, v], o = {}) => F(r, x, y, { f: 'poppinsSemi', t: o.tr || 16, c: o.cr || c4, e: 2.5 }) + F(v, x, y + (o.dy || 35), { f: o.fv || 'poppinsBold', t: o.tv || 29, c: o.cv || c3, m: o.m || 420 });
   let defs = chipDef, corpo = '', foto = null, sobre = '';
@@ -93,7 +113,7 @@ ${chip(940, 190)}${holo(1080, 560, 50)}${barras(410, 650, 560, 54, codigo, '#fff
       defs += `<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c3}"/><stop offset="1" stop-color="#ffffff"/></linearGradient>`;
       corpo = `<rect width="${W}" height="${H}" rx="28" fill="url(#bg)"/>${guilloche(W, H, c2, 0.16)}${roseta(820, 330, 230, c2, 0.16)}
 <rect x="0" y="0" width="${W}" height="110" rx="28" fill="${c1}"/><rect x="0" y="80" width="${W}" height="30" fill="${c1}"/>
-${F(grupo ? 'PASSAPORTE DE GRUPO' : 'PASSAPORTE DE MEMBRO', 60, 72, { f: e.f, t: 40, c: c4, e: 4 })}${F(`${bot.toUpperCase()} · REPÚBLICA DOS MAGOS`, W - 60, 70, { f: 'poppinsSemi', t: 18, c: '#fff', a: 'end', e: 2, m: 480 })}
+${F(grupo ? 'PASSAPORTE DE GRUPO' : TX.passa, 60, 72, { f: e.f, t: 40, c: c4, e: 4, m: 620 })}${F(`${bot.toUpperCase()} · REPÚBLICA DOS MAGOS`, W - 60, 70, { f: 'poppinsSemi', t: 18, c: '#fff', a: 'end', e: 2, m: 460 })}
 ${campos.slice(0, 4).map((cp, i) => campo(420, 170 + i * 88, cp, { cv: c1, cr: c2, m: 560 })).join('')}
 ${selo(1050, 260, 70, c2, 'OFICIAL', e.f)}
 <rect x="0" y="${H - 150}" width="${W}" height="150" fill="#ffffff" opacity=".85"/>
@@ -109,7 +129,7 @@ ${cant(52, 52, 1)}${cant(W - 52, 52, -1).replace(/M(\S+) (\S+) Q/, (m) => m)}${r
 ${F('CERTIFICADO', W / 2, 130, { f: e.f, t: 64, c: c2, a: 'middle', e: 8 })}${F(titulo, W / 2, 176, { f: 'poppinsSemi', t: 22, c: c3, a: 'middle', e: 6 })}
 ${F(grupo ? 'Certificamos que o grupo' : 'Certificamos que', 640, 250, { f: 'playfairItalic', t: 28, c: c3, a: 'middle' })}
 ${F(nome, 640, 320, { f: e.f, t: 58, c: c3, a: 'middle', m: 760 })}<line x1="330" y1="345" x2="950" y2="345" stroke="${c2}" stroke-width="2"/>
-${F(grupo ? `foi oficialmente registrado no ${bot} com ${d.membros ?? 0} membros.` : `é membro oficial do ${bot} sob o nº #${num}.`, 640, 395, { f: 'playfairItalic', t: 26, c: c3, a: 'middle', m: 760 })}
+${F(grupo ? `foi oficialmente registrado no ${bot} com ${d.membros ?? 0} membros.` : (d.contexto === 'saida' ? `deixou o ${bot}. Agora somos ${num}.` : d.contexto === 'bv' ? `é o mais novo membro do ${bot} — nº #${num}.` : `é membro oficial do ${bot} sob o nº #${num}.`), 640, 395, { f: 'playfairItalic', t: 26, c: c3, a: 'middle', m: 760 })}
 ${F(`Emitido em ${data} · Código ${codigo}`, 640, 440, { f: 'poppinsSemi', t: 18, c: c4, a: 'middle', e: 1 })}
 <line x1="300" y1="600" x2="560" y2="600" stroke="${c3}" stroke-width="2"/>${F(bot, 430, 590, { f: 'vibes', t: 40, c: c2, a: 'middle' })}${F('ASSINATURA DO BOT', 430, 628, { f: 'poppinsSemi', t: 14, c: c3, a: 'middle', e: 2 })}
 <line x1="720" y1="600" x2="980" y2="600" stroke="${c3}" stroke-width="2"/>${F(grupo ? limpar(d.quem, 22) || 'Administração' : data, 850, 590, { f: grupo ? 'vibes' : 'poppinsBold', t: grupo ? 36 : 26, c: c2, a: 'middle' })}${F(grupo ? 'REGISTRADO POR' : 'DATA', 850, 628, { f: 'poppinsSemi', t: 14, c: c3, a: 'middle', e: 2 })}
@@ -193,9 +213,9 @@ ${F('ANEXO A — FOTO', 233, 560, { f: e.f, t: 18, c: c3, a: 'middle' })}`;
       defs += `<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="#000000"/></linearGradient>`;
       const orn = Array.from({ length: 30 }, (_, i) => `<path d="M${60 + i * 37} 60 l18 -14 l18 14 l-18 14 z" fill="none" stroke="${c2}" stroke-width="1.5"/><path d="M${60 + i * 37} ${H - 60} l18 -14 l18 14 l-18 14 z" fill="none" stroke="${c2}" stroke-width="1.5"/>`).join('');
       corpo = `<rect width="${W}" height="${H}" fill="url(#bg)"/>${orn}<rect x="40" y="90" width="${W - 80}" height="${H - 180}" fill="none" stroke="${c2}" stroke-width="3"/>${roseta(W / 2, 380, 300, c2, 0.06)}
-${F(bot.toUpperCase(), W / 2, 160, { f: 'poppinsSemi', t: 22, c: c2, a: 'middle', e: 10 })}${F(grupo ? 'DIPLOMA DE GRUPO' : 'DIPLOMA DE MEMBRO', W / 2, 230, { f: e.f, t: 60, c: c3, a: 'middle', e: 4, m: 900 })}
+${F(bot.toUpperCase(), W / 2, 160, { f: 'poppinsSemi', t: 22, c: c2, a: 'middle', e: 10 })}${F(grupo ? 'DIPLOMA DE GRUPO' : TX.diploma, W / 2, 230, { f: e.f, t: 60, c: c3, a: 'middle', e: 4, m: 900 })}
 ${F('conferido a', W / 2, 290, { f: 'playfairItalic', t: 28, c: c2, a: 'middle' })}${F(nome, W / 2, 370, { f: 'vibes', t: 92, c: c3, a: 'middle', m: 820 })}
-${F(grupo ? `${d.membros ?? 0} membros · registrado por ${limpar(d.quem, 20) || '—'}` : `Registro nº ${num}`, W / 2, 440, { f: 'playfairItalic', t: 26, c: c3, a: 'middle', m: 820 })}
+${F(grupo ? `${d.membros ?? 0} membros · registrado por ${limpar(d.quem, 20) || '—'}` : TX.regN, W / 2, 440, { f: 'playfairItalic', t: 26, c: c3, a: 'middle', m: 820 })}
 ${F(`${data} · ${codigo}`, W / 2, 490, { f: 'poppinsSemi', t: 18, c: c2, a: 'middle', e: 3 })}${selo(W / 2, 590, 66, c2, 'HONRA', e.f)}`;
       foto = { x: 110, y: 470, w: 150, h: 150, f: 'circ' };
       break;
@@ -204,8 +224,8 @@ ${F(`${data} · ${codigo}`, W / 2, 490, { f: 'poppinsSemi', t: 18, c: c2, a: 'mi
       corpo = `<rect width="${W}" height="${H}" fill="${c1}"/><rect x="560" y="0" width="${W - 560}" height="${H}" fill="#ddd"/>
 ${F(bot.toUpperCase(), 40, 120, { f: e.f, t: 110, c: c2, m: 500, e: -2 })}${F(`EDIÇÃO Nº ${num} · ${data}`, 44, 160, { f: 'poppinsSemi', t: 16, c: c3, e: 3, m: 500 })}
 <rect x="40" y="190" width="480" height="6" fill="${c3}"/>
-${F(grupo ? 'O GRUPO DO MOMENTO' : 'O NOVO MEMBRO', 40, 260, { f: 'bebas', t: 54, c: c2, m: 500 })}${F(nome, 40, 330, { f: e.f, t: 52, c: c3, m: 500 })}
-${F(grupo ? `${d.membros ?? 0} membros e ${d.admins ?? 0} admins na capa` : 'Registrado e pronto para usar o bot', 40, 380, { f: 'playfairItalic', t: 26, c: c3, m: 500 })}
+${F(grupo ? 'O GRUPO DO MOMENTO' : TX.manchete, 40, 260, { f: 'bebas', t: 54, c: c2, m: 500 })}${F(nome, 40, 330, { f: e.f, t: 52, c: c3, m: 500 })}
+${F(grupo ? `${d.membros ?? 0} membros e ${d.admins ?? 0} admins na capa` : TX.frase, 40, 380, { f: 'playfairItalic', t: 26, c: c3, m: 500 })}
 ${campos.slice(-3).map((cp, i) => campo(40, 450 + i * 80, cp, { cv: c3, cr: c2, m: 480, tv: 22 })).join('')}
 `;
       sobre = `<rect x="980" y="620" width="180" height="104" fill="#fff"/>${barras(992, 630, 156, 62, codigo, '#111')}${F(codigo, 1070, 714, { f: 'mono', t: 14, c: '#111', a: 'middle' })}
@@ -226,7 +246,7 @@ ${F(titulo, 670, 180, { f: e.f, t: 30, c: c4, m: 410 })}${campos.map((cp, i) => 
       break;
     }
     case 'terminal': {
-      const linhas = [`$ ${bot.toLowerCase().replace(/\s+/g, '-')} --registrar ${grupo ? '--grupo' : '--membro'}`, '> verificando dados...  [OK]', '> criptografando registro...  [OK]', ...campos.map(([r, v]) => `  ${r.toLowerCase().padEnd(16, '.')} ${v}`), '> status: REGISTRO CONCLUÍDO ✓', '$ _'];
+      const linhas = [`$ ${bot.toLowerCase().replace(/\s+/g, '-')} --registrar ${grupo ? '--grupo' : TX.cmd}`, '> verificando dados...  [OK]', '> criptografando registro...  [OK]', ...campos.map(([r, v]) => `  ${r.toLowerCase().padEnd(16, '.')} ${v}`), `> status: ${TX.status || 'REGISTRO CONCLUÍDO ✓'}`, '$ _'];
       corpo = `<rect width="${W}" height="${H}" fill="#111827"/><rect x="40" y="40" width="${W - 80}" height="${H - 80}" rx="18" fill="${c1}" stroke="#1f2937" stroke-width="2"/>
 <rect x="40" y="40" width="${W - 80}" height="50" rx="18" fill="#1f2937"/><rect x="40" y="70" width="${W - 80}" height="20" fill="#1f2937"/>
 <circle cx="80" cy="65" r="9" fill="#ef4444"/><circle cx="110" cy="65" r="9" fill="#f59e0b"/><circle cx="140" cy="65" r="9" fill="#22c55e"/>${F(`${bot.toLowerCase()}@registro:~`, W / 2, 73, { f: 'mono', t: 20, c: '#9ca3af', a: 'middle' })}
@@ -242,7 +262,7 @@ ${linhas.map((l, i) => F(l, 80, 140 + i * 50, { f: e.f, t: 26, c: i === 0 || i =
       const r = rnd(codigo);
       corpo = `<rect width="${W}" height="${H}" rx="40" fill="url(#bd)"/><rect x="22" y="22" width="${W - 44}" height="${H - 44}" rx="28" fill="url(#cf)"/>
 ${[0, 1, 2, 3, 4].map(i => est(470 + i * 54)).join('')}${F('LENDÁRIO', 1130, 80, { f: e.f, t: 28, c: c2, a: 'end', e: 4 })}
-${F(nome, 470, 170, { f: e.f, t: 50, c: c3, m: 660 })}${F(grupo ? 'CARTA DE GRUPO' : 'CARTA DE MEMBRO', 470, 210, { f: 'poppinsSemi', t: 18, c: c2, e: 4 })}
+${F(nome, 470, 170, { f: e.f, t: 50, c: c3, m: 660 })}${F(grupo ? 'CARTA DE GRUPO' : TX.carta, 470, 210, { f: 'poppinsSemi', t: 18, c: c2, e: 4 })}
 ${barra(300, grupo ? 'MEMBROS' : 'PODER', grupo ? Math.min(10, Math.max(1, Math.round((d.membros || 1) / 25))) : 6 + Math.floor(r() * 5))}${barra(360, grupo ? 'ATIVIDADE' : 'MAGIA', 5 + Math.floor(r() * 6))}${barra(420, 'SORTE', 4 + Math.floor(r() * 7))}${barra(480, grupo ? 'UNIÃO' : 'CARISMA', 5 + Math.floor(r() * 6))}
 <rect x="470" y="540" width="660" height="140" rx="16" fill="#000" opacity=".25"/>${F(`Nº ${num} · ${data}`, 500, 590, { f: 'poppinsBold', t: 24, c: c3 })}${F(`Emitida por ${bot} · ${codigo}`, 500, 640, { f: 'poppinsSemi', t: 18, c: c2, m: 600 })}
 <rect x="60" y="60" width="370" height="640" rx="26" fill="url(#bd)"/>`;
@@ -255,7 +275,7 @@ ${barra(300, grupo ? 'MEMBROS' : 'PODER', grupo ? Math.min(10, Math.max(1, Math.
 <rect x="600" y="20" width="580" height="330" fill="#fff" stroke="#000" stroke-width="8"/><rect x="600" y="370" width="580" height="370" fill="#fff" stroke="#000" stroke-width="8"/>
 ${Array.from({ length: 200 }, (_, i) => `<circle cx="${610 + (i % 20) * 29}" cy="${380 + Math.floor(i / 20) * 36}" r="3" fill="#000" opacity=".12"/>`).join('')}
 <path d="M640 60 H1140 A 20 20 0 0 1 1160 80 V230 A 20 20 0 0 1 1140 250 H760 L700 320 L715 250 H640 A 20 20 0 0 1 620 230 V80 A 20 20 0 0 1 640 60 Z" fill="#fff" stroke="#000" stroke-width="5"/>
-${F(grupo ? 'NOVO GRUPO' : 'NOVO MEMBRO', 890, 140, { f: e.f, t: 66, c: c4, a: 'middle' })}${F(`REGISTRADO NO ${bot.toUpperCase()}!`, 890, 200, { f: e.f, t: 34, c: '#000', a: 'middle', m: 480 })}
+${F(grupo ? 'NOVO GRUPO' : TX.novo, 890, 140, { f: e.f, t: 66, c: c4, a: 'middle' })}${F(TX.feito, 890, 200, { f: e.f, t: 34, c: '#000', a: 'middle', m: 480 })}
 ${F(nome.toUpperCase(), 890, 450, { f: e.f, t: 60, c: '#000', a: 'middle', m: 540 })}
 ${campos.slice(1, 4).map((cp, i) => F(`${cp[0]}: ${cp[1]}`, 640, 530 + i * 56, { f: e.f, t: 32, c: '#000', m: 520 })).join('')}
 ${F('CAP. ' + num, 1150, 715, { f: e.f, t: 26, c: c4, a: 'end' })}`;
@@ -268,7 +288,7 @@ ${F('CAP. ' + num, 1150, 715, { f: e.f, t: 26, c: c4, a: 'end' })}`;
 <circle cx="${W / 2}" cy="230" r="128" fill="none" stroke="${c4}" stroke-width="4"/>
 ${F(bot.toUpperCase(), W / 2, 420, { f: 'poppinsSemi', t: 20, c: c4, a: 'middle', e: 12 })}${F(nome, W / 2, 490, { f: e.f, t: 54, c: c3, a: 'middle', m: 900 })}
 <line x1="${W / 2 - 200}" y1="515" x2="${W / 2 + 200}" y2="515" stroke="${c4}" stroke-width="2"/>
-${F(grupo ? `${d.membros ?? 0} MEMBROS · ${d.admins ?? 0} ADMINISTRADORES` : `MEMBRO Nº ${num}`, W / 2, 570, { f: 'poppinsSemi', t: 20, c: c3, a: 'middle', e: 5 })}
+${F(grupo ? `${d.membros ?? 0} MEMBROS · ${d.admins ?? 0} ADMINISTRADORES` : (d.contexto === 'saida' ? `AGORA SOMOS ${num}` : `MEMBRO Nº ${num}`), W / 2, 570, { f: 'poppinsSemi', t: 20, c: c3, a: 'middle', e: 5 })}
 ${F(`${data} · ${codigo}`, W / 2, 640, { f: 'poppinsSemi', t: 16, c: c4, a: 'middle', e: 4 })}`;
       foto = { x: W / 2 - 118, y: 112, w: 236, h: 236, f: 'circ' };
       break;
@@ -277,14 +297,14 @@ ${F(`${data} · ${codigo}`, W / 2, 640, { f: 'poppinsSemi', t: 16, c: c4, a: 'mi
       defs += `<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="#4c0057"/></linearGradient><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd319"/><stop offset="1" stop-color="${c2}"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
       const grade = Array.from({ length: 14 }, (_, i) => `<line x1="${W / 2}" y1="470" x2="${-600 + i * 185}" y2="${H}" stroke="${c4}" stroke-width="2" opacity=".6"/>`).join('') + Array.from({ length: 7 }, (_, i) => `<line x1="0" y1="${480 + i * i * 7}" x2="${W}" y2="${480 + i * i * 7}" stroke="${c4}" stroke-width="2" opacity=".6"/>`).join('');
       corpo = `<rect width="${W}" height="${H}" fill="url(#sk)"/><circle cx="${W / 2}" cy="420" r="230" fill="url(#sun)"/>${Array.from({ length: 6 }, (_, i) => `<rect x="${W / 2 - 240}" y="${360 + i * 22}" width="480" height="${4 + i * 2}" fill="#4c0057"/>`).join('')}<rect x="0" y="470" width="${W}" height="${H - 470}" fill="#0d0019"/>${grade}
-${F(grupo ? 'GRUPO REGISTRADO' : 'MEMBRO REGISTRADO', W / 2, 110, { f: e.f, t: 56, c: '#fff', a: 'middle', cont: c2, g: 3, m: 1000 })}
+${F(grupo ? 'GRUPO REGISTRADO' : TX.selo, W / 2, 110, { f: e.f, t: 56, c: '#fff', a: 'middle', cont: c2, g: 3, m: 1000 })}
 ${F(nome, W / 2, 560, { f: e.f, t: 50, c: c4, a: 'middle', m: 900 })}${F(campos.slice(1, 4).map(c => c[1]).join('  ·  '), W / 2, 630, { f: 'poppinsBold', t: 24, c: '#fff', a: 'middle', m: 1000 })}${F(`${bot} · ${codigo}`, W / 2, 690, { f: 'mono', t: 20, c: c2, a: 'middle' })}`;
       foto = { x: W / 2 - 110, y: 160, w: 220, h: 220, f: 'circ' };
       break;
     }
     case 'embarque': {
       corpo = `<rect width="${W}" height="${H}" fill="#e2e8f0"/><rect x="30" y="60" width="${W - 60}" height="${H - 120}" rx="30" fill="${c1}"/><rect x="30" y="60" width="${W - 60}" height="110" rx="30" fill="${c2}"/><rect x="30" y="130" width="${W - 60}" height="40" fill="${c2}"/>
-${F(`${bot.toUpperCase()} AIR`, 70, 132, { f: e.f, t: 40, c: '#fff', e: 2 })}${F(grupo ? 'CARTÃO DE EMBARQUE · GRUPO' : 'CARTÃO DE EMBARQUE · MEMBRO', 860, 128, { f: 'poppinsSemi', t: 18, c: '#fff', a: 'end', e: 2 })}
+${F(`${bot.toUpperCase()} AIR`, 70, 132, { f: e.f, t: 40, c: '#fff', e: 2, m: 400 })}${F(grupo ? 'CARTÃO DE EMBARQUE · GRUPO' : TX.embarque, 860, 128, { f: 'poppinsSemi', t: 18, c: '#fff', a: 'end', e: 2, m: 360 })}
 <line x1="880" y1="60" x2="880" y2="${H - 60}" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="12 10"/>
 ${F('PASSAGEIRO', 330, 230, { f: 'poppinsSemi', t: 15, c: c4, e: 2 })}${F(nome.toUpperCase(), 330, 272, { f: 'montserratBold', t: 34, c: c3, m: 520 })}
 ${F('DE', 330, 340, { f: 'poppinsSemi', t: 15, c: c4, e: 2 })}${F('NOVATOS', 330, 392, { f: e.f, t: 40, c: c3 })}${F('→', 548, 388, { f: 'poppinsBold', t: 36, c: c2 })}${F('PARA', 610, 340, { f: 'poppinsSemi', t: 15, c: c4, e: 2 })}${F(grupo ? 'GRUPOS' : 'MEMBROS', 610, 392, { f: e.f, t: 40, c: c3, m: 250 })}
@@ -298,7 +318,7 @@ ${F('ASSENTO', 920, 230, { f: 'poppinsSemi', t: 15, c: c4, e: 2 })}${F(num.slice
       corpo = `<rect width="${W}" height="${H}" fill="${c1}"/>${F(`O DIÁRIO DO ${bot.toUpperCase()}`, W / 2, 90, { f: e.f, t: 64, c: c2, a: 'middle', m: 1100 })}
 <line x1="40" y1="110" x2="${W - 40}" y2="110" stroke="${c2}" stroke-width="3"/><line x1="40" y1="148" x2="${W - 40}" y2="148" stroke="${c2}" stroke-width="1"/>${F(`EDIÇÃO Nº ${num}  ·  ${data}  ·  PREÇO: GRÁTIS`, W / 2, 138, { f: 'poppinsSemi', t: 16, c: c2, a: 'middle', e: 3 })}
 ${F(grupo ? `${nome.toUpperCase()} É REGISTRADO!` : `${nome.toUpperCase()} ENTRA PARA O CLUBE!`, W / 2, 222, { f: e.f, t: 56, c: c4, a: 'middle', m: 1100 })}
-${F(grupo ? `Com ${d.membros ?? 0} membros, o grupo agora usa o bot oficialmente` : 'Registro confirmado pela redação; o novo membro já pode usar o bot', W / 2, 268, { f: 'playfairItalic', t: 26, c: c3, a: 'middle', m: 1100 })}
+${F(grupo ? `Com ${d.membros ?? 0} membros, o grupo agora usa o bot oficialmente` : TX.jornal, W / 2, 268, { f: 'playfairItalic', t: 26, c: c3, a: 'middle', m: 1100 })}
 ${Array.from({ length: 9 }, (_, i) => `<rect x="520" y="${316 + i * 34}" width="${i % 3 === 2 ? 420 : 620}" height="10" fill="${c3}" opacity=".18"/>`).join('')}
 ${campos.slice(1).map((cp, i) => F(`${cp[0]}: ${cp[1]}`, 520, 650 + (i % 2) * 34 + (i > 1 ? 0 : 0), { f: 'poppinsBold', t: 20, c: c3, m: 640 })).slice(0, 2).join('')}
 ${F(`Código ${codigo}`, W - 40, 720, { f: 'mono', t: 18, c: c3, a: 'end' })}`;

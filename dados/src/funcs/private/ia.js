@@ -6,8 +6,12 @@ import { fileURLToPath } from 'url';
 
 import userContextDB from '../../utils/userContextDB.js';
 
-// Chave de IA hardcoded
-const IA_API_KEY = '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';
+// Chave da IA (NVIDIA): fica no config.json ("apikey_nvidia"), nunca no código — assim não vai para o GitHub.
+// Também aceita a variável de ambiente NVIDIA_API_KEY.
+let IA_API_KEY = (() => {
+  try { return JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'config.json'), 'utf-8')).apikey_nvidia || process.env.NVIDIA_API_KEY || ''; }
+  catch { return process.env.NVIDIA_API_KEY || ''; }
+})();
 
 // Função para obter data/hora no fuso horário do Brasil (GMT-3)
 function getBrazilDateTime() {
@@ -1284,7 +1288,7 @@ Usuário: "muta esse maluco" (com tem_mencao=true)
 - Quando tem_mencao=true, comandos que precisam de @ NÃO precisam de falta
 `;
 
-async function makeCognimaRequest(modelo, texto, systemPrompt = null, historico = [], retries = 3) {
+async function makeCognimaRequestUmModelo(modelo, texto, systemPrompt = null, historico = [], retries = 3) {
   if (!modelo || !texto) {
     throw new Error('Parâmetros obrigatórios ausentes: modelo e texto');
   }
@@ -1373,9 +1377,9 @@ async function makeCognimaRequest(modelo, texto, systemPrompt = null, historico 
         message: error.message
       });
 
-      if (attempt === retries - 1) {
+      if (modeloForaDoAr(error) || attempt === retries - 1) {
         throw new Error(
-          `Falha na requisição após ${retries} tentativas: ${error.response?.data?.detail ||
+          `Falha na requisição após ${attempt + 1} tentativas: ${error.response?.data?.detail ||
           error.response?.data?.message ||
           error.message
           }`
@@ -1389,6 +1393,51 @@ async function makeCognimaRequest(modelo, texto, systemPrompt = null, historico 
     }
   }
 }
+// ===== MODELOS DE IA QUE SAEM DO AR =====
+// A NVIDIA desliga modelos de tempos em tempos (ex.: meta/llama-3.3-70b-instruct saiu em 26/08/2026 e
+// derrubou .resumir, .corrigir, .traduzir e outros). Quando isso acontece, tenta o próximo da lista e
+// lembra qual funcionou — sem precisar mexer em cada comando.
+const IA_MODELOS_RESERVA = [
+  'nvidia/nemotron-3-super-120b-a12b',
+  'meta/llama-4-maverick-17b-128e-instruct',
+  'mistralai/mistral-medium-3-instruct',
+  'qwen/qwen3-next-80b-a3b-instruct',
+  'deepseek-ai/deepseek-v3.1'
+];
+const IA_FORA = global.__astaIAFora || (global.__astaIAFora = new Set());
+function modeloForaDoAr(error) {
+  const st = error?.response?.status;
+  const txt = JSON.stringify(error?.response?.data || '') + ' ' + (error?.message || '');
+  return st === 404 || st === 410 || /end of life|no longer available|not found for account|model.*(not found|does not exist)|deprecated/i.test(txt);
+}
+function limparPensamento(data) {
+  try {
+    for (const c of data?.choices || []) {
+      if (typeof c?.message?.content === 'string') c.message.content = c.message.content.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/^[\s\S]*<\/think>/, '').trim();
+    }
+  } catch { }
+  return data;
+}
+async function makeCognimaRequest(modelo, texto, systemPrompt = null, historico = [], retries = 3) {
+  const fila = [modelo, ...IA_MODELOS_RESERVA.filter(m => m !== modelo)].filter(m => !IA_FORA.has(m));
+  if (!fila.length) fila.push(modelo, ...IA_MODELOS_RESERVA);
+  let ultimoErro;
+  for (const m of fila) {
+    try {
+      const r = await makeCognimaRequestUmModelo(m, texto, systemPrompt, historico, retries);
+      if (m !== modelo && !IA_FORA.has(modelo)) IA_FORA.add(modelo);
+      if (r?.data) limparPensamento(r.data);
+      return r;
+    } catch (e) {
+      ultimoErro = e;
+      if (!/end of life|no longer available|not found|does not exist|deprecated|404|410/i.test(e.message)) throw e; // outro erro: não troca de modelo
+      IA_FORA.add(m);
+      console.warn(`[IA] o modelo ${m} saiu do ar — tentando outro...`);
+    }
+  }
+  throw ultimoErro;
+}
+
 function cleanWhatsAppFormatting(texto) {
   if (!texto || typeof texto !== 'string') return texto;
   return texto

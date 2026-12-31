@@ -898,7 +898,7 @@ function validateGroupData(data) {
     goodbyeMsg: '',
     antilink: false,
     antifake: false,
-    modorpg: false,
+    modorpg: true,
     leveling: false
   };
   
@@ -913,7 +913,7 @@ function validateGroupData(data) {
     goodbye: typeof data.goodbye === 'boolean' ? data.goodbye : false,
     antilink: typeof data.antilink === 'boolean' ? data.antilink : false,
     antifake: typeof data.antifake === 'boolean' ? data.antifake : false,
-    modorpg: typeof data.modorpg === 'boolean' ? data.modorpg : false,
+    modorpg: data.modorpgManual ? data.modorpg === true : true,
     leveling: typeof data.leveling === 'boolean' ? data.leveling : false
   };
 }

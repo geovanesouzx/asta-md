@@ -8,6 +8,7 @@
 import axios from 'axios';
 import { temaCompleto } from '../funcs/utils/temaGrimorio.js';
 import { corrigirMencoes } from './mencoes.js';
+import { clarear } from '../funcs/utils/clareza.js';
 
 const TIPOS = ['image', 'video', 'sticker', 'audio', 'document'];
 const MORTAS = new Map();   // url -> { t, dur } (link quebrado: 6 h sem tentar; erro de rede: 10 min)
@@ -42,7 +43,10 @@ export function envolverEnvio(sock) {
     // tema das respostas (Grimório): troca as mensagens padrão por versões sorteadas
     if (content && typeof content === 'object') {
       if (content.__semTema) { content = { ...content }; delete content.__semTema; }
+      else if (content.edit && typeof content.text === 'string') { try { content = { ...content, text: clarear(content.text) }; } catch { } }
       else if (!content.edit && !content.delete && !content.react) {
+        // respostas claras: plural certo, uma informação por linha, sem molduras
+        try { for (const k of ['text', 'caption']) if (typeof content[k] === 'string' && !content.sticker) { const n0 = clarear(content[k]); if (n0 !== content[k]) content = { ...content, [k]: n0 }; } } catch { }
         try {
           if (typeof content.text === 'string') { const nt = temaCompleto(content.text); if (nt !== content.text) content = { ...content, text: nt }; }
           else if (typeof content.caption === 'string' && !content.sticker && (content.image || content.video || content.document)) { const nc = temaCompleto(content.caption); if (nc !== content.caption) content = { ...content, caption: nc }; }

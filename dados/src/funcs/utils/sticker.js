@@ -247,9 +247,11 @@ async function animNitida(tmpIn, dur, fpsTarget, forceSquare, circle) {
     const k = porQuadro * Math.pow(size / PROBE_SIZE, 1.09) * (qFactor(q) / qFactor(PROBE_Q)) * Math.pow(PROBE_FPS, 0.27);
     return Math.floor(Math.pow((ANIM_MAX_SIZE * 0.92) / (k * dur), 1 / 0.73));
   };
-  // 2) prioridade: NITIDEZ. Fica em 512px com qualidade boa e baixa os quadros por segundo antes de pixelar.
+  // 2) prioridade: FLUIDEZ com boa nitidez (ver a tabela abaixo).
   const alto = (f) => Math.min(fpsTarget, f);
-  const niveis = [[512, 90, alto(24)], [512, 84, alto(20)], [512, 78, alto(15)], [512, 72, 12], [512, 64, 10], [512, 58, 8], [512, 52, 7], [448, 55, 7], [416, 52, 6], [384, 50, 6], [352, 48, 5], [320, 46, 5], [288, 44, 4], [256, 40, 4]];
+  // fluidez primeiro (a pedido): figurinha travada (menos de 15 quadros/s) incomoda mais do que um pouco menos de nitidez.
+  // Baixa um pouco a qualidade e o tamanho para manter 15 a 24 quadros por segundo.
+  const niveis = [[512, 80, alto(24)], [512, 72, alto(20)], [480, 66, alto(18)], [448, 62, alto(16)], [416, 58, alto(15)], [384, 55, alto(15)], [352, 52, alto(14)], [320, 50, alto(13)], [288, 48, 12], [256, 45, 12], [256, 40, 10], [224, 38, 8], [192, 36, 6], [160, 34, 5]];
   for (const [size, q, fpsMin] of niveis) {
     let fps = Math.min(fpsTarget, cabeFps(size, q));
     if (fps < fpsMin) { if (process.env.FIG_DEBUG) console.log(`  ${size}px q${q}: só caberia ${fps}fps`); continue; }
@@ -369,7 +371,7 @@ async function convertToWebp(mediaBuffer, isVideo = false, forceSquare = false, 
   const st = global.__astaFigCache || (global.__astaFigCache = { hits: 0, misses: 0 });
   const crypto = await import('crypto');
   const key = crypto.createHash('sha1').update(mediaBuffer)
-    .update(JSON.stringify([isVideo, !!forceSquare, isVideo ? Number(maxDuration) : 0, opts.circle || null, opts.crop || null, isVideo ? readFigMode() : null, 'v2']))
+    .update(JSON.stringify([isVideo, !!forceSquare, isVideo ? Number(maxDuration) : 0, opts.circle || null, opts.crop || null, isVideo ? readFigMode() : null, 'v3-fluida']))
     .digest('hex');
   const file = path.join(FIG_CACHE_DIR, `${key}.webp`);
   try {

@@ -6,6 +6,7 @@ export default async function menuSticker(prefix, botName = 'MeuBot', userName =
     {
       t: '🎨 FAZER FIGURINHA', i: [
         's — foto, vídeo, GIF ou áudio (vídeo e áudio saem com som 🔊)',
+        's — Live Photo vira figurinha ANIMADA com som (soff = sem som) · vale para s2, sc, sl, squadrado, scorte, slote e low',
         's 0:15 10 — começa em 0:15 e dura 10s',
         'figaudio — marque um áudio: figurinha com o que foi falado',
         'sc — figurinha redonda',
@@ -22,7 +23,7 @@ export default async function menuSticker(prefix, botName = 'MeuBot', userName =
         'sanimar <efeito> — foto vira figurinha animada (zoom, pulsar, tremer, girar, brilho)',
         'smeme cima | baixo — figurinha meme com texto',
         'sremix — junta 2 fotos numa figurinha',
-        'low [1-3] — figurinha em qualidade de meme (foto, vídeo ou figurinha)',
+        'low [1-3] — figurinha em qualidade de meme (foto, vídeo, Live Photo ou figurinha, com som)',
         'packgp add · ver · tirar <nº> — pack de figurinhas do grupo',
         { sub: 'VISUALIZAÇÃO ÚNICA' },
         's — também funciona em foto/vídeo/áudio de visualização única',

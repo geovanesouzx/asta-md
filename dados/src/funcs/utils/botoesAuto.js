@@ -16,6 +16,7 @@
  * 3) COMANDO ERRADO → 5 comandos parecidos com a % de chance (e botão para usar)
  */
 import { sendButtons, quickReply, listButton } from './buttonMenu.js';
+import { nomeCmd } from './clareza.js';
 
 const ON = new Set(['on', 'ligar', 'ativar', 'ativa', 'liga', 'enable']);
 const OFF = new Set(['off', 'desligar', 'desativar', 'desativa', 'desliga', 'disable']);
@@ -92,16 +93,16 @@ export function lerEstado(chave, ctx) {
 }
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const nomeBonito = (c) => c.replace(/_/g, ' ').toUpperCase();
+const nomeBonito = (c) => c.replace(/_/g, ' ');
 
 /** Painel ✅ ATIVAR / ❌ DESATIVAR */
 export async function enviarPainel(sock, from, info, prefix, cmd, estado) {
-  const st = estado === true ? '✅ *LIGADO*' : estado === false ? '❌ *DESLIGADO*' : null;
-  const txt = `⚙️ *${nomeBonito(cmd)}*${st ? `\n\nAgora está: ${st}` : ''}\n\nEscolha uma opção 👇`;
+  const st = estado === true ? '✅ *ligado*' : estado === false ? '❌ *desligado*' : null;
+  const txt = `⚙️ *${prefix}${nomeBonito(cmd)}*${st ? `\n\nAgora está ${st}` : ''}\n\nO que você quer fazer?`;
   try {
     return await sendButtons(sock, from, {
       text: txt, footer: '★彡 ASTA MD 彡★', quoted: info,
-      buttons: [quickReply('✅ ATIVAR', `${prefix}${cmd} on`), quickReply('❌ DESATIVAR', `${prefix}${cmd} off`)]
+      buttons: [quickReply('✅ Ligar', `${prefix}${cmd} on`), quickReply('❌ Desligar', `${prefix}${cmd} off`)]
     });
   } catch {
     return sock.sendMessage(from, { text: `${txt}\n\n• ${prefix}${cmd} on\n• ${prefix}${cmd} off` }, { quoted: info });
@@ -115,7 +116,7 @@ export function botoesDaDica(texto, prefix, cmdAtual, togglesMapa) {
   // "Use .x confirmar"
   const conf = [...texto.matchAll(new RegExp(`${P}([a-z0-9_]+(?:[ \\t]+(?!confirmar)[^\\s*_\`"'.,!?)]+){0,3})[ \\t]+confirmar\\b`, 'gi'))];
   const confU = [...new Set(conf.map(x => x[1].trim()))];
-  if (confU.length === 1) return [quickReply('✅ CONFIRMAR', `${prefix}${confU[0]} confirmar`), quickReply('❌ CANCELAR', `${prefix}__astacancelar`)];
+  if (confU.length === 1) return [quickReply('✅ Confirmar', `${prefix}${confU[0]} confirmar`), quickReply('❌ Cancelar', `${prefix}__astacancelar`)];
   // ".x on/off" · ".x sub on/off" · ".x [on/off]" · ".x ativar/desativar" · ".x 1/0"
   const onoff = [...texto.matchAll(new RegExp(`${P}([a-z0-9_]+)((?:[ \\t]+(?!on\\b|off\\b|ativar|desativar|1\\b|0\\b)[a-z0-9_]+)?)[ \\t]*[\\[<(]?[ \\t]*(on[ \\t]*[/|][ \\t]*off|ativar[ \\t]*[/|][ \\t]*desativar|ligar[ \\t]*[/|][ \\t]*desligar|1[ \\t]*[/|][ \\t]*0)\\b`, 'gi'))];
   const alvos = [...new Map(onoff.map(x => [(x[1] + x[2]).toLowerCase().trim(), x])).values()];
@@ -123,10 +124,50 @@ export function botoesDaDica(texto, prefix, cmdAtual, togglesMapa) {
     const x = alvos[0];
     const base = (x[1] + x[2]).trim();
     const par = x[3].toLowerCase().replace(/\s/g, '').split(/[/|]/);
-    return [quickReply('✅ ATIVAR', `${prefix}${base} ${par[0]}`), quickReply('❌ DESATIVAR', `${prefix}${base} ${par[1]}`)];
+    return [quickReply('✅ Ligar', `${prefix}${base} ${par[0]}`), quickReply('❌ Desligar', `${prefix}${base} ${par[1]}`)];
   }
   return null;
 }
+
+/** Todo comando com botões: os comandos citados no texto (".repor", ".empresa vagas"...) viram até 3 botões; sem nenhum, vai um "Menu" */
+const SUBS_OK = new Set(['ver', 'lista', 'status', 'info', 'precos', 'candidatos', 'vagas', 'ranking', 'top', 'ajuda', 'cripto', 'moedas', 'commodities', 'rpg', 'credito', 'coletar', 'divulgar', 'abrir', 'aceitar', 'semana', 'hoje', 'mes', 'contratar', 'tudo']);
+const NUNCA = new Set(['resetrpg', 'sair', 'desregistrar', '__astacancelar', 'reiniciar', 'limpar', 'apagar', 'deletar', 'sairdaempresa', 'leiloarempresa', 'venderempresa', 'fecharconta', 'autoexclusao', 'desregi', 'bc', 'transmitir']);
+export function botoesDeComandos(texto, prefix, cmdAtual, { menu = true } = {}) {
+  if (!texto || texto.length > 3500) return null;
+  const P = esc(prefix); const achados = new Map();
+  const re = new RegExp(`(^|[\\s(•·:*_>])${P}([a-z0-9_]{2,24})(?:[ \\t]+([a-zà-ú]{2,14}))?`, 'gi');
+  for (const m of texto.matchAll(re)) {
+    const cmd = m[2].toLowerCase(); let sub = (m[3] || '').toLowerCase(); if (NUNCA.has(cmd)) continue;
+    if (sub && !SUBS_OK.has(sub)) sub = '';
+    const depois = texto.slice(m.index + m[0].length - (m[3] && !sub ? m[3].length : 0)).replace(/^[ \t]+/, '');
+    if (!sub && /^[<@]/.test(depois)) continue; // precisa de argumento obrigatório
+    const k = sub ? `${cmd} ${sub}` : cmd; if (k === cmdAtual) continue;
+    if (!achados.has(k)) achados.set(k, k); if (achados.size >= 3) break;
+  }
+  if (achados.size) return [...achados.keys()].map(k => quickReply(nomeCmd(k, prefix), `${prefix}${k}`));
+  // sem comando citado: botões do mesmo assunto do comando (em vez de só "Menu")
+  const fam = familiaDe(cmdAtual);
+  if (fam) { const l = fam.filter(([, c]) => c !== String(cmdAtual || '').split(' ')[0]).slice(0, 3); if (l.length) return l.map(([t, c]) => quickReply(t, `${prefix}${c}`)); }
+  if (menu && !/^menu/.test(cmdAtual || '')) return [quickReply('📋 Menu', `${prefix}menu`)];
+  return null;
+}
+/* assuntos: comando -> botões que fazem sentido depois dele */
+const FAMILIAS = [
+  [/^(carteira|banco|saldos?|extrato|depositar|dep|sacar|saque|pix|transferir|doar|app|meubanco|minhaconta|consultar|mover|moverdinheiro|chavepix|chavespix|pixchave|enviarpix|cobrarpix|pedirpix|cobrancas|pagarcobranca|comprovante|adicionardinheiro|rpgadd|rpgremove|diario|daily)$/, [['💰 Saldo', 'saldo'], ['📱 Meu banco', 'meubanco'], ['🏦 Depositar', 'depositar']]],
+  [/^(investir|resgatar|investimentos|bolsa|cdb|poupanca|poupança|ordens|stoploss|compraem|grafico|cotacoes|acoesantigas|acoes|bolsaempresas|comprarcota|vendercota|minhascotas|anunciarcota|robo|trader)$/, [['💼 Investimentos', 'investimentos'], ['📈 Bolsa', 'bolsa'], ['🔒 CDB', 'cdb']]],
+  [/^(emprestimo|simularemprestimo|parcelas|pagarparcela|quitaremprestimo|divida|dívida|pagardivida|score|cartaocredito|fatura|cartoes|cartões|meucartao|fiador|renegociar)$/, [['🧾 Parcelas', 'parcelas'], ['💳 Cartão', 'cartaocredito'], ['📊 Score', 'score']]],
+  [/^(imposto|pagarimposto|impostos)$/, [['🏛️ Meu imposto', 'imposto'], ['💰 Saldo', 'saldo'], ['📱 Meu banco', 'meubanco']]],
+  [/^(empresa|empresas|minhaempresa|pagarfuncionarios|ajustarsalario|aprimorar|aprimoramentos|franquia|franquias|estoque|repor|fornecedor|fornecedores|seguroempresa|gestor|creditobanco|cartoesbanco|vagasempresas|candidatar|lugares|visitar|consumir|avaliar|comprarempresa|leiloesempresas|lanceempresa)$/, [['🏢 Minha empresa', 'minhaempresa'], ['💼 Vagas', 'vagasempresas'], ['🏪 Lugares', 'lugares']]],
+  [/^(cassino|meucassino|apostar|dado|roleta|crash|double|plinko|tigrinho|slots|raspadinha|corrida|bicho|mines|blackjack|caraoucoroa|caixamisteriosa|loteria|jogos|palpite|x1|roletaaovivo|apostarrodada|seguro)$/, [['🎰 Cassino', 'cassino'], ['📊 Meu cassino', 'meucassino'], ['💰 Saldo', 'saldo']]],
+  [/^(trabalhar|work|bico|freela|horaextra|empregos|emprego|demitir|cursos|estudar|salarios|carreira|minerar|pescar|cacar|caçar|explorar|crime|roubar|assaltar|plantar|colher|cozinhar|cook|eat|comer)$/, [['💼 Trabalhar', 'trabalhar'], ['🎓 Cursos', 'cursos'], ['👤 Perfil', 'perfilrpg']]],
+  [/^(perfilrpg|inv|inventario|conquistas|habilidades|rep|meustats|trofeus|toprpg|rpgstats|desafiosemanal|class|classe|evoluir|dungeon|masmorra|arena|torneio|propriedades|casa|loja|comprar|compraritem|mochila|usar|bonus|caixa|box|temporadaeco|perfileco)$/, [['👤 Perfil', 'perfilrpg'], ['🎒 Inventário', 'inv'], ['⚔️ Menu RPG', 'menurpg']]],
+  [/^(pets|pet|feed|alimentar|equippet|unequippet|renamepet|petbattle|batalha|adotar|treinar|evoluirpet)$/, [['🐾 Meus pets', 'pets'], ['🎒 Inventário', 'inv'], ['⚔️ Menu RPG', 'menurpg']]],
+  [/^(cla|criarcla|convidar|aceitarconvite|rmconvite|sairdocla|guerra)$/, [['🏰 Clã', 'cla'], ['👤 Perfil', 'perfilrpg'], ['⚔️ Menu RPG', 'menurpg']]],
+  [/^(casar|namorar|brincadeira|relacionamento|divorciar|terminar|casal|abracarrpg|adotaruser|familia)$/, [['💞 Relacionamento', 'relacionamento'], ['👤 Perfil', 'perfilrpg'], ['⚔️ Menu RPG', 'menurpg']]],
+  [/^(mercado|mercadoplayer|cmerc|listar|leilao|leilão|auction|leiloes|lance|trocar|aceitartroca)$/, [['🛒 Mercado', 'mercado'], ['🏛️ Leilões', 'leilao'], ['🎒 Inventário', 'inv']]],
+  [/^(imoveis|comprarterreno|construir|alugarimovel|aceitaraluguel|coletaraluguel|venderimovel|despejar|conjunta|prefeito|votarprefeito|apurar|denunciar|procurados|policia|campeonato|cofre|vaquinha)$/, [['🏠 Imóveis', 'imoveis'], ['🏛️ Prefeito', 'prefeito'], ['💰 Saldo', 'saldo']]]
+];
+export function familiaDe(cmd) { const c = String(cmd || '').split(' ')[0].toLowerCase(); for (const [re, l] of FAMILIAS) if (re.test(c)) return l; return null; }
 
 /**
  * Embrulha o socket do comando:
@@ -150,7 +191,8 @@ export function embrulhar(real, from, info, prefix, cmdAtual, opts = {}) {
     if (st.segurar) { st.buffer.push([jid, content, o]); return { key: { remoteJid: jid, fromMe: true, id: 'ASTA' + Date.now() } }; }
     // resposta de ativar/desativar, confirmar/cancelar…: sai só o texto, sem botões de novo
     let botoes = st.semDicas ? null : botoesDaDica(content.text, prefix, cmdAtual);
-    if (!botoes && st.anexar && !st.anexado) botoes = [quickReply('✅ ATIVAR', `${prefix}${st.anexar} on`), quickReply('❌ DESATIVAR', `${prefix}${st.anexar} off`)];
+    if (!botoes && st.anexar && !st.anexado) botoes = [quickReply('✅ Ligar', `${prefix}${st.anexar} on`), quickReply('❌ Desligar', `${prefix}${st.anexar} off`)];
+    if (!botoes && !st.semDicas && !st.anexado && !global.__astaSemBotoesAuto) { try { botoes = botoesDeComandos(content.text, prefix, cmdAtual); } catch { botoes = null; } }
     if (botoes) { st.anexado = true; return mandarComBotoes(jid, content, o, botoes); }
     return real.sendMessage(jid, content, o);
   };
@@ -218,17 +260,17 @@ export function sugerir(digitado, nomes, qtd = 5) {
 }
 export async function enviarSugestoes(sock, from, info, prefix, digitado, lista, cabecalho, descs = {}) {
   const barra = (p) => '▰'.repeat(Math.round(p / 10)) + '▱'.repeat(10 - Math.round(p / 10));
-  const linhas = lista.map((x, i) => `${['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'][i]} *${prefix}${x.nome}* — ${x.p}%\n      ${barra(x.p)}`);
+  const linhas = lista.map((x, i) => `${i + 1}. *${prefix}${x.nome}*${descs[x.nome] ? `: ${descs[x.nome]}` : ''}`);
   const tema = /☘️/.test(cabecalho);
   const txt = tema
     ? `${cabecalho}\n\n🔮 *${['Você quis dizer', 'Será que era', 'Talvez você procure', 'O grimório sugere', 'Feitiços parecidos'][Math.floor(Math.random() * 5)]}:*\n${lista.map(x => `✦ *${prefix}${x.nome}* — ${x.p}%\n   ${barra(x.p)}`).join('\n')}\n\n👇 Toque no botão e escolha o feitiço`
-    : `${cabecalho}\n\n🔎 *Você quis dizer:*\n\n${linhas.join('\n')}\n\n👇 Toque no botão e escolha o comando`;
+    : `${cabecalho}\n\n*Você quis dizer:*\n${linhas.join('\n')}\n\n👇 Toque no botão e escolha o comando`;
   try {
     return await sendButtons(sock, from, {
       text: txt, footer: '★彡 ASTA MD 彡★', quoted: info,
-      buttons: [listButton('🔎 COMANDOS PARECIDOS', [{
-        title: `Parecidos com ${prefix}${digitado}`.slice(0, 24),
-        rows: lista.map(x => ({ title: `${prefix}${x.nome}`, description: `🎯 ${x.p}% de chance${descs[x.nome] ? ` · ${descs[x.nome]}` : ''}`.slice(0, 72), id: `${prefix}${x.nome}` }))
+      buttons: [listButton('Ver comandos parecidos', [{
+        title: `Parecidos com ${prefix}${digitado}`,
+        rows: lista.map(x => ({ title: `${prefix}${x.nome}`, description: descs[x.nome] || undefined, id: `${prefix}${x.nome}` }))
       }])]
     });
   } catch {

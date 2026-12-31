@@ -1,5 +1,6 @@
 import { temaAtivo, temaCompleto, rodape } from './temaGrimorio.js';
 import { corrigirMencoes } from '../../utils/mencoes.js';
+import { clarear, botoes as botoesClaros } from './clareza.js';
 /**
  * MENSAGENS COM BOTÕES (native flow) para Baileys sem modificar a biblioteca.
  *
@@ -122,6 +123,7 @@ const bizNode = () => ({
  * @param cfg    { privateBotNode?: boolean }  nó extra <bot> em chats privados (algumas versões do app pedem)
  */
 export const sendButtons = async (nazu, jid, opts, cfg = {}) => {
+  if (!opts?.__claro) { try { opts = { ...opts, __claro: true, ...(typeof opts.text === 'string' ? { text: clarear(opts.text) } : {}), buttons: botoesClaros(opts.buttons) }; } catch { } } // textos e botões fáceis de ler
   if (temaAtivo()) {
     try {
       opts = { ...opts };
@@ -137,18 +139,26 @@ export const sendButtons = async (nazu, jid, opts, cfg = {}) => {
       opts = { ...opts, text: c2.text, mentions: c2.mentions?.length ? c2.mentions : opts.mentions, __mencoesOk: true };
     } catch { }
   }
-  const { text = '', footer = '', title = '', image, video, buttons = [], quoted, mentions } = opts;
+  let { text = '', footer = '', title = '', image, video, buttons = [], quoted, mentions } = opts;
+  try { const SE = await import('./semEmoji.js'); if (SE.ligado()) { text = SE.limpar(text); footer = SE.limpar(footer); title = SE.limpar(title); buttons = buttons.map(b => { try { const j = JSON.parse(b.buttonParamsJson || '{}'); if (j.display_text) j.display_text = SE.limpar(j.display_text) || j.display_text; if (j.title) j.title = SE.limpar(j.title) || j.title; if (Array.isArray(j.sections)) j.sections = j.sections.map(sc => ({ ...sc, title: SE.limpar(sc.title || ''), rows: (sc.rows || []).map(r => ({ ...r, title: SE.limpar(r.title || '') || r.title, description: SE.limpar(r.description || '') })) })); return { ...b, buttonParamsJson: JSON.stringify(j) }; } catch { return b; } }); opts = { ...opts, text, footer, title, buttons }; } } catch { }
   if (!buttons.length) throw new Error('Nenhum botão informado.');
   const ctx = ctxBotoes.getStore();
+  // resposta de uma decisão (sim/confirmar/ativar…): tira só os botões de decidir de novo e mantém os próximos passos
+  if (ctx?.semBotoes && !opts.forcarBotoes) {
+    const DEC = /(^|\s)(on|off|ativar|desativar|ligar|desligar|confirmar|cancelar|sim|nao|não|aceitar|recusar)$/i;
+    const resto = buttons.filter(b => { if (b?.name !== 'quick_reply') return true; try { const j = JSON.parse(b.buttonParamsJson || '{}'); return !DEC.test(String(j.id || '').trim()); } catch { return true; } });
+    if (resto.length) { buttons = resto; opts = { ...opts, buttons: resto, forcarBotoes: true }; }
+    else { text = String(text).replace(/\n*👇[^\n]*$/, ''); opts = { ...opts, text }; }
+  }
   // resposta de um "ativar/desativar · confirmar/cancelar · aceitar/recusar": só o texto, sem botões
-  if (ctx?.semBotoes) {
+  if (ctx?.semBotoes && !opts.forcarBotoes) { // forcarBotoes: mensagem que vai para outro lugar (ex.: anúncio de vaga nos grupos) sempre leva os botões
     const corpo = [title ? `*${title}*` : '', text].filter(Boolean).join('\n\n');
     const conteudo = image ? { image, caption: corpo } : video ? { video, caption: corpo } : { text: corpo || '✅' };
     if (mentions?.length) conteudo.mentions = mentions;
     return nazu.sendMessage(jid, conteudo, quoted ? { quoted } : {});
   }
   // marca quem pediu: só essa pessoa vai conseguir usar estes botões
-  if (ctx?.sender) registrarDono(jid, buttons, ctx.sender, [...mencoesOrig, ...(Array.isArray(mentions) ? mentions : [])]);
+  if (ctx?.sender && !opts.publico) registrarDono(jid, buttons, ctx.sender, [...mencoesOrig, ...(Array.isArray(mentions) ? mentions : [])]); // publico: qualquer um pode tocar (ex.: anúncio de vaga)
   const formato = String(cfg.formato || global.__astaBotoesFormato || 'AUTO').toUpperCase();
   if (formato !== 'A') return enviarFormato(formato, nazu, jid, opts);
 
@@ -270,7 +280,7 @@ export async function enviarFormato(formato, nazu, jid, opts) {
       if (b.name === 'single_select') for (const sec of b.p.sections || []) { const rows = (sec.rows || []).filter(r => r?.id && r?.title).map(r => ({ title: String(r.title).slice(0, 72), ...(r.description ? { description: String(r.description).slice(0, 72) } : {}), rowId: r.id })); if (rows.length) secoes.push({ ...(sec.title ? { title: sec.title } : {}), rows }); }
     }
     if (rapidos.length) secoes.push({ title: 'Opções', rows: rapidos.map(b => ({ title: String(b.p.display_text).slice(0, 72), rowId: b.p.id })) });
-    content = { listMessage: { description: txt || '👇', buttonText: '👉 Escolher', ...(footer ? { footerText: footer } : {}), listType: 1, sections: secoes } };
+    content = { listMessage: { description: txt || '👇', buttonText: String(lidos.find(x => x.name === 'single_select')?.p?.title || '👉 Escolher').slice(0, 28), ...(footer ? { footerText: footer } : {}), listType: 1, sections: secoes } };
     nodes = [bizLista()];
   } else {
     const im = { body: { text: text || '👇' }, ...(footer ? { footer: { text: footer } } : {}), nativeFlowMessage: { buttons } };

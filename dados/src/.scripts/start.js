@@ -266,6 +266,16 @@ function startBot(codeMode = false) {
 
   info(`📷 Iniciando com ${codeMode ? 'código de pareamento' : 'QR Code'}`);
 
+  // Baileys na versão que o bot pede (o WhatsApp muda o protocolo; versão velha = bot conectado que não responde)
+  try {
+    const quer = String(JSON.parse(fsSync.readFileSync(path.join(process.cwd(), 'package.json'), 'utf-8')).dependencies?.baileys || '').replace(/^[\^~]/, '');
+    let tem = null; try { tem = JSON.parse(fsSync.readFileSync(path.join(NODE_MODULES_PATH, 'baileys', 'package.json'), 'utf-8')).version; } catch { }
+    if (quer && /^\d/.test(quer) && tem !== quer) {
+      info(`📦 Atualizando a conexão com o WhatsApp (Baileys ${tem || 'ausente'} → ${quer})... pode levar 1 minuto.`);
+      execSync(`npm install baileys@${quer} --no-audit --no-fund --save-exact`, { cwd: process.cwd(), stdio: 'inherit', timeout: 600000 });
+      info('✅ Baileys atualizado.');
+    }
+  } catch (e) { aviso(`⚠️ Não consegui atualizar o Baileys sozinho (${e.message}). Rode na pasta do bot: npm install`); }
   try { aplicarPatchBaileys(process.cwd(), info); } catch { } // mensagens atrasadas não travam o bot
   botProcess = spawn('node', args, {
     stdio: 'inherit',

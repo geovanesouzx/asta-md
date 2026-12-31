@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<title>ASTABANK</title>
+<style>
+@font-face{font-family:Arc;src:url(/f/archivo-latin-wdth-normal.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Int;src:url(/f/inter-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Int;src:url(/f/inter-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Int;src:url(/f/inter-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Int;src:url(/f/inter-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--bg:#fff;--s2:#f3f6f4;--s3:#e8eeeb;--bd:#e6ebe8;--bd2:#cdd7d2;--tx:#14201b;--tx2:#66746e;--ac:#0b6b4f;--acF:#e6f2ec;--acTx:#fff;--up:#0f8a5f;--dn:#d64545;--warnF:#fdf6e7;--warn:#9a5b00;--f:Int,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--fd:Arc,Int,system-ui,sans-serif;--card1:#0f3d32;--card2:#1a6b55}
+html[data-t=esc]{--bg:#0d1311;--s2:#151d1a;--s3:#1d2824;--bd:#1f2b27;--bd2:#2c3b36;--tx:#e6efeb;--tx2:#93a39d;--ac:#3fcf95;--acF:#14302a;--acTx:#062018;--up:#3fcf95;--dn:#f87171;--warnF:#2a2112;--warn:#f5b54a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);color:var(--tx);font:400 15px/1.45 var(--f);-webkit-text-size-adjust:100%}
+body{min-height:100vh;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+a{color:inherit;text-decoration:none}
+input,select,textarea{font:inherit;color:inherit}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:8px}
+#app{max-width:480px;margin:0 auto;padding-bottom:96px;min-height:100vh;position:relative}
+@media(min-width:700px){body{background:var(--s2)}#app{background:var(--bg);box-shadow:0 0 0 1px var(--bd);min-height:100vh}}
+.top{display:flex;align-items:center;gap:10px;padding:14px 20px 0}
+.av{width:42px;height:42px;border-radius:50%;background:var(--acF);color:var(--ac);display:grid;place-items:center;font:800 15px var(--fd);flex:none}
+.ola{flex:1;min-width:0;line-height:1.25}.ola span{display:block;font-size:13px;color:var(--tx2)}.ola b{display:block;font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center;position:relative;flex:none}.ib svg{width:19px;height:19px}
+.ib i.pt{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--dn);border:2px solid var(--bg)}
+.hd{display:flex;align-items:center;gap:10px;padding:14px 20px 0;min-height:54px}.hd h1{flex:1;text-align:center;font:700 16.5px var(--f)}.hd .ib{border:0}
+.cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 20px 4px;scrollbar-width:none}.cards::-webkit-scrollbar{display:none}
+.cc{flex:0 0 calc(100% - 34px);scroll-snap-align:center;height:200px;border-radius:22px;color:#fff;padding:20px;position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(15,61,50,.25);display:flex;flex-direction:column;text-align:left}
+.cc:before{content:"";position:absolute;right:-70px;top:-80px;width:240px;height:240px;border-radius:50%;border:38px solid rgba(255,255,255,.06)}
+.cc:after{content:"";position:absolute;right:40px;bottom:-110px;width:200px;height:200px;border-radius:50%;border:28px solid rgba(255,255,255,.05)}
+.cc>*{position:relative;z-index:1}
+.cc .l1{display:flex;justify-content:space-between;align-items:center}.cc .l1 b{font:800 16px var(--fd);letter-spacing:.02em}.cc .l1 span{font:600 11.5px var(--f);background:rgba(255,255,255,.15);padding:4px 9px;border-radius:999px}
+.cc .rot{font:500 12.5px var(--f);opacity:.8;margin-top:auto}.cc .v{font:800 34px var(--fd);letter-spacing:-.025em;line-height:1.1}
+.cc .l3{display:flex;justify-content:space-between;margin-top:10px;font:500 12px var(--f);opacity:.9}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:8px}.dots i{width:6px;height:6px;border-radius:3px;background:var(--bd2);transition:width .2s}.dots i.on{width:18px;background:var(--ac)}
+.atal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px 20px 0}
+.atal button{display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px var(--f);text-align:center}
+.atal button i{width:100%;height:56px;border-radius:16px;background:var(--acF);color:var(--ac);display:grid;place-items:center}
+.atal button:first-child i{background:var(--ac);color:var(--acTx)}
+.aviso{margin:16px 20px 0;border-radius:14px;background:var(--warnF);padding:12px 14px;display:flex;align-items:center;gap:12px;width:calc(100% - 40px)}
+.aviso .ic{width:36px;height:36px;border-radius:10px;background:rgba(245,181,74,.25);color:var(--warn);display:grid;place-items:center;flex:none}.aviso .t{flex:1;min-width:0}.aviso b{display:block;font-size:13.5px}.aviso small{display:block;font-size:12px;color:var(--tx2)}.aviso em{font-style:normal;font-weight:700;font-size:13px;color:var(--ac)}
+.sec{display:flex;align-items:center;padding:22px 20px 4px}.sec h2{flex:1;font:700 16px var(--f)}.sec a,.sec button{font:600 13px var(--f);color:var(--ac)}
+.lst{padding:0 20px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.row .ic{width:40px;height:40px;border-radius:11px;background:var(--acF);color:var(--ac);display:grid;place-items:center;flex:none}.row .ic svg{width:19px;height:19px}
+.row .ic.rd{border-radius:50%}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .t small{display:block;font-size:12.5px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .v{font-weight:600;font-size:14.5px;text-align:right;white-space:nowrap}.row .v small{display:block;font-size:12px;font-weight:600}
+.row .ch{color:var(--tx2)}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--tx2)}
+.big{font:800 34px var(--fd);letter-spacing:-.025em;line-height:1.15}
+.pad{padding:14px 20px 0}
+.rot{font-size:13px;color:var(--tx2)}
+.bts{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px 0}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--bd2);font:600 14px var(--f);white-space:nowrap}
+.bt.p{background:var(--ac);border-color:var(--ac);color:var(--acTx)}.bt.dn{color:var(--dn);border-color:color-mix(in srgb,var(--dn) 40%,transparent)}
+.bt.w{width:100%}.bt.sm{height:36px;padding:0 13px;font-size:13px;border-radius:10px}
+.bt[disabled]{opacity:.45;pointer-events:none}
+.bt.indo{pointer-events:none;opacity:.7}.bt.indo:after{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:gira .7s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.aov{display:flex;align-items:center;gap:10px;margin:12px 20px 0;padding:11px 14px;border-radius:12px;background:var(--acF);font-size:13.5px;font-weight:600}.pul{width:9px;height:9px;border-radius:50%;background:var(--up);flex:none;animation:pul 1.2s infinite}@keyframes pul{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.pul{animation:none}}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bd);margin:14px 20px 0;border:1px solid var(--bd);border-radius:14px;overflow:hidden}.kv>div{background:var(--bg);padding:11px 13px}.kv span{display:block;font-size:12px;color:var(--tx2)}.kv b{font-size:15px;font-weight:650}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;background:var(--acF);font-size:12px;font-weight:600;white-space:nowrap}.tag.up{color:var(--up)}.tag.dn{color:var(--dn)}
+.row.lin{align-items:center}.row.lin .dir{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:58%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 20px 0;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--bd2);font:600 13px var(--f)}.chips button.on{background:var(--ac);border-color:var(--ac);color:var(--acTx)}
+.dois{display:flex;margin:16px 20px 0;padding:12px 0;border-top:1.5px solid var(--tx);border-bottom:1px solid var(--bd)}.dois>div{flex:1;min-width:0}.dois>div+div{border-left:1px solid var(--bd);padding-left:14px}.dois b{display:block;font:800 20px var(--fd);letter-spacing:-.02em}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 20px 0}.tile{border:1px solid var(--bd);border-radius:16px;padding:13px 14px;min-width:0;text-align:left}.tile span{display:block;font-size:12.5px;color:var(--tx2)}.tile b{display:block;font:800 19px var(--fd);letter-spacing:-.02em;margin-top:3px;overflow-wrap:anywhere}.tile small{display:block;font-size:12px;font-weight:600;color:var(--tx2)}
+.bar{height:6px;border-radius:3px;background:var(--acF);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:3px}
+.dia{padding:16px 20px 0;font:700 12.5px var(--f);color:var(--tx2);letter-spacing:.02em}
+.vazio{padding:26px 20px;text-align:center;color:var(--tx2)}.vazio b{display:block;color:var(--tx);font-size:15px;margin-bottom:4px}
+.busca{margin:14px 20px 0;height:48px;border:1px solid var(--bd2);border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--tx2)}.busca input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--tx);height:100%}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:calc(70px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--bd);display:flex;justify-content:space-around;align-items:center;z-index:20}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10.5px var(--f);color:var(--tx2);width:64px}.nav a.on{color:var(--ac)}
+.veu{position:fixed;inset:0;background:rgba(10,20,16,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}.veu.on{opacity:1;pointer-events:auto}
+.folha{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;z-index:41;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));transition:transform .25s ease}
+.folha.on{transform:translate(-50%,0)}
+.folha .pega{width:40px;height:5px;border-radius:3px;background:var(--bd2);margin:0 auto 12px}
+.folha h3{font:800 22px var(--fd);letter-spacing:-.01em;margin-bottom:4px}.folha .d{color:var(--tx2);font-size:14px;margin-bottom:12px}
+.campo{margin-top:12px}.campo label{display:block;font:600 13px var(--f);color:var(--tx2);margin-bottom:6px}
+.inp{width:100%;height:48px;border:1px solid var(--bd2);border-radius:12px;background:var(--bg);padding:0 14px;outline:none}.inp:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acF)}
+.inp.gr{height:62px;font:800 28px var(--fd);letter-spacing:-.02em}.inp.gr::placeholder{font:500 17px var(--f);letter-spacing:0;color:var(--tx2)}.inp::placeholder{color:var(--tx2);opacity:.8}
+select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--tx2) 50%),linear-gradient(135deg,var(--tx2) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+.ch2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ch2 button{padding:6px 12px;border-radius:999px;border:1px solid var(--bd2);font:600 12.5px var(--f)}
+.er{color:var(--dn);font-size:13.5px;min-height:18px;margin-top:8px}
+.seg{display:flex;gap:4px;margin:12px 20px 0;background:var(--s2);border-radius:12px;padding:4px}.seg button{flex:1;text-align:center;padding:8px 0;border-radius:9px;font:600 12.5px var(--f);color:var(--tx2)}.seg button.on{background:var(--bg);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.alloc{display:flex;gap:3px;height:8px;margin:16px 20px 0}.alloc i{border-radius:4px}.leg{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 20px 0;font-size:12px;color:var(--tx2)}.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.tosta{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:14px;font:600 14px var(--f);z-index:60;opacity:0;transition:.25s;max-width:calc(100% - 40px);text-align:center;pointer-events:none}.tosta.on{opacity:1;transform:translate(-50%,0)}.tosta.ru{background:var(--dn);color:#fff}
+.comp{border:1px dashed var(--bd2);border-radius:16px;padding:16px;margin-top:12px}.comp div{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}.comp div span{color:var(--tx2)}
+.mcard{width:46px;height:30px;border-radius:7px;flex:none}
+.tg{width:46px;height:28px;border-radius:14px;background:var(--bd2);position:relative;flex:none;transition:.2s}.tg:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}.tg.on{background:var(--ac)}.tg.on:after{left:21px}
+html.oc .v,html.oc .big,html.oc .num{filter:blur(9px)}
+.carr{padding:40px 20px;text-align:center;color:var(--tx2)}
+.lib{margin:16px 20px 0;border:1px solid var(--bd);border-radius:16px;padding:16px}.lib b{display:block;font-size:15px}.lib p{color:var(--tx2);font-size:13.5px;margin:4px 0 12px}
+.graf{padding:10px 20px 0}
+</style>
+</head>
+<body>
+<div id="app"><div class="carr">Carregando…</div></div>
+<nav class="nav" id="nav" hidden></nav>
+<div class="veu" id="veu"></div>
+<div class="folha" id="folha" role="dialog" aria-modal="true"></div>
+<div class="tosta" id="tosta" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ======================= base ======================= */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const TOKEN = decodeURIComponent(location.pathname.slice(3).replace(/\/+$/, ''));
+const mem = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } } };
+let D = null, G = null, BOLSA = null, CHAVE = mem.get('astaChave', ''), CART = 0;
+(() => { const t = mem.get('astaBancoTema', '') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'esc' : 'cla'); document.documentElement.dataset.t = t; if (mem.get('astaOculto', '')) document.documentElement.classList.add('oc'); })();
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const J = (o) => esc(JSON.stringify(o));
+const NF = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 2 }), NI = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+const ab = (n) => { n = Number(n) || 0; return Math.abs(n) < 1e5 ? NI.format(Math.round(n)) : NF.format(n); };
+const cheio = (n) => NI.format(Math.round(Number(n) || 0));
+const mais = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + ab(Math.abs(n));
+const pc = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(Number(n) || 0).toFixed(1).replace('.', ',')}%`;
+const sinal = (n) => n > 0 ? 'up' : n < 0 ? 'dn' : 'mu';
+const limpo = (s) => String(s || '').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').trim();
+const iniciais = (n) => (limpo(n).normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('') || 'EU').toUpperCase();
+const hora = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+const diaDe = (t) => { const f = (x) => new Date(x).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }); const h = f(Date.now()), o = f(Date.now() - 864e5), d = f(t); return d === h ? 'Hoje' : d === o ? 'Ontem' : new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' }); };
+const quando = (t) => `${diaDe(t) === 'Hoje' ? 'hoje' : diaDe(t) === 'Ontem' ? 'ontem' : diaDe(t)}, ${hora(t)}`;
+const falta = (t) => { const m = Math.max(0, Math.round((t - Date.now()) / 6e4)); return m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} dias`; };
+const IC = {
+  home: '<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', bank: '<path d="M3 21h18M4 10h16M12 3l9 5H3zM6 10v8M10 10v8M14 10v8M18 10v8"/>', chart: '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>', brief: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2M3 13h18"/>', bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/>',
+  pix: '<path d="M12 2 22 12 12 22 2 12z"/><path d="M8 12h8"/>', send: '<path d="M4 12 20 4l-6 16-3-7z"/>', move: '<path d="M4 9h14M14 5l4 4-4 4M20 15H6M10 11l-4 4 4 4"/>', target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', card: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeOff: '<path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  back: '<path d="m15 6-6 6 6 6"/>', chev: '<path d="m9 6 6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', loan: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>', receipt: '<path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z"/><path d="M10 8h4M10 12h4"/>', key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',
+  bill: '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>', up: '<path d="M7 17 17 7M8 7h9v9"/>', down: '<path d="M17 7 7 17M16 17H7V8"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', coin: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.5 0-2.6-.6-3.1-1.6M12 6v2M12 16v2"/>', copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'
+};
+const S = (n, s = 22) => `<svg class="i" style="width:${s}px;height:${s}px" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
+const NOME_CMD = { investir: 'Compra na bolsa', comprar: 'Compra', resgatar: 'Venda na bolsa', vender: 'Venda', poupanca: 'Poupança', cdb: 'CDB', comprarcota: 'Compra de cotas', vendercota: 'Venda de cotas', depositarbanco: 'Depósito em banco', sacarbanco: 'Saque de banco', empresa: 'Empresa', coletar: 'Coleta da empresa', dividendos: 'Dividendos', coletadivida: 'Dívida coletada', pix: 'Pix', mover: 'Transferência', trabalhar: 'Trabalho', bico: 'Bico', emprestimo: 'Empréstimo', pagarparcela: 'Parcela', cartaocredito: 'Cartão', pagardivida: 'Dívida', pagarimposto: 'Imposto' };
+const ICMD = (c) => ({ pix: 'send', mover: 'move', coletar: 'brief', empresa: 'brief', investir: 'chart', resgatar: 'chart', comprarcota: 'chart', vendercota: 'chart', poupanca: 'target', cdb: 'target', emprestimo: 'loan', cartaocredito: 'card', trabalhar: 'brief' })[c] || 'coin';
+/* ======================= servidor ======================= */
+const aparelho = () => { const u = navigator.userAgent; return `${/iPhone|iPad/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Celular Android' : /Windows/.test(u) ? 'Computador Windows' : /Mac/.test(u) ? 'Mac' : 'Outro aparelho'} (${/Edg/.test(u) ? 'Edge' : /OPR/.test(u) ? 'Opera' : /Firefox/.test(u) ? 'Firefox' : /Chrome/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'navegador'})`; };
+const nid = () => { try { return crypto.randomUUID(); } catch { return Date.now().toString(36) + Math.random().toString(36).slice(2); } };
+async function api(u) {
+  const ct = new AbortController(), tm = setTimeout(() => ct.abort(), 15000);
+  try { const r = await fetch(u, { cache: 'no-store', signal: ct.signal }); const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.erro || `Erro ${r.status}`), { fim: r.status === 404 }); return j; }
+  catch (e) { if (e.name === 'AbortError') throw new Error('O bot demorou para responder. Tente de novo.'); throw e; } finally { clearTimeout(tm); }
+}
+async function conta(rota, b) {
+  const ct = new AbortController(), tm = setTimeout(() => ct.abort(), 25000); let r;
+  try { r = await fetch('/api/conta/' + rota, { method: b ? 'POST' : 'GET', cache: 'no-store', signal: ct.signal, headers: { 'x-link': TOKEN, 'x-asta': '1', ...(CHAVE ? { 'x-chave': CHAVE } : {}), ...(b ? { 'Content-Type': 'application/json' } : {}) }, body: b ? JSON.stringify({ t: TOKEN, ...b }) : undefined }); }
+  catch { throw new Error('Sem resposta do bot. Confira a internet e tente de novo.'); } finally { clearTimeout(tm); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && j.entrar) { CHAVE = ''; mem.set('astaChave', null); G = null; throw Object.assign(new Error(j.erro), { entrar: true }); }
+  if (!r.ok) throw new Error(j.erro || 'Algo deu errado.'); return j;
+}
+async function carregar(semBolsa) {
+  const tarefas = [api(`/api/pub/carteira?t=${encodeURIComponent(TOKEN)}&p=7d`).then(x => { D = x; })];
+  if (CHAVE && !(D && D.acoes === false)) tarefas.push(conta('gerir').then(x => { G = x; }).catch(e => { if (e.entrar) G = null; }));
+  if (!semBolsa && (ROTA() === 'investir' || ROTA().startsWith('ativo'))) tarefas.push(api('/api/pub/bolsa').then(x => { BOLSA = x; }).catch(() => { }));
+  await Promise.all(tarefas);
+}
+/** faz uma ação no bot (o mesmo toque nunca vale duas vezes) */
+async function fazer(acao, b = {}, bt) {
+  if (!G) { liberar(() => fazer(acao, b, bt)); return false; }
+  bt?.classList.add('indo');
+  try { const r = await conta('acao', { acao, pedido: nid(), ...b }); await carregar(true); render(); tosta(r.msg); return r; }
+  catch (e) { if (e.entrar) { liberar(() => fazer(acao, b, bt)); return false; } throw e; }
+  finally { bt?.classList.remove('indo'); }
+}
+/* ======================= interface ======================= */
+let tmT; function tosta(t, ruim) { const e = $('#tosta'); e.textContent = t; e.classList.toggle('ru', !!ruim); e.classList.add('on'); clearTimeout(tmT); tmT = setTimeout(() => e.classList.remove('on'), 3200); }
+let fechaF = null;
+function folha(html, aoFechar) {
+  const f = $('#folha'), v = $('#veu'); f.innerHTML = `<div class="pega"></div>${html}`; f.scrollTop = 0;
+  requestAnimationFrame(() => { f.classList.add('on'); v.classList.add('on'); });
+  fechaF = () => { f.classList.remove('on'); v.classList.remove('on'); fechaF = null; aoFechar?.(); };
+  const foco = $('input,select', f); if (foco && matchMedia('(pointer:fine)').matches) setTimeout(() => foco.focus(), 260);
+  return f;
+}
+const fechar = () => fechaF?.();
+$('#veu').onclick = fechar; addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+
+/** formulário genérico: campos { id, n, t:'texto'|'valor'|'num'|'sel', op:[[v,txt]], tem, ph, v } */
+function form({ t, d = '', campos = [], b = {}, acao, bt = 'Confirmar', antes, fim = '', depois }) {
+  const f = folha(`<h3>${t}</h3>${d ? `<p class="d">${d}</p>` : ''}<form id="fm" novalidate>${campos.map(c => `<div class="campo"><label for="c_${c.id}">${c.n}</label>${c.t === 'sel' ? `<select class="inp" id="c_${c.id}" name="${c.id}">${c.op.map(([v, x]) => `<option value="${esc(v)}" ${String(c.v ?? '') === String(v) ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` : `<input class="inp ${c.t === 'valor' && c.gr ? 'gr' : ''}" id="c_${c.id}" name="${c.id}" ${c.t === 'num' ? 'inputmode="decimal"' : c.t === 'valor' ? 'inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"' : ''} autocomplete="off" maxlength="${c.max || 60}" placeholder="${esc(c.ph || (c.t === 'valor' ? 'Ex.: 1k, 2m, 3b ou tudo' : ''))}" value="${esc(c.v ?? '')}">`}${c.t === 'valor' && c.tem != null ? `<div class="ch2">${[['10%', .1], ['25%', .25], ['50%', .5], ['Tudo', 1]].map(([x, p]) => `<button type="button" data-v="${p === 1 ? 'tudo' : Math.floor(c.tem * p)}" data-c="${c.id}">${x}</button>`).join('')}<span class="mu" style="align-self:center;font-size:12.5px">tem ${ab(c.tem)}</span></div>` : ''}</div>`).join('')}<p class="er" id="fmEr" aria-live="polite"></p><button class="bt p w" id="fmBt">${bt}</button>${fim}</form>`);
+  $$('.ch2 button', f).forEach(x => x.onclick = () => { const i = $('#c_' + x.dataset.c, f); i.value = x.dataset.v; i.focus(); });
+  $('#fm', f).onsubmit = async (e) => {
+    e.preventDefault(); const o = { ...b }; for (const c of campos) { const v = $('#c_' + c.id, f).value.trim(); if (!v && !c.opc) { $('#fmEr', f).textContent = `Preencha: ${c.n.toLowerCase()}.`; $('#c_' + c.id, f).focus(); return; } if (v) o[c.id] = v; }
+    if (antes) { const m = antes(o); if (m) { $('#fmEr', f).textContent = m; return; } }
+    try { const r = await fazer(acao, o, $('#fmBt', f)); if (r) { fechar(); depois?.(r, o); } } catch (x) { $('#fmEr', f).textContent = x.message; }
+  };
+  return f;
+}
+function confirma(t, d, acao, b, btTxt = 'Confirmar', perigo) {
+  const f = folha(`<h3>${t}</h3><p class="d">${d}</p><p class="er" id="cfEr"></p><div style="display:grid;gap:8px"><button class="bt ${perigo ? 'dn' : 'p'} w" id="cfOk">${btTxt}</button><button class="bt w" id="cfNao">Voltar</button></div>`);
+  $('#cfNao', f).onclick = fechar; $('#cfOk', f).onclick = async (e) => { try { const r = await fazer(acao, b, e.currentTarget); if (r) fechar(); } catch (x) { $('#cfEr', f).textContent = x.message; } };
+}
+/* liberar o aparelho com o código do WhatsApp */
+function liberar(depois) {
+  if (D && D.acoes === false) return tosta('O dono do bot deixou o site só para ver.', 1);
+  const f = folha(`<h3>Liberar este aparelho</h3><p class="d">Para mexer na sua conta, o bot manda um código no seu privado do WhatsApp. Vale 30 dias neste aparelho.</p><p class="er" id="lbEr"></p><button class="bt p w" id="lbPede">Mandar código no WhatsApp</button><form id="lbF" hidden><div class="campo"><label for="lbC">Código de 6 números</label><input class="inp gr" id="lbC" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></div><button class="bt p w" style="margin-top:12px" id="lbOk">Entrar</button></form>`);
+  $('#lbPede', f).onclick = async (e) => { const b = e.currentTarget; b.classList.add('indo'); try { await conta('codigo', { aparelho: aparelho() }); b.hidden = true; $('#lbF', f).hidden = false; $('#lbC', f).focus(); $('#lbEr', f).textContent = ''; } catch (x) { $('#lbEr', f).textContent = x.message; } finally { b.classList.remove('indo'); } };
+  $('#lbF', f).onsubmit = async (e) => { e.preventDefault(); const c = $('#lbC', f).value.replace(/\D/g, ''); if (c.length !== 6) { $('#lbEr', f).textContent = 'Digite os 6 números.'; return; } const b = $('#lbOk', f); b.classList.add('indo'); try { const r = await conta('entrar', { codigo: c, aparelho: aparelho() }); CHAVE = r.chave; mem.set('astaChave', CHAVE); await carregar(true); fechar(); render(); tosta('Aparelho liberado!'); depois?.(); } catch (x) { $('#lbEr', f).textContent = x.message; } finally { b.classList.remove('indo'); } };
+}
+/* ======================= telas ======================= */
+const ROTA = () => (location.hash.slice(1) || 'inicio');
+const ir = (r) => { if (ROTA() !== r) location.hash = r; else render(); };
+addEventListener('hashchange', () => { fechar(); render(); scrollTo(0, 0); if (ROTA() === 'investir' && !BOLSA) api('/api/pub/bolsa').then(x => { BOLSA = x; render(); }).catch(() => { }); });
+const hd = (t, dir = '') => `<div class="hd"><button class="ib" data-volta aria-label="Voltar">${S('back', 22)}</button><h1>${t}</h1>${dir || '<span style="width:40px"></span>'}</div>`;
+const row = (a, b, v = '', o = {}) => `<${o.at ? 'button' : 'div'} class="row" ${o.at || ''}>${o.ic ? `<span class="ic ${o.rd ? 'rd' : ''}" ${o.cor ? `style="background:${o.cor};color:#fff"` : ''}>${o.txt ? `<b style="font:800 13px var(--fd)">${esc(o.txt)}</b>` : S(o.ic, 19)}</span>` : ''}<span class="t"><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span>${v ? `<span class="v ${o.vc || ''}">${v}</span>` : ''}${o.at && !v ? `<span class="ch">${S('chev', 18)}</span>` : ''}</${o.at ? 'button' : 'div'}>`;
+const vazio = (a, b = '') => `<div class="vazio"><b>${a}</b>${b}</div>`;
+const sec = (t, lk = '') => `<div class="sec"><h2>${t}</h2>${lk}</div>`;
+const cartao = (o) => `<button class="cc" style="background:linear-gradient(140deg,${o.c1} 0%,${o.c2} 100%)" ${o.at || ''}><div class="l1"><b>${esc(o.nome)}</b>${o.tag ? `<span>${esc(o.tag)}</span>` : ''}</div><div class="rot">${o.rot}</div><div class="v">${o.v}</div><div class="l3"><span>${o.l3a || ''}</span><span style="letter-spacing:2px">${o.l3b || ''}</span></div></button>`;
+const cartoesHtml = (l) => `<div class="cards" id="cards">${l.join('')}</div><div class="dots" id="dots">${l.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>`;
+function ligarCartoes() { const c = $('#cards'); if (!c) return; c.onscroll = () => { const i = Math.round(c.scrollLeft / (c.firstElementChild?.offsetWidth + 12 || 1)); $$('#dots i').forEach((d, k) => d.classList.toggle('on', k === i)); }; }
+function avisos() {
+  if (!G) return []; const l = [];
+  const cx = G.empresas.reduce((a, e) => a + (e.caixa || 0), 0), cheio = G.empresas.filter(e => e.teto && e.caixa >= e.teto * .9);
+  if (cheio.length) l.push(['brief', `Caixa ${cheio.length === 1 ? 'da ' + cheio[0].nome : 'de ' + cheio.length + ' empresas'} cheio`, `${ab(cx)} esperando`, 'Coletar', `data-a="${J(['coletarTodas', {}])}"`]);
+  if (G.cartao?.fatura?.valor > 0) l.push(['card', 'Fatura do cartão', `${ab(G.cartao.fatura.valor)} · vence ${new Date(G.cartao.fatura.vence).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}`, 'Pagar', 'data-ir="cartoes"']);
+  if (G.imposto?.valor > 0) l.push(['bill', 'Imposto para pagar', ab(G.imposto.valor), 'Pagar', 'data-ir="pagar"']);
+  if (G.emprestimo?.divida > 0) l.push(['loan', G.emprestimo.negativado ? 'Nome sujo: dívida em aberto' : 'Dívida em aberto', ab(G.emprestimo.divida), 'Pagar', 'data-ir="pagar"']);
+  for (const c of G.pix?.cobrancas || []) l.push(['receipt', `${esc(c.de)} te cobrou`, `${ab(c.valor)}${c.motivo ? ' · ' + esc(c.motivo) : ''}`, 'Ver', 'data-ir="pagar"']);
+  const pl = G.emprestimo?.plano; if (pl) { const p = pl.parcelas.find(x => x.falta > 0); if (p && p.vence - Date.now() < 864e5) l.push(['loan', `Parcela ${p.i} do empréstimo`, `${ab(p.falta)} · vence em ${falta(p.vence)}`, 'Pagar', 'data-ir="emprestimo"']); }
+  return l;
+}
+const avisoHtml = (l) => l.length ? `<button class="aviso" ${l[0][4]}><span class="ic">${S(l[0][0], 18)}</span><span class="t"><b>${l[0][1]}</b><small>${l[0][2]}${l.length > 1 ? ` · e mais ${l.length - 1} ${l.length === 2 ? 'aviso' : 'avisos'}` : ''}</small></span><em>${l[0][3]}</em></button>` : '';
+const movHtml = (l) => l.length ? `<div class="lst">${l.map(o => row(esc(NOME_CMD[o.cmd] || '.' + o.cmd), quando(o.t), `<span class="num">${mais(o.delta)}</span>`, { ic: ICMD(o.cmd), vc: o.delta > 0 ? 'up' : '' })).join('')}</div>` : vazio('Nada por aqui ainda', 'Pix, compras, coletas e vendas aparecem aqui.');
+const libHtml = () => G || (D && D.acoes === false) ? '' : `<div class="lib"><b>Use o app completo</b><p>Libere este aparelho para fazer Pix, pagar contas, pedir cartão e cuidar das empresas.</p><button class="bt p" data-liberar>Liberar com código do WhatsApp</button></div>`;
+const ROTA_PARTE = { carteira: 'contas', banco: 'contas', dep: 'contas', poupanca: 'renda', cdb: 'renda', bolsa: 'investir', cotas: 'investir', robo: 'robos', empresas: 'negocios' };
+const COR_PARTE = { carteira: '#3a3f3d', banco: '#0b6b4f', dep: '#3e6fa8', poupanca: '#cc8514', cdb: '#7a5c99', bolsa: '#0f8a5f', cotas: '#a8452f', robo: '#5b4b8a', empresas: '#6b7280' };
+/** "Onde está seu dinheiro": cada conta e investimento com o valor e a parte do total */
+function ondeHtml(DIN, max = 99) {
+  const l = (DIN.partes || []).filter(x => x[2] > 0).sort((a, b) => b[2] - a[2]); if (!l.length) return ''; const tot = DIN.total || 1;
+  return `${sec('Onde está seu dinheiro', l.length > max ? '<a href="#patrimonio">Ver tudo</a>' : '')}<div class="pad" style="padding-top:2px"><div style="display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px">${l.map(x => `<i style="flex:${Math.max(x[2] / tot, .004)};background:${COR_PARTE[x[0]] || '#888'}"></i>`).join('')}</div></div>
+  <div class="lst">${l.slice(0, max).map(x => row(esc(x[1]), (x[2] / tot < .0001 ? 'menos de 0,01% do total' : `${(x[2] / tot * 100).toFixed(x[2] / tot < .01 ? 2 : 0).replace('.', ',')}% do total`), `<span class="num">${ab(x[2])}</span>`, { ic: x[0] === 'carteira' ? 'coin' : ['banco', 'dep'].includes(x[0]) ? 'bank' : x[0] === 'robo' ? 'bot' : x[0] === 'empresas' ? 'brief' : 'chart', cor: COR_PARTE[x[0]], at: `data-ir="${ROTA_PARTE[x[0]] || 'inicio'}"` })).join('')}</div>`;
+}
+function telaPatrimonio() {
+  const DIN = D.dinheiro || { total: 0, partes: [] };
+  return `${hd('Patrimônio')}<div class="pad"><div class="rot">Tudo o que você tem</div><div class="big num">${ab(DIN.total)}</div><div class="mu" style="font-size:13px">contas ${ab(DIN.contas)} · investido ${ab(DIN.investido)}${DIN.deve ? ` · <span class="dn">deve ${ab(DIN.deve)}</span>` : ''}</div>${DIN.deve ? `<div class="mu" style="font-size:13px;margin-top:4px">Sem a dívida: ${ab(DIN.liquido)}</div>` : ''}</div>${ondeHtml(DIN)}`;
+}
+function telaInicio() {
+  const n = avisos().length, oc = document.documentElement.classList.contains('oc');
+  const contaT = (D.carteira || 0) + (D.banco || 0), cat = G?.cartoes, catC = cat ? (cat.cats.find(c => c.k === cat.cat)?.cor || '#3c4a63') : '#3c4a63';
+  const DIN = D.dinheiro || { total: contaT + (D.total || 0), contas: contaT, investido: D.total || 0, deve: D.divida?.valor || 0, partes: [] };
+  const cards = [cartao({ nome: 'Patrimônio', tag: 'Tudo somado', rot: 'Tudo o que você tem', v: `<span class="num">${ab(DIN.total)}</span>`, l3a: `contas ${ab(DIN.contas)} · investido ${ab(DIN.investido)}`, l3b: DIN.deve ? `deve ${ab(DIN.deve)}` : '', c1: '#0b1a16', c2: '#0b6b4f', at: 'data-ir="patrimonio"' }), cartao({ nome: 'ASTABANK', tag: 'Conta', rot: 'Saldo', v: `<span class="num">${ab(contaT)}</span>`, l3a: `${ab(D.carteira)} na carteira`, l3b: D.num ? '•••• ' + String(D.num).slice(-2) : '', c1: '#0f3d32', c2: '#1a6b55', at: 'data-ir="contas"' })];
+  if (G?.cartao) cards.push(cartao({ nome: `Cartão ${cat?.nomeCat || ''}`.trim(), tag: 'Crédito', rot: 'Fatura atual', v: `<span class="num">${ab(G.cartao.fatura?.valor || 0)}</span>`, l3a: `limite livre ${ab(G.cartao.livre)}`, l3b: cat?.l?.[0] ? '•••• ' + cat.l[0].fim : '', c1: catC, c2: '#0b1a16', at: 'data-ir="cartoes"' }));
+  cards.push(cartao({ nome: 'Investimentos', tag: 'Bolsa, poupança e CDB', rot: 'Total investido', v: `<span class="num">${ab(DIN.investido)}</span>`, l3a: D.total ? `${D.lucroBolsa >= 0 ? 'lucro' : 'prejuízo'} de ${ab(Math.abs(D.lucroBolsa || 0))}` : 'nada investido ainda', c1: '#14201b', c2: '#0b6b4f', at: 'data-ir="investir"' }));
+  return `<div class="top"><span class="av">${esc(iniciais(D.nome))}</span><div class="ola"><span>${saud()},</span><b>${esc(limpo(D.nome) || 'Sua conta')}</b></div><button class="ib" data-olho aria-label="${oc ? 'Mostrar' : 'Esconder'} valores">${S(oc ? 'eyeOff' : 'eye', 19)}</button><button class="ib" data-avisos aria-label="Avisos">${S('bell', 19)}${n ? '<i class="pt"></i>' : ''}</button></div>
+  ${cartoesHtml(cards)}
+  <div class="atal"><button data-ir="pix"><i>${S('pix')}</i>Pix</button><button data-f="transferir"><i>${S('move')}</i>Transferir</button><button data-ir="investir"><i>${S('chart')}</i>Investir</button><button data-ir="mais"><i>${S('grid')}</i>Mais</button></div>
+  ${avisoHtml(avisos())}${libHtml()}
+  ${ondeHtml(DIN, 5)}
+  ${sec('Últimas movimentações', '<a href="#extrato">Extrato</a>')}${movHtml((D.operacoes || []).slice(0, 5))}`;
+}
+const saud = () => { const h = +new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/Sao_Paulo' }) % 24; return h < 5 ? 'Boa madrugada' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
+const COR_BANCO = ['#1d4ed8', '#7c2d12', '#6d28d9', '#0e7490', '#be185d', '#4d7c0f'];
+function telaContas() {
+  const cs = G?.contas || (D.dinheiro?.partes || [['carteira', 'Carteira', D.carteira], ['banco', 'ASTABANK', D.banco]]).filter(x => ['carteira', 'banco', 'dep'].includes(x[0])).map(x => ({ k: x[0], nome: x[1], valor: x[2] }));
+  const tot = cs.reduce((a, c) => a + (c.valor || 0), 0), cx = G?.caixinhas || [];
+  const cor = (c, i) => c.k === 'carteira' ? ['#3a3f3d', '#111'] : c.k === 'banco' ? ['#0f3d32', '#1a6b55'] : [COR_BANCO[i % 6], '#111'];
+  return `${hd('Minhas contas', `<button class="ib" data-f="transferir" aria-label="Transferir">${S('move', 20)}</button>`)}<div class="pad"><div class="rot">Total nas contas</div><div class="big num">${ab(tot)}</div></div>
+  <div class="lst" style="margin-top:6px">${cs.map((c, i) => `<div class="row"><span class="mcard" style="background:linear-gradient(140deg,${cor(c, i)[0]},${cor(c, i)[1]})"></span><span class="t"><b>${esc(c.nome)}</b><small>${c.k === 'carteira' ? 'usada nos comandos · pode ser roubada' : c.k === 'banco' ? 'protegido de roubos' : c.juros != null ? `rende ${String(c.juros).replace('.', ',')}% ao dia` : 'conta em banco de jogador'}${c.sem ? ' · sem dinheiro para saque' : ''}</small></span><span class="v num">${ab(c.valor)}</span></div>`).join('')}</div>
+  <div class="bts"><button class="bt p" data-f="transferir">${S('move', 18)}Transferir entre contas</button>${G?.bancos?.length ? `<button class="bt" data-f="abrirConta">Abrir conta em banco</button>` : ''}</div>
+  ${sec('Caixinhas', G ? '<button data-f="cxNova">Nova</button>' : '')}${cx.length ? `<div class="tiles">${cx.map(c => `<button class="tile" data-cx="${esc(c.id)}"><span>${esc(c.nome)}</span><b class="num">${ab(c.valor)}</b>${c.meta ? `<div class="bar"><i style="width:${Math.min(100, c.valor / c.meta * 100).toFixed(0)}%"></i></div><small>${Math.min(100, Math.round(c.valor / c.meta * 100))}% de ${ab(c.meta)}</small>` : '<small>sem meta</small>'}</button>`).join('')}</div>` : vazio('Nenhuma caixinha', 'Separe dinheiro com nome e meta. Fica na poupança e rende todo dia.')}
+  ${sec('Serviços do banco')}<div class="lst">${row('Pix', 'transferir, cobrar e chaves', '', { ic: 'pix', at: 'data-ir="pix"' })}${row('Cartões', 'fatura, limite, virtual e bloqueio', '', { ic: 'card', at: 'data-ir="cartoes"' })}${row('Empréstimo', G?.emprestimo ? `limite de ${ab(G.emprestimo.limite)}` : 'parcelado', '', { ic: 'loan', at: 'data-ir="emprestimo"' })}${row('Pagar contas', 'dívida, imposto e cobranças', '', { ic: 'bill', at: 'data-ir="pagar"' })}${row('Poupança e CDB', D.poupanca?.valor ? `poupança com ${ab(D.poupanca.valor)}` : 'renda fixa', '', { ic: 'target', at: 'data-ir="renda"' })}${row('Extrato', 'tudo o que entrou e saiu', '', { ic: 'receipt', at: 'data-ir="extrato"' })}</div>${libHtml()}`;
+}
+function telaPix() {
+  const P = G?.pix, rec = P?.ultimos || [];
+  return `${hd('Pix')}<div class="atal" style="grid-template-columns:repeat(4,1fr)"><button data-ir="pix-contatos"><i>${S('send')}</i>Transferir</button><button data-f="cobrar"><i>${S('receipt')}</i>Cobrar</button><button data-ir="pagar"><i>${S('bill')}</i>Pagar</button><button data-ir="pix-chaves"><i>${S('key')}</i>Chaves</button></div>
+  ${P ? `<p class="pad mu" style="font-size:13px">Taxa do Pix: ${String(P.taxa).replace('.', ',')}% da carteira · ${String(P.taxaBanco).replace('.', ',')}% do banco</p>` : ''}
+  ${sec('Recentes', '<a href="#pix-contatos">Todos os contatos</a>')}${rec.length ? `<div class="lst">${rec.map(c => row(esc(c.nome), 'mandou Pix antes', '', { ic: 'user', rd: true, txt: iniciais(c.nome), at: `data-pixr="${esc(c.r)}" data-nome="${esc(c.nome)}"` })).join('')}</div>` : vazio('Nenhum Pix ainda', 'Toque em Transferir para escolher alguém.')}
+  ${P?.cobrancas?.length ? `${sec('Cobranças para você')}<div class="lst">${P.cobrancas.map(c => row(esc(c.de), c.motivo ? esc(c.motivo) : 'cobrança', `<span class="num">${ab(c.valor)}</span>`, { ic: 'receipt', at: `data-cob="${esc(c.id)}"` })).join('')}</div>` : ''}${libHtml()}`;
+}
+let BUSCA = '';
+const semAc = (s) => String(s || '').normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, '').toLowerCase();
+function telaContatos() {
+  const l = G?.contatos || [], b = semAc(BUSCA), f = b ? l.filter(c => semAc(c.nome).includes(b) || c.fim.includes(b)) : l;
+  return `${hd('Para quem?')}<label class="busca">${S('search', 19)}<input id="bus" placeholder="Nome, número ou chave Pix" value="${esc(BUSCA)}" autocomplete="off" aria-label="Procurar contato"></label>
+  ${b.length >= 3 || /\d{8,}/.test(BUSCA) ? `<div class="lst">${row(`Usar “${esc(BUSCA)}”`, 'como chave Pix ou número', '', { ic: 'key', at: `data-pixc="${esc(BUSCA)}"` })}</div>` : ''}
+  ${!G ? libHtml() : f.length ? `<div class="lst">${f.slice(0, 200).map(c => row(esc(c.nome), c.fim ? `final ${c.fim}` : 'contato do bot', '', { ic: 'user', rd: true, txt: iniciais(c.nome), at: `data-pixr="${esc(c.r)}" data-nome="${esc(c.nome)}"` })).join('')}</div>${f.length > 200 ? `<p class="pad mu" style="font-size:13px">E mais ${f.length - 200}. Digite o nome para achar.</p>` : ''}` : vazio('Ninguém com esse nome', 'Tente o número com DDD ou a chave Pix.')}`;
+}
+function telaChaves() {
+  const P = G?.pix; return `${hd('Minhas chaves Pix', G && P.chaves.length < P.max ? `<button class="ib" data-f="chaveNova" aria-label="Nova chave">${S('plus', 20)}</button>` : '')}<p class="pad mu" style="font-size:13.5px">Com uma chave, qualquer pessoa te manda Pix sem precisar do seu número.</p>${!G ? libHtml() : P.chaves.length ? `<div class="lst">${P.chaves.map(c => row(esc(c.v), c.tipo === 'aleatoria' ? 'chave aleatória' : 'apelido', '<span class="mu" style="font-size:13px">Apagar</span>', { ic: 'key', at: `data-chdel="${esc(c.chave)}"` })).join('')}</div>` : vazio('Nenhuma chave', 'Crie um apelido (ex.: seunome) ou uma chave aleatória.')}${G ? `<div class="bts"><button class="bt p w" data-f="chaveNova">Criar chave</button></div>` : ''}`;
+}
+function telaCartoes() {
+  if (!G) return hd('Cartões') + libHtml();
+  const c = G.cartao, K = G.cartoes, cat = K.cats.find(x => x.k === K.cat), prox = K.cats.filter(x => K.cats.indexOf(x) > K.cats.indexOf(cat));
+  return `${hd('Cartões')}${cartoesHtml(K.l.map(x => cartao({ nome: `ASTABANK ${K.nomeCat}`, tag: x.tipo === 'virtual' ? `Virtual · ${x.apelido}` : 'Físico', rot: x.bloq ? 'Bloqueado' : 'Limite disponível', v: x.bloq ? S('lock', 30) : `<span class="num">${ab(c.livre)}</span>`, l3a: `val ${x.val}`, l3b: '•••• ' + x.fim, c1: cat?.cor || '#3c4a63', c2: '#0b1a16' })))}
+  <div class="pad"><div class="rot">Fatura ${c.fatura ? 'aberta' : 'atual'}</div><div class="big num">${ab(c.fatura?.valor || 0)}</div><div class="bar" style="height:8px"><i style="width:${Math.min(100, c.limite ? c.usado / c.limite * 100 : 0).toFixed(1)}%"></i></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px" class="mu"><span>Usado ${ab(c.usado)}</span><span>Limite ${ab(c.limite)}</span></div></div>
+  <div class="bts">${c.fatura?.valor > 0 ? `<button class="bt p" data-f="pagarFatura">Pagar fatura</button>` : ''}<button class="bt" data-f="limiteCartao">Pedir mais limite</button></div>
+  ${sec('Meus cartões', K.l.filter(x => x.tipo === 'virtual').length < 3 ? '<button data-f="virtual">Criar virtual</button>' : '')}<div class="lst">${K.l.map(x => `<div class="row"><span class="mcard" style="background:linear-gradient(140deg,${cat?.cor || '#3c4a63'},#0b1a16)"></span><span class="t"><b>${esc(x.apelido)}</b><small>${x.tipo === 'virtual' ? 'virtual' : 'físico'} · final ${x.fim}</small></span><span class="mu" style="font-size:12.5px">${x.bloq ? 'bloqueado' : 'ativo'}</span><button class="tg ${x.bloq ? '' : 'on'}" data-bloq="${esc(x.id)}" data-on="${x.bloq ? 'false' : 'true'}" aria-label="${x.bloq ? 'Desbloquear' : 'Bloquear'} ${esc(x.apelido)}" aria-pressed="${!x.bloq}"></button>${x.tipo === 'virtual' ? `<button class="ib" style="border:0" data-vdel="${esc(x.id)}" aria-label="Apagar">${S('x', 18)}</button>` : ''}</div>`).join('')}</div>
+  ${sec('Categorias do cartão')}<div class="lst">${K.cats.map(x => row(`${esc(x.nome)}${x.k === K.cat ? ' · o seu' : ''}`, `limite ${String(x.mult).replace('.', ',')}x · score ${x.score}+ · anuidade ${x.anuidade ? ab(x.anuidade) : 'grátis'}`, x.k === K.cat ? '<span class="up" style="font-size:13px">ativo</span>' : prox.includes(x) ? '<span style="color:var(--ac);font-size:13px">Pedir</span>' : '', { ic: 'card', cor: x.cor, at: prox.includes(x) ? `data-cat="${x.k}"` : '' })).join('')}</div>`;
+}
+function telaEmprestimo() {
+  if (!G) return hd('Empréstimo') + libHtml();
+  const E = G.emprestimo, pl = E.plano;
+  return `${hd('Empréstimo')}<div class="pad"><div class="rot">Disponível para você</div><div class="big num">${ab(E.limite)}</div><div class="mu" style="font-size:13px">score ${G.score} · ${E.juros.length} opções de parcelas</div></div>
+  <div class="bts">${E.ligado && E.limite > 0 && !pl ? `<button class="bt p" data-f="emprestimo">Simular e pedir</button>` : ''}<button class="bt" data-f="limiteEmp">Pedir mais limite</button></div>
+  ${pl ? `${sec('Seu empréstimo')}<div class="lst">${pl.parcelas.map(p => row(`Parcela ${p.i}`, p.falta > 0 ? `vence ${new Date(p.vence).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}` : 'paga', `<span class="num">${ab(p.valor)}</span>`, { ic: p.falta > 0 ? 'cal' : 'up', vc: p.falta > 0 ? '' : 'up' })).join('')}</div><div class="bts"><button class="bt p" data-a="${J(['parcela', {}])}">Pagar próxima parcela</button><button class="bt" data-conf="quitar">Quitar tudo</button></div>` : ''}
+  ${sec('Juros por número de parcelas')}<div class="lst">${E.juros.map(j => row(`${j.n}x`, j.n === 1 ? 'pagamento único' : `a cada ${E.intervaloH} h`, `${String(j.pct).replace('.', ',')}%`)).join('')}</div>`;
+}
+function telaPagar() {
+  if (!G) return hd('Pagar contas') + libHtml();
+  const it = [];
+  if (G.emprestimo?.divida > 0) it.push(row(G.emprestimo.negativado ? 'Dívida (nome sujo)' : 'Dívida', 'os juros crescem todo dia', `<span class="num">${ab(G.emprestimo.divida)}</span>`, { ic: 'loan', at: 'data-f="divida"' }));
+  if (G.imposto?.valor > 0) it.push(row('Imposto', `vence ${new Date(G.imposto.vence).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}`, `<span class="num">${ab(G.imposto.valor)}</span>`, { ic: 'bill', at: 'data-conf="imposto"' }));
+  if (G.cartao?.fatura?.valor > 0) it.push(row('Fatura do cartão', 'cartão de crédito', `<span class="num">${ab(G.cartao.fatura.valor)}</span>`, { ic: 'card', at: 'data-f="pagarFatura"' }));
+  for (const c of G.pix?.cobrancas || []) it.push(row(`${esc(c.de)} te cobrou`, c.motivo ? esc(c.motivo) : 'cobrança Pix', `<span class="num">${ab(c.valor)}</span>`, { ic: 'receipt', at: `data-cob="${esc(c.id)}"` }));
+  const feitas = G.cobrancasFeitas || [];
+  return `${hd('Pagar contas')}${it.length ? `<div class="lst">${it.join('')}</div>` : vazio('Nada para pagar', 'Dívidas, impostos, fatura e cobranças aparecem aqui.')}
+  ${feitas.length ? `${sec('Cobranças que você mandou')}<div class="lst">${feitas.map(c => row(esc(c.para), `${c.motivo ? esc(c.motivo) + ' · ' : ''}${c.status === 'aberta' ? 'esperando' : c.status === 'paga' ? 'paga' : c.status}`, `<span class="num">${ab(c.valor)}</span>`, { ic: 'receipt', vc: c.status === 'paga' ? 'up' : '' })).join('')}</div>` : ''}`;
+}
+function telaRenda() {
+  const P = D.poupanca || {}, cdbs = D.cdbs || [];
+  return `${hd('Poupança e CDB')}<div class="pad"><div class="rot">Poupança e caixinhas</div><div class="big num">${ab(P.valor || 0)}</div><div class="up" style="font-size:13px;font-weight:600">rende ${String(P.taxaDia ?? '').replace('.', ',')}% ao dia · já rendeu ${ab(P.rendeu || 0)}</div></div>
+  <div class="bts"><button class="bt p" data-f="poupGuardar">Guardar</button><button class="bt" data-f="poupSacar" ${P.valor ? '' : 'disabled'}>Tirar</button></div>
+  ${sec('CDB', G ? '<button data-f="cdb">Aplicar</button>' : '')}${cdbs.length ? `<div class="lst">${cdbs.map(c => row(`CDB de ${c.dias} dias`, `${String(c.taxa).replace('.', ',')}% · ${c.fim > Date.now() ? 'vence em ' + falta(c.fim) : 'pronto para resgatar'}`, `<span class="num">${ab(c.valor + (c.rende || 0))}</span>`, { ic: 'target', at: `data-cdb="${esc(c.id)}" data-pronto="${c.fim <= Date.now()}"` })).join('')}</div>` : vazio('Nenhum CDB', 'Deixe o dinheiro parado por um prazo e ganhe mais que na poupança.')}${libHtml()}`;
+}
+const PERS = [['24h', '24h'], ['7d', '7 dias'], ['30d', '30 dias']];
+function graf(serie, cor = 'var(--ac)') {
+  const p = (serie || []).filter(x => Array.isArray(x) && isFinite(x[1])); if (p.length < 2) return '';
+  const W = 440, H = 120, vs = p.map(x => x[1]), mx = Math.max(...vs), mn = Math.min(...vs), t0 = p[0][0], t1 = p.at(-1)[0];
+  const X = (t) => (t - t0) / (t1 - t0 || 1) * W, Y = (v) => 8 + (1 - (v - mn) / (mx - mn || 1)) * (H - 16);
+  const d = p.map((q, i) => `${i ? 'L' : 'M'}${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join('');
+  return `<div class="graf"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="Gráfico"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity=".2"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${W},${H}L0,${H}Z" fill="url(#gg)"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>`;
+}
+let ABA_INV = 'meus', CAT_INV = 'tudo';
+function telaInvestir() {
+  const al = D.alocacao || [], tA = al.reduce((a, x) => a + x[1], 0) || 1, pos = D.bolsa || [], cotas = D.cotas || [];
+  const at = BOLSA?.ativos || [], cats = [...new Set(at.map(a => a.cat))], emps = BOLSA?.empresas || [], ords = G?.investir?.ordens || [];
+  const lista = ABA_INV === 'meus' ? `${pos.length ? `<div class="lst">${pos.map(x => { const q = at.find(a => a.k === x.k); return row(esc(x.nome), `${(x.qtd < 1 ? x.qtd.toFixed(4) : ab(x.qtd)).toString().replace('.', ',')} · ${x.lucro >= 0 ? 'lucro' : 'prejuízo'} de ${ab(Math.abs(x.lucro))}`, `<span class="num">${ab(x.atual)}</span><small class="${sinal(q?.var24h || 0)}">${q ? pc(q.var24h) : ''}</small>`, { ic: 'chart', cor: x.cor, txt: x.sim || x.k.slice(0, 2), at: `data-ativo="${esc(x.k)}"` }); }).join('')}</div>` : vazio('Nada investido', 'Veja o mercado e compre o primeiro ativo.')}${cotas.length ? sec('Cotas de empresas') + `<div class="lst">${cotas.map(c => row(esc(c.empresa || c.nome || 'Empresa'), `${c.qtd} cotas`, `<span class="num">${ab(c.valor)}</span>`, { ic: 'brief', at: c.tk ? `data-f="cota" data-fa="${J([c.tk])}"` : '' })).join('')}</div>` : ''}`
+    + (ords.length ? sec('Ordens automáticas') + `<div class="lst">${ords.map(o => lin(`${{ stop: 'Vender se cair', alvo: 'Vender se subir', compra: 'Comprar se cair' }[o.tipo] || esc(o.tipo)}: ${esc(o.nome)}`, `quando chegar em ${ab(o.gatilho)}${o.valor ? ` · ${ab(o.valor)}` : ''}`, ba('Cancelar', 'ordemCancelar', { id: o.id }))).join('')}</div>` : '')
+    : `<div class="chips">${['tudo', ...cats, ...(emps.length ? ['empresas'] : [])].map(c => `<button data-catinv="${esc(c)}" class="${CAT_INV === c ? 'on' : ''}">${esc({ empresas: 'Empresas', tudo: 'Tudo', cripto: 'Cripto', moeda: 'Moedas', acao: 'Ações', commodity: 'Metais e energia', indice: 'Índices', rpg: 'Do jogo' }[c] || c)}</button>`).join('')}</div>${!BOLSA ? '<div class="carr">Carregando o mercado…</div>' : CAT_INV === 'empresas' ? `<div class="lst">${emps.map(x => row(esc(x.nome), `${esc(x.ticker || '')} · ${esc(x.tipoNome || '')}`, `<span>${ab(x.preco)}</span><small class="${sinal(x.var24h)}">${pc(x.var24h)}</small>`, { ic: 'brief', at: `data-f="cota" data-fa="${J([x.ticker])}"` })).join('')}</div>` : `<div class="lst">${at.filter(a => !a.fixo && (CAT_INV === 'tudo' || a.cat === CAT_INV)).map(a => row(esc(a.nome), esc(a.k), `<span>${ab(a.preco)}</span><small class="${sinal(a.var24h)}">${pc(a.var24h)}</small>`, { ic: 'chart', cor: a.cor, txt: a.sim || a.k.slice(0, 2), at: `data-ativo="${esc(a.k)}"` })).join('')}</div>`}`;
+  return `${hd('Investimentos', `<button class="ib" data-ir="renda" aria-label="Poupança e CDB">${S('target', 20)}</button>`)}<div class="pad"><div class="rot">Total investido</div><div class="big num">${ab(D.total)}</div>${D.total ? `<div class="${sinal(D.lucroBolsa)}" style="font-size:13px;font-weight:600">${D.lucroBolsa >= 0 ? '↗' : '↘'} ${mais(D.lucroBolsa || 0)} na bolsa desde a compra</div>` : ''}</div>
+  ${graf(D.serie)}${al.length ? `<div class="alloc">${al.map(([n, v, c]) => `<i style="flex:${Math.max(v / tA, .02)};background:${c}"></i>`).join('')}</div><div class="leg">${al.map(([n, v, c]) => `<span><i style="background:${c}"></i>${esc(n)} ${Math.round(v / tA * 100)}%</span>`).join('')}</div>` : ''}
+  <div class="seg"><button data-abainv="meus" class="${ABA_INV === 'meus' ? 'on' : ''}">Meus investimentos</button><button data-abainv="mercado" class="${ABA_INV === 'mercado' ? 'on' : ''}">Mercado</button></div>${lista}`;
+}
+function abrirAtivo(k) {
+  const a = BOLSA?.ativos?.find(x => x.k === k), x = (D.bolsa || []).find(p => p.k === k);
+  if (!a) { api('/api/pub/bolsa').then(r => { BOLSA = r; if (BOLSA.ativos.find(y => y.k === k)) abrirAtivo(k); }).catch(e => tosta(e.message, 1)); return; }
+  const f = folha(`<div style="display:flex;align-items:center;gap:12px"><span class="ic" style="width:46px;height:46px;border-radius:14px;background:${a.cor};color:#fff;display:grid;place-items:center;font:800 14px var(--fd)">${esc(a.sim || a.k.slice(0, 2))}</span><div><h3 style="margin:0">${esc(a.nome)}</h3><span class="mu">${esc(a.k)}${a.oficialTxt ? ' · ' + esc(a.oficialTxt) : ''}</span></div></div>
+  <div style="margin-top:14px" class="rot">Preço agora</div><div class="big">${ab(a.preco)}</div><div style="display:flex;gap:14px;font-size:13px;font-weight:600"><span class="${sinal(a.var1h)}">1h ${pc(a.var1h)}</span><span class="${sinal(a.var24h)}">24h ${pc(a.var24h)}</span><span class="${sinal(a.var7d)}">7d ${pc(a.var7d)}</span></div>
+  <div style="margin:8px -20px 0">${graf(a.h24, a.var24h >= 0 ? 'var(--up)' : 'var(--dn)')}</div>
+  ${x ? `<div class="comp"><div><span>Você tem</span><b>${ab(x.atual)}</b></div><div><span>Pagou</span><b>${ab(x.custo)}</b></div><div><span>Resultado</span><b class="${sinal(x.lucro)}">${mais(x.lucro)}</b></div></div>` : ''}
+  ${PUBLICO ? '' : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button class="bt p" id="atC">Comprar</button><button class="bt" id="atV" ${x ? '' : 'disabled'}>Vender</button></div>`}${G ? `<button class="bt w" style="margin-top:8px" data-f="ordem" data-fa="${J([k])}">Ordem automática (vender ou comprar no preço certo)</button>` : ''}`);
+  if (PUBLICO) return;
+  $('#atC', f).onclick = () => form({ t: `Comprar ${esc(a.nome)}`, d: `Taxa de ${String(G?.investir?.taxa ?? 1).replace('.', ',')}% na compra.`, campos: [{ id: 'valor', n: 'Quanto investir', t: 'valor', tem: G?.carteira ?? D.carteira, gr: true }], b: { k }, acao: 'investir', bt: 'Comprar' });
+  $('#atV', f).onclick = () => form({ t: `Vender ${esc(a.nome)}`, campos: [{ id: 'valor', n: 'Quanto vender', t: 'valor', tem: x?.atual || 0, gr: true }], b: { k }, acao: 'resgatar', bt: 'Vender' });
+}
+const COR_EMP = ['#7c2d12', '#1d4ed8', '#6d28d9', '#0e7490', '#be185d', '#4d7c0f', '#b45309'];
+let EMP_I = 0;
+function telaNegocios() {
+  if (!G) { const e = D.empresa; return `${hd('Negócios')}${e ? cartoesHtml([cartao({ nome: e.nome, tag: `${e.tipoNome} · nível ${e.nivel}`, rot: 'No caixa', v: `<span class="num">${ab(e.caixa)}</span>`, l3a: `rende ${ab(e.lucroHora)} por hora`, c1: COR_EMP[0], c2: '#111' })]) : ''}${libHtml()}`; }
+  const l = G.empresas; if (!l.length) return `${hd('Negócios')}${vazio('Você ainda não tem empresa', 'Abra uma agora ou peça uma de graça ao dono do bot.')}<div class="bts"><button class="bt p" data-f="abrirEmp">Abrir empresa</button>${G.pedido?.ligado ? '<button class="bt" data-f="pedirEmp">Pedir de graça</button>' : ''}</div>`;
+  EMP_I = Math.min(EMP_I, l.length - 1); const e = l[EMP_I];
+  return `${hd('Negócios', l.length < G.max ? `<button class="ib" data-f="abrirEmp" aria-label="Abrir outra empresa">${S('plus', 20)}</button>` : '')}${cartoesHtml(l.map((x, i) => cartao({ nome: x.nome, tag: `${x.tipoNome} · nível ${x.nivel}`, rot: 'No caixa', v: `<span class="num">${ab(x.caixa)}</span>`, l3a: `rende ${ab(x.lucroHora)} por hora`, l3b: x.parado ? 'parada' : '', c1: COR_EMP[i % 7], c2: '#111' })))}
+  <div class="bts"><button class="bt p" data-a="${J(['coletar', { n: e.n }])}" ${e.lucro > 0 ? '' : 'disabled'}>Coletar ${ab(e.lucro)}</button>${e.melhorar ? `<button class="bt" data-f="melhorar">Melhorar</button>` : ''}<button class="bt" data-f="caixa">Caixa</button></div>
+  <div class="tiles"><div class="tile"><span>Funcionários</span><b>${e.equipe.length}/${e.maxFunc}</b><small>${e.vagas ? `${e.vagas} vagas abertas` : 'sem vagas abertas'}</small></div><div class="tile"><span>Vale</span><b class="num">${ab(e.valor)}</b><small>${e.porte || ''}</small></div><div class="tile"><span>Imposto</span><b>${String(e.aliquota ?? 0).replace('.', ',')}%</b><small>${e.devido ? `deve ${ab(e.devido)}` : 'em dia'}</small></div><div class="tile"><span>Caixa enche em</span><b>${e.horas} h</b><small>teto ${ab(e.teto)}</small></div></div>
+  ${sec('Equipe', '<button data-f="vagas">Vagas</button>')}${e.equipe.length ? `<div class="lst">${e.equipe.slice(0, 20).map(f => row(esc(f.nome), esc(f.cargo), `<span class="num">${ab(f.salario)}</span>`, { ic: 'user', rd: true, txt: iniciais(f.nome) })).join('')}</div>` : vazio('Ninguém trabalhando ainda', 'Abra vagas para as pessoas se candidatarem.')}
+  ${e.candidatos?.length ? `${sec('Querem trabalhar aqui')}<div class="lst">${e.candidatos.map(c => `<div class="row"><span class="ic rd"><b style="font:800 13px var(--fd)">${esc(iniciais(c.nome))}</b></span><span class="t"><b>${esc(c.nome)}</b><small>score ${c.score} · nível ${c.nivel}</small></span><button class="bt sm p" data-a="${J(['contratar', { n: e.n, r: c.r }])}">Contratar</button></div>`).join('')}</div>` : ''}
+  <div class="lst">${row('Gerenciar empresa', 'melhorias, impulsos, loja, banco, bolsa, franquias e venda', '', { ic: 'brief', at: 'data-ir="empresa"' })}${row('Mercado de empresas', 'empresas grátis, à venda e leilões', '', { ic: 'grid', at: 'data-ir="mercado-emp"' })}</div>`;
+}
+const proxGestor = (g) => !g.ligado ? 'Pausado' : g.coletouEm && Date.now() - g.coletouEm < 3000 ? `Coletando o lucro agora · +${ab(g.colAcc)} neste minuto` : (g.agoraTxt || 'Conferindo a cada segundo');
+/* ao vivo: na tela de robôs, pergunta ao bot a cada 1 segundo o que eles estão fazendo */
+let VIVO_RB = 0;
+setInterval(async () => {
+  if (ROTA() !== 'robos' || document.hidden || fechaF || VIVO_RB || typeof TOKEN === 'undefined' || !TOKEN) return; VIVO_RB = 1;
+  try {
+    const x = await conta('robos'); const R = x.robo, g = x.gestor, st = (id, v) => { const e = document.getElementById(id); if (e && e.innerHTML !== v) e.innerHTML = v; };
+    if (R) { if (G?.robo) G.robo.meu = R; D.robo = R; st('rbApl', ab(R.aplicado)); st('rbTx', `${String(Math.round(R.taxa * 100) / 100).replace('.', ',')}% ao dia · hoje ${mais(R.hoje)}`); st('rbDia', ab(R.porDia)); st('rbTot', ab(R.rendeu)); st('rbAgora', R.ligado ? `Rendendo agora: +${ab(R.porSeg)} por segundo` : 'Pausado: não está rendendo'); }
+    if (g) { if (G?.gestor) G.gestor.meu = g; D.gestor = g; st('gsCol', ab(g.coletado)); st('gsProx', proxGestor(g)); if (g.ultima) st('gsUlt', `Última ação: ${esc(limpo(g.ultima[1]))} · ${quando(g.ultima[0])}`); }
+  } catch { } finally { VIVO_RB = 0; }
+}, 1000);
+function telaRobos() {
+  const R = (G?.robo?.meu) || D.robo, Gs = (G?.gestor?.meu) || D.gestor, gr = G?.robo, gg = G?.gestor, pc = (v) => String(Math.round(v * 100) / 100).replace('.', ',') + '%';
+  const c = [];
+  if (R) c.push(cartao({ nome: R.nome, tag: R.ativo ? (R.ligado ? 'Rendendo' : 'Pausado') : 'Acabou', rot: 'Aplicado no robô', v: `<span class="num" id="rbApl">${ab(R.aplicado)}</span>`, l3a: `<span id="rbTx">${pc(R.taxa)} ao dia · hoje ${mais(R.hoje)}</span>`, l3b: R.ativo ? 'mais ' + falta(R.ate) : '', c1: '#14201b', c2: '#0b6b4f' }));
+  if (Gs) c.push(cartao({ nome: `Gestor ${Gs.nome}`, tag: Gs.ativo ? (Gs.ligado ? 'Trabalhando' : 'Pausado') : 'Acabou', rot: 'Lucro coletado', v: `<span class="num" id="gsCol">${ab(Gs.coletado)}</span>`, l3a: `${Gs.empresas} empresa(s) · a cada 1 segundo`, l3b: Gs.ativo ? 'mais ' + falta(Gs.ate) : '', c1: '#1e293b', c2: '#334155' }));
+  const log = [...(R?.log || []), ...(Gs?.log || [])].sort((a, b) => b[0] - a[0]).slice(0, 12);
+  let h = `${hd('Robôs')}${c.length ? cartoesHtml(c) : vazio('Nenhum robô contratado', 'O robô faz seu dinheiro render todo dia e o gestor cuida das empresas.')}`;
+  if (R?.ativo) h += `<div class="aov"><i class="pul"></i><span id="rbAgora">${R.ligado ? `Rendendo agora: +${ab(R.porSeg)} por segundo` : 'Pausado: não está rendendo'}</span></div><div class="dois"><div><span class="rot">Rende por dia</span><b class="up num" id="rbDia">${ab(R.porDia)}</b></div><div><span class="rot">Rendeu no total</span><b class="up num" id="rbTot">${ab(R.rendeu)}</b></div></div>
+    <p class="pad mu" style="font-size:13.5px">Rende de ${pc(R.min)} a ${pc(R.max)} ao dia, conforme a bolsa, e nunca fica negativo. Dá para aplicar até ${ab(R.teto)}.</p>
+    ${G ? `<div class="bts"><button class="bt p" data-f="roboAplicar">Aplicar</button>${R.aplicado > 0 ? '<button class="bt" data-f="roboResgatar">Resgatar</button>' : ''}<button class="bt" data-a="${J(['roboLigar', { quem: 'robo', on: !R.ligado }])}">${R.ligado ? 'Pausar' : 'Ligar'}</button></div>
+    ${sec('O que o robô faz')}<div class="lst">${R.tarefas.map(t => row(esc(t.nome), t.on ? 'ligado' : 'desligado', `<button class="tg ${t.on ? 'on' : ''}" data-tarefa="robo|${esc(t.k)}" data-on="${!t.on}" aria-pressed="${t.on}" aria-label="${esc(t.nome)}"></button>`, { ic: 'bot' })).join('')}</div>` : ''}`;
+  if (Gs?.ativo) h += `${sec('Gestor')}<div class="aov"><i class="pul"></i><span id="gsProx">${proxGestor(Gs)}</span></div>${Gs.ultima ? `<p class="pad mu" style="font-size:13px;margin-top:-4px" id="gsUlt">Última ação: ${esc(limpo(Gs.ultima[1]))} · ${quando(Gs.ultima[0])}</p>` : '<p class="pad mu" id="gsUlt" style="font-size:13px;margin-top:-4px"></p>'}`;
+  if (Gs?.ativo && G) h += `<div class="bts"><button class="bt p" data-a="${J(['gestorAgora', {}])}">Rodar agora</button><button class="bt" data-f="gestorAjustes">Ajustes</button><button class="bt" data-a="${J(['roboLigar', { quem: 'gestor', on: !Gs.ligado }])}">${Gs.ligado ? 'Pausar' : 'Ligar'}</button></div>
+    <div class="lst">${Gs.tarefas.map(t => row(esc(t.nome), t.on ? 'ligado' : 'desligado', `<button class="tg ${t.on ? 'on' : ''}" data-tarefa="gestor|${esc(t.k)}" data-on="${!t.on}" aria-pressed="${t.on}" aria-label="${esc(t.nome)}"></button>`, { ic: 'brief' })).join('')}</div>`;
+  if (log.length) h += `${sec('O que eles fizeram')}<div class="lst">${log.map(([t, x]) => row(esc(limpo(x)).slice(0, 120), quando(t), '', { ic: 'bot' })).join('')}</div>`;
+  h += gr ? `${sec('Planos do robô')}<div class="lst">${gr.planos.map(p => row(esc(p.nome), `${pc(p.min)} a ${pc(p.max)} ao dia · até ${ab(p.teto)}`, `<span class="num">${ab(p.preco)}</span>`, { ic: 'bot', at: `data-plano="${esc(p.k)}" data-quem="robo"` })).join('')}</div>${sec('Planos do gestor')}<div class="lst">${gg.planos.map(p => row(esc(p.nome), esc(p.desc).slice(0, 90), `<span class="num">${ab(p.preco)}</span>`, { ic: 'brief', at: `data-plano="${esc(p.k)}" data-quem="gestor"` })).join('')}</div>` : libHtml();
+  return h;
+}
+let FIL = 'tudo';
+function telaExtrato() {
+  const l0 = D.operacoes || [], l = l0.filter(o => FIL === 'tudo' || (FIL === 'ent' ? o.delta > 0 : FIL === 'sai' ? o.delta < 0 : FIL === 'emp' ? ['coletar', 'empresa', 'dividendos'].includes(o.cmd) : ['investir', 'resgatar', 'comprarcota', 'vendercota'].includes(o.cmd)));
+  const ent = l0.filter(o => o.delta > 0).reduce((a, o) => a + o.delta, 0), sai = l0.filter(o => o.delta < 0).reduce((a, o) => a - o.delta, 0);
+  let h = '', dia = ''; for (const o of l) { const d = diaDe(o.t); if (d !== dia) { dia = d; h += `<div class="dia">${esc(d.toUpperCase())}</div>`; } h += `<div class="lst">${row(esc(NOME_CMD[o.cmd] || '.' + o.cmd), `${hora(o.t)}${o.campo ? ' · ' + esc(o.campo) : ''}`, `<span class="num">${mais(o.delta)}</span>`, { ic: ICMD(o.cmd), vc: o.delta > 0 ? 'up' : '' })}</div>`; }
+  return `${hd('Extrato')}<div class="chips">${[['tudo', 'Tudo'], ['ent', 'Entradas'], ['sai', 'Saídas'], ['emp', 'Empresa'], ['bolsa', 'Bolsa']].map(([k, n]) => `<button data-fil="${k}" class="${FIL === k ? 'on' : ''}">${n}</button>`).join('')}</div><div class="dois"><div><span class="rot">Entrou em 30 dias</span><b class="up num">${ab(ent)}</b></div><div><span class="rot">Saiu em 30 dias</span><b class="num">${ab(sai)}</b></div></div>${h || vazio('Nada com esse filtro')}`;
+}
+function telaMais() {
+  return `${hd('Tudo do banco')}<div class="lst">${[['pix', 'Pix', 'transferir, cobrar, pagar e chaves', 'pix'], ['contas', 'Minhas contas', 'carteira, bancos e caixinhas', 'bank'], ['cartoes', 'Cartões', 'fatura, limite, virtual e bloqueio', 'card'], ['emprestimo', 'Empréstimo', 'simular, pedir e pagar parcelas', 'loan'], ['pagar', 'Pagar contas', 'dívida, imposto, fatura e cobranças', 'bill'], ['renda', 'Poupança e CDB', 'renda fixa', 'target'], ['investir', 'Investimentos', 'bolsa, cripto, moedas e cotas', 'chart'], ['negocios', 'Negócios', 'suas empresas', 'brief'], ['mercado-emp', 'Mercado de empresas', 'grátis, à venda e leilões', 'grid'], ['trabalho', 'Trabalho', 'emprego, bicos e cursos', 'user'], ['imoveis', 'Imóveis', 'terrenos, obras e aluguéis', 'home'], ['robos', 'Robôs', 'robô investidor e gestor', 'bot'], ['extrato', 'Extrato', 'tudo o que entrou e saiu', 'receipt'], ['perfil', 'Perfil', 'score, tema e aparelho', 'user']].map(([r, a, b, ic]) => row(a, b, '', { ic, at: `data-ir="${r}"` })).join('')}</div>`;
+}
+function telaPerfil() {
+  const esc2 = document.documentElement.dataset.t === 'esc';
+  return `${hd('Perfil')}<div class="pad" style="display:flex;align-items:center;gap:14px"><span class="av" style="width:58px;height:58px;font-size:20px">${esc(iniciais(D.nome))}</span><div><b style="font-size:18px">${esc(limpo(D.nome) || 'Sua conta')}</b><div class="mu">${esc(D.num || '')}</div></div></div>
+  <div class="tiles"><div class="tile"><span>Score</span><b>${D.score}</b><div class="bar"><i style="width:${Math.min(100, D.score / 10)}%"></i></div></div><div class="tile"><span>Tudo o que você tem</span><b class="num">${ab(D.patrimonio)}</b></div></div>
+  <div class="lst" style="margin-top:10px"><div class="row"><span class="ic">${S('moon', 19)}</span><span class="t"><b>Tema escuro</b></span><button class="tg ${esc2 ? 'on' : ''}" data-tema aria-pressed="${esc2}" aria-label="Tema escuro"></button></div><div class="row"><span class="ic">${S('eyeOff', 19)}</span><span class="t"><b>Esconder valores</b><small>borra os números da tela</small></span><button class="tg ${document.documentElement.classList.contains('oc') ? 'on' : ''}" data-olho aria-label="Esconder valores"></button></div>
+  ${G ? row('Sair deste aparelho', 'vai pedir o código de novo', '', { ic: 'lock', at: 'data-sair' }) : row('Liberar este aparelho', 'com código do WhatsApp', '', { ic: 'lock', at: 'data-liberar' })}</div>
+  <p class="pad mu" style="font-size:12.5px">Valores em moedas do bot. Este link é só seu: não compartilhe.</p>`;
+}
+/* ===== telas que vieram do site antigo (v10.99): empresa completa, mercado de empresas, trabalho e imóveis ===== */
+const dec = (v) => String(v ?? 0).replace('.', ',');
+const pl = (n, um, varios) => `${Number(n || 0).toLocaleString('pt-BR')} ${Number(n) === 1 ? um : varios}`;
+const dia = (t) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+const espera = (t) => { const m = Math.max(1, Math.ceil((t - Date.now()) / 6e4)); return m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : pl(Math.ceil(m / 1440), 'dia', 'dias'); };
+const barra = (v, t) => `<div class="bar" style="margin-top:6px"><i style="width:${Math.min(100, t ? v / t * 100 : 0).toFixed(1)}%"></i></div>`;
+/** botão que faz na hora; c = [título, texto, botão, perigo] pergunta antes */
+const ba = (n, acao, b = {}, { c, k = 's', no } = {}) => `<button class="bt sm ${k === '' ? 'p' : ''} ${/per/.test(k) ? 'dn' : ''}" data-a="${J([acao, b, c || 0])}"${no ? ' disabled' : ''}>${n}</button>`;
+/** botão que abre um formulário */
+const bf = (n, f, a = [], k = 's', no) => `<button class="bt sm ${k === '' ? 'p' : ''} ${/per/.test(k) ? 'dn' : ''}" data-f="${esc(f)}" data-fa="${J(a)}"${no ? ' disabled' : ''}>${n}</button>`;
+const lin = (t, sub, dir = '') => `<div class="row lin"><span class="t"><b style="white-space:normal">${t}</b>${sub ? `<small style="white-space:normal">${sub}</small>` : ''}</span>${dir ? `<span class="dir">${dir}</span>` : ''}</div>`;
+const box = (t, corpo, { x = '', bt = '' } = {}) => `${sec(t + (x ? ` <small class="mu" style="font-weight:500">${x}</small>` : ''), bt)}<div class="lst">${corpo}</div>`;
+const kv = (l) => `<div class="kv">${l.filter(Boolean).map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+const tag = (t, c = '') => `<span class="tag ${c}">${t}</span>`;
+const codT = (k) => `<b style="font:700 12px var(--fd)">${esc(String(k || '').slice(0, 6))}</b>`;
+const empN = (n) => G.empresas.find(e => e.n === +n);
+let ABA_EMP = 'geral';
+function telaEmpresa() {
+  if (!G) return `${hd('Empresa')}${libHtml()}`; const e = G.empresas[EMP_I]; if (!e) return `${hd('Empresa')}${vazio('Você não tem essa empresa', '')}`;
+  const nn = { n: e.n }, abas = [['geral', 'Geral'], ['crescer', 'Crescer'], ['equipe', `Equipe${e.candidatos.length ? ` (${e.candidatos.length})` : ''}`], e.loja && ['loja', 'Loja'], e.banco && ['banco', 'Banco'], ['bolsa', 'Bolsa'], ['ajustes', 'Ajustes']].filter(Boolean);
+  if (!abas.some(x => x[0] === ABA_EMP)) ABA_EMP = 'geral';
+  const al = []; if (e.greve) al.push(lin('A equipe está em greve', 'O lucro caiu até você resolver', ba('Aumento', 'greve', { n: e.n, op: 'aumento' }) + ba(`Bônus ${ab(e.greve.bonus)}`, 'greve', { n: e.n, op: 'bonus' })));
+  if (e.crise) al.push(lin('Crise', `Lucra menos por mais ${espera(e.crise)}`)); if (e.parceria?.pedido) al.push(lin(`${esc(e.parceria.pedido)} quer parceria`, 'As duas ganham bônus de lucro', ba('Recusar', 'parceria', { n: e.n, op: 'recusar' }) + ba('Aceitar', 'parceria', { n: e.n, op: 'aceitar' }, { k: '' })));
+  const S2 = {
+    geral: () => `${al.length ? `<div class="lst">${al.join('')}</div>` : ''}${kv([['Vale', ab(e.valor)], ['Lucro por hora', `<span class="up">${ab(e.lucroHora)}</span>`], ['Lucro para coletar', ab(e.lucro)], ['Seu dinheiro no caixa', ab(e.aporte)], ['Nível', `${e.nivel} de ${e.nivelMax}`], ['Já coletou', ab(e.coletado)], ['Imposto da coleta', `${dec(e.aliquota)}%`], e.devido > 0 && ['Imposto devido', `<span class="dn">${ab(e.devido)}</span>`]])}
+      ${box('Impulsos', e.impulsos.map(x => lin(esc(x.nome), esc(x.desc), x.ate ? tag(`ligado, ${espera(x.ate)}`, 'up') : x.volta ? tag(`volta em ${espera(x.volta)}`) : ba(ab(x.custo), 'impulsionar', { ...nn, k: x.k }, { c: [esc(x.nome), `${esc(x.desc)}. Custa ${ab(x.custo)}, do caixa da empresa.`, 'Ligar'] }))).join('') + lin(esc(e.evento.nome), 'Evento do dia: pode dar lucro ou prejuízo', ba(ab(e.evento.custo), 'evento', nn, { c: [esc(e.evento.nome), `Custa ${ab(e.evento.custo)}. Se lotar, rende bem mais; se ninguém aparecer, dá prejuízo. Uma vez por dia.`, 'Fazer evento'] })) + lin('Seguro da empresa', e.seguro.ate ? `Ativo até ${dia(e.seguro.ate)}` : 'Protege de incêndio e assalto', e.seguro.ate ? tag('ativo', 'up') : ba(ab(e.seguro.preco), 'seguro', nn, { c: ['Contratar seguro', `Custa ${ab(e.seguro.preco)} por 7 dias.`, 'Contratar'] })))}`,
+    crescer: () => `${box('Subir de nível', e.melhorar ? e.melhorar.map(o => lin(`Nível ${o.ate}`, `Lucro vai de ${ab(e.lucroHora)} para ${ab(o.lucro)} por hora`, ba(ab(o.total), 'melhorar', { ...nn, q: o.q }, { k: o.q === 1 ? '' : 's', no: G.carteira < o.total, c: o.q > 1 ? [`Subir ${o.q} níveis`, `Custa ${ab(o.total)}.`, 'Subir'] : 0 }))).join('') : vazio('Nível máximo', 'Essa empresa chegou ao topo.'), { x: `carteira ${ab(G.carteira)}` })}
+      ${box('Melhorias', e.aprimorar.map(a => lin(`${esc(a.nome)} <span class="mu">${a.n}/${a.max}</span>`, esc(a.desc), a.n >= a.max ? tag('completo', 'up') : a.trava ? tag(`nível ${a.trava}`) : ba(ab(a.custo), 'aprimorar', { ...nn, k: a.k }, { no: G.carteira < a.custo }))).join(''))}
+      ${box('Franquias', (e.franquias.sede ? '' : lin('A empresa ainda não tem sede', 'Use um comando de empresa dentro de um grupo e ele vira a sede.')) + e.franquias.l.map(f => lin(esc(f.nome), `+${Math.round(f.bonus * 100)}% de lucro`, ba('Fechar', 'franquiaFechar', { ...nn, i: f.i }, { k: 's per', c: ['Fechar franquia', 'Volta metade do que ela custou.', 'Fechar', 1] }))).join('') + (e.franquias.sede && e.franquias.l.length < e.franquias.max && e.franquias.livres.length ? lin('Abrir franquia', `Custa ${ab(e.franquias.custo)}`, bf('Abrir', 'franquia', [e.n], '')) : ''), { x: `${e.franquias.l.length} de ${e.franquias.max}` })}`,
+    equipe: () => `${e.candidatos.length ? box('Querem trabalhar com você', e.candidatos.map(c => lin(esc(c.nome), `Score ${c.score}, nível ${c.nivel}${c.outra ? '. Já trabalha em outra empresa' : ''}`, ba('Recusar', 'recusar', { ...nn, r: c.r }) + ba('Contratar', 'contratar', { ...nn, r: c.r }, { k: '' }))).join('')) : ''}
+      ${box('Funcionários', e.equipe.length ? e.equipe.map(f => lin(esc(f.nome), `${esc(f.cargo)}${f.salario ? `, ganha ${ab(f.salario)}` : ''}`, ba('−', 'cargo', { ...nn, r: f.r, op: '-' }) + ba('+', 'cargo', { ...nn, r: f.r, op: '+' }) + ba('Demitir', 'demitir', { ...nn, r: f.r }, { k: 's per', c: [`Demitir ${esc(f.nome)}`, 'A pessoa recebe um aviso no privado.', 'Demitir', 1] }))).join('') : vazio('Ninguém trabalha aqui ainda', 'Abra vagas. Cada funcionário aumenta o lucro.'), { x: `${e.equipe.length} de ${e.maxFunc}` })}
+      ${box('Contratação e salário', lin('Vagas abertas', e.vagas ? `${e.vagas}` : 'Nenhuma', bf('Mudar', 'vagas')) + lin('Salário', e.salario ? `${ab(e.salario)} para cada um` : 'Parte de cada coleta', bf('Mudar', 'salarioEmp', [e.n]) + (e.equipe.length && e.salario ? ba('Pagar agora', 'pagarEquipe', nn, { c: ['Pagar a equipe', `Vão sair cerca de ${ab(e.salario * e.equipe.length)}.`, 'Pagar'] }) : '')) + lin('Multa de saída', ab(e.multa), bf('Mudar', 'multaEmp', [e.n])))}`,
+    loja: () => `${box('Estoque', lin(`${e.loja.estoque} de ${e.loja.cap} unidades`, 'Sem estoque, a loja não vende' + barra(e.loja.estoque, e.loja.cap), bf('Repor', 'repor', [e.n], '', e.loja.estoque >= e.loja.cap)))}${box('Produtos', e.loja.produtos.map(p => lin(esc(p.nome), `de ${ab(p.min)} a ${ab(p.max)}`, `<b class="num">${ab(p.preco)}</b> ${bf('Mudar', 'precoProd', [e.n, p.k])}`)).join(''))}${kv([['Vendas feitas', e.loja.vendas], ['Faturou', ab(e.loja.faturou)], e.loja.nota && ['Avaliação', esc(e.loja.nota)]])}`,
+    banco: () => box('Seu banco', `${lin('Juros para os clientes', `${dec(e.banco.juros)}% ao dia (máximo ${dec(e.banco.jurosMax)}%)`, bf('Mudar', 'jurosBanco', [e.n]))}${lin('Empréstimos', e.banco.credito.ativo ? 'Emprestando para os jogadores' : 'Desligado', bf('Ajustar', 'creditoBanco', [e.n]))}${lin('Clientes', String(e.banco.clientes))}${lin('Depósitos', `${ab(e.banco.depositos)} de ${ab(e.banco.cap)}`)}${lin('Como funciona', 'O dinheiro dos clientes fica guardado inteiro e rende para o banco 0,4% ao dia. Os juros que você paga saem daí, então o banco sempre lucra.')}`),
+    bolsa: () => e.bolsa ? `${kv([['Código', codT(e.bolsa.ticker)], ['Preço da cota', ab(e.bolsa.preco)], ['Preço justo', ab(e.bolsa.justo)], ['Com os sócios', `${e.bolsa.fora} de 100`], ['À venda', e.bolsa.aVenda]])}<div class="bts">${e.bolsa.fora + e.bolsa.aVenda < e.bolsa.max && !e.ipo.motivo ? bf('Vender mais cotas', 'ipo', [e.n]) : ''}${e.bolsa.socios.length ? bf('Pagar dividendo', 'dividendo', [e.n]) : ''}${ba('Sair da bolsa', 'sairBolsa', nn, { k: 's per', c: ['Sair da bolsa', `Você recompra as cotas dos sócios por cerca de ${ab(e.bolsa.fora * Math.max(e.bolsa.preco, e.bolsa.justo))}.`, 'Recomprar e sair', 1] })}</div>${e.bolsa.socios.length ? box('Sócios', e.bolsa.socios.map(s => lin(esc(s.nome), '', pl(s.q, 'cota', 'cotas'))).join('')) : ''}`
+      : `<p class="pad mu" style="font-size:13.5px">Entrando na bolsa, você vende uma parte da empresa e recebe o dinheiro na hora. Em troca, os sócios ganham uma parte de cada coleta.</p>${e.ipo.motivo ? `<div class="lst">${lin('Ainda não dá', esc(e.ipo.motivo))}</div>` : `<div class="bts">${bf('Entrar na bolsa', 'ipo', [e.n], '')}</div>`}`,
+    ajustes: () => box('Ajustes', lin('Nome', esc(e.nome), bf('Mudar', 'nomeEmp', [e.n])) + (e.n > 1 ? lin('Empresa principal', 'É a que os comandos do WhatsApp usam', ba('Tornar principal', 'principal', nn)) : '') + (e.parceria?.com ? lin('Parceria', `Com ${esc(e.parceria.com)}`, ba('Desfazer', 'parceria', { ...nn, op: 'desfazer' }, { k: 's per', c: ['Desfazer parceria', 'As duas empresas perdem o bônus.', 'Desfazer', 1] })) : ''))
+      + box('Vender', (e.venda ? lin('Anunciada', `Por ${ab(e.venda.preco)}`, ba('Tirar da venda', 'tirarVenda', nn)) : lin('Para outro jogador', 'Você escolhe o preço', bf('Anunciar', 'anunciar', [e.n], 's', !!e.leilao))) + (e.leilao ? lin('Em leilão', `${e.leilao.maior ? `Maior lance: ${ab(e.leilao.maior)}` : 'Sem lances'}. Acaba em ${espera(e.leilao.fim)}`) : e.n === 1 ? lin('Leilão', 'Dura 24 horas e leva quem der mais', ba('Leiloar', 'leiloar', nn, { c: ['Começar leilão', 'Dura 24 horas. No fim, quem deu o maior lance leva a empresa.', 'Começar leilão'], no: !!e.venda })) : '') + lin('Para o bot', `Recebe cerca de ${ab(e.venderPor + e.caixa)} na hora`, bf('Vender', 'venderEmp', [e.n], 's per', !!e.leilao)))
+  };
+  return `${hd(esc(e.nome))}<div class="pad"><div class="rot">${esc(e.tipoNome)}, nível ${e.nivel} · lucro para coletar</div><div class="big num">${ab(e.lucro)}</div>${barra(e.lucro, e.teto)}<div class="mu" style="font-size:12.5px;margin-top:6px">${e.parado ? `Parada por mais ${espera(e.parado)}.` : e.lucro >= e.teto ? 'O lucro guardado chegou no teto: colete para voltar a lucrar.' : `Guarda até ${ab(e.teto)} de lucro.`}</div></div>
+  <div class="bts">${ba(`Coletar ${ab(e.lucro)}`, 'coletar', nn, { k: '', no: !(e.lucro > 0) })}<button class="bt" data-f="caixa">Caixa</button></div>
+  <div class="chips">${abas.map(([k, x]) => `<button data-abaemp="${k}" class="${ABA_EMP === k ? 'on' : ''}">${x}</button>`).join('')}</div>${S2[ABA_EMP]()}`;
+}
+function telaMercadoEmp() {
+  if (!G) return `${hd('Mercado de empresas')}${libHtml()}`; const E = G.empresas, cheio = E.length >= G.max, P = G.pedido || { l: [] }, pend = P.l.find(x => x.status === 'pendente');
+  const doa = (G.doacoes || []).filter(x => !x.ja && !(x.so && E.length)), vd = G.aVenda || [], lei = G.leiloes || [], st = { pendente: ['esperando resposta', ''], aprovada: ['aprovado', 'up'], aprovado: ['aprovado', 'up'], recusada: ['recusado', 'dn'], recusado: ['recusado', 'dn'], cancelada: ['cancelado', ''], cancelado: ['cancelado', ''] };
+  return `${hd('Mercado de empresas')}${cheio ? `<p class="pad mu">Você chegou ao máximo de ${G.max} empresas.</p>` : `<div class="bts"><button class="bt p" data-f="abrirEmp">Abrir empresa</button>${P.ligado && !pend ? '<button class="bt" data-f="pedirEmp">Pedir de graça</button>' : ''}</div>`}
+    ${P.l.length ? box('Meus pedidos', P.l.map(x => lin(esc(x.nome), `${esc(x.tipo)}, ${quando(x.t)}${x.motivo ? `. Motivo: ${esc(x.motivo)}` : ''}`, tag((st[x.status] || [x.status])[0], (st[x.status] || [])[1] || '') + (x.status === 'pendente' ? ba('Cancelar', 'cancelarPedido') : ''))).join('')) : ''}
+    ${doa.length ? box('Empresas grátis', doa.map(x => lin(esc(x.nome), `${esc(x.tipo)}, nível ${x.nivel}. ${pl(x.restam, 'disponível', 'disponíveis')}`, ba('Pegar', 'pegarDoacao', { cod: x.cod }, { k: '', no: cheio }))).join('')) : ''}
+    ${box('À venda por jogadores', vd.length ? vd.map(x => lin(esc(x.nome), `${esc(x.tipo)}, nível ${x.nivel}, lucra ${ab(x.lucro)}/h. Vale ${ab(x.vale)}`, x.minha ? tag('sua') : ba(ab(x.preco), 'comprarEmpresa', { cod: x.cod, preco: x.preco }, { c: [`Comprar a ${esc(x.nome)}`, `De ${esc(x.dono)}, por ${ab(x.preco)}. Ela vale ${ab(x.vale)} e lucra ${ab(x.lucro)} por hora. Sua carteira tem ${ab(G.carteira)}.`, `Comprar por ${ab(x.preco)}`], k: '', no: cheio }))).join('') : vazio('Nenhuma à venda agora'))}
+    ${box('Leilões', lei.length ? lei.map(x => lin(esc(x.nome), `${esc(x.tipo)}, nível ${x.nivel}. ${x.maior ? `Maior lance: ${ab(x.maior)}` : 'Sem lances'}. Acaba em ${espera(x.fim)}`, x.meu ? tag('seu') : bf('Dar lance', 'lance', [x.r], '', cheio))).join('') : vazio('Nenhum leilão agora'))}`;
+}
+function telaTrabalho() {
+  if (!G) return `${hd('Trabalho')}${libHtml()}`; const T = G.trabalho, livres = T.empregos.filter(x => !x.falta && x.k !== T.job), tr = T.empregos.filter(x => x.falta), E = T.estudando;
+  const bico = T.bico ? tag(`bico em ${espera(T.bico)}`) : ba('Fazer um bico', 'bico');
+  return `${hd('Trabalho')}${T.job ? `${kv([['Profissão', esc(T.nome)], T.cargo && ['Cargo', esc(T.cargo)], T.faixa && ['Ganha por turno', `${ab(T.faixa.min)} a ${ab(T.faixa.max)}`], ['Turnos feitos', T.vezes], ['Nível profissional', T.nivel]])}<div class="bts">${T.pronto ? tag(`próximo turno em ${espera(T.pronto)}`) : ba('Trabalhar', 'trabalhar', {}, { k: '' })}${bico}</div>` : `${vazio('Você está sem emprego', 'Escolha um na lista abaixo.')}<div class="bts">${bico}</div>`}
+    ${(G.vagas || []).length ? box('Vagas em empresas de jogadores', G.vagas.map(v => lin(esc(v.nome), `${esc(v.tipo)}, ${v.salario ? `paga ${ab(v.salario)}` : 'paga parte do lucro'}`, v.ja ? tag('enviada') : ba('Candidatar', 'candidatar', { r: v.r }))).join('')) : ''}
+    ${box('Empregos para você', livres.map(x => lin(esc(x.nome), x.faixa ? `${ab(x.faixa.min)} a ${ab(x.faixa.max)} por turno` : 'ganha conforme a bolsa', ba('Escolher', 'emprego', { k: x.k }))).join('') || vazio('Nenhum outro por enquanto'))}
+    ${box('Cursos', `${E ? lin(`Estudando ${esc(E.nome)}`, `${E.feitas} de ${E.total} aulas${barra(E.feitas, E.total)}`, E.prox ? tag(`em ${espera(E.prox)}`) : ba('Ir à aula', 'estudar', { k: E.k }, { k: '' })) : ''}${T.cursos.filter(c => c.k !== E?.k).map(c => lin(esc(c.nome), c.tem ? 'Diploma na mão' : pl(c.aulas, 'aula', 'aulas'), c.tem ? tag('formado', 'up') : ba(ab(c.preco), 'estudar', { k: c.k }, { no: !!E || G.carteira < c.preco, c: [esc(c.nome), `A matrícula custa ${ab(c.preco)} e o curso tem ${pl(c.aulas, 'aula', 'aulas')}.`, 'Começar'] }))).join('')}`)}
+    ${tr.length ? box('Ainda faltam requisitos', tr.map(x => lin(esc(x.nome), esc(x.falta.charAt(0).toUpperCase() + x.falta.slice(1)), x.faixa ? `<span class="mu num">até ${ab(x.faixa.max)}</span>` : '')).join('')) : ''}`;
+}
+function telaImoveis() {
+  if (!G) return `${hd('Imóveis')}${libHtml()}`; const I = G.imoveis;
+  return `${hd('Imóveis')}<div class="pad"><div class="rot">Rendem por dia</div><div class="big num">${ab(I.l.filter(x => !x.obra).reduce((a, x) => a + (x.rende || 0), 0))}</div><div class="mu" style="font-size:12.5px">${I.l.length} de ${I.max} imóveis</div></div>
+  <div class="bts">${I.l.some(x => x.rende && !x.obra) ? ba('Receber aluguéis', 'aluguel', {}, { k: '' }) : ''}${I.l.length < I.max ? ba(`Comprar terreno: ${ab(I.terreno)}`, 'terreno', {}, { no: G.carteira < I.terreno, c: ['Comprar terreno', `Custa ${ab(I.terreno)}.`, 'Comprar'] }) : ''}</div>
+  ${I.l.length ? `<div class="lst">${I.l.map(x => lin(`${esc(x.nome)} <span class="mu">nº ${x.id}</span>`, x.obra ? `Em obra, pronta em ${espera(x.obra)}` : x.tipo === 'terreno' ? 'Construa para começar a render' : `Rende ${ab(x.rende)} por dia${x.alugado ? `. Alugado para ${esc(x.alugado)}` : ''}`, (x.tipo === 'terreno' ? bf('Construir', 'construir', [x.id], '') : '') + ba('Vender', 'venderImovel', { id: x.id }, { k: 's per', no: !!x.alugado, c: ['Vender imóvel', `Você recebe ${ab(x.vende)}.`, 'Vender', 1] }))).join('')}</div>` : vazio('Você ainda não tem imóveis', 'Compre um terreno, construa e receba aluguel todo dia.')}`;
+}
+const FORMS2 = {
+  lance: (r) => { const x = G.leiloes.find(z => z.r === r); form({ t: `Lance na ${esc(x.nome)}`, d: `Precisa ser de ${ab(x.minimo)} para cima. O dinheiro sai agora e volta se alguém cobrir.`, campos: [{ id: 'valor', n: 'Seu lance', t: 'valor', tem: G.carteira, gr: true }], b: { r }, acao: 'lance', bt: 'Dar lance' }); },
+  salarioEmp: (n) => form({ t: 'Salário da equipe', d: 'Vale para todo mundo. Com 0, a equipe recebe uma parte de cada coleta.', campos: [{ id: 'valor', n: 'Quanto cada um recebe', t: 'valor', v: String(empN(n).salario || '0'), gr: true }], b: { n }, acao: 'salario', bt: 'Salvar' }),
+  multaEmp: (n) => form({ t: 'Multa de saída', d: 'É o que outra empresa paga para levar um funcionário seu.', campos: [{ id: 'valor', n: 'Valor', t: 'valor', v: String(empN(n).multa || ''), gr: true }], b: { n }, acao: 'multa', bt: 'Salvar' }),
+  precoProd: (n, k) => { const p = empN(n).loja.produtos.find(x => x.k === k); form({ t: `Preço: ${esc(p.nome)}`, d: `Entre ${ab(p.min)} e ${ab(p.max)}. Mais caro lucra mais por venda, mas vende menos.`, campos: [{ id: 'valor', n: 'Novo preço', t: 'valor', v: String(p.preco), gr: true }], b: { n, k }, acao: 'preco', bt: 'Mudar preço' }); },
+  repor: (n) => { const l = empN(n).loja, f = l.cap - l.estoque; form({ t: 'Repor estoque', d: `Cada unidade custa ${ab(l.unit)}. Cabem mais ${f}.`, campos: [{ id: 'q', n: 'Quantidade', t: 'num', v: String(f) }], b: { n }, acao: 'repor', bt: 'Repor' }); },
+  ipo: (n) => { const e = empN(n), max = e.bolsa ? e.bolsa.max - e.bolsa.fora - e.bolsa.aVenda : 49; form({ t: e.bolsa ? 'Vender mais cotas' : 'Entrar na bolsa', d: `A empresa tem 100 cotas e você continua mandando. Pode vender até ${max}.`, campos: [{ id: 'q', n: 'Quantas cotas vender', t: 'num', v: String(Math.min(20, max)) }, { id: 'preco', n: `Preço de cada (de ${ab(e.ipo.min)} a ${ab(e.ipo.max)})`, t: 'valor', v: String(e.ipo.justo) }], b: { n }, acao: 'ipo', bt: 'Pôr à venda' }); },
+  dividendo: (n) => form({ t: 'Pagar dividendo extra', d: 'Sai do caixa e vai para quem tem cotas. Costuma subir o preço da cota.', campos: [{ id: 'valor', n: 'Quanto', t: 'valor', tem: empN(n).caixa, gr: true }], b: { n }, acao: 'dividendo', bt: 'Pagar' }),
+  jurosBanco: (n) => { const b = empN(n).banco; form({ t: 'Juros do banco', d: `Quanto os clientes ganham por dia. Máximo ${dec(b.jurosMax)}%.`, campos: [{ id: 'pct', n: 'Por cento ao dia', t: 'texto', v: dec(b.juros) }], b: { n }, acao: 'jurosBanco', bt: 'Salvar' }); },
+  creditoBanco: (n) => { const b = empN(n).banco; form({ t: 'Empréstimos do banco', d: `O dinheiro sai só do caixa do banco (nunca dos depósitos). Dá para emprestar até ${ab(b.empresta)} agora.`, campos: [{ id: 'ativo', n: 'Emprestar para os jogadores', t: 'sel', op: [['sim', 'Sim'], ['nao', 'Não']], v: b.credito.ativo ? 'sim' : 'nao' }, { id: 'mult', n: 'Multiplicador dos juros', t: 'texto', v: dec(b.credito.mult ?? 1) }, { id: 'score', n: 'Aprovar sozinho a partir do score (0 = na mão)', t: 'num', v: String(b.credito.autoScore || 0) }], b: { n }, acao: 'creditoBanco', bt: 'Salvar', antes: (o) => { o.ativo = o.ativo === 'sim'; } }); },
+  franquia: (n) => { const f = empN(n).franquias; form({ t: 'Abrir franquia', d: `Custa ${ab(f.custo)} e aumenta o lucro da empresa.`, campos: [{ id: 'r', n: 'Em qual grupo', t: 'sel', op: f.livres.map(c => [c.r, `${c.nome} (+${Math.round(c.bonus * 100)}% de lucro)`]) }], b: { n }, acao: 'franquiaAbrir', bt: `Abrir por ${ab(f.custo)}` }); },
+  nomeEmp: (n) => form({ t: 'Mudar o nome', campos: [{ id: 'nome', n: 'Novo nome', t: 'texto', max: 40, v: empN(n).nome }], b: { n }, acao: 'nome', bt: 'Salvar nome' }),
+  anunciar: (n) => form({ t: 'Anunciar para jogadores', d: `Ela vale ${ab(empN(n).valor)}. Quem comprar leva a empresa inteira.`, campos: [{ id: 'valor', n: 'Preço', t: 'valor', v: String(empN(n).valor), gr: true }], b: { n }, acao: 'anunciar', bt: 'Anunciar' }),
+  venderEmp: (n) => { const e = empN(n); form({ t: `Vender a ${esc(e.nome)}`, d: `O bot paga metade do que você investiu mais o caixa: cerca de <b>${ab(e.venderPor + e.caixa)}</b>. Não dá para desfazer.`, campos: [{ id: 'confirma', n: `Digite ${esc(e.nome)} para confirmar`, t: 'texto', max: 40 }], b: { n }, acao: 'vender', bt: 'Vender para sempre' }); },
+  construir: (id) => form({ t: `Construir no terreno ${id}`, d: 'A obra leva 1 hora e depois rende todo dia.', campos: [{ id: 'tipo', n: 'O que construir', t: 'sel', op: G.imoveis.obras.map(o => [o.k, `${o.nome}: ${ab(o.custo)} · rende ${ab(o.rende)}/dia`]) }], b: { id }, acao: 'construir', bt: 'Começar a obra' }),
+  ordem: (k) => { const tem = (D.bolsa || []).some(x => x.k === k); form({ t: 'Ordem automática', d: 'O bot faz sozinho quando o preço chegar lá.', campos: [{ id: 'tipo', n: 'O que fazer', t: 'sel', op: [...(tem ? [['stop', 'Vender se cair'], ['alvo', 'Vender se subir']] : []), ['compra', 'Comprar se cair']] }, { id: 'pct', n: 'Quantos por cento', t: 'texto', v: '10' }, { id: 'valor', n: 'Quanto comprar (só para comprar)', t: 'valor', tem: G.carteira, opc: true }], b: { k }, acao: 'ordem', bt: 'Criar ordem' }); },
+  cota: (tk) => { const x = (BOLSA?.empresas || []).find(e => e.ticker === tk); if (!x) return tosta('Essa empresa saiu da bolsa.', 1); const m = (D.cotas || []).find(c => c.tk === tk); form({ t: esc(x.nome), d: `Cota a ${ab(x.preco)} (preço justo ${ab(x.justo)}). ${x.aVenda ?? 0} à venda. Quem tem cotas recebe uma parte de cada coleta da empresa.`, campos: [{ id: 'q', n: 'Quantas cotas comprar', t: 'num', v: '1' }], b: { tk }, acao: 'comprarCota', bt: 'Comprar cotas', fim: m ? `<button type="button" class="bt w" style="margin-top:8px" data-f="cotaVender" data-fa="${J([tk])}">Vender as minhas ${pl(m.qtd, 'cota', 'cotas')}</button>` : '' }); },
+  cotaVender: (tk) => { const m = (D.cotas || []).find(c => c.tk === tk); form({ t: `Vender cotas da ${esc(m.empresa)}`, d: 'A própria empresa recompra, com 5% de taxa.', campos: [{ id: 'q', n: `Quantas (você tem ${m.qtd})`, t: 'num', v: String(m.qtd) }], b: { tk }, acao: 'venderCota', bt: 'Vender' }); }
+};
+const TELAS = { patrimonio: telaPatrimonio, empresa: telaEmpresa, 'mercado-emp': telaMercadoEmp, trabalho: telaTrabalho, imoveis: telaImoveis, inicio: telaInicio, contas: telaContas, pix: telaPix, 'pix-contatos': telaContatos, 'pix-chaves': telaChaves, cartoes: telaCartoes, emprestimo: telaEmprestimo, pagar: telaPagar, renda: telaRenda, investir: telaInvestir, negocios: telaNegocios, robos: telaRobos, extrato: telaExtrato, mais: telaMais, perfil: telaPerfil };
+const NAV = [['inicio', 'home', 'Início'], ['contas', 'bank', 'Banco'], ['investir', 'chart', 'Investir'], ['negocios', 'brief', 'Negócios'], ['robos', 'bot', 'Robôs']];
+const PAI = { patrimonio: 'inicio', empresa: 'negocios', 'mercado-emp': 'negocios', trabalho: 'mais', imoveis: 'mais', 'pix-contatos': 'pix', 'pix-chaves': 'pix', pix: 'contas', cartoes: 'contas', emprestimo: 'contas', pagar: 'contas', renda: 'investir', perfil: 'mais' };
+const NAV_DE = { patrimonio: 'inicio', empresa: 'negocios', 'mercado-emp': 'negocios', trabalho: 'inicio', imoveis: 'inicio', pix: 'contas', 'pix-contatos': 'contas', 'pix-chaves': 'contas', cartoes: 'contas', emprestimo: 'contas', pagar: 'contas', renda: 'investir', extrato: 'inicio', mais: 'inicio', perfil: 'inicio' };
+function render() {
+  if (!D) return; const r = TELAS[ROTA()] ? ROTA() : 'inicio';
+  const foco = document.activeElement?.id === 'bus' ? $('#bus').selectionStart : null;
+  $('#app').innerHTML = TELAS[r]();
+  const on = NAV_DE[r] || r; const n = $('#nav'); n.hidden = false; n.innerHTML = NAV.map(([k, ic, t]) => `<a href="#${k}" class="${k === on ? 'on' : ''}" ${k === on ? 'aria-current="page"' : ''}>${S(ic, 22)}${t}</a>`).join('');
+  ligarCartoes();
+  if (foco != null) { const i = $('#bus'); i.focus(); try { i.setSelectionRange(foco, foco); } catch { } }
+}
+/* ======================= toques ======================= */
+const FORMS = {
+  transferir: () => { const cs = G?.contas || []; if (!G) return liberar(); form({ t: 'Transferir entre contas', d: 'Mover dinheiro entre a carteira e os seus bancos. Sem taxa.', campos: [{ id: 'de', n: 'De', t: 'sel', op: cs.map(c => [c.k, `${c.nome} · ${ab(c.valor)}`]) }, { id: 'para', n: 'Para', t: 'sel', op: cs.map(c => [c.k, c.nome]), v: cs[1]?.k }, { id: 'valor', n: 'Quanto', t: 'valor', gr: true, ph: 'Ex.: 10 mil ou tudo' }], acao: 'mover', bt: 'Transferir', antes: (o) => o.de === o.para ? 'Escolha contas diferentes.' : '' }); },
+  abrirConta: () => form({ t: 'Abrir conta em banco', d: 'Guarde dinheiro no banco de outro jogador e ganhe juros.', campos: [{ id: 'para', n: 'Banco', t: 'sel', op: G.bancos.map(b => [b.k, `${b.nome} · ${String(b.juros).replace('.', ',')}% ao dia`]) }, { id: 'valor', n: 'Primeiro depósito', t: 'valor', tem: G.carteira, gr: true }], b: { de: 'carteira' }, acao: 'mover', bt: 'Abrir e depositar' }),
+  cobrar: () => { if (!G) return liberar(); ir('pix-contatos'); MODO_PIX = 'cobrar'; tosta('Escolha quem você quer cobrar.'); },
+  chaveNova: () => form({ t: 'Nova chave Pix', campos: [{ id: 'tipo', n: 'Tipo', t: 'sel', op: [['apelido', 'Apelido (ex.: seunome)'], ['aleatoria', 'Aleatória']] }, { id: 'valor', n: 'Apelido (só para o tipo apelido)', t: 'texto', ph: 'seunome', max: 30, opc: true }], acao: 'chavePix', bt: 'Criar chave' }),
+  pagarFatura: () => form({ t: 'Pagar fatura', d: `Fatura de ${ab(G.cartao.fatura?.valor || 0)}. Sai da carteira.`, campos: [{ id: 'valor', n: 'Quanto pagar', t: 'valor', tem: Math.min(G.carteira, G.cartao.fatura?.valor || 0), gr: true }], acao: 'fatura', bt: 'Pagar' }),
+  limiteCartao: () => confirma('Pedir mais limite do cartão', `O banco analisa na hora pelo seu score (${G.score}). Aprovado, o limite sobe de 15% a 50%. Um pedido por dia.${G.limites?.cartao?.extra ? ` Você já tem +${G.limites.cartao.extra}%.` : ''}`, 'limite', { tipo: 'cartao' }, 'Pedir análise'),
+  limiteEmp: () => confirma('Pedir mais limite de empréstimo', `O banco analisa na hora pelo seu score (${G.score}) e se você tem dívida. Um pedido por dia.${G.limites?.emprestimo?.extra ? ` Você já tem +${G.limites.emprestimo.extra}%.` : ''}`, 'limite', { tipo: 'emprestimo' }, 'Pedir análise'),
+  roboAplicar: () => { const R = G.robo.meu; form({ t: 'Aplicar no robô', d: `Sai da carteira e depois do banco. Cabe mais ${ab(Math.max(0, R.teto - R.aplicado))}.`, campos: [{ id: 'valor', n: 'Quanto', t: 'valor', tem: Math.min(G.robo.tem, Math.max(0, R.teto - R.aplicado)), gr: true, ph: 'Ex.: 10 mil ou tudo' }], acao: 'roboAplicar', bt: 'Aplicar' }); },
+  roboResgatar: () => { const R = G.robo.meu; form({ t: 'Resgatar do robô', d: `Volta para o seu banco. Aplicado: ${ab(R.aplicado)}.`, campos: [{ id: 'valor', n: 'Quanto', t: 'valor', tem: R.aplicado, gr: true, ph: 'Ex.: 10 mil ou tudo' }], acao: 'roboResgatar', bt: 'Resgatar' }); },
+  gestorAjustes: () => { const g = G.gestor.meu; const cresce = g.tarefas.some(t => t.k === 'crescer'); form({ t: 'Ajustes do gestor', campos: [{ id: 'hora', n: 'Paga os salários às (hora)', t: 'texto', v: String(g.horaSalario), ph: '18' }, { id: 'destino', n: 'O lucro vai para', t: 'sel', op: [['banco', 'O banco'], ['carteira', 'A carteira']], v: g.destino }, ...(cresce ? [{ id: 'verba', n: 'Separar para crescer (% de cada coleta)', t: 'texto', v: String(g.verbaPct), ph: '0 a 90' }] : [])], acao: 'gestorAjustar', bt: 'Salvar' }); },
+  virtual: () => form({ t: 'Novo cartão virtual', d: 'Usa o mesmo limite do cartão principal. Dá para bloquear ou apagar quando quiser.', campos: [{ id: 'apelido', n: 'Nome do cartão', t: 'texto', ph: 'Ex.: Compras online', max: 20 }], acao: 'cartaoVirtual', bt: 'Criar cartão' }),
+  emprestimo: () => { const E = G.emprestimo; const f = form({ t: 'Simular empréstimo', d: `Você pode pegar até ${ab(E.limite)}.`, campos: [{ id: 'valor', n: 'Quanto', t: 'valor', tem: E.limite, gr: true }, { id: 'x', n: 'Parcelas', t: 'sel', op: E.juros.map(j => [j.n, `${j.n}x · juros de ${String(j.pct).replace('.', ',')}%`]), v: E.juros[Math.min(2, E.juros.length - 1)]?.n }], acao: 'emprestimo', bt: 'Pedir empréstimo', fim: '<div class="comp" id="sim"></div>' });
+    const sim = () => { const v = valTxt($('#c_valor', f).value, E.limite), j = E.juros.find(x => String(x.n) === $('#c_x', f).value); if (!v || !j) { $('#sim', f).innerHTML = '<div><span>Digite um valor para ver as parcelas</span></div>'; return; } const tot = v * (1 + j.pct / 100); $('#sim', f).innerHTML = `<div><span>Você recebe</span><b>${ab(v)}</b></div><div><span>${j.n} parcelas de</span><b>${ab(tot / j.n)}</b></div><div><span>Total a pagar</span><b>${ab(tot)}</b></div>`; };
+    f.addEventListener('input', sim); f.addEventListener('change', sim); f.addEventListener('click', () => setTimeout(sim, 0)); sim(); },
+  divida: () => form({ t: 'Pagar dívida', campos: [{ id: 'valor', n: 'Quanto pagar', t: 'valor', tem: Math.min(G.carteira, G.emprestimo.divida), gr: true }], acao: 'divida', bt: 'Pagar' }),
+  poupGuardar: () => form({ t: 'Guardar na poupança', campos: [{ id: 'valor', n: 'Quanto', t: 'valor', tem: G?.carteira ?? D.carteira, gr: true }], acao: 'poupanca', bt: 'Guardar' }),
+  poupSacar: () => form({ t: 'Tirar da poupança', campos: [{ id: 'valor', n: 'Quanto', t: 'valor', tem: D.poupanca?.valor || 0, gr: true }], b: { op: 'sacar' }, acao: 'poupanca', bt: 'Tirar' }),
+  cdb: () => form({ t: 'Aplicar em CDB', d: `Mínimo de ${ab(G.investir.cdbMin)}. Resgatar antes do prazo tem multa de ${G.investir.cdbMulta}%.`, campos: [{ id: 'dias', n: 'Prazo', t: 'sel', op: G.investir.cdb.map(c => [c.d, `${c.d} dias · ${String(c.t).replace('.', ',')}%`]) }, { id: 'valor', n: 'Quanto', t: 'valor', tem: G.carteira, gr: true }], acao: 'cdb', bt: 'Aplicar' }),
+  cxNova: () => form({ t: 'Nova caixinha', d: 'O dinheiro fica na poupança e rende todo dia.', campos: [{ id: 'nome', n: 'Nome', t: 'texto', ph: 'Ex.: Reserva', max: 28 }, { id: 'meta', n: 'Meta (opcional)', t: 'valor', ph: '100 mil', opc: true }, { id: 'valor', n: 'Guardar agora (opcional)', t: 'valor', tem: G.carteira, opc: true }], b: { op: 'criar' }, acao: 'caixinha', bt: 'Criar caixinha' }),
+  abrirEmp: () => form({ t: 'Abrir empresa', campos: [{ id: 'tipo', n: 'Tipo', t: 'sel', op: G.tipos.map(t => [t.k, `${t.nome} · custa ${ab(t.custo)} · rende ${ab(t.lucro)}/h`]) }, { id: 'nome', n: 'Nome da empresa', t: 'texto', max: 30 }], acao: 'abrir', bt: 'Abrir empresa' }),
+  pedirEmp: () => form({ t: 'Pedir empresa de graça', d: 'O dono do bot recebe o pedido e aprova ou recusa.', campos: [{ id: 'tipo', n: 'Tipo', t: 'sel', op: G.tipos.map(t => [t.k, t.nome]) }, { id: 'nome', n: 'Nome', t: 'texto', max: 30 }, { id: 'motivo', n: 'Por que você quer (opcional)', t: 'texto', max: 200, opc: true }], acao: 'pedir', bt: 'Enviar pedido' }),
+  melhorar: () => { const e = G.empresas[EMP_I]; form({ t: `Melhorar ${esc(e.nome)}`, campos: [{ id: 'q', n: 'Quantos níveis', t: 'sel', op: e.melhorar.map(m => [m.q, `${m.q} ${m.q === 1 ? 'nível' : 'níveis'} (até o ${m.ate}) · ${ab(m.total)} · passa a render ${ab(m.lucro)}/h`]) }], b: { n: e.n }, acao: 'melhorar', bt: 'Melhorar' }); },
+  caixa: () => { const e = G.empresas[EMP_I]; form({ t: `Caixa da ${esc(e.nome)}`, d: `Lucro para coletar: ${ab(e.lucro)}. Seu dinheiro no caixa: ${ab(e.aporte)} (não paga imposto e sai sem taxa).`, campos: [{ id: 'op', n: 'O que fazer', t: 'sel', op: [['por', 'Colocar dinheiro no caixa'], ...(e.aporte > 0 ? [['tirar', 'Tirar o meu dinheiro do caixa']] : [])] }, { id: 'valor', n: 'Quanto', t: 'valor', gr: true }], b: { n: e.n }, acao: 'caixaPor', bt: 'Confirmar' }); },
+  vagas: () => { const e = G.empresas[EMP_I]; form({ t: 'Vagas de emprego', d: 'Quem se candidatar aparece na tela da empresa.', campos: [{ id: 'q', n: 'Quantas vagas (0 fecha)', t: 'num', v: e.vagas || 1 }, { id: 'salario', n: 'Salário (deixe vazio para o padrão)', t: 'valor', opc: true }], b: { n: e.n }, acao: 'vagas', bt: 'Salvar vagas' }); }
+};
+const valTxt = (s, tem) => { s = String(s || '').trim().toLowerCase(); if (!s) return 0; if (s === 'tudo') return tem || 0; const m = s.replace(/\s+/g, ' ').match(/^([\d.,]+)\s*(mil|k|mi|milh(?:ão|ões|ao|oes)?|m|bi|bilh(?:ão|ões|ao|oes)?|b|tri|trilh(?:ão|ões|ao|oes)?|t)?$/); if (!m) return 0; const n = Number(m[1].replace(/\./g, '').replace(',', '.')); const mult = !m[2] ? 1 : /^(mil|k)$/.test(m[2]) ? 1e3 : /^(mi|m|milh)/.test(m[2]) ? 1e6 : /^(bi|b|bilh)/.test(m[2]) ? 1e9 : 1e12; return n * mult; };
+let MODO_PIX = 'pix';
+function pixPara(r, nome, chave) {
+  if (!G) return liberar();
+  if (MODO_PIX === 'cobrar') { MODO_PIX = 'pix'; return form({ t: `Cobrar ${esc(nome)}`, d: 'A pessoa recebe a cobrança no WhatsApp e no app.', campos: [{ id: 'valor', n: 'Valor', t: 'valor', gr: true }, { id: 'motivo', n: 'Motivo (opcional)', t: 'texto', max: 80, opc: true }], b: r ? { r } : { chave }, acao: 'cobrar', bt: 'Mandar cobrança', depois: () => ir('pix') }); }
+  const P = G.pix;
+  form({ t: `Pix para ${esc(nome)}`, campos: [{ id: 'valor', n: 'Quanto', t: 'valor', tem: G.carteira, gr: true }, { id: 'origem', n: 'Sai de onde', t: 'sel', op: [['carteira', `Carteira · ${ab(G.carteira)} · taxa ${String(P.taxa).replace('.', ',')}%`], ['banco', `Banco · ${ab(G.banco)} · taxa ${String(P.taxaBanco).replace('.', ',')}%`]] }, { id: 'motivo', n: 'Mensagem (opcional)', t: 'texto', max: 80, opc: true }], b: r ? { r } : { chave }, acao: 'pix', bt: 'Enviar Pix',
+    depois: (res, o) => { const v = valTxt(o.valor, o.origem === 'banco' ? G.banco : G.carteira); folha(`<h3>Pix enviado</h3><p class="d">${esc(res.msg)}</p><div class="comp"><div><span>Para</span><b>${esc(nome)}</b></div><div><span>Valor</span><b>${v ? cheio(v) : esc(o.valor)}</b></div><div><span>Saiu de</span><b>${o.origem === 'banco' ? 'Banco' : 'Carteira'}</b></div>${o.motivo ? `<div><span>Mensagem</span><b>${esc(o.motivo)}</b></div>` : ''}<div><span>Quando</span><b>${quando(Date.now())}</b></div></div><button class="bt p w" style="margin-top:14px" id="okP">Pronto</button>`); $('#okP').onclick = () => { fechar(); ir('inicio'); }; } });
+}
+document.addEventListener('click', async (e) => {
+  const q = (s) => e.target.closest(s); let b;
+  if (q('[data-volta]')) return ir(PAI[ROTA()] || 'inicio');
+  if ((b = q('[data-ir]'))) { if (b.hasAttribute('data-x2')) fechar(); return ir(b.dataset.ir); }
+  if ((b = q('[data-f]'))) { const k = b.dataset.f, a = b.dataset.fa ? JSON.parse(b.dataset.fa) : [], fn = FORMS[k] || FORMS2[k]; if (!G && k !== 'transferir') return liberar(() => (FORMS[k] || FORMS2[k])?.(...a)); try { return fn?.(...a); } catch { tosta('Isso mudou. Atualizando…', 1); return carregar(); } }
+  if ((b = q('[data-a]'))) { const [a, o, c] = JSON.parse(b.dataset.a); if (c) return confirma(c[0], c[1], a, o, c[2] || 'Confirmar', !!c[3]); try { await fazer(a, o, b); } catch (x) { tosta(x.message, 1); } return; }
+  if ((b = q('[data-abaemp]'))) { ABA_EMP = b.dataset.abaemp; return render(); }
+  if (q('[data-liberar]')) return liberar();
+  if (q('[data-olho]')) { const h = document.documentElement, on = !h.classList.contains('oc'); h.classList.toggle('oc', on); mem.set('astaOculto', on ? '1' : null); return render(); }
+  if (q('[data-tema]')) { const h = document.documentElement, t = h.dataset.t === 'esc' ? 'cla' : 'esc'; h.dataset.t = t; mem.set('astaBancoTema', t); return render(); }
+  if (q('[data-avisos]')) { const l = avisos(); return folha(`<h3>Avisos</h3>${l.length ? `<div>${l.map(([ic, a, s, bt, at]) => `<div class="row"><span class="ic">${S(ic, 19)}</span><span class="t"><b>${a}</b><small>${s}</small></span><button class="bt sm p" ${at} data-x2>${bt}</button></div>`).join('')}</div>` : G ? vazio('Nada para resolver', 'Quando tiver conta, caixa cheio ou cobrança, aparece aqui.') : `<p class="d">Libere o aparelho para ver os avisos.</p><button class="bt p w" data-liberar>Liberar</button>`}`); }
+  if (q('[data-sair]')) { try { await conta('sair', {}); } catch { } CHAVE = ''; mem.set('astaChave', null); G = null; render(); return tosta('Este aparelho saiu da conta.'); }
+  if ((b = q('[data-pixr]'))) return pixPara(b.dataset.pixr, b.dataset.nome);
+  if ((b = q('[data-pixc]'))) return pixPara(null, b.dataset.pixc, b.dataset.pixc);
+  if ((b = q('[data-cob]'))) { const c = G.pix.cobrancas.find(x => x.id === b.dataset.cob); if (!c) return; const f = folha(`<h3>Cobrança de ${esc(c.de)}</h3><p class="d">${c.motivo ? esc(c.motivo) : 'Sem mensagem.'}</p><div class="big">${ab(c.valor)}</div><p class="er" id="cbEr"></p><div style="display:grid;gap:8px;margin-top:12px"><button class="bt p w" id="cbP">Pagar com a carteira</button><button class="bt w" id="cbB">Pagar com o banco</button><button class="bt dn w" id="cbR">Recusar</button></div>`);
+    const vai = async (o, bt) => { try { if (await fazer('cobranca', o, bt)) fechar(); } catch (x) { $('#cbEr', f).textContent = x.message; } };
+    $('#cbP', f).onclick = (ev) => vai({ id: c.id, origem: 'carteira' }, ev.currentTarget); $('#cbB', f).onclick = (ev) => vai({ id: c.id, origem: 'banco' }, ev.currentTarget); $('#cbR', f).onclick = (ev) => vai({ id: c.id, op: 'recusar' }, ev.currentTarget); return; }
+  if ((b = q('[data-chdel]'))) return confirma('Apagar chave', `A chave ${esc(b.querySelector('b')?.textContent || '')} vai deixar de funcionar.`, 'chavePix', { op: 'apagar', chave: b.dataset.chdel }, 'Apagar', 1);
+  if ((b = q('[data-tarefa]'))) { const [quem, k] = b.dataset.tarefa.split('|'); try { await fazer('roboTarefa', { quem, k, on: b.dataset.on === 'true' }, b); } catch (x) { tosta(x.message, 1); } return; }
+  if ((b = q('[data-bloq]'))) { try { await fazer('cartaoBloquear', { id: b.dataset.bloq, on: b.dataset.on === 'true' }, b); } catch (x) { tosta(x.message, 1); } return; }
+  if ((b = q('[data-vdel]'))) return confirma('Apagar cartão virtual', 'O cartão deixa de funcionar na hora.', 'cartaoVirtual', { op: 'apagar', id: b.dataset.vdel }, 'Apagar', 1);
+  if ((b = q('[data-cat]'))) { const c = G.cartoes.cats.find(x => x.k === b.dataset.cat); return confirma(`Pedir cartão ${esc(c.nome)}`, `Precisa de score ${c.score} (o seu é ${G.score}). Anuidade de ${c.anuidade ? ab(c.anuidade) : 'graça'}, paga da carteira agora. O limite fica ${String(c.mult).replace('.', ',')} vezes maior.`, 'cartaoCategoria', { k: c.k }, 'Pedir cartão'); }
+  if ((b = q('[data-conf]'))) { const k = b.dataset.conf; if (k === 'quitar') return confirma('Quitar empréstimo', 'Paga todas as parcelas que faltam de uma vez, com desconto dos juros que ainda não venceram.', 'quitar', {}, 'Quitar'); if (k === 'imposto') return confirma('Pagar imposto', `Vão sair ${ab(G.imposto.valor)} da carteira.`, 'imposto', {}, 'Pagar'); }
+  if ((b = q('[data-cdb]'))) { if (!G) return liberar(); const pr = b.dataset.pronto === 'true'; return confirma('Resgatar CDB', pr ? 'O prazo acabou: você recebe tudo com os juros.' : `Ainda não venceu: resgatar agora tem multa de ${G.investir.cdbMulta}%.`, 'cdb', { op: 'resgatar', id: b.dataset.cdb, antes: !pr }, 'Resgatar', !pr); }
+  if ((b = q('[data-cx]'))) { if (!G) return liberar(); const c = G.caixinhas.find(x => x.id === b.dataset.cx); const f = folha(`<h3>${esc(c.nome)}</h3><div class="big">${ab(c.valor)}</div>${c.meta ? `<div class="bar" style="height:8px"><i style="width:${Math.min(100, c.valor / c.meta * 100).toFixed(0)}%"></i></div><p class="d" style="margin-top:6px">${Math.min(100, Math.round(c.valor / c.meta * 100))}% de ${ab(c.meta)}</p>` : ''}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button class="bt p" id="cxG">Guardar</button><button class="bt" id="cxT" ${c.valor ? '' : 'disabled'}>Tirar</button></div><button class="bt dn w" style="margin-top:8px" id="cxA">Apagar caixinha</button>`);
+    $('#cxG', f).onclick = () => form({ t: `Guardar em ${esc(c.nome)}`, campos: [{ id: 'valor', n: 'Quanto', t: 'valor', tem: G.carteira, gr: true }], b: { op: 'guardar', id: c.id }, acao: 'caixinha', bt: 'Guardar' });
+    $('#cxT', f).onclick = () => form({ t: `Tirar de ${esc(c.nome)}`, campos: [{ id: 'valor', n: 'Quanto', t: 'valor', tem: c.valor, gr: true }], b: { op: 'tirar', id: c.id }, acao: 'caixinha', bt: 'Tirar' });
+    $('#cxA', f).onclick = () => confirma('Apagar caixinha', c.valor ? `${ab(c.valor)} voltam para a carteira.` : 'Ela está vazia.', 'caixinha', { op: 'apagar', id: c.id }, 'Apagar', 1); return; }
+  if ((b = q('[data-ativo]'))) return abrirAtivo(b.dataset.ativo);
+  if ((b = q('[data-abainv]'))) { ABA_INV = b.dataset.abainv; if (ABA_INV === 'mercado' && !BOLSA) api('/api/pub/bolsa').then(x => { BOLSA = x; render(); }).catch(() => { }); return render(); }
+  if ((b = q('[data-catinv]'))) { CAT_INV = b.dataset.catinv; return render(); }
+  if ((b = q('[data-fil]'))) { FIL = b.dataset.fil; return render(); }
+  if ((b = q('[data-plano]'))) { const quem = b.dataset.quem, p = (quem === 'robo' ? G.robo : G.gestor).planos.find(x => x.k === b.dataset.plano); return confirma(`Contratar ${esc(p.nome)}`, `${esc(p.desc)}<br><br>Custa ${ab(p.preco)} por ${p.dias} dias, pago da carteira.`, quem === 'robo' ? 'roboAssinar' : 'gestorAssinar', { k: p.k }, 'Contratar'); }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'bus') { BUSCA = e.target.value; clearTimeout(window.__tb); window.__tb = setTimeout(render, 120); } });
+/* o caixa pode tirar: troca a ação conforme a escolha */
+const fazer0 = fazer; fazer = async function (acao, b = {}, bt) { if (acao === 'caixaPor' && b.op === 'tirar') { const { op, acao2, ...r } = b; return fazer0('caixaTirar', r, bt); } if (acao === 'caixaPor') { const { op, acao2, ...r } = b; return fazer0('caixaPor', r, bt); } return fazer0(acao, b, bt); };
+/* empresa escolhida acompanha o cartão que está na tela */
+document.addEventListener('scroll', (e) => { if (e.target.id === 'cards' && ROTA() === 'negocios' && G?.empresas?.length) { const c = e.target, i = Math.round(c.scrollLeft / (c.firstElementChild?.offsetWidth + 12 || 1)); if (i !== EMP_I && G.empresas[i]) { EMP_I = i; clearTimeout(window.__te); window.__te = setTimeout(() => { const x = c.scrollLeft; render(); const n = $('#cards'); if (n) n.scrollLeft = x; }, 350); } } }, true);
+/* ======================= bolsa pública (/bolsa, sem conta) ======================= */
+let CAT_PUB = 'tudo', PUBLICO = false;
+async function bolsaPublica() {
+  PUBLICO = true;
+  const pintar = () => {
+    const at = BOLSA?.ativos || [], emps = BOLSA?.empresas || [], cats = [...new Set(at.filter(a => !a.fixo).map(a => a.cat))], mov = at.filter(a => !a.fixo), sobe = mov.filter(a => a.var24h > .005).length, cai = mov.filter(a => a.var24h < -.005).length, media = mov.length ? mov.reduce((x, a) => x + (a.var24h || 0), 0) / mov.length : 0;
+    const nomes = { empresas: 'Empresas', tudo: 'Tudo', cripto: 'Cripto', moeda: 'Moedas', acao: 'Ações', commodity: 'Metais e energia', indice: 'Índices', rpg: 'Do jogo' };
+    const lista = CAT_PUB === 'empresas' ? emps.map(x => row(esc(x.nome), `${esc(x.ticker || '')} · ${esc(x.tipoNome || '')}`, `<span>${ab(x.preco)}</span><small class="${sinal(x.var24h)}">${pc(x.var24h)}</small>`, { ic: 'brief' })) : mov.filter(a => CAT_PUB === 'tudo' || a.cat === CAT_PUB).map(a => row(esc(a.nome), esc(a.k), `<span>${ab(a.preco)}</span><small class="${sinal(a.var24h)}">${pc(a.var24h)}</small>`, { ic: 'chart', cor: a.cor, txt: a.sim || a.k.slice(0, 2), at: `data-ativo="${esc(a.k)}"` }));
+    $('#app').innerHTML = `<div class="hd"><span style="width:40px"></span><h1>Bolsa</h1><span style="width:40px"></span></div><div class="pad"><div class="rot">Bolsa em 24 horas</div><div class="big num ${sinal(media)}">${pc(media)}</div><div class="mu" style="font-size:13px">${sobe} subindo · ${cai} caindo</div></div>
+      <div class="chips">${['tudo', ...cats, ...(emps.length ? ['empresas'] : [])].map(c => `<button data-catpub="${esc(c)}" class="${CAT_PUB === c ? 'on' : ''}">${esc(nomes[c] || c)}</button>`).join('')}</div><div class="lst">${lista.join('') || vazio('Nada aqui')}</div>
+      <p class="pad mu" style="font-size:12.5px">Para investir e ver a sua conta, mande <b>.investimentos</b> no WhatsApp: o link da sua conta chega no privado.</p>`;
+    $('#nav').hidden = true;
+  };
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-catpub]'); if (b) { CAT_PUB = b.dataset.catpub; pintar(); } });
+  try { BOLSA = await api('/api/pub/bolsa'); D = { bolsa: [], cotas: [] }; pintar(); } catch (e) { $('#app').innerHTML = vazio('Não deu para abrir', esc(e.message)); return; }
+  setInterval(async () => { if (document.hidden || fechaF) return; try { BOLSA = await api('/api/pub/bolsa'); pintar(); } catch { } }, 30000);
+}
+/* ======================= começo ======================= */
+(async () => {
+  if (location.pathname.replace(/\/+$/, '') === '/bolsa') return bolsaPublica();
+  if (!TOKEN || TOKEN.length < 10) { $('#app').innerHTML = vazio('Link inválido', 'Peça um link novo no grupo com .investimentos'); return; }
+  try { await carregar(); render(); } catch (e) { $('#app').innerHTML = `<div class="vazio" style="padding-top:80px"><b>${e.fim ? 'Link inválido ou expirado' : 'Não deu para abrir'}</b>${esc(e.message)}<br><br><button class="bt p" onclick="location.reload()">Tentar de novo</button></div>`; return; }
+  setInterval(async () => { if (document.hidden || fechaF || document.activeElement?.tagName === 'INPUT') return; try { await carregar(true); render(); } catch { } }, 30000);
+})();
+</script>
+</body>
+</html>

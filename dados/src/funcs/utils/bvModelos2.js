@@ -7,7 +7,7 @@
  * iguais em qualquer PC/celular.
  */
 import sharp from 'sharp';
-import { texto as X, medir } from './textoCurvas.js';
+import { texto as X, medir, injetouTelefone } from './textoCurvas.js';
 
 const semente = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const estrela = (cx, cy, r1, r2, n = 5, rot = -90) => Array.from({ length: n * 2 }, (_, i) => { const r = i % 2 ? r2 : r1, a = (rot + i * 180 / n) * Math.PI / 180; return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
@@ -17,12 +17,12 @@ const camada = (svg) => ({ input: Buffer.from(svg) });
 
 export function textosTema2(registro) {
   return registro ? {
-    cyber: 'NOVO USUÁRIO REGISTRADO', cyberSt: 'REGISTRO', carta: 'CARTA DE REGISTRO DESBLOQUEADA', vidro: 'Registro concluído', vidroSub: 'agora faz parte do',
+    cyberTopo: 'REGISTRADO(A)', hackTopo: 'REGISTRADO(A),', cyber: 'NOVO USUÁRIO REGISTRADO', cyberSt: 'REGISTRO', carta: 'CARTA DE REGISTRO DESBLOQUEADA', vidro: 'Registro concluído', vidroSub: 'agora faz parte do',
     patch: 'REGISTRADO', zine: ['R', 'E', 'G', 'I', 'S', 'T', 'R', 'O', '!'], zineSub: 'acabou de se registrar no',
     revista: 'EXCLUSIVO', revistaSub: 'se registrou no', deco: 'REGISTRO OFICIAL', decoSub: 'membro registrado do',
     aurora: 'UMA NOVA LUZ FOI REGISTRADA', auroraSub: 'agora ilumina o', hack: 'registrar', hackOk: 'registro concluído', ano: 'REGISTRO DE ANO NOVO', anoSub: 'começou o ano no'
   } : {
-    cyber: 'NOVO USUÁRIO CONECTADO', cyberSt: 'MEMBRO', carta: 'NOVA CARTA DESBLOQUEADA', vidro: 'Bem-vindo(a)', vidroSub: 'acabou de entrar em',
+    cyberTopo: 'BEM-VINDO(A)', hackTopo: 'BEM-VINDO(A),', cyber: 'NOVO USUÁRIO CONECTADO', cyberSt: 'MEMBRO', carta: 'NOVA CARTA DESBLOQUEADA', vidro: 'Bem-vindo(a)', vidroSub: 'acabou de entrar em',
     patch: 'BEM-VINDO(A)', zine: ['B', 'E', 'M', '-', 'V', 'I', 'N', 'D', 'O', '!'], zineSub: 'chegou chegando em',
     revista: 'EXCLUSIVO', revistaSub: 'é o novo destaque de', deco: 'BEM-VINDO(A)', decoSub: 'agora faz parte de',
     aurora: 'UMA NOVA LUZ NO CÉU', auroraSub: 'agora ilumina', hack: 'adduser', hackOk: 'acesso concedido', ano: 'BEM-VINDO(A) AO NOVO ANO', anoSub: 'começa o ano em'
@@ -83,10 +83,10 @@ ${chuva}
   ${Array.from({ length: Math.floor(ph / 4) }, (_, i) => `<rect x="${px}" y="${py + i * 4}" width="${pw}" height="1" fill="#05d9e8" opacity=".04"/>`).join('')}
   <rect x="${px + 24}" y="${py + 26}" width="10" height="10" fill="#ff2a6d"/>
   ${X(c.T2.cyber, px + 44, py + 37, { fonte: 'orbitron', tam: 15, cor: '#ff2a6d', espaco: 3, max: pw - 90, extra: 'filter="url(#neon)"' })}
-  ${X(c.registro ? 'REGISTRADO(A)' : 'BEM-VINDO(A)', px + 34, py + 92, { fonte: 'orbitronBlack', tam: 40, cor: '#f7f7f7', espaco: 2, max: pw - 70, extra: 'filter="url(#neonRosa)"' })}
+  ${X(c.T2.cyberTopo || (c.registro ? 'REGISTRADO(A)' : 'BEM-VINDO(A)'), px + 34, py + 92, { fonte: 'orbitronBlack', tam: 40, cor: '#f7f7f7', espaco: 2, max: pw - 70, extra: 'filter="url(#neonRosa)"' })}
   ${nomeSvg(-3, '#ff2a6d', 0.7)}${nomeSvg(3, '#05d9e8', 0.7)}${nomeSvg(0, '#ffffff', 1)}
   <rect x="${px + 34}" y="${py + 192}" width="${pw - 70}" height="2" fill="url(#linha)"/>
-  ${X(`${c.registro ? 'conectado ao' : 'entrou em'} ${c.grupoL}`, px + 34, py + 232, { fonte: 'poppinsSemi', tam: 22, cor: '#c4b5fd', max: pw - 70 })}
+  ${X(`${c.T2.cyberSub || (c.registro ? 'conectado ao' : 'entrou em')} ${c.grupoL}`, px + 34, py + 232, { fonte: 'poppinsSemi', tam: 22, cor: '#c4b5fd', max: pw - 70 })}
   <rect x="${px + 34}" y="${py + 262}" width="230" height="50" rx="4" fill="#ff2a6d" opacity=".14" stroke="#ff2a6d" stroke-width="1.5"/>
   ${X(`${c.T2.cyberSt} #${c.num}`, px + 50, py + 296, { fonte: 'orbitron', tam: 19, cor: '#ff9ec2', max: 200 })}
   <rect x="${px + 280}" y="${py + 262}" width="200" height="50" rx="4" fill="#05d9e8" opacity=".12" stroke="#05d9e8" stroke-width="1.5"/>
@@ -132,9 +132,9 @@ ${X('LV 1', CW - F - 18, F + 36, { fonte: 'cinzelBlack', tam: 20, cor: '#b91c1c'
 <rect x="${F + 8}" y="${art.y + art.h + 14}" width="${CW - 2 * F - 16}" height="26" rx="6" fill="#fde68a" opacity=".9"/>
 ${X(c.registro ? 'Registrado · Tipo: Novato' : 'Membro · Tipo: Novato', CW / 2, art.y + art.h + 33, { fonte: 'poppinsSemi', tam: 13, cor: '#78350f', ancora: 'middle' })}
 <rect x="${F + 8}" y="${art.y + art.h + 48}" width="${CW - 2 * F - 16}" height="96" rx="8" fill="#fffbeb" opacity=".95"/>
-${X('Habilidade: Chegada Épica', F + 20, art.y + art.h + 74, { fonte: 'poppinsBold', tam: 14, cor: '#7c2d12' })}
-${X(`Ao entrar em ${c.grupoL}, todos`, F + 20, art.y + art.h + 96, { fonte: 'poppins', tam: 12.5, cor: '#44403c', max: CW - 2 * F - 40 })}
-${X('ganham +10 de alegria.', F + 20, art.y + art.h + 114, { fonte: 'poppins', tam: 12.5, cor: '#44403c' })}
+${X(c.T2.cartaHab?.[0] || 'Habilidade: Chegada Épica', F + 20, art.y + art.h + 74, { fonte: 'poppinsBold', tam: 14, cor: '#7c2d12' })}
+${X(`${c.T2.cartaHab?.[1] || 'Ao entrar em'} ${c.grupoL}, ${c.T2.cartaHab ? '' : 'todos'}`.trim(), F + 20, art.y + art.h + 96, { fonte: 'poppins', tam: 12.5, cor: '#44403c', max: CW - 2 * F - 40 })}
+${X(c.T2.cartaHab?.[2] || 'ganham +10 de alegria.', F + 20, art.y + art.h + 114, { fonte: 'poppins', tam: 12.5, cor: '#44403c' })}
 ${X('ATK 99', F + 20, art.y + art.h + 132, { fonte: 'cinzelBlack', tam: 14, cor: '#b91c1c' })}${X('DEF 99', CW - F - 20, art.y + art.h + 134, { fonte: 'cinzelBlack', tam: 14, cor: '#1d4ed8', ancora: 'end' })}
 ${raro(F + 22, CH - F - 9, 5, 7, '#facc15')}
 ${X(`#${String(c.num).padStart(3, '0')}`, CW - F - 14, CH - F - 4, { fonte: 'cinzel', tam: 13, cor: '#fff', ancora: 'end', contorno: '#78350f', grossura: 3 })}
@@ -296,7 +296,7 @@ ${rasgado(560, 440, 380, 110, '#fde047', 13, -2)}
 ${rasgado(40, 470, 260, 90, '#e11d48', 14, 3)}
 ${letras}
 ${X(c.nomeL, 430, 300, { fonte: 'marker', tam: 56, cor: '#fff', max: 510 })}
-<path d="M430 322 C 560 312, 700 330, ${430 + Math.min(510, medir('marker', c.nomeL, 56))} 316" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round"/>
+<path d="M430 ${322 + (injetouTelefone() ? 30 : 0)} C 560 ${312 + (injetouTelefone() ? 30 : 0)}, 700 ${330 + (injetouTelefone() ? 30 : 0)}, ${430 + Math.min(510, medir('marker', c.nomeL, 56))} ${316 + (injetouTelefone() ? 30 : 0)}" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round"/>
 ${X(c.T2.zineSub, 432, 370, { fonte: 'montserratBold', tam: 20, cor: '#d4d4d4', max: 510 })}
 ${X(c.grupoL, 432, 410, { fonte: 'playfairItalic', tam: 32, cor: '#fde047', max: 510 })}
 ${X(`${c.registro ? 'REGISTRO' : 'MEMBRO'} Nº ${c.num}`, 750, 505, { fonte: 'bebas', tam: 44, cor: '#111', ancora: 'middle', espaco: 3, max: 340 })}
@@ -509,7 +509,7 @@ ${X('[', tx + 22, ty + 238, { fonte: 'mono', tam: 17, cor: '#86efac' })}
 ${Array.from({ length: 30 }, (_, i) => `<rect x="${tx + 38 + i * 15}" y="${ty + 224}" width="12" height="16" fill="#22c55e" opacity="${(0.55 + (i / 30) * 0.45).toFixed(2)}"/>`).join('')}
 ${X('] 100%', tx + 38 + 30 * 15 + 4, ty + 238, { fonte: 'mono', tam: 17, cor: '#86efac' })}
 <line x1="${tx + 22}" y1="${ty + 262}" x2="${tx + tw - 22}" y2="${ty + 262}" stroke="#22c55e" stroke-opacity=".3" stroke-dasharray="4 4"/>
-${X('BEM-VINDO(A),', tx + 22, ty + 306, { fonte: 'mono', tam: 26, cor: '#bbf7d0', extra: 'filter="url(#glow)"' })}
+${X(c.T2.hackTopo || 'BEM-VINDO(A),', tx + 22, ty + 306, { fonte: 'mono', tam: 26, cor: '#bbf7d0', extra: 'filter="url(#glow)"' })}
 ${X(c.nomeL.toUpperCase(), tx + 22, ty + 346, { fonte: 'mono', tam: 34, cor: '#4ade80', max: tw - 80, extra: 'filter="url(#glow)"' })}
 <rect x="${tx + 30 + Math.min(tw - 80, medir('mono', c.nomeL.toUpperCase(), 34))}" y="${ty + 320}" width="16" height="30" fill="#4ade80"/>
 ${Array.from({ length: Math.floor(H / 3) }, (_, i) => `<rect y="${i * 3}" width="${W}" height="1" fill="#000" opacity=".18"/>`).join('')}

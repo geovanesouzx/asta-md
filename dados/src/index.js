@@ -1,3 +1,4 @@
+import './utils/intlCache.js';
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp'
@@ -169,8 +170,27 @@ import * as TEMA from './funcs/utils/temaGrimorio.js';
 import * as NFX from './funcs/utils/novasFuncoes.js';
 import * as BLKT from './funcs/utils/bloqueioTempo.js';
 import * as ITV from './funcs/utils/intervaloCmd.js';
+import * as ECOPRO from './funcs/utils/economiaPro.js';
+import * as PERG from './funcs/utils/perguntas.js';
+import * as IMPOSTO_MOD from './funcs/utils/impostos.js';
+import * as EDITOR_ECO from './funcs/utils/editorEco.js';
+import * as PARC from './funcs/utils/parcelado.js';
+import * as EMPR_MOD from './funcs/utils/empresas.js';
+import * as TES_MOD from './funcs/utils/tesouro.js';
+import * as CRED from './funcs/utils/bancosCredito.js';
+import * as ORD from './funcs/utils/ordens.js';
+import * as TEMP from './funcs/utils/temporada.js';
+import * as CONS from './funcs/utils/consumo.js';
+import * as CID from './funcs/utils/cidade.js';
+import * as AGT from './funcs/utils/agente.js';
+import * as AGRU from './funcs/utils/agrupar.js';
+import * as ROB from './funcs/utils/robos.js';
+import * as BAPP from './funcs/utils/bancoApp.js';
+import * as CBANK from './funcs/utils/cartoesBanco.js';
+const dig2 = (id) => String(id || '').split('@')[0];
 import * as IDENT from './utils/identidade.js';
 import * as VIGIA from './funcs/utils/vigiaTm.js';
+import * as LIVE from './funcs/utils/livePhoto.js';
 import * as CANAL from './funcs/canal/canal.js';
 import * as MEGA from './funcs/mega/index.js';
 import { aprenderGrupo as astaAprenderGrupo, aprenderMensagem as astaAprenderMsg } from './utils/mencoes.js';
@@ -585,6 +605,7 @@ if (!global.__astaErrWrap) {
       // mídia que o WhatsApp não entregou (visualização única / mídia expirada) não é erro do bot
       if (/MIDIA_INDISPONIVEL/.test(msg)) { console.log('[MÍDIA] O WhatsApp não mandou a mídia (visualização única ou expirada).'); return; }
       global.__astaErrors.push({ at: Date.now(), msg: msg.slice(0, 600) });
+      try { global.__astaDiag?.('ERRO', msg); } catch { }
       try { const stE = global.__astaCtxBotoes?.getStore?.(); if (stE && !stE.erro) stE.erro = msg; } catch { }
       if (global.__astaErrors.length > 50) global.__astaErrors.shift();
       global.__astaOnError?.(msg);
@@ -665,13 +686,15 @@ function astaListaNomes() {
   }
   return global.__astaNomesCmd;
 }
+// comandos do cassino explicam a si mesmos (e sem nada mostram o jogo aberto: mines, blackjack)
+const ASTA_CASSINO_CMDS = new Set(['voltarbolsa', 'liberarbolsa', 'cartoesbanco', 'meubanco', 'minhaconta', 'consultar', 'baixarinflacao', 'descerinflacao', 'controleinflacao', 'minhaempresa', 'gerenciarempresa', 'painelempresa', 'app', 'appbanco', 'bancoapp', 'ibank', 'internetbanking', 'meuapp', 'saldo', 'saldos', 'extrato', 'chavepix', 'chavespix', 'minhaschaves', 'pixchave', 'enviarpix', 'fazerpix', 'cobrarpix', 'pedirpix', 'cobrancas', 'pagarcobranca', 'mover', 'moverdinheiro', 'cartoes', 'meucartao', 'meuscartoes', 'comprovante', 'robo', 'gestor', 'bolsaempresas', 'acoesempresas', 'açõesempresas', 'comprarcota', 'vendercota', 'minhascotas', 'cotas', 'bancos', 'depositarbanco', 'sacarbanco', 'meusbancos', 'cofre', 'cofregrupo', 'vaquinha', 'vaquinhas', 'emprestar', 'emprestarpara', 'contratos', 'meuscontratos', 'pagarcontrato', 'leiloes', 'leilões', 'lance', 'cartaocredito', 'cartãocrédito', 'cartaodecredito', 'fatura', 'empresa', 'minhaempresa', 'empresas', 'rankempresas', 'x1', 'apostax1', 'desafiox1', 'roletaaovivo', 'rodada', 'rodadaaovivo', 'apostarrodada', 'poupanca', 'poupança', 'cdb', 'cdbs', 'seguro', 'seguros', 'score', 'meuscore', 'credito', 'crédito', 'autoexclusao', 'autoexclusão', 'eventoeco', 'eventoeconomico', 'imposto', 'impostos', 'tributos', 'meuimposto', 'boleto', 'receita', 'pagarimposto', 'pagartributo', 'cobrarimposto', 'impostoconfig', 'configimposto', 'cobrar', 'cobrardivida', 'cobranca', 'cobrança', 'investir', 'invest', 'comprarativo', 'resgatar', 'venderativo', 'sacarinvest', 'grafico', 'gráfico', 'graficobolsa', 'emprestimo', 'empréstimo', 'pegaremprestimo', 'pagardivida', 'quitar', 'pagaremprestimo', 'depositar', 'dep', 'sacar', 'saque', 'pix', 'transferir', 'vagas', 'empregos', 'emprego', 'trabalhar', 'work', 'trampar', 'carreira', 'meuemprego', 'cursos', 'faculdade', 'estudar', 'diplomas', 'bico', 'freela', 'horaextra', 'salarios', 'demitir', 'pedirdemissao', 'cassino', 'casino', 'cassinos', 'apostar', 'aposta', 'bet', 'dobroounada', 'caraoucoroa', 'coinflip', 'moeda', 'cc', 'dado', 'dados', 'dice', 'roleta', 'roulette', 'double', 'blaze', 'crash', 'aviaozinho', 'foguetinho', 'plinko', 'tigrinho', 'slots', 'slot', 'cacaniquel', 'slotmachine', 'fortunetiger', 'raspadinha', 'raspar', 'caixamisteriosa', 'lootbox', 'abrircaixa', 'bicho', 'jogodobicho', 'corrida', 'cavalos', 'horserace', 'mines', 'minas', 'campominado', 'blackjack', 'bj', '21', 'loteria', 'lottery', 'mega', 'jogos', 'bets', 'liga', 'ligaasta', 'palpite', 'apostarjogo', 'minhasbets', 'meucassino', 'rankcassino', 'topcassino', 'jackpot']);
 const astaSemAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const ASTA_AJUDA_DESC = {"sloff": "faz figurinha com legenda, sem o som","sefeitooff": "aplica um efeito na figurinha, sem o som","ttp": "transforma um texto em figurinha","attp": "transforma um texto em figurinha animada","qc": "cria uma figurinha de citação com o seu texto","play2": "baixa o áudio de uma música (outra fonte)","spotify": "baixa uma música do Spotify","soundcloud": "baixa uma música do SoundCloud","letra": "mostra a letra de uma música","playvid": "baixa o vídeo do YouTube","tiktok": "baixa vídeo do TikTok","instagram": "baixa post ou reels do Instagram","igstory": "baixa os stories de um perfil do Instagram","facebook": "baixa vídeo do Facebook","twitter": "baixa vídeo do Twitter/X","kwai": "baixa vídeo do Kwai","pinterest": "busca imagens no Pinterest","gdrive": "baixa um arquivo do Google Drive","mediafire": "baixa um arquivo do MediaFire","batalhanaval": "desafia alguém para uma batalha naval","dueloquiz": "desafia alguém para um duelo de perguntas","digitar": "desafia alguém para ver quem digita mais rápido","brincadeira": "pede alguém em \"brincadeira\" (relacionamento)","namorar": "pede alguém em namoro","casar": "pede alguém em casamento","shipo": "mostra a compatibilidade com alguém","trair": "trai o seu par com alguém (brincadeira)","afk": "avisa que você está ausente; quem te marcar recebe o motivo","denunciar": "denuncia um membro para os admins","tts": "transforma texto em áudio falado","hora": "mostra a hora de uma cidade","qrcode": "cria um QR Code com o texto ou link","encurtalink": "encurta um link","gerarnick": "cria nicks estilizados com o seu nome","horoscopo": "mostra o horóscopo do dia do signo","cortarvideo": "corta um trecho do vídeo","velocidade": "muda a velocidade do áudio","sell": "vende as suas ações (RPG)","dados": "aposta nos dados (RPG)","crash": "aposta no crash (RPG)","roleta": "aposta na roleta (RPG)","blackjack": "joga blackjack apostando (RPG)","corrida": "aposta numa corrida de cavalos (RPG)","duelrpg": "desafia alguém para um duelo do RPG","dismantle": "desmonta um item e ganha materiais (RPG)","adotaruser": "adota alguém na sua família (RPG)","vote": "vota em alguém (RPG)","adotar": "adota um pet do RPG","train": "treina o seu pet do RPG","evolve": "evolui o seu pet do RPG","rpgresetplayer": "zera o RPG de um jogador","ban": "remove a pessoa do grupo","ban2": "remove a pessoa do grupo (sem aviso)","promover": "deixa a pessoa admin do grupo","rebaixar": "tira o admin da pessoa","mutar": "silencia a pessoa por um tempo (as mensagens dela são apagadas)","mute": "silencia a pessoa (as mensagens dela são apagadas)","desmute": "tira o silêncio da pessoa","mute2": "silencia a pessoa (modo 2)","desmute2": "tira o silêncio da pessoa (modo 2)","adv": "dá uma advertência (3 = remoção)","rmadv": "tira uma advertência da pessoa","blockuser": "bloqueia a pessoa de usar o bot neste grupo","unblockuser": "desbloqueia a pessoa no bot","addblacklist": "coloca a pessoa na lista negra (é removida se entrar)","delblacklist": "tira a pessoa da lista negra","blockcmd": "bloqueia um comando neste grupo","unblockcmd": "desbloqueia um comando neste grupo","legendabv": "muda o texto de boas-vindas","legendasaiu": "muda o texto de saída","hidetag": "marca todo mundo sem aparecer @","nomegp": "muda o nome do grupo","descgrupo": "muda a descrição do grupo","setprefix": "muda o prefixo do bot neste grupo","anticategoria": "liga vários antis de uma vez (links, mídia, segurança ou todos)","wl.remove": "tira a pessoa da lista de liberados dos antis","addmod": "deixa a pessoa moderadora do bot no grupo","addparceria": "adiciona um parceiro (pode mandar link do grupo dele)","delautoadm": "apaga uma resposta automática","addsubdono": "adiciona um subdono do bot","delsubdono": "remove um subdono do bot","addpremium": "dá premium para a pessoa","delpremium": "tira o premium da pessoa"};
 function astaTextoAjuda(prefix, cmd, a) {
   const dicas = [];
   if (/@user/.test(a.uso)) dicas.push('👤 marque a pessoa ou responda uma mensagem dela');
   if (/<(texto|mensagem|nome|busca|pergunta|motivo|conta|cidade|signo|site)[^>]*>/i.test(a.uso)) dicas.push('✏️ escreva logo depois do comando');
-  if (/<(link|nome ou link|link ou nome|link ou música)[^>]*>/i.test(a.uso)) dicas.push('🔗 mande o link ou o nome junto do comando');
+  if (/<(link|nome ou link|link ou nome|link ou música)[^>|]*>/i.test(a.uso)) dicas.push('🔗 mande o link ou o nome junto do comando');
   if (/<(valor|qtd|nº|n°|id|dias|preço|cmd)[^>]*>/i.test(a.uso)) dicas.push('🔢 coloque o valor depois do comando');
   if (/<(início|fim)>/i.test(a.uso)) dicas.push('⏱️ responda o vídeo/áudio e diga o tempo (ex.: 0:10 0:25)');
   const d0 = ASTA_AJUDA_DESC[cmd] || a.desc;
@@ -816,45 +839,49 @@ async function astaFotoDe(nazu, jid) {
     return Buffer.from(data);
   } catch { return null; }
 }
-// Registro de grupo: 1-10 = modelos antigos · 11-30 = modelos profissionais (registroPro 1-20)
+// ===== MOLDURAS: o mesmo catálogo de 60 em boas-vindas, saída, registro no privado e registro de grupo =====
+// Registro de grupo usava outra numeração (1-10 clássicos, 11-30 profissionais): converte para o catálogo novo
+function astaRegGrupoNum(cfg) {
+  if (cfg?.registroGrupoMoldura) return Number(cfg.registroGrupoMoldura) || 51;
+  const v = Number(cfg?.registroGrupoModelo) || 1;
+  return v >= 11 && v <= 30 ? v + 20 : v >= 1 && v <= 10 ? v + 50 : 51;
+}
 async function astaRegGrupoGerar(n, d) {
-  n = Number(n) || 1;
-  if (n >= 11 && n <= 30) return (await import('./funcs/utils/registroPro.js')).gerarRegistroPro(n - 10, { ...d, tipo: 'grupo' });
-  return (await import('./funcs/utils/registroGrupo.js')).gerarRegistroGrupo(n, d);
+  return (await import('./funcs/utils/molduras.js')).gerarMoldura(Number(n) || 51, { ...d, contexto: 'grupo', bot: d.bot || nomebotGlobal() });
 }
-async function astaRegGrupoNome(n) {
-  n = Number(n) || 1;
-  if (n >= 11 && n <= 30) return (await import('./funcs/utils/registroPro.js')).MODELOS_PRO[n - 10]?.nome;
-  return (await import('./funcs/utils/registroGrupo.js')).MODELOS_REG_GRUPO[n]?.nome;
+async function astaRegGrupoNome(n) { return (await import('./funcs/utils/molduras.js')).nomeModelo(Number(n) || 51); }
+function nomebotGlobal() { try { return JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8')).nomebot || 'ASTA MD'; } catch { return 'ASTA MD'; } }
+// telefone de quem mandou o comando (para a prévia das molduras)
+function astaTelDe(jid) {
+  const d = String(jid || '').split('@')[0].split(':')[0];
+  if (String(jid).endsWith('@lid')) { try { return global.__astaLidPn?.get(d) || ''; } catch { return ''; } }
+  return d;
 }
-async function astaMostrarModelos(nazu, from, info, { foto, nome, grupo, numero, registro = false, saida = false, cmd, atual = 0, titulo, pro = false }) {
-  const BVM = await import('./funcs/utils/bvModelos.js');
-  const RPM = pro ? await import('./funcs/utils/registroPro.js') : null;
-  const dPro = { tipo: 'user', foto, nome, numero: String(numero || '0001'), bot: grupo };
-  const d = { foto, nome, grupo, numero, registro, saida };
+// contexto: 'bv' | 'saida' | 'registro' | 'grupo'
+async function astaMostrarModelos(nazu, from, info, { foto, nome, grupo, numero, registro = false, saida = false, contexto, telefone = '', cmd, atual = 0, titulo, membros, admins }) {
+  const MOL = await import('./funcs/utils/molduras.js');
+  const ctx = contexto || (saida ? 'saida' : registro ? 'registro' : 'bv');
+  const d = { contexto: ctx, foto, nome, telefone, grupo, numero, bot: ctx === 'registro' || ctx === 'grupo' ? nomebotGlobal() : undefined, membros, admins, quem: nome };
   if (global.__astaEconomia) {
-    await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([21, 22, 23, 24, 25, 26], d, 'Alguns modelos (modo economia)') }, { quoted: info });
-    if (pro) await nazu.sendMessage(from, { image: await RPM.folhaRegistroPro([1, 4, 8, 11, 16, 20], dPro, 'Alguns modelos profissionais (modo economia)', 30) });
+    await nazu.sendMessage(from, { image: await MOL.folha([2, 7, 12, 21, 23, 27, 31, 38, 44, 47, 53, 59], d, 'Alguns modelos (modo economia)') }, { quoted: info });
   } else {
-  await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([1, 2, 3, 4, 5], d, 'Modelos 1 a 5 — só a foto') }, { quoted: info });
-  await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([6, 7, 8, 9, 10], d, 'Modelos 6 a 10 — cartões') });
-  await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([11, 12, 13, 14, 15], d, 'Modelos 11 a 15 — temáticos') });
-  await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([16, 17, 18, 19, 20], d, 'Modelos 16 a 20 — temáticos') });
-  await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([21, 22, 23, 24, 25], d, 'Modelos 21 a 25 — super detalhados') });
-  await nazu.sendMessage(from, { image: await BVM.folhaModelosBV([26, 27, 28, 29, 30], d, 'Modelos 26 a 30 — super detalhados') });
-  if (pro) {
-    await nazu.sendMessage(from, { image: await RPM.folhaRegistroPro([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], dPro, 'Modelos 31 a 40 — profissionais', 30) });
-    await nazu.sendMessage(from, { image: await RPM.folhaRegistroPro([11, 12, 13, 14, 15, 16, 17, 18, 19, 20], dPro, 'Modelos 41 a 50 — profissionais', 30) });
+    let primeira = true;
+    for (const [a, b, nomeSec] of MOL.SECOES) {
+      for (let i = a; i <= b; i += 12) {
+        const nums = Array.from({ length: Math.min(12, b - i + 1) }, (_, k) => i + k);
+        await nazu.sendMessage(from, { image: await MOL.folha(nums, d, `${nomeSec} — ${nums[0]} a ${nums[nums.length - 1]}`) }, primeira ? { quoted: info } : {});
+        primeira = false;
+      }
+    }
   }
-  }
-  const nomeDe = (n) => (n >= 31 && RPM?.MODELOS_PRO[n - 30]?.nome) || BVM.MODELOS_BV[n]?.nome || '?';
-  const MAXM = pro ? 50 : Math.max(...Object.keys(BVM.MODELOS_BV).map(Number));
-  const rows = Object.entries(BVM.MODELOS_BV).map(([n, m]) => ({ title: `${n} — ${m.nome}${Number(n) === atual ? ' ✅' : ''}`, description: m.desc, id: `${cmd} ${n}` }));
-  const rowsPro = pro ? Object.entries(RPM.MODELOS_PRO).map(([n, m]) => ({ title: `${Number(n) + 30} — ${m.nome}${Number(n) + 30 === atual ? ' ✅' : ''}`, description: 'registro profissional', id: `${cmd} ${Number(n) + 30}` })) : [];
-  const row0 = { title: `0 — Sem modelo${!atual ? ' ✅' : ''}`, description: saida ? 'volta a mensagem de saída normal' : registro ? 'volta o cartão antigo do registro' : 'volta a imagem antiga das boas-vindas', id: `${cmd} 0` };
-  const txt = `${titulo}\n\n🖼️ Modelo atual: *${atual ? `${atual} — ${nomeDe(atual)}` : 'nenhum'}*\n\nToque no botão e escolha o modelo 👇\nSem botões: *${cmd} <número>* (0 a ${MAXM})`;
+  const L = await MOL.lista();
+  const linha = (m) => ({ title: `${m.n} — ${m.nome}${m.n === atual ? ' ✅' : ''}`, description: m.desc, id: `${cmd} ${m.n}` });
+  const secoes = [];
+  for (const [a, b, nomeSec] of MOL.SECOES) for (let i = a; i <= b; i += 10) secoes.push({ title: `${nomeSec} (${i}-${Math.min(b, i + 9)})`, rows: L.filter(m => m.n >= i && m.n <= Math.min(b, i + 9)).map(linha) });
+  const row0 = { title: `0 — Sem modelo${!atual ? ' ✅' : ''}`, description: ctx === 'saida' ? 'volta a mensagem de saída normal' : ctx === 'registro' ? 'volta o cartão antigo do registro' : 'volta a imagem antiga das boas-vindas', id: `${cmd} 0` };
+  const txt = `${titulo}\n\n🖼️ Modelo atual: *${atual ? `${atual} — ${L[atual - 1]?.nome || '?'}` : 'nenhum'}*\n\n✨ São ${MOL.TOTAL} molduras — as mesmas em boas-vindas, saída e registros. Todas mostram o *nome* e, embaixo, o *número* da pessoa.\n\nToque no botão e escolha o modelo 👇\nSem botões: *${cmd} <número>* (${ctx === 'grupo' ? 1 : 0} a ${MOL.TOTAL})`;
   try {
-    await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★', buttons: [listButton('🖼️ ESCOLHER MODELO', [{ title: 'Só a foto', rows: rows.slice(0, 5) }, { title: 'Cartões', rows: rows.slice(5, 10) }, { title: 'Temáticos', rows: rows.slice(10, 20) }, { title: 'Super detalhados', rows: rows.slice(20, 30) }, ...(pro ? [{ title: 'Profissionais (31-40)', rows: rowsPro.slice(0, 10) }, { title: 'Profissionais (41-50)', rows: rowsPro.slice(10, 20) }] : []), { title: 'Outros', rows: [row0] }])] });
+    await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★', buttons: [listButton('🖼️ ESCOLHER MODELO', [...secoes, ...(ctx === 'grupo' ? [] : [{ title: 'Outros', rows: [row0] }])])] });
   } catch { await nazu.sendMessage(from, { text: txt }); }
 }
 // ===== AUTOBAIXAR NO PRIVADO: quem ligou (por número) =====
@@ -1684,8 +1711,7 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
   // Formata valores monetários
   function fmt(num) {
     if (!isFinite(num) || num == null) return '0';
-    const n = Math.floor(num);
-    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return ECOPRO.fmt(Math.floor(num));
   }
 
   // Função para remover acentos das palavras
@@ -1709,8 +1735,9 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
     if (['all', 'tudo', 'max', 'todo', 'todos'].includes(s)) {
       return Math.floor(max);
     }
-    const num = parseFloat(s.replace(/[^\d.-]/g, ''));
-    return isFinite(num) ? Math.max(0, Math.floor(num)) : 0;
+    // 10.000 · 1,5k · 2kk · 3m · 1b · metade (antes "10.000" virava 10)
+    const v = ECOPRO.lerValor(s, max);
+    return Number.isFinite(v) ? Math.min(v, ECOPRO.MAX_VALOR) : 0;
   }
 
   // Obtém picareta ativa do usuário
@@ -2475,12 +2502,26 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
     let args = body.trim().split(/ +/).slice(1);
     let q = args.join(' ');
     const budy2 = normalizar(body);
-    const menc_prt = info.message?.extendedTextMessage?.contextInfo?.participant;
+    // pessoa marcada/respondida: se veio como número de telefone, vira o LID (o mesmo formato de quem manda
+    // a mensagem). Sem isso, a economia criava uma conta separada pelo número e o dinheiro "sumia".
+    const __astaParaLid = async (j) => {
+      if (!j || typeof j !== 'string' || !/@s\.whatsapp\.net$/.test(j)) return j;
+      // 1º) a lista do grupo já diz o LID de cada número
+      try {
+        const dg = j.split('@')[0].split(':')[0];
+        const pt = (global.__astaGroupMetaCache?.get?.(from)?.participants || []).find(p => String(p.phoneNumber || p.jid || '').split('@')[0].split(':')[0] === dg && /@lid$/.test(String(p.id || p.lid || '')));
+        if (pt) { const l = String(/@lid$/.test(pt.id) ? pt.id : pt.lid).replace(/:\d+@/, '@'); try { global.__astaIdentAprender?.(l.split('@')[0], dg); } catch { } return l; }
+      } catch { }
+      try { const l = await getLidFromJidCached(nazu, j.replace(/:\d+@/, '@')); if (l && l.endsWith('@lid')) { try { global.__astaIdentAprender?.(l.split('@')[0], j.split('@')[0].split(':')[0]); } catch { } return l; } } catch { }
+      return j;
+    };
+    const menc_prt = await __astaParaLid(info.message?.extendedTextMessage?.contextInfo?.participant);
     // botões com alvo (ex.: painel de punição) levam o JID no texto: vira "menção" automática
     const __btnTargets = (info.message?.interactiveResponseMessage || info.message?.listResponseMessage || info.message?.buttonsResponseMessage)
       ? (body.match(/\b\d{6,}(?::\d+)?@(?:lid|s\.whatsapp\.net)\b/g) || [])
       : [];
-    const menc_jid2 = info.message?.extendedTextMessage?.contextInfo?.mentionedJid || (__btnTargets.length ? __btnTargets : undefined);
+    const __menc0 = info.message?.extendedTextMessage?.contextInfo?.mentionedJid || info.message?.imageMessage?.contextInfo?.mentionedJid || info.message?.videoMessage?.contextInfo?.mentionedJid || (__btnTargets.length ? __btnTargets : undefined);
+    const menc_jid2 = __menc0 && __menc0.some(j => /@s\.whatsapp\.net$/.test(String(j))) ? await Promise.all(__menc0.map(__astaParaLid)) : __menc0;
     const menc_os2 = (menc_jid2 && menc_jid2.length > 0) ? menc_jid2[0] : menc_prt;
     const sender_ou_n = (menc_jid2 && menc_jid2.length > 0) ? menc_jid2[0] : menc_prt || sender;
     const groupFile = buildGroupFilePath(from);
@@ -2513,6 +2554,10 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
       }
     }
 
+    // ===== RPG LIGADO POR PADRÃO: no privado sempre; nos grupos até um admin desligar com .modorpg =====
+    if (!isGroup) groupData.modorpg = true;
+    // ===== CONTA NA ECONOMIA: quem manda qualquer mensagem já ganha a conta com 1k de moedas =====
+    try { if (sender && !isBotSender && !String(sender).endsWith('@g.us') && !String(sender).endsWith('@newsletter')) { const __ecN = loadEconomy(); const __kN = IDENT.canon(sender); if (__kN && !__ecN.users?.[__kN]) { getEcoUser(__ecN, sender); saveEconomy(__ecN); } } } catch { }
     // ===== DONO DOS BOTÕES: a partir daqui, botões enviados ficam marcados com quem pediu =====
     const __astaCtxBtn = { sender, from, semBotoes: false };
     try { ctxBotoes.enterWith(__astaCtxBtn); } catch { }
@@ -2674,7 +2719,7 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
         groupData = { mark: {}, error: true };
       };
       // default flags
-      groupData.modorpg = typeof groupData.modorpg === 'boolean' ? groupData.modorpg : false;
+      groupData.modorpg = groupData.modorpgManual ? groupData.modorpg === true : true; // ligado por padrão; só fica desligado se um admin desligar
       groupData.minMessage = groupData.minMessage || null;
       groupData.moderators = groupData.moderators || [];
       groupData.allowedModCommands = groupData.allowedModCommands || [];
@@ -2792,6 +2837,21 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
 
     // tira caracteres invisíveis que teclados e o copiar/colar colocam (zero-width, marcas de direção...)
     body = String(body || '').replace(/[\u200B-\u200F\u2060-\u2064\uFEFF\u00AD\u180E\u202A-\u202E]/g, '');
+    // ===== RESPOSTA A UMA PERGUNTA DO BOT (ex.: .investir → escolheu o ativo → "quanto?") =====
+    // só a pessoa que foi perguntada, só neste chat; mensagens dos outros seguem normais
+    try {
+      const pgR = info.key?.fromMe ? null : PERG.pendente(from, sender);
+      // ".2500" (o número com o prefixo) também vale como resposta
+      const comPrefixoSoValor = pgR && pgR.tipo === 'valor' && body.trim().startsWith(groupPrefix) && /^\s*[\d]/.test(body.trim().slice(groupPrefix.length));
+      if (pgR && (!body.trim().startsWith(groupPrefix) || comPrefixoSoValor)) {
+        const txtR = comPrefixoSoValor ? body.trim().slice(groupPrefix.length) : body.trim();
+        if (PERG.CANCELAR.test(txtR)) { PERG.limpar(from, sender); await nazu.sendMessage(from, { text: '👍 Cancelado.' }, { quoted: info }).catch(() => { }); return; }
+        const rsp = PERG.montar(pgR, txtR, ECOPRO.lerValor);
+        if (rsp?.cmd) { PERG.limpar(from, sender); body = groupPrefix + rsp.cmd; console.log(`[PERGUNTA] resposta "${txtR}" -> "${body}"`); }
+        else if (rsp?.acima) { await nazu.sendMessage(from, { text: `⚠️ Você só tem *${ECOPRO.fmt(pgR.max)}* — não dá para ${ECOPRO.fmt(rsp.v)}.\n💬 Digite outro valor (ou *tudo*), ou *cancelar*.` }, { quoted: info }).catch(() => { }); return; }
+        else if (rsp?.erro) { await nazu.sendMessage(from, { text: `❌ Não entendi esse valor: "${txtR.slice(0, 30)}"\n💡 Exemplos: 500 · 2.500 · 2,5k · 5 mil · 1kk · 1 milhão · tudo · metade\n✋ Ou *cancelar*` }, { quoted: info }).catch(() => { }); return; }
+      } else if (body.trim().startsWith(groupPrefix)) PERG.limpar(from, sender); // mandou outro comando: esquece a pergunta
+    } catch (ePg) { console.error('[PERGUNTA]', ePg.message); }
     var isCmd = body.trim().startsWith(groupPrefix);
     global.__astaPrefixoAtual = groupPrefix;
     global.__astaTema = config.temaBotEscolhido ? (config.temaBot || 'classico') : 'classico'; // padrão: respostas normais
@@ -2859,6 +2919,13 @@ async function NazuninhaBotExec(nazu, info, store, messagesCache, rentalExpirati
     const ASTA_SEM_SOM = { ssoff: 's', soff: 's', stickeroff: 'sticker', figoff: 's', scoff: 'sc', sqoff: 'squadrado', squadradooff: 'squadrado', scorteoff: 'scorte', sfundooff: 'sfundo', sbgoff: 'sfundo', sloff: 'sl', s2off: 'sticker2', sticker2off: 'sticker2', sefeitooff: 'sefeito', sfxoff: 'sefeito' };
     if (isCmd && command && ASTA_SEM_SOM[command]) { astaSemSom = true; command = ASTA_SEM_SOM[command]; }
 
+    // ===== LIVE PHOTO: nos comandos de figurinha, a foto vira o vídeo do movimento (figurinha animada) =====
+    if (isCmd && command && LIVE.COMANDOS_FIGURINHA.has(command)) {
+      try { const trocouLive = await LIVE.trocarPorVideo(info); if (trocouLive) console.log(`[LIVE PHOTO] ${command}: usando o vídeo da Live Photo (${trocouLive})`); } catch (eLv) { console.log('[LIVE PHOTO]', eLv?.message || eLv); }
+    }
+
+    // ===== ECONOMIA: quem está mexendo no dinheiro nesta mensagem (aparece no registro do painel) =====
+    ECOPRO.contexto({ cmd: command || 'mensagem', por: sender, porNome: pushname || null, grupo: isGroup ? from : null, grupoNome: groupName || null });
     const isPremium = premiumListaZinha[sender] || premiumListaZinha[from] || isOwner;
 
     // Verificação de captcha para solicitações de entrada em grupos (DEVE vir ANTES de antipv)
@@ -3413,7 +3480,7 @@ Punição: *${VIGIA.nomePunicao(p)}*${p.ate ? ` até ${VIGIA.dataBR(p.ate)}` : '
         if (isGroup) {
           optimizer.invalidateGroup(from);
         }
-        await reply(`👋 *Bem-vindo(a) de volta!*\nSeu status AFK foi removido.\nVocê estava ausente desde: ${afkSince}`);
+        global.__astaVoltou = info.key.id; await reply(`👋 *Bem-vindo(a) de volta!*\nVocê estava ausente desde ${afkSince}`);
       } catch (error) {
         console.error("Erro ao processar remoção de AFK:", error);
       }
@@ -3504,7 +3571,7 @@ Punição: *${VIGIA.nomePunicao(p)}*${p.ate ? ` até ${VIGIA.dataBR(p.ate)}` : '
     const astaDonoJid = () => `${String(numerodono).replace(/\D/g, '')}@s.whatsapp.net`;
     const astaRegDB = () => { const d = plusRead('grupos-registrados.json', { grupos: {} }); d.grupos = d.grupos || {}; d.pendentes = d.pendentes || {}; return d; };
     const astaRegSalvar = (d) => plusWrite('grupos-registrados.json', d);
-    const astaRegGPImagem = async (gid, meta, r) => astaRegGrupoGerar(Number(config.registroGrupoModelo) || 1, { foto: await astaFotoDe(nazu, gid), nome: meta?.subject || r.nome, membros: meta?.participants?.length || r.membros || 0, admins: (meta?.participants || []).filter(p => p.admin).length, quem: r.quemNome, data: new Date(r.aprovadoEm || r.em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }), codigo: r.codigo, bot: nomebot }).catch((e) => { console.error('[REG GRUPO img]', e?.message); return null; });
+    const astaRegGPImagem = async (gid, meta, r) => astaRegGrupoGerar(astaRegGrupoNum(config), { foto: await astaFotoDe(nazu, gid), nome: meta?.subject || r.nome, membros: meta?.participants?.length || r.membros || 0, admins: (meta?.participants || []).filter(p => p.admin).length, quem: r.quemNome, data: new Date(r.aprovadoEm || r.em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }), codigo: r.codigo, bot: nomebot }).catch((e) => { console.error('[REG GRUPO img]', e?.message); return null; });
     const astaRegGPTextoDono = async (gid, meta, r, titulo) => {
       let link = '';
       try { const cod = await nazu.groupInviteCode(gid); if (typeof cod === 'string' && cod) link = `https://chat.whatsapp.com/${cod}`; } catch { }
@@ -3628,9 +3695,9 @@ Depois toque em ✅ LI E ACEITO (ou digite "aceito").`;
       const ondeE = ctxE?.from ? (String(ctxE.from).endsWith('@g.us') ? `grupo ${ctxE.from.split('@')[0]}` : 'privado') : '';
       global.__astaNotifyOwner?.(`⚠️ *Erro no ${nomebot}*${ctxE?.command ? `\n\n🧩 Comando: *${prefixo}${ctxE.command}*\n👤 Quem usou: ${String(ctxE.sender || '').split('@')[0]}\n📍 Onde: ${ondeE}` : ''}\n\n${String(msg).split('\n').slice(0, 5).join('\n').slice(0, 600)}\n\n📋 ${prefixo}logs mostra os últimos erros\n🔕 ${prefixo}avisos off para parar estes avisos`);
     };
-    if (config.painelPorta && config.painelToken && !global.__astaPainel && !global.__astaPainelTried) {
+    if (!global.__astaPainel && !global.__astaPainelTried) {
       global.__astaPainelTried = true;
-      startAstaPainel(Number(config.painelPorta), config.painelToken).catch(e => console.error('[PAINEL] Não consegui abrir o painel:', e.message));
+      import('./funcs/painel/autoStart.js').then(m => m.ligarPainelPadrao()).catch(e => console.error('[PAINEL] Não consegui abrir o painel:', e.message));
     }
     const rentalModeOn = isRentalModeActive();
     let groupHasActiveRental = false;
@@ -3769,6 +3836,47 @@ Depois toque em ✅ LI E ACEITO (ou digite "aceito").`;
       }
     }
     nazu.reply = reply;
+    // ===== ASSISTENTE COM BOTÕES: escolher numa lista / pedir um valor (só quem pediu responde) =====
+    // valores bonitos para os botões, a partir de um saldo (2.537 → 2.500; 18.940 → 19.000)
+    const astaRedondo = (n) => { if (n < 100) return Math.max(1, Math.floor(n)); const e = Math.pow(10, Math.floor(Math.log10(n)) - 2); return Math.floor(n / e) * e; };
+    const astaAbrevBtn = (n) => ECOPRO.abrev(n).replace(/\s(milhões|milhão|bilhões|bilhão|trilhões|trilhão|quatrilhões|quatrilhão|quintilhões|quintilhão)$/, (m, u) => ' ' + ({ milhões: 'mi', milhão: 'mi', bilhões: 'bi', bilhão: 'bi', trilhões: 'tri', trilhão: 'tri', quatrilhões: 'qua', quatrilhão: 'qua', quintilhões: 'qui', quintilhão: 'qui' })[u]); // curto para caber no botão (20 letras)
+    /**
+     * Pergunta um valor. Os botões são calculados pelo saldo da pessoa (10%, 25%, metade, tudo + valores redondos).
+     * opts: { base: número usado nas porcentagens (padrão: carteira), fixo: true = usa só as `sugestoes` dadas (ex.: quantidade de bilhetes), tipo: 'valor'|'texto' }
+     */
+    async function pedirValor(texto, modelo, { sugestoes = [], tipo = 'valor', dica, base, fixo = false } = {}) {
+      PERG.perguntar(from, sender, modelo, { tipo });
+      if (tipo === 'valor' && !fixo) { let Bm = base; if (!(Bm >= 0)) { try { Bm = Number(getEcoUser(loadEconomy(), sender).wallet) || 0; } catch { Bm = null; } } if (Bm != null) PERG.perguntar(from, sender, modelo, { tipo, max: Math.floor(Bm) }); }
+      const cmdDe = (v) => `${prefix}${modelo.includes('{v}') ? modelo.replace('{v}', v) : `${modelo} ${v}`}`;
+      let rapidos = [], secoes = [];
+      if (tipo === 'valor' && !fixo) {
+        // só botões de resposta rápida (até 3): com lista junto o WhatsApp esconde tudo atrás de um botão de menu
+        let B = base;
+        if (!(B >= 0)) { try { B = Number(getEcoUser(loadEconomy(), sender).wallet) || 0; } catch { B = 0; } }
+        if (B > 0) {
+          const v25 = astaRedondo(B * 0.25), v50 = Math.floor(B / 2), vT = Math.floor(B);
+          const l = [[`💵 25% (${astaAbrevBtn(v25)})`, String(v25)], [`➗ Metade (${astaAbrevBtn(v50)})`, String(v50)], [`💰 Tudo (${astaAbrevBtn(vT)})`, String(vT)]];
+          const vistos = new Set(); rapidos = l.filter(([, v]) => Number(v) > 0 && !vistos.has(v) && vistos.add(v));
+        }
+      } else rapidos = sugestoes.slice(0, 3).map(v => [tipo === 'valor' ? ({ tudo: '💰 Tudo', metade: '➗ Metade' }[v] || `💵 ${v}`) : v, v]);
+      const t = `${texto}\n\n💬 *${tipo === 'valor' ? 'Digite o valor' : 'Digite a resposta'}*${rapidos.length ? ' ou toque em um botão' : ''}${dica ? `\n${dica[0].toUpperCase() + dica.slice(1)}` : tipo === 'valor' ? '\nExemplos: 750, 5 mil, 1,5kk ou tudo' : ''}\n\n_Só @${getUserName(sender)} pode responder, em até 2 minutos. Para sair, mande cancelar._`;
+      const bts = [...rapidos.map(([l, v]) => quickReply(l.slice(0, 20), fixo || tipo !== 'valor' ? cmdDe(v) : cmdDe(v))), ...(secoes.length ? [listButton('💰 Outros valores', secoes.map(sc => ({ title: sc.titulo, rows: sc.itens.map(x => ({ title: x.t.slice(0, 24), description: x.d, id: `${prefix}${x.cmd}` })) })))] : [])];
+      if (process.env.ASTA_DEBUG_BTN) console.log('[BTN]', JSON.stringify(bts.map(b => JSON.parse(b.buttonParamsJson))));
+      try { await sendButtons(nazu, from, { text: t, footer: '★彡 ASTA MD 彡★', mentions: [sender], quoted: info, buttons: bts }); }
+      catch { await reply(t, { mentions: [sender] }); }
+    }
+    /** secoes: [{ titulo, itens: [{ t, d, cmd }] }] — cmd sem prefixo */
+    async function escolherOpcao(texto, botao, secoes, rapidos = [], { mentions: mExtra = [] } = {}) {
+      // mais de 3 atalhos não cabem como botões rápidos (o WhatsApp mostra só 3): vira um menu que abre em janela
+      if ((rapidos || []).length > 3) { secoes = [...(secoes || []), { titulo: 'Opções', itens: rapidos.map(([l, c]) => ({ t: l, cmd: c })) }]; botao = botao || '📋 Ver opções'; rapidos = []; }
+      // lista + botões rápidos juntos viram uma lista só no WhatsApp: tira atalhos repetidos e põe os que sobram no topo da lista
+      if ((secoes || []).length && (rapidos || []).length) { const ja = new Set(secoes.flatMap(sc => sc.itens.map(x => String(x.cmd).trim().toLowerCase()))); const novos = rapidos.filter(([, c]) => !ja.has(String(c).trim().toLowerCase())); secoes = novos.length ? [{ titulo: '⚡ Atalhos', itens: novos.map(([l, c]) => ({ t: l, cmd: c })) }, ...secoes] : secoes; rapidos = []; }
+      const rows = secoes.map(sc => ({ title: String(sc.titulo), rows: sc.itens.slice(0, 10).map(x => ({ title: String(x.t), description: x.d ? String(x.d) : undefined, id: `${prefix}${x.cmd}` })) })).filter(sc => sc.rows.length);
+      const bts = [...rapidos.slice(0, 3).map(([l, c]) => quickReply(l, `${prefix}${c}`)), ...(rows.length ? [listButton(botao, rows)] : [])];
+      const t = `${texto}\n\n👇 _Só @${getUserName(sender)} pode usar os botões_`;
+      try { await sendButtons(nazu, from, { text: t, footer: '★彡 ASTA MD 彡★', mentions: [sender, ...(mExtra || []).filter(Boolean)], quoted: info, buttons: bts }); }
+      catch { await reply(`${texto}\n\n${secoes.flatMap(sc => sc.itens.map(x => `• ${prefix}${x.cmd}`)).slice(0, 30).join('\n')}`, { mentions: (mExtra || []).filter(Boolean) }); }
+    }
     const reagir = async (emj, options = {}) => {
       try {
         const messageKey = options.key || info.key;
@@ -4333,6 +4441,10 @@ Código: *${roleCode}*`,
             for (const g of Object.keys(todos)) if (!d[g]) d[g] = { desde: now }; // grupo novo na lista: começa a contar agora
             for (const g of Object.keys(d)) if (!todos[g]) delete d[g];          // o bot já não está mais nele
             const parados = Object.keys(todos).filter(g => !d[g].manter && astaDiasParado(d[g], now) >= diasGP);
+            /* grupo avisado: se alguém falou, volta ao normal; se o prazo acabou e continua parado, pergunta de novo ao dono */
+            const prazoGP = Math.max(1, Number(cfgGP.gruposInativosPrazo) || 2) * 864e5;
+            for (const g of Object.keys(d)) if (d[g].avisoGrupo && (d[g].last || 0) > d[g].avisoGrupo) { delete d[g].avisoGrupo; delete d[g].avisado; }
+            for (const g of parados) if (d[g].avisoGrupo && d[g].avisado && now - d[g].avisoGrupo >= prazoGP && d[g].avisado <= d[g].avisoGrupo) delete d[g].avisado;
             const novos = parados.filter(g => !d[g].avisado).slice(0, 10);
             for (const g of novos) {
               const meta = todos[g];
@@ -4345,8 +4457,9 @@ Código: *${roleCode}*`,
                 await sock.sendMessage(donoGP, { text: `🚪 Saí do grupo *${meta?.subject || g}* (${dias} dias parado).${saiu ? '' : '\n⚠️ Não consegui sair, tente pelo ' + prefGP + 'gruposinativos'}` }).catch(() => { });
               } else {
                 d[g].avisado = now;
-                const txtGP = `😴 *GRUPO PARADO*\n\n📛 ${meta?.subject || g}\n👥 ${meta?.participants?.length || '?'} membros\n⏳ Sem mensagens de ninguém há *${dias} dias*\n(as mensagens do bot não contam)\n\nQuer que eu saia desse grupo?\n\nSem botões: ${prefGP}gruposinativos sair ${g}`;
-                await sendButtons(sock, donoGP, { text: txtGP, footer: '★彡 ASTA MD 彡★', buttons: [quickReply('🚪 SAIR', `${prefGP}gruposinativos sair ${g}`), quickReply('✅ CONTINUAR', `${prefGP}gruposinativos continuar ${g}`), quickReply('📌 SEMPRE FICAR', `${prefGP}gruposinativos manter ${g}`)] })
+                const jaAvisou = d[g].avisoGrupo ? `\n📢 Já avisei o grupo ${Math.max(1, Math.round((now - d[g].avisoGrupo) / 864e5))} dia(s) atrás e ninguém respondeu.` : '';
+                const txtGP = `😴 *GRUPO PARADO*\n\n📛 ${meta?.subject || g}\n👥 ${meta?.participants?.length || '?'} membros\n⏳ Sem mensagens de ninguém há *${dias} dias*\n(as mensagens do bot não contam)${jaAvisou}\n\nO que eu faço?\n📢 *Avisar o grupo*: mando um aviso lá e dou ${Math.max(1, Number(cfgGP.gruposInativosPrazo) || 2)} dia(s) para alguém falar\n\nSem botões: ${prefGP}gruposinativos avisar ${g}\n${prefGP}gruposinativos sair ${g}\n${prefGP}gruposinativos manter ${g} (sempre ficar)`;
+                await sendButtons(sock, donoGP, { text: txtGP, footer: '★彡 ASTA MD 彡★', buttons: [...(d[g].avisoGrupo ? [] : [quickReply('📢 AVISAR O GRUPO', `${prefGP}gruposinativos avisar ${g}`)]), quickReply('🚪 SAIR', `${prefGP}gruposinativos sair ${g}`), quickReply('✅ CONTINUAR', `${prefGP}gruposinativos continuar ${g}`), quickReply('📌 SEMPRE FICAR', `${prefGP}gruposinativos manter ${g}`)] })
                   .catch(() => sock.sendMessage(donoGP, { text: txtGP }).catch(() => { }));
               }
               await new Promise(r => setTimeout(r, 2500));
@@ -7142,10 +7255,8 @@ Nova rodada: ${prefix}adivinhaanime`, mentions: [sender] }, { quoted: info }).ca
         try {
           const fotoRC = await (async () => { try { const u = await nazu.profilePictureUrl(sender, 'image'); const { data } = await axios.get(u, { responseType: 'arraybuffer', timeout: 15000 }); return Buffer.from(data); } catch { return null; } })();
           let modRC = 0; try { modRC = Number(JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8')).registroModelo) || 0; } catch { }
-          const cardRC = (modRC >= 31 && modRC <= 50)
-            ? await (await import('./funcs/utils/registroPro.js')).gerarRegistroPro(modRC - 30, { tipo: 'user', foto: fotoRC, nome: rRC.nome, numero: String(rRC.n).padStart(4, '0'), data: new Date(rRC.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }), bot: nomebot })
-            : (modRC >= 1 && modRC <= 30)
-            ? await (await import('./funcs/utils/bvModelos.js')).gerarModeloBV(modRC, { foto: fotoRC, nome: rRC.nome, grupo: nomebot, numero: String(rRC.n).padStart(4, '0'), registro: true })
+          const cardRC = (modRC >= 1 && modRC <= 60)
+            ? await (await import('./funcs/utils/molduras.js')).gerarMoldura(modRC, { contexto: 'registro', foto: fotoRC, nome: rRC.nome, telefone: astaTelDe(sender), grupo: nomebot, bot: nomebot, numero: String(rRC.n).padStart(4, '0'), data: new Date(rRC.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) })
             : await PLUS.cartaoPerfil({ foto: fotoRC, nome: rRC.nome, titulo: 'Mago registrado', cor: 'vermelho', linhas: [['Registro', `nº ${String(rRC.n).padStart(4, '0')}`], ['Idade', `${rRC.idade} anos`], ['Desde', new Date(rRC.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })]], rodape: nomebot });
           await nazu.sendMessage(from, { image: cardRC, caption: `🎉 *REGISTRO CONCLUÍDO!*
 
@@ -7602,7 +7713,7 @@ Entre em contato com o dono do bot:
         const semNada = !String(q || '').trim() && !menc_os2 && !quotedMessageContent &&
           !['imageMessage', 'videoMessage', 'audioMessage', 'documentMessage', 'stickerMessage', 'documentWithCaptionMessage', 'audioStickerMessage', 'locationMessage', 'contactMessage', 'pollCreationMessage', 'pollCreationMessageV3'].some(k => info.message?.[k]) &&
           !info.message?.extendedTextMessage?.contextInfo?.quotedMessage;
-        if (semNada && !['legendabv', 'textbv', 'welcomemsg'].includes(command)) {
+        if (semNada && !['legendabv', 'textbv', 'welcomemsg'].includes(command) && !ASTA_CASSINO_CMDS.has(command)) {
           const ajudaC = (await astaAjudaComandos()).get(command);
           if (ajudaC) { await reply(astaTextoAjuda(prefix, command, ajudaC)); return; }
         }
@@ -7910,6 +8021,42 @@ Ou mande *cancelar*.`);
         if (regrasT) await nazu.sendMessage(from, { text: `👋 Bem-vindo(a) à conversa, @${getUserName(sender)}!\n\n📜 *Regras do grupo:*\n${regrasT}`, mentions: [sender] }, { quoted: info }).catch(() => { });
       }
     }
+    // ===== EMPRÉSTIMO ATRASADO: bloqueia TODOS os comandos, menos os de pagar e de ganhar dinheiro =====
+    if (isCmd && command && !isOwnerOrSub) {
+      try {
+        const __econP = loadEconomy(); const __uP = __econP.users?.[IDENT.canon(sender)];
+        if (__uP?.divida?.plano && __uP.divida.valor > 0) {
+          if (PARC.atualizar(__uP)) saveEconomy(__econP);
+          const __libP = new Set([...(PARC.cfg().liberados || []), ...PARC.LIBERADOS_PADRAO.filter(x => /parcel|quitar|pagar|renegoc/.test(x))]);
+          if (PARC.bloqueado(__uP) && !__libP.has(command)) {
+            const __tP = PARC.textoBloqueio(__uP, prefix);
+            try { await sendButtons(nazu, from, { text: __tP, footer: '★彡 ASTA MD 彡★ · empréstimo', mentions: [sender], quoted: info, buttons: [quickReply('💳 Pagar atrasado', `${prefix}pagarparcela`), quickReply('🧾 Ver carnê', `${prefix}parcelas`), ...(PARC.cfg().renegociar ? [quickReply('🔁 Renegociar', `${prefix}renegociar`)] : [])] }); }
+            catch { await reply(__tP); }
+            return;
+          }
+        }
+      } catch (eP) { console.error('[PARCELAS BLOQUEIO]', eP.message); }
+    }
+    // ===== DEPOSITAR / SACAR: pergunta em qual banco (o do bot ou os bancos de jogador onde a pessoa tem conta) =====
+    if (isCmd && ['depositar', 'dep', 'sacar', 'saque'].includes(command) && groupData?.modorpg) {
+      const __iBot = args.findIndex(x => /^(bot|central|normal)$/i.test(x));
+      if (__iBot >= 0) { args.splice(__iBot, 1); q = args.join(' '); }
+      else {
+        try {
+          const __econB = loadEconomy(); const __kB = IDENT.canon(sender); const __uB = __econB.users?.[__kB] || {};
+          const __saque = /^sa/.test(command); const __cts = EMPR_MOD.contasDe(__econB, __kB).filter(c => !__saque || c.saldo > 0);
+          if (__cts.length) {
+            const __v = args.join(' ').trim(); const __dig = (id) => String(id).split('@')[0];
+            const __txt = `${__saque ? '💵 *SACAR*' : '🏦 *DEPOSITAR*'}${__v ? ` ${__v}` : ''}\n\nDe qual banco?\n\n🏛️ ASTABANK: ${ECOPRO.fmt(__uB.bank || 0)} · sem juros\n${__cts.map(c => `🏦 ${c.e.nome}: ${ECOPRO.fmt(c.saldo)} · rende ${String(c.juros).replace('.', ',')}%/dia`).join('\n')}`.replace('De qual banco?', __saque ? 'De qual banco?' : 'Em qual banco?');
+            return escolherOpcao(__txt, '🏦 Escolher banco', [{ titulo: __saque ? 'Sacar de' : 'Depositar em', itens: [{ t: '🏛️ ASTABANK', d: `saldo ${ECOPRO.fmt(__uB.bank || 0)} · sem juros`, cmd: `${command} ${__v} bot`.replace(/\s+/g, ' ') }, ...__cts.map(c => ({ t: `🏦 ${c.e.nome}`, d: `seu saldo ${ECOPRO.fmt(c.saldo)} · ${String(c.juros).replace('.', ',')}%/dia`, cmd: `${__saque ? 'sacarbanco' : 'depositarbanco'} @${__dig(c.donoId)} ${__v}`.trim() }))] }], [['🏛️ ASTABANK', `${command} ${__v} bot`.replace(/\s+/g, ' ')], ...__cts.slice(0, 2).map(c => [`🏦 ${c.e.nome}`.slice(0, 20), `${__saque ? 'sacarbanco' : 'depositarbanco'} @${__dig(c.donoId)} ${__v}`.trim()])]);
+          }
+        } catch (eB) { console.error('[DEPOSITAR BANCO]', eB.message); }
+      }
+    }
+    // ===== cidade: grupo atual (campeonato) e cadeia =====
+    global.__astaGrupoAtual = isGroup ? { id: from, nome: groupName } : null;
+    if (isCmd && ['trabalhar', 'work', 'trampar', 'bico', 'freela', 'horaextra'].includes(command)) { try { const __ecP = loadEconomy(); const __uP = __ecP.users?.[IDENT.canon(sender)]; if (__uP?.presoAte > Date.now()) return reply(`🚔 Você está preso por mais ${Math.ceil((__uP.presoAte - Date.now()) / 60e3)} min. Ninguém contrata quem está na cadeia!`); } catch { } }
+    if (isCmd) { try { const __ecS = loadEconomy(); const __uS = __ecS.users?.[IDENT.canon(sender)]; let __mS = false; if (isGroup && __uS?.empresa && !__uS.empresa.sede) { __uS.empresa.sede = from; __mS = true; } if (__uS && !(__uS.ultimoUso > Date.now() - 6e5)) { __uS.ultimoUso = Date.now(); __mS = true; } if (__mS) saveEconomy(__ecS); } catch { } }
     // ===== histórico de downloads (!meusdownloads) =====
     if (isCmd && /https?:\/\//.test(String(q || '')) && ['baixar', 'download', 'dl', 'tiktok', 'tt', 'instagram', 'ig', 'twitter', 'x', 'facebook', 'fb', 'kwai', 'pinterest', 'play', 'ytmp3', 'ytmp4', 'playvid', 'baixaraudio', 'cortar', 'playlist'].includes(command)) {
       try { const hd = plusRead('meusdownloads.json', {}); const l = hd[sender] || []; const lk = String(q).match(/https?:\/\/\S+/)?.[0]; if (!lk) throw 0; hd[sender] = [{ link: lk, cmd: command, em: Date.now() }, ...l.filter(x => x.link !== lk)].slice(0, 5); plusWrite('meusdownloads.json', hd); } catch { }
@@ -7983,6 +8130,78 @@ Ou mande *cancelar*.`);
           console.log(`[DOWNLOAD] motor novo não conseguiu (${command}): ${rD.msg || 'sem mídia'} → tentando o jeito antigo`);
         } catch (eD) { console.error('[DOWNLOAD]', eD?.message || eD); }
       }
+    }
+    // ===== NEGATIVADO: com o nome sujo, alguns comandos ficam bloqueados até pagar a dívida =====
+    if (isCmd && command && !isOwnerOrSub) {
+      try {
+        const __uNeg = loadEconomy().users?.[IDENT.canon(sender)];
+        if (__uNeg?.divida?.negativado && ECOPRO.estaBloqueado(__uNeg, command)) {
+          return reply(`🚫 *VOCÊ ESTÁ NEGATIVADO!*\n\n💳 Dívida: *${ECOPRO.fmt(__uNeg.divida.valor)}* moedas\n⛔ Enquanto não pagar, *${prefix}${command}* fica bloqueado.\n✂️ ${ECOPRO.cfg().descontoGanhosPct}% de tudo que você ganhar vai direto para a dívida.\n\n💡 Pague com *${prefix}pagardivida <valor>* ou *${prefix}pagardivida tudo*\n📄 Veja com *${prefix}divida*`);
+        }
+      } catch { }
+      // ===== IMPOSTO ATRASADO: a economia trava, e piora quanto mais demora =====
+      try {
+        const __econI = loadEconomy(); const __uImp = __econI.users?.[IDENT.canon(sender)];
+        if (__uImp?.imposto && !__uImp.imposto.pago) {
+          if (IMPOSTO_MOD.vencer(__econI)) saveEconomy(__econI);
+          const __msgB = IMPOSTO_MOD.bloqueio(__uImp, command);
+          if (__msgB) {
+            try { await sendButtons(nazu, from, { text: __msgB, footer: '★彡 ASTA MD 彡★ · Receita', mentions: [sender], quoted: info, buttons: [quickReply('🧾 Pagar agora', `${prefix}pagarimposto tudo`), quickReply('📋 Ver boleto', `${prefix}imposto`)] }); }
+            catch { await reply(`${__msgB}\n\n💡 ${prefix}pagarimposto tudo`); }
+            return;
+          }
+        }
+      } catch (eImp) { console.error('[IMPOSTO BLOQUEIO]', eImp.message); }
+    }
+    // ===== REGISTRO: o que o dono e os subdonos fazem na economia =====
+    if (isCmd && command && isOwnerOrSub) { try { const PRT = await import('./funcs/utils/protecao.js'); if (PRT.CMDS_AUDITADOS.has(command) && (command !== 'cassino' || /^(abrir|fechar|on|off)/i.test(args[0] || ''))) PRT.registrar({ quem: sender, nome: pushname, dono: isOwner, cmd: command, args: q.slice(0, 200), grupo: isGroup ? from : null, grupoNome: isGroup ? groupName : null }); } catch { } }
+    // ===== IA (Gemini/Groq): roda comandos em nome de quem pediu e responde sem comando =====
+    const rodarComandoIA = async (cmdTxt) => {
+      const saida = []; const real = (nazu.__astaReal && typeof nazu.__astaReal === 'object' ? nazu.__astaReal : nazu);
+      const cap = new Proxy(real, { get(t, k) {
+        if (k === 'sendMessage') return async (j, c, o) => { if (c?.text) saida.push(c.text); else if (c?.caption) saida.push(c.caption); else if (c?.image || c?.sticker || c?.video || c?.audio) saida.push('[mídia enviada]'); return t.sendMessage(j, c, o); };
+        if (k === 'relayMessage') return async (j, m, o) => { try { const im = m?.interactiveMessage || m?.viewOnceMessage?.message?.interactiveMessage; if (im?.body?.text) saida.push(im.body.text); } catch { } return t.relayMessage(j, m, o); };
+        const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
+      const txt = prefix + cmdTxt; const ms = [...txt.matchAll(/@(\d{6,})/g)].map(x => /^55\d{10,11}$/.test(x[1]) ? `${x[1]}@s.whatsapp.net` : `${x[1]}@lid`);
+      const fake = { ...info, key: { ...info.key, id: 'ASTAIA' + Date.now() + Math.random().toString(36).slice(2, 6) }, message: ms.length ? { extendedTextMessage: { text: txt, contextInfo: { mentionedJid: ms } } } : { conversation: txt }, __astaIA: true };
+      try { await NazuninhaBotExec(cap, fake, store, messagesCache, rentalExpirationManager); } catch (e) { saida.push('erro: ' + e.message); }
+      return saida.join('\n---\n');
+    };
+    // ===== aprimoramentos da empresa (.aprimorar [item] [sim]) =====
+    const __astaAprimorar = async (aa) => {
+      const econ = loadEconomy(); const me = EMPR_MOD.comoUso(getEcoUser(econ, sender)); const e = me.empresa; if (!e) return reply(`🏢 Você não tem empresa. Abra uma: ${prefix}empresa abrir`);
+      const lista = EMPR_MOD.aprimoramentosDe(e); const k = String(aa[0] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const alvo = lista.find(([x, a]) => x.toLowerCase() === k || a.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').startsWith(k));
+      const fm = ECOPRO.fmt;
+      if (k && alvo) {
+        const [kk, a] = alvo; const n = EMPR_MOD.apr(e, kk);
+        const qN = Math.floor(Number((aa.find(x => /^\d+$/.test(String(x))) || (aa.some(x => /^(max|maximo|tudo)$/i.test(String(x))) ? a.max : 1)))) || 1;
+        if (qN > 1) {
+          if (n >= a.max) return reply(`${a.emoji} ${a.nome} já está no máximo (${a.max}).`);
+          const o = EMPR_MOD.orcarAprimorar(e, kk, qN);
+          if (!aa.map(x => String(x).toLowerCase()).includes('sim')) return escolherOpcao(`⏩ *${a.emoji} ${a.nome.toUpperCase()} +${o.qtd}* — nível ${n} ➜ ${o.ate} de ${a.max}\n\n💸 Preço normal: ${fm(o.base)}\n⚡ Taxa de urgência (+${Math.round(EMPR_MOD.taxaUrgencia(o.qtd) * 100)}%): ${fm(o.taxa)}\n💰 *Total: ${fm(o.total)}*\n\n💡 Subir de vários de uma vez é mais caro que um por um.`, '', [], [[`✅ Pagar ${ECOPRO.abrev(o.total)}`, `aprimorar ${kk} ${o.qtd} sim`], ['1️⃣ Só um nível', `aprimorar ${kk}`]]);
+          try { const r = EMPR_MOD.aprimorarVarios(me, kk, qN); saveEconomy(econ); return escolherOpcao(`⏩ ${r.a.emoji} *${r.a.nome}* subiu ${r.qtd} nível(is) e agora é *${r.nivel}*!\n💸 Pagou ${fm(r.total)} (urgência ${fm(r.taxa)})\n💰 Lucro da empresa: ${fm(EMPR_MOD.lucroHora(r.e))}/h${EMPR_MOD.ehBanco(r.e) ? `\n🏦 Limite de depósitos: ${ECOPRO.abrev(EMPR_MOD.capacidadeBanco(r.e))}` : ''}`, '', [], [['🔧 Aprimoramentos', 'aprimorar'], ['🏢 Empresa', 'empresa']]); } catch (er) { return reply('❌ ' + er.message); }
+        }
+        if (!aa.map(x => String(x).toLowerCase()).includes('sim')) { if (n >= a.max) return reply(`${a.emoji} ${a.nome} já está no máximo (${a.max}).`); return escolherOpcao(`${a.emoji} *${a.nome.toUpperCase()}* — nível ${n} ➜ ${n + 1} de ${a.max}\n\n${a.desc}\n💸 Custa: *${fm(EMPR_MOD.custoAprimorar(e, kk))}*${kk === 'cofreForte' ? `\n🏦 Limite de depósitos: ${ECOPRO.abrev(EMPR_MOD.capacidadeBanco(e))} ➜ ${ECOPRO.abrev(EMPR_MOD.capacidadeBanco({ ...e, aprimoramentos: { ...(e.aprimoramentos || {}), cofreForte: n + 1 } }))}` : ''}\n💼 Sua carteira: ${fm(me.wallet)}`, '', [], [['✅ Comprar', `aprimorar ${kk} sim`]]); }
+        try { const r = EMPR_MOD.aprimorar(me, kk); saveEconomy(econ); return escolherOpcao(`${r.a.emoji} *${r.a.nome}* agora é nível *${r.nivel}*!\n💸 Pagou ${fm(r.preco)}\n💰 Lucro da empresa: ${fm(EMPR_MOD.lucroHora(r.e))}/h${EMPR_MOD.ehBanco(r.e) ? `\n🏦 Limite de depósitos: ${ECOPRO.abrev(EMPR_MOD.capacidadeBanco(r.e))}` : ''}`, '', [], r.nivel < r.a.max ? [[`⬆️ Mais ${r.a.nome}`.slice(0, 20), `aprimorar ${kk}`], ['🔧 Todos', 'aprimorar']] : [['🔧 Todos', 'aprimorar']]); } catch (err) { return reply('❌ ' + err.message); }
+      }
+      return escolherOpcao(`🔧 *APRIMORAMENTOS — ${e.nome}*\nNível ${e.nivel}/${EMPR_MOD.NIVEL_MAX} · ${EMPR_MOD.porte(e.nivel).emoji} ${EMPR_MOD.porte(e.nivel).nome}\n\n${lista.map(([kk, a]) => { const n = EMPR_MOD.apr(e, kk); return `${a.emoji} *${a.nome}* ${'▰'.repeat(n)}${'▱'.repeat(a.max - n)} ${n}/${a.max}\n   ${a.desc}${n < a.max ? ` · próximo: ${ECOPRO.abrev(EMPR_MOD.custoAprimorar(e, kk))}` : ' · máximo'}`; }).join('\n')}\n\n💡 Além disso: ${prefix}empresa melhorar sobe o nível (até ${EMPR_MOD.NIVEL_MAX}).`, '🔧 Aprimorar', [{ titulo: 'Escolha', itens: lista.filter(([kk, a]) => EMPR_MOD.apr(e, kk) < a.max).map(([kk, a]) => ({ t: `${a.emoji} ${a.nome}`, d: `nível ${EMPR_MOD.apr(e, kk) + 1} · ${ECOPRO.abrev(EMPR_MOD.custoAprimorar(e, kk))}`, cmd: `aprimorar ${kk}` })) }], [['⬆️ Subir nível', 'empresa melhorar']]);
+    };
+    const ctxIA = () => ({ sock: (nazu.__astaReal && typeof nazu.__astaReal === 'object' ? nazu.__astaReal : nazu), from, key: info.key, quem: sender, quemNome: pushname, chatNome: isGroup ? groupName : 'privado', dono: !!isOwner, adm: !!(isGroupAdmin || isOwnerOrSub), grupo: isGroup, prefix, rodarComando: rodarComandoIA, info: { grupo: isGroup ? groupName : null, membros: isGroup ? (groupMetadata?.participants?.length || 0) : 0, quemPediu: pushname, ehDono: !!isOwner, ehAdmin: !!isGroupAdmin, prefixo: prefix, modoRpg: !!groupData.modorpg } });
+    if (!isCmd && !info.__astaIA && !isBotSender && body && body.trim() && AGT.pronto()) {
+      try {
+        const cIA = AGT.cfg(); const dBot = [botNumber, botNumberLid, nazu.user?.id, nazu.user?.lid].filter(Boolean).map(x => String(x).split('@')[0].split(':')[0]);
+        if (isGroup && AGT.moderando(from) && !isGroupAdmin && !isOwnerOrSub) AGT.moderar(body, ctxIA()).then(t => { if (t) ((nazu.__astaReal && typeof nazu.__astaReal === 'object' ? nazu.__astaReal : nazu)).sendMessage(from, { text: t }).catch(() => { }); }).catch(() => { });
+        const mencionouBot = (menc_jid2 || []).some(j => dBot.includes(String(j).split('@')[0].split(':')[0]));
+        const qP = info.message?.extendedTextMessage?.contextInfo?.participant; const respondeuBot = !!qP && dBot.includes(String(qP).split('@')[0].split(':')[0]);
+        const chamouNome = cIA.responderNome && new RegExp(`^\\s*${cIA.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(body);
+        const deve = (!isGroup && cIA.responderPrivado) || (isGroup && ((cIA.responderMencao && (mencionouBot || respondeuBot)) || chamouNome));
+        if (deve && (!isGroup || groupData.ia !== false)) {
+          try { await nazu.sendPresenceUpdate?.('composing', from); } catch { }
+          const r = await AGT.perguntar(body, ctxIA());
+          if (r.texto) await reply(r.texto);
+          return;
+        }
+      } catch (eIA) { if (/chave|desligada/i.test(eIA.message)) { } else await reply(`🤖 ${eIA.message}`).catch(() => { }); return; }
     }
     astaLoopCmd: while (true) {
     switch (command) {
@@ -8581,11 +8800,1237 @@ Ou mande *cancelar*.`);
         break;
       }
 
+      case 'cobrancasgrupo': case 'cobrançasgrupo': {
+        if (!isGroup) return reply('Este comando só funciona em grupos.');
+        if (!isGroupAdmin) return reply('Apenas administradores podem usar este comando.');
+        const ligC = /^(on|ligar|sim|1)$/i.test(args[0] || '') ? true : /^(off|desligar|nao|não|0)$/i.test(args[0] || '') ? false : groupData.cobrancas === false;
+        groupData.cobrancas = ligC; writeJsonFile(groupFile, groupData); optimizer.invalidateGroup(from);
+        return reply(ligC ? '📨 Cobranças de dívida *ligadas* neste grupo: o dono do bot pode cobrar os devedores aqui.' : '🔕 Cobranças de dívida *desligadas* neste grupo: o bot não vai cobrar ninguém aqui (no privado continua).');
+      }
+      // ═════════════ 🤝 ECONOMIA ENTRE JOGADORES (funcs/utils/economiaSocial.js) ═════════════
+      case 'cofre': case 'cofregrupo': case 'vaquinha': case 'vaquinhas':
+      case 'emprestar': case 'emprestarpara': case 'contratos': case 'meuscontratos': case 'pagarcontrato':
+      case 'leiloes': case 'leilões': case 'lance': case 'cartaocredito': case 'cartãocrédito': case 'cartaodecredito': case 'fatura': {
+        const SOC = await import('./funcs/utils/economiaSocial.js');
+        if (isGroup && !groupData.modorpg) return reply(`⚔️ Isso faz parte do Modo RPG. Um admin precisa ativar com ${prefix}modorpg`);
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        const P = prefix, fm = (n) => ECOPRO.fmt(n), ab = (n) => ECOPRO.abrev(n), cmdS = command, ehDono = isOwner || isSubOwner;
+        const a0 = (args[0] || '').toLowerCase();
+        const dataC = (t) => new Date(t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const __dgS = (args.join(' ').match(/@(\d{8,16})/) || [])[1];
+        const alvoS = (menc_jid2 && menc_jid2[0]) || (__dgS ? await __astaParaLid(/^55\d{10,11}$/.test(__dgS) ? `${__dgS}@s.whatsapp.net` : `${__dgS}@lid`) : null);
+        const barra = (p) => '▰'.repeat(Math.round(Math.min(1, p) * 10)) + '▱'.repeat(10 - Math.round(Math.min(1, p) * 10));
+        const salvar = () => saveEconomy(econ);
+
+        // ---------- COFRE DO GRUPO ----------
+        if (['cofre', 'cofregrupo'].includes(cmdS)) {
+          if (!isGroup) return reply('O cofre é de cada grupo: use num grupo.');
+          const c = SOC.cofre(from);
+          if (a0 === 'doar' || a0 === 'depositar') {
+            if (!args[1]) return pedirValor(`🏦 *COFRE DO GRUPO*\n\n💰 Saldo: ${fm(c.saldo)}\n💼 Sua carteira: ${fm(me.wallet)}\n\nQuanto quer doar para o cofre?`, 'cofre doar {v}');
+            const v = ECOPRO.lerValor(args[1], me.wallet); if (!(v > 0) || v > (me.wallet || 0)) return reply(`❌ Valor inválido ou sem saldo (você tem ${fm(me.wallet)}).`);
+            me.wallet -= v; SOC.cofreEntrar(from, v, 'doação', sender); salvar();
+            return reply(`🏦 @${getUserName(sender)} doou *${fm(v)}* para o cofre do grupo!\n💰 Cofre agora: ${fm(SOC.cofre(from).saldo)}`, { mentions: [sender] });
+          }
+          if (a0 === 'votar' || a0 === 'votacao' || a0 === 'votação') {
+            if (!(isGroupAdmin || ehDono)) return reply('🗳️ Só admins (ou o dono do bot) abrem a votação do cofre.');
+            try { const v = SOC.abrirVotacao(from, sender); salvar();
+              const txt = `🗳️ *VOTAÇÃO DO COFRE DO GRUPO*\n\n💰 No cofre: *${fm(c.saldo)}*\n⏳ Até ${dataC(v.ate)} (${SOC.cfg().votacaoMin} min)\n\n${Object.entries(SOC.OPCOES_COFRE).map(([, o]) => `${o.nome} — ${o.faz(c)}`).join('\n')}\n\n👇 Cada um vota uma vez (pode mudar o voto)`;
+              try { await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★ · cofre', buttons: [...Object.entries(SOC.OPCOES_COFRE).slice(0, 3).map(([k, o]) => quickReply(o.nome, `${P}cofre voto ${k}`)), listButton('🗳️ Todas as opções', [{ title: 'Opções', rows: Object.entries(SOC.OPCOES_COFRE).map(([k, o]) => ({ title: o.nome, description: o.faz(c).slice(0, 70), id: `${P}cofre voto ${k}` })) }])] }); }
+              catch { await reply(`${txt}\n\n${Object.keys(SOC.OPCOES_COFRE).map(k => `${P}cofre voto ${k}`).join(' · ')}`); }
+              setTimeout(async () => { try { const e2 = loadEconomy(); const r = await SOC.apurarVencidas(e2, nazu); for (const [gid, rr] of r) { saveEconomy(e2); await nazu.sendMessage(gid, { text: SOC.textoApuracao(rr, SOC.cofre(gid).saldo), mentions: rr.pagos.map(([id]) => id) }); } } catch (e) { console.error('[COFRE]', e.message); } }, v.ate - Date.now() + 1500);
+              return;
+            } catch (e) { return reply('❌ ' + e.message); }
+          }
+          if (a0 === 'voto') { try { const r = SOC.votar(from, sender, (args[1] || '').toLowerCase()); const cont = SOC.contagem(SOC.cofre(from).votacao); return reply(`🗳️ ${r.mudou ? 'Voto trocado' : 'Voto registrado'}: ${SOC.OPCOES_COFRE[args[1].toLowerCase()].nome}\n📊 ${Object.entries(cont).map(([k, n]) => `${SOC.OPCOES_COFRE[k].nome.split(' ')[0]} ${n}`).join(' · ')} (${r.total} voto(s))`); } catch (e) { return reply('❌ ' + e.message); } }
+          const v = c.votacao && c.votacao.ate > Date.now() ? c.votacao : null; const cont = v ? SOC.contagem(v) : null;
+          return escolherOpcao(`🏦 *COFRE DO GRUPO*\n\n💰 Saldo: *${fm(c.saldo)}*\n📥 Já entrou: ${fm(c.entrou)} · 📤 já saiu: ${fm(c.saiu)}\n🏛️ ${SOC.cfg().cofrePctImposto}% do imposto pago aqui vem para o cofre\n${v ? `\n🗳️ *Votação aberta* até ${dataC(v.ate)}\n${Object.entries(cont).map(([k, n]) => `${SOC.OPCOES_COFRE[k].nome}: ${n}`).join('\n')}\n` : ''}${c.historico.length ? `\n🕘 Últimos:\n${c.historico.slice(0, 5).map(h => `${h.v >= 0 ? '📥 +' : '📤 '}${fm(h.v)} ${h.motivo}`).join('\n')}` : ''}`, v ? '🗳️ Votar' : '', v ? [{ titulo: 'Opções', itens: Object.entries(SOC.OPCOES_COFRE).map(([k, o]) => ({ t: o.nome, d: o.faz(c).slice(0, 70), cmd: `cofre voto ${k}` })) }] : [], [['🎁 Doar para o cofre', 'cofre doar'], ...(!v && (isGroupAdmin || ehDono) ? [['🗳️ Abrir votação', 'cofre votar']] : [])]);
+        }
+
+        // ---------- VAQUINHA ----------
+        if (['vaquinha', 'vaquinhas'].includes(cmdS)) {
+          if (!isGroup) return reply('A vaquinha é do grupo: use num grupo.');
+          if (a0 === 'criar') {
+            const meta = ECOPRO.lerValor(args[1] || ''); const titulo = args.slice(2).join(' ');
+            if (!(meta > 0) || !titulo) return reply(`🐮 *CRIAR VAQUINHA*\n\n${P}vaquinha criar <meta> <para quê>\nEx.: ${P}vaquinha criar 500k mansão do clã`);
+            try { const v = SOC.criarVaquinha(from, sender, meta, titulo); salvar();
+              const txt = `🐮 *NOVA VAQUINHA!*\n\n📝 ${v.titulo}\n👤 Criada por @${getUserName(sender)}\n🎯 Meta: *${fm(v.meta)}*\n⏳ Até ${dataC(v.ate)} (se não bater a meta, cada um recebe de volta)\n\n👇 Toque para ajudar`;
+              try { await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★ · vaquinha', mentions: [sender], buttons: [quickReply('💚 Contribuir', `${P}vaquinha doar ${v.id}`)] }); } catch { await reply(`${txt}\n\n${P}vaquinha doar ${v.id} <valor>`, { mentions: [sender] }); }
+              return;
+            } catch (e) { return reply('❌ ' + e.message); }
+          }
+          if (a0 === 'doar' || a0 === 'contribuir') {
+            const abertas = SOC.vaquinhasDe(from); let idV = args[1] && /^[a-z0-9]{5}$/i.test(args[1]) ? args[1] : null; const tokV = idV ? args[2] : args[1];
+            if (!idV && abertas.length === 1) idV = abertas[0].id;
+            if (!idV) return abertas.length ? escolherOpcao('🐮 Para qual vaquinha?', '🐮 Escolher', [{ titulo: 'Vaquinhas abertas', itens: abertas.map(v => ({ t: v.titulo.slice(0, 24), d: `${ab(v.arrecadado)} de ${ab(v.meta)}`, cmd: `vaquinha doar ${v.id}` })) }]) : reply('🐮 Nenhuma vaquinha aberta. Crie com ' + P + 'vaquinha criar');
+            const vq = SOC.acharVaquinha(from, idV); if (!vq) return reply('❌ Vaquinha não encontrada.');
+            if (!tokV) return pedirValor(`🐮 *${vq.titulo}*\n🎯 ${fm(vq.arrecadado)} de ${fm(vq.meta)} ${barra(vq.arrecadado / vq.meta)}\n💼 Sua carteira: ${fm(me.wallet)}\n\nQuanto quer dar?`, `vaquinha doar ${vq.id} {v}`, { base: Math.min(Number(me.wallet) || 0, vq.meta - vq.arrecadado) });
+            try { const r = SOC.contribuir(from, vq.id, me, sender, ECOPRO.lerValor(tokV, me.wallet), econ); salvar();
+              if (r.entregue) return reply(`🎉🐮 *VAQUINHA COMPLETA!*\n\n📝 ${r.v.titulo}\n💰 ${fm(r.v.arrecadado)} foram para @${getUserName(r.v.dono)}!\n🙏 ${Object.keys(r.v.doadores).length} pessoa(s) ajudaram. Último: @${getUserName(sender)} (${fm(r.doado)})`, { mentions: [r.v.dono, sender] });
+              return reply(`💚 @${getUserName(sender)} deu *${fm(r.doado)}* para "${r.v.titulo}"\n🎯 ${fm(r.v.arrecadado)} de ${fm(r.v.meta)} ${barra(r.v.arrecadado / r.v.meta)}`, { mentions: [sender] });
+            } catch (e) { return reply('❌ ' + e.message); }
+          }
+          if (a0 === 'encerrar' || a0 === 'cancelar') {
+            const minha = SOC.vaquinhasDe(from).find(v => v.dono === sender || (args[1] && v.id === args[1].toUpperCase()));
+            if (!minha) return reply('❌ Você não tem vaquinha aberta aqui.');
+            try { const v = SOC.encerrarVaquinha(from, minha.id, sender, econ, { devolver: a0 === 'cancelar', forcar: ehDono }); salvar(); return reply(a0 === 'cancelar' ? `🐮 Vaquinha "${v.titulo}" cancelada: cada um recebeu de volta o que deu.` : `🐮 Vaquinha "${v.titulo}" encerrada: @${getUserName(v.dono)} recebeu ${fm(v.arrecadado)}.`, { mentions: [v.dono] }); } catch (e) { return reply('❌ ' + e.message); }
+          }
+          const l = SOC.vaquinhasDe(from);
+          return escolherOpcao(`🐮 *VAQUINHAS DO GRUPO*\n\n${l.length ? l.map(v => `*${v.titulo}* (${v.id})\n   de @${getUserName(v.dono)} · ${fm(v.arrecadado)} de ${fm(v.meta)}\n   ${barra(v.arrecadado / v.meta)} · até ${dataC(v.ate)}`).join('\n\n') : 'Nenhuma aberta.'}\n\n➕ ${P}vaquinha criar <meta> <para quê>`, l.length ? '💚 Contribuir' : '', l.length ? [{ titulo: 'Vaquinhas abertas', itens: l.map(v => ({ t: v.titulo.slice(0, 24), d: `${ab(v.arrecadado)} de ${ab(v.meta)}`, cmd: `vaquinha doar ${v.id}` })) }] : [], l.some(v => v.dono === sender) ? [['✅ Encerrar a minha', 'vaquinha encerrar']] : []);
+        }
+
+        // ---------- EMPRÉSTIMO ENTRE JOGADORES ----------
+        if (['emprestar', 'emprestarpara'].includes(cmdS)) {
+          if (['aceitar', 'aceito', 'recusar', 'recuso'].includes(a0)) {
+            if (a0.startsWith('recus')) { const p = SOC.proposta(from, sender); SOC.recusar(from, sender); return reply(p ? `🙅 @${getUserName(sender)} recusou o empréstimo de @${getUserName(p.credor)}.` : 'Nada para recusar.', { mentions: p ? [sender, p.credor] : [] }); }
+            try { const c = SOC.aceitar(from, sender, econ); salvar(); return reply(`🤝 *EMPRÉSTIMO FECHADO* (contrato ${c.id})\n\n💸 @${getUserName(c.credor)} emprestou *${fm(c.valor)}* para @${getUserName(c.devedor)}\n📈 Devolver: *${fm(c.total)}* (${c.juros}% de juros)\n📅 Até ${dataC(c.vence)}\n⚖️ Se não pagar, o bot cobra sozinho no vencimento (carteira e banco) e o calote derruba o score.\n\n💡 ${P}pagarcontrato ${c.id} tudo`, { mentions: [c.credor, c.devedor] }); } catch (e) { return reply('❌ ' + e.message); }
+          }
+          if (!alvoS) return reply(`🤝 *EMPRESTAR PARA OUTRO JOGADOR*\n\n${P}emprestar @pessoa <valor> <juros%> <dias>\nEx.: ${P}emprestar @pessoa 50k 10 7\n(empresta 50 mil, recebe 55 mil em até 7 dias)\n\nA pessoa aceita nos botões. No vencimento, o bot cobra sozinho.\n📋 Seus contratos: ${P}contratos`);
+          if (alvoS === sender || IDENT.mesmaPessoa?.(alvoS, sender)) return reply('❌ Não dá para emprestar para você mesmo.');
+          const nums = args.filter(x => !x.startsWith('@'));
+          const v = ECOPRO.lerValor(nums[0] || '', me.wallet), juros = Number(String(nums[1] || '10').replace('%', '').replace(',', '.')), dias = Number(nums[2] || 7);
+          if (!(v > 0)) return pedirValor(`🤝 *EMPRESTAR para @${getUserName(alvoS)}*\n💼 Sua carteira: ${fm(me.wallet)}\n(juros 10% e 7 dias; para mudar: ${P}emprestar @pessoa <valor> <juros> <dias>)\n\nQuanto quer emprestar?`, `emprestar @${String(alvoS).split('@')[0]} {v} 10 7`);
+          if (v > (me.wallet || 0)) return reply(`❌ Você tem só ${fm(me.wallet)} na carteira.`);
+          try { const p = SOC.propor(sender, alvoS, v, juros, dias, from);
+            const txt = `🤝 *PROPOSTA DE EMPRÉSTIMO*\n\n@${getUserName(sender)} quer emprestar para @${getUserName(alvoS)}\n💸 Valor: *${fm(p.valor)}*\n📈 Devolver: *${fm(Math.ceil(Math.round(p.valor * (1 + p.juros / 100) * 100) / 100))}* (${p.juros}% de juros)\n📅 Prazo: ${p.dias} dia(s)\n⚖️ Não pagou no prazo: o bot cobra sozinho e o score cai\n⏳ 3 minutos para responder`;
+            try { await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★ · empréstimo', mentions: [sender, alvoS], quoted: info, buttons: [quickReply('✅ Aceitar', `${P}emprestar aceitar`), quickReply('🙅 Recusar', `${P}emprestar recusar`)] }); } catch { await reply(`${txt}\n\n${P}emprestar aceitar · ${P}emprestar recusar`, { mentions: [sender, alvoS] }); }
+            return;
+          } catch (e) { return reply('❌ ' + e.message); }
+        }
+        if (['contratos', 'meuscontratos'].includes(cmdS)) {
+          const l = SOC.contratosDe(sender);
+          if (!l.length) return reply(`📋 Você não tem empréstimos abertos com outros jogadores.\n💡 ${P}emprestar @pessoa <valor> <juros> <dias>`);
+          const devo = l.filter(c => c.devedor === sender), recebo = l.filter(c => c.credor === sender);
+          return escolherOpcao(`📋 *SEUS CONTRATOS*\n${devo.length ? `\n💳 *Você deve:*\n${devo.map(c => `• ${c.id}: ${fm(c.total - c.pago)} para @${getUserName(c.credor)} até ${dataC(c.vence)}`).join('\n')}` : ''}${recebo.length ? `\n\n💰 *Devem para você:*\n${recebo.map(c => `• ${c.id}: @${getUserName(c.devedor)} deve ${fm(c.total - c.pago)} até ${dataC(c.vence)}`).join('\n')}` : ''}`, devo.length ? '💳 Pagar' : '', devo.length ? [{ titulo: 'Pagar contrato', itens: devo.map(c => ({ t: `💳 ${c.id}`, d: `deve ${ab(c.total - c.pago)}`, cmd: `pagarcontrato ${c.id}` })) }] : []);
+        }
+        if (cmdS === 'pagarcontrato') {
+          const devo = SOC.contratosDe(sender).filter(c => c.devedor === sender);
+          const idC = args[0] && /^[a-z0-9]{5}$/i.test(args[0]) ? args[0] : (devo.length === 1 ? devo[0].id : null);
+          if (!idC) return devo.length ? escolherOpcao('💳 Qual contrato?', '💳 Escolher', [{ titulo: 'Contratos', itens: devo.map(c => ({ t: c.id, d: `deve ${ab(c.total - c.pago)}`, cmd: `pagarcontrato ${c.id}` })) }]) : reply('✅ Você não deve nada a ninguém.');
+          const c0 = devo.find(c => c.id === idC.toUpperCase()); if (!c0) return reply('❌ Contrato não encontrado.');
+          const tok = args[0] && /^[a-z0-9]{5}$/i.test(args[0]) ? args[1] : args[0];
+          if (!tok) return pedirValor(`💳 *CONTRATO ${c0.id}*\nDeve ${fm(c0.total - c0.pago)} para @${getUserName(c0.credor)}\n💼 Carteira: ${fm(me.wallet)}\n\nQuanto quer pagar?`, `pagarcontrato ${c0.id} {v}`, { base: Math.min(Number(me.wallet) || 0, c0.total - c0.pago) });
+          try { const r = SOC.pagarContrato(c0.id, me, /^tudo$/i.test(tok) ? Infinity : ECOPRO.lerValor(tok, me.wallet), econ); salvar(); return reply(`💳 Pagou *${fm(r.pago)}* para @${getUserName(r.c.credor)}.\n${r.falta > 0 ? `⏳ Ainda falta ${fm(r.falta)}.` : '✅ Contrato quitado!'}`, { mentions: [r.c.credor] }); } catch (e) { return reply('❌ ' + e.message); }
+        }
+
+        // ---------- LEILÃO JUDICIAL ----------
+        if (['leiloes', 'leilões', 'lance'].includes(cmdS)) {
+          const l = SOC.leiloesAbertos(isGroup ? from : null);
+          if (cmdS === 'lance' || a0 === 'lance') {
+            const idL = (cmdS === 'lance' ? args[0] : args[1]) || (l.length === 1 ? l[0].id : null);
+            const L = l.find(x => x.id === String(idL || '').toUpperCase()); if (!L) return reply('❌ Leilão não encontrado. Veja: ' + P + 'leiloes');
+            const tok = cmdS === 'lance' ? args[1] : args[2];
+            if (!tok) return pedirValor(`🔨 *LEILÃO ${L.id}*\n${SOC.nomeBem(L)}\n💰 Lance atual: ${L.lance ? fm(L.lance) : 'nenhum'} · mínimo agora: *${fm(SOC.proximoLance(L))}*\n⏳ Até ${dataC(L.ate)}\n\nQual o seu lance?`, `lance ${L.id} {v}`, { base: Number(me.wallet) || 0 });
+            try { const r = SOC.darLance(L.id, sender, me, ECOPRO.lerValor(tok, me.wallet), econ); salvar();
+              const txt = `🔨 @${getUserName(sender)} deu *${fm(r.lance)}* no leilão ${r.id}!\n${SOC.nomeBem(r)}\n⏳ Termina ${dataC(r.ate)} · próximo lance: ${fm(SOC.proximoLance(r))}`;
+              try { await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★ · leilão', mentions: [sender], buttons: [quickReply(`🔨 Cobrir (${ab(SOC.proximoLance(r))})`, `${P}lance ${r.id} ${SOC.proximoLance(r)}`)] }); } catch { await reply(txt, { mentions: [sender] }); }
+              return;
+            } catch (e) { return reply('❌ ' + e.message); }
+          }
+          if (!l.length) return reply('🔨 Nenhum leilão de bens penhorados aberto agora.\n💡 O dono do bot abre um pelo ' + P + 'cobrar (penhora de empresa ou investimentos).');
+          return escolherOpcao(`🔨 *LEILÕES DE BENS PENHORADOS*\n\n${l.map(L => `*${L.id}* — ${SOC.nomeBem(L)}\n   💰 ${L.lance ? `lance ${fm(L.lance)} de @${getUserName(L.lider)}` : `mínimo ${fm(L.lanceMin)}`} · até ${dataC(L.ate)}`).join('\n\n')}`, '🔨 Dar lance', [{ titulo: 'Leilões', itens: l.map(L => ({ t: `🔨 ${L.id}`, d: `${SOC.nomeBem(L).slice(0, 40)} · mín ${ab(SOC.proximoLance(L))}`, cmd: `lance ${L.id}` })) }]);
+        }
+
+        // ---------- CARTÃO DE CRÉDITO ----------
+        if (['cartaocredito', 'cartãocrédito', 'cartaodecredito', 'fatura'].includes(cmdS)) {
+          SOC.cartao(me); SOC.cartaoVencer(me);
+          if (a0 === 'pagar' || cmdS === 'fatura' && a0 === 'pagar') {
+            const f = SOC.faturaAberta(me), falta = f ? f.valor - f.pago : me.cartao.gasto;
+            if (!(falta > 0)) { salvar(); return reply('✅ Nada para pagar no cartão.'); }
+            if (!args[1]) { salvar(); return pedirValor(`💳 *PAGAR CARTÃO*\n🧾 ${f ? `Fatura de ${f.mes}: ${fm(falta)}${f.atrasada ? ' ⚠️ ATRASADA' : ''}` : `Gasto deste mês: ${fm(falta)}`}\n💼 Carteira: ${fm(me.wallet)}\n\nQuanto quer pagar?`, 'cartaocredito pagar {v}', { base: Math.min(Number(me.wallet) || 0, falta) }); }
+            try { const r = SOC.pagarFatura(me, /^tudo$/i.test(args[1]) ? Infinity : ECOPRO.lerValor(args[1], me.wallet)); salvar(); return reply(`💳 Pagou *${fm(r.pago)}* no cartão.${r.falta > 0 ? ` Falta ${fm(r.falta)}.` : ' ✅ Tudo pago!'}`); } catch (e) { salvar(); return reply('❌ ' + e.message); }
+          }
+          if (a0 === 'sacar') {
+            if (!args[1]) { salvar(); return pedirValor(`💳 *SAQUE NO CRÉDITO*\nDisponível: ${fm(SOC.disponivelCartao(me))}\n💸 Taxa: ${SOC.cfg().cartaoTaxaSaquePct}% (vai na fatura)\n\nQuanto quer sacar?`, 'cartaocredito sacar {v}', { base: Math.floor(SOC.disponivelCartao(me) / (1 + SOC.cfg().cartaoTaxaSaquePct / 100)) }); }
+            try { const v = ECOPRO.lerValor(args[1], SOC.disponivelCartao(me)); const taxa = SOC.sacarNoCartao(me, v); salvar(); return reply(`💳 Sacou *${fm(v)}* no crédito (taxa ${fm(taxa)} na fatura).\n💼 Carteira: ${fm(me.wallet)}`); } catch (e) { salvar(); return reply('❌ ' + e.message); }
+          }
+          const k = me.cartao, f = SOC.faturaAberta(me), lim = SOC.limiteCartao(me), disp = SOC.disponivelCartao(me); salvar();
+          return escolherOpcao(`💳 *CARTÃO DE CRÉDITO ASTA*\n\n📊 Score ${ECOPRO.scoreDe(me)} → limite *${fm(lim)}*\n✅ Disponível: *${fm(disp)}*\n🛒 Gasto deste mês: ${fm(k.gasto)} (fecha no fim do mês, vence dia 10)\n${f ? `🧾 Fatura de ${f.mes}: *${fm(f.valor - f.pago)}* — vence ${dataC(f.vence)}${f.atrasada ? '\n⚠️ *ATRASADA*: cartão bloqueado, juros cobrados; com 10 dias vira dívida' : ''}` : '🧾 Nenhuma fatura aberta'}\n\n🛍️ Pague no cartão: abrir/melhorar empresa, seguro, cursos e CDB aceitam *cartao* no fim do comando (ex.: ${P}empresa abrir lanchonete cartao)\n${(k.compras || []).length ? `\n🕘 Últimas compras:\n${k.compras.slice(0, 5).map(c => `• ${fm(c.v)} — ${c.oque}`).join('\n')}` : ''}`, '', [], [['💳 Pagar fatura', 'cartaocredito pagar'], ['💵 Sacar no crédito', 'cartaocredito sacar']]);
+        }
+        break;
+      }
+
+      // ═════════════ 🏢 EMPRESAS DOS JOGADORES (funcs/utils/empresas.js) ═════════════
+      case 'empresa': case 'empresas': case 'rankempresas': case 'divulgarvagas': case 'minhasempresas': case 'empresasminhas': {
+        if (command === 'divulgarvagas') { command = 'empresa'; args.splice(0, args.length, 'divulgar'); }
+        if (command === 'minhasempresas' || command === 'empresasminhas') { command = 'empresa'; args.splice(0, args.length, 'todas'); }
+        if (isGroup && !groupData.modorpg) return reply(`⚔️ Empresas fazem parte do Modo RPG. Um admin precisa ativar com ${prefix}modorpg`);
+        const EMPR = await import('./funcs/utils/empresas.js');
+        const econ = loadEconomy(); const meT = getEcoUser(econ, sender);
+        const P = prefix, fm = (n) => ECOPRO.fmt(n), ab = (n) => ECOPRO.abrev(n);
+        // .empresa 2 · .empresa 2 coletar · .empresa coletar 2 não muda quem fica na frente: só escolhe qual a pessoa está usando
+        if (command === 'empresa' && /^#?[1-5]$/.test(args[0] || '')) { const nU = Number(String(args.shift()).replace('#', '')), tU = EMPR.todasDe(meT); if (!tU[nU - 1]) { saveEconomy(econ); return escolherOpcao(tU.length ? `Você tem ${tU.length} empresa(s). Escolha de 1 a ${tU.length}.` : 'Você ainda não tem empresa.', '', [], [[tU.length ? 'Minhas empresas' : 'Abrir empresa', tU.length ? 'minhasempresas' : 'empresa abrir']]); } EMPR.usarEmpresa(meT, nU); }
+        // abrir, trocar e listar mexem na lista inteira; o resto usa a empresa escolhida
+        const me = ['abrir', 'trocar', 'usar', 'mudar', 'todas', 'minhas', 'lista', 'coletartodas', 'coletartudo'].includes((args[0] || '').toLowerCase()) ? meT : EMPR.comoUso(meT); meT.__id = sender;
+        const a0 = (args[0] || '').toLowerCase();
+        const __dgE = (args.join(' ').match(/@(\d{8,16})/) || [])[1];
+        const alvoE = (menc_jid2 && menc_jid2[0]) || (__dgE ? await __astaParaLid(/^55\d{10,11}$/.test(__dgE) ? `${__dgE}@s.whatsapp.net` : `${__dgE}@lid`) : null);
+        const fim = (t, bts = []) => { delete me.__id; saveEconomy(econ); return bts.length ? escolherOpcao(t, '', [], bts) : reply(t); };
+        const CARGOS_SUBIU = (r) => EMPR.CARGOS_EMP.indexOf(r.para) > EMPR.CARGOS_EMP.indexOf(r.de);
+        const __secTiposEmp = () => { const l = Object.entries(EMPR.TIPOS).sort((x, y) => x[1].custo - y[1].custo); const faixas = [['Pequenas (até 200 mil)', 2e5], ['Médias (até 1 milhão)', 1e6], ['Grandes (até 10 milhões)', 1e7], ['Gigantes (até 100 milhões)', 1e8], ['Impérios', Infinity]]; const out = []; let i = 0; for (const [tit, lim] of faixas) { const it = []; while (i < l.length && l[i][1].custo <= lim) it.push(l[i++]); for (let j = 0; j < it.length; j += 10) out.push({ titulo: tit + (it.length > 10 ? ` ${j / 10 + 1}` : ''), itens: it.slice(j, j + 10).map(([k, x]) => ({ t: `${x.emoji} ${x.nome}`, d: `custa ${ab(EMPR.custo(k))} · ~${ab(x.lucroHora * ECOPRO.indice())}/h${x.esp ? ` · ${EMPR.ESPECIALIDADES[x.esp]?.nome}` : ''}`.slice(0, 72), cmd: `empresa abrir ${k}` })) }); } return out; };
+        if (['empresas', 'rankempresas'].includes(command)) {
+          let l = Object.entries(econ.users || {}).flatMap(([id, u]) => EMPR.todasDe(u).filter(x => EMPR.TIPOS[x.tipo]).map(x => ({ id, e: EMPR.atualizar(x) })));
+          if (isGroup) { const ps = new Set((groupMetadata?.participants || []).flatMap(p => [p.id, p.lid, p.phoneNumber].filter(Boolean))); const f = l.filter(x => ps.has(x.id)); if (f.length) l = f; }
+          l.sort((a, b) => EMPR.valorEmpresa(b.e) - EMPR.valorEmpresa(a.e)); const top = l.slice(0, 10); delete me.__id; saveEconomy(econ);
+          if (!top.length) return escolherOpcao('🏢 Ninguém abriu empresa ainda.', '', [], [['🏢 Abrir a minha', 'empresa']]);
+          return nazu.sendMessage(from, { text: `🏢 *MAIORES EMPRESAS*\n\n${top.map((x, i) => `${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} ${EMPR.TIPOS[x.e.tipo].emoji} *${x.e.nome}* (nv ${x.e.nivel})\n   de @${getUserName(x.id)} · ${ab(EMPR.lucroHora(x.e))}/h · vale ~${ab(EMPR.valorEmpresa(x.e))}`).join('\n')}`, mentions: top.map(x => x.id) }, { quoted: info });
+        }
+        const e = me.empresa ? (EMPR.ehBanco(me.empresa) ? EMPR.atualizarBanco(me.empresa) : EMPR.atualizar(me.empresa)) : null;
+        const pagaCartao = args.some(x => /^cart(a|ã)o$/i.test(x)); const argsE = args.filter(x => !/^cart(a|ã)o$/i.test(x));
+        let desfazer = null; const cartao = async (valor, oque) => { if (!pagaCartao) return; const SOCc = await import('./funcs/utils/economiaSocial.js'); desfazer = SOCc.viaCartao(me, valor, oque); };
+        try {
+          if (['sairdabolsa', 'fecharcapital', 'sairbolsa'].includes(a0)) {
+            if (!e) return reply('Você não tem empresa.'); if (!e.acoes) return fim(`A ${e.nome} não está na bolsa.`);
+            const pS = EMPR.precoCota(e), qS = EMPR.cotasNoMercado(e) + (e.acoes.ofertas || []).reduce((q, o) => q + (o.qtd || 0), 0);
+            if (!args.map(x => x.toLowerCase()).includes('sim')) return escolherOpcao(`📉 *TIRAR A ${e.nome.toUpperCase()} DA BOLSA?*\n\n🎫 Cotas com sócios: ${qS}\n💰 Você paga: *${fm(pS * qS)}* (${fm(pS)} por cota)\n💼 Carteira: ${fm(me.wallet)} · caixa: ${fm(e.caixa || 0)}\n\nCada sócio recebe na hora e as ordens abertas são canceladas.`, '', [], [['Tirar da bolsa', 'empresa sairdabolsa sim'], ['Ver a empresa', 'minhaempresa']]);
+            const rS = EMPR.tirarDaBolsa(econ, IDENT.canon(sender), e); saveEconomy(econ); for (const s of rS.socios) if (s.id !== 'ASTABANK') { try { await nazu.sendMessage(s.id, { text: `📉 A *${e.nome}*${rS.ticker ? ` (${rS.ticker})` : ''} saiu da bolsa.\nVocê recebeu *${fm(s.v)}* pelas suas ${s.q} cota(s).` }); } catch { } }
+            return fim(`📉 *${e.nome}* saiu da bolsa.\n💸 Pago aos sócios: ${fm(rS.total)}\n💼 Carteira: ${fm(me.wallet)}`);
+          }
+          if (a0 === 'ipo' || a0 === 'abrircapital') {
+            if (!e) return reply('Você não tem empresa.');
+            const pct = Number(argsE[1]), preco = ECOPRO.lerValor(argsE[2] || '');
+            const motivoIpo = EMPR.podeAbrirCapital(me); if (motivoIpo) return reply(`📈 *ABRIR CAPITAL*\n\n❌ ${motivoIpo}${EMPR.ehBanco(e) ? `\n\n🏦 Com o banco na bolsa, o pessoal compra ações dele (${P}investirbanco) e recebe dividendos a cada coleta.` : ''}`);
+            if (!(pct > 0) || !(preco > 0)) { const jC = Math.round(EMPR.valorJustoCota(e)); return escolherOpcao(`📈 *ABRIR CAPITAL (IPO)*\n\nVenda cotas da sua empresa na bolsa dos jogadores. Quem comprar recebe dividendos a cada coleta.\n\n${P}empresa ipo <cotas 1-49> <preço por cota>\n💡 Valor justo agora: *${fm(EMPR.valorJustoCota(e))}* por cota (preço permitido: ${fm(Math.ceil(EMPR.valorJustoCota(e) * 0.5))} a ${fm(Math.floor(EMPR.valorJustoCota(e) * 1.5))})\n🔒 Você fica sempre com pelo menos 51 cotas (o controle).\n\nOu escolha um jeito pronto (preço justo):`, '📊 Escolher', [{ titulo: 'Vender cotas', itens: [[10, 'pouco: testar o mercado'], [25, 'um quarto da empresa'], [49, 'o máximo (você fica com 51)']].map(([n, d]) => ({ t: `${n} cotas · ${ECOPRO.abrev(jC)}`, d: `${d} · levanta até ${ECOPRO.abrev(jC * n)}`, cmd: `empresa ipo ${n} ${jC}` })).concat([[25, 1.2], [25, 0.8]].map(([n, m]) => ({ t: `${n} cotas · ${ECOPRO.abrev(Math.round(jC * m))}`, d: m > 1 ? '20% acima do justo (vende mais devagar)' : '20% abaixo (vende rápido)', cmd: `empresa ipo ${n} ${Math.round(jC * m)}` }))) }], []); }
+            const a = EMPR.abrirCapital(me, pct, preco); let tkI = ''; try { const BEi = await import('./funcs/utils/bolsaEmp.js'); BEi.garantirTickers(econ); tkI = a.ticker || ''; BEi.noticia(econ, `${e.nome} (${tkI}) abre capital: ${pct} cota(s) a ${ECOPRO.abrev(preco)}`, tkI); } catch { }
+            return fim(`📈 *${e.nome} ESTÁ NA BOLSA!*${tkI ? `\n🔖 Código: *${tkI}*` : ''}\n\n🎫 ${a.aVenda} cota(s) à venda por ${fm(preco)} cada\n💰 Se vender tudo: ${fm(preco * pct)} para você\n📊 Cotistas recebem ${pct}% de cada coleta como dividendos\n\n💡 Os outros compram com ${P}comprarcota ${tkI || '@' + getUserName(sender)} <qtd>`);
+          }
+          if (a0 === 'credito' || a0 === 'crédito') {
+            if (!EMPR.ehBanco(e)) return reply('Só bancos e cooperativas emprestam dinheiro.');
+            const b = e.banco; const cr = b.credito = { ...EMPR.creditoBanco(e) }; const o2 = (argsE[1] || '').toLowerCase(); const nv = Number(String(argsE[2] || '').replace(',', '.'));
+            const C = EMPR.cfgEmp();
+            if (o2 === 'on' || o2 === 'off') cr.ativo = o2 === 'on';
+            else if (o2 === 'juros') { if (!(nv >= C.multJurosMin && nv <= C.multJurosMax)) return reply(`Juros: de ${String(C.multJurosMin).replace('.', ',')}× a ${String(C.multJurosMax).replace('.', ',')}× a tabela do bot. Ex.: ${P}empresa credito juros 1,2`); cr.mult = nv; }
+            else if (o2 === 'auto') { if (!(nv === 0 || (nv >= 300 && nv <= 1000))) return reply(`Score mínimo para aprovar sozinho (300 a 1000) ou 0 para aprovar sempre na mão.`); cr.autoScore = nv; }
+            else if (o2 === 'max') { const mv = ECOPRO.lerValor(argsE[2] || '0') || 0; cr.max = mv; }
+            else return fim(`💳 *CRÉDITO DO ${e.nome.toUpperCase()}*\n\n${cr.ativo ? '🟢 Emprestando' : '🔴 Desligado'}\n📈 Juros: ${String(cr.mult).replace('.', ',')}× a tabela do bot\n🤖 Aprova sozinho: ${cr.autoScore ? `score ${cr.autoScore}+` : 'não (você aprova no botão)'}\n💰 Máximo por pessoa: ${cr.max ? fm(cr.max) : 'sem limite'}\n✅ Disponível: ${fm(EMPR.podeEmprestar(e))} (caixa + ${100 - C.reservaPct}% dos depósitos)\n\n${P}empresa credito on|off\n${P}empresa credito juros 1,2\n${P}empresa credito auto 700\n${P}empresa credito max 500k\n${P}creditobanco — clientes e pedidos`);
+            return fim(`✅ Crédito do ${e.nome}: ${cr.ativo ? '🟢 ligado' : '🔴 desligado'} · juros ${String(cr.mult).replace('.', ',')}×${cr.autoScore ? ` · auto ${cr.autoScore}+` : ''}${cr.max ? ` · máx ${fm(cr.max)}` : ''}\n💡 Os clientes pedem com ${P}emprestimo <valor> <parcelas>x e escolhem o seu banco.`);
+          }
+          if (a0 === 'juros') {
+            if (!EMPR.ehBanco(e)) return reply('Só bancos e cooperativas pagam juros aos clientes.');
+            const j = Number(String(argsE[1] || '').replace(',', '.').replace('%', ''));
+            if (!(j >= 0 && j <= EMPR.JUROS_MAX)) return reply(`🏦 Juros ao dia para os clientes: de 0 a ${String(EMPR.JUROS_MAX).replace('.', ',')}%.\nEx.: ${P}empresa juros 0,3\n💡 Os juros saem do caixa do banco. Juros altos atraem clientes, mas comem o seu lucro.`);
+            e.banco.juros = j; return fim(`🏦 *${e.nome}* agora paga *${String(j).replace('.', ',')}% ao dia* aos clientes.`);
+          }
+          if (a0 === 'abrir') {
+            const t = (args[1] || '').toLowerCase();
+            if (!EMPR.TIPOS[t]) return escolherOpcao(`🏢 *ABRIR EMPRESA*\n\n💼 Sua carteira: *${fm(me.wallet)}*\n\nQual empresa você quer abrir?`, '🏢 Escolher empresa', __secTiposEmp());
+            me.nomeEmpresaDono = pushname; await cartao(EMPR.custo(t), `abrir ${EMPR.TIPOS[t].nome}`); const n = EMPR.abrir(me, t, argsE.slice(2).join(' ') || null); delete me.nomeEmpresaDono;
+            if (n.__extra) { const pos = (me.empresasExtra || []).indexOf(n) + 2; return fim(`🎉 *${pos}ª EMPRESA ABERTA!*\n\n${EMPR.TIPOS[t].emoji} *${n.nome}*\n💸 Investiu: ${fm(n.investido)}\n💰 Lucro: ${fm(EMPR.lucroHora(n))} por hora — já está lucrando\n\nA empresa da frente continua sendo a *${e.nome}*. Para mexer na nova, troque: ${P}empresa trocar ${pos}\nVer todas: ${P}minhasempresas`, [[`Usar a ${n.nome}`.slice(0, 20), `empresa trocar ${pos}`], ['Minhas empresas', 'minhasempresas']]); }
+            return fim(`🎉 *EMPRESA ABERTA!*\n\n${EMPR.TIPOS[t].emoji} *${n.nome}*\n💸 Investiu: ${fm(n.investido)}\n💰 Lucro: ${fm(EMPR.lucroHora(n))} por hora (acumula até 24h no caixa)\n👥 Pode contratar ${EMPR.maxFuncionarios(n)} funcionário(s)\n\n✏️ Mudar o nome: ${P}empresa nome <novo nome>`, [['💰 Ver caixa', 'empresa'], ['⬆️ Melhorar', 'empresa melhorar']]);
+          }
+          if (!e) return escolherOpcao(`🏢 *EMPRESAS*\n\nVocê ainda não tem empresa. Abra uma, deixe ela lucrando por hora e colete o caixa. Pode contratar outros jogadores!\n\n💼 Sua carteira: *${fm(me.wallet)}*`, '🏢 Escolher empresa', __secTiposEmp(), [['🍔 Lanchonete', 'empresa abrir lanchonete'], ['🏆 Ranking', 'empresas']]);
+          if (['depositar', 'porcaixa', 'pornocaixa', 'colocar', 'retirar', 'sacar', 'tirar', 'dividendo', 'dividendos', 'negociar', 'greve', 'concorrencia', 'concorrência', 'mercado'].includes(a0)) {
+            const EXT = await import('./funcs/utils/extrasEmp.js'); const vtxt = argsE.slice(1).join(' ');
+            if (['depositar', 'porcaixa', 'pornocaixa', 'colocar'].includes(a0)) { const v = ECOPRO.lerValor(vtxt, 0); if (!(v > 0)) return pedirValor(`*PÔR DINHEIRO NO CAIXA* · ${e.nome}\nCaixa: ${fm(e.caixa)}${e.aporte > 0 ? ` (seu: ${fm(e.aporte)})` : ''}\nCarteira: ${fm(me.wallet)}\n\nServe para pagar estoque, salários e as ações da empresa. Esse dinheiro não paga imposto e você tira quando quiser.`, 'empresa depositar {v}', { base: Math.floor(me.wallet || 0) }); const r = EXT.porNoCaixa(me, v); return fim(`Pôs *${fm(r.v)}* no caixa da ${e.nome}.\nSeu dinheiro no caixa: ${fm(r.aporte)} (sem imposto, tire com ${P}empresa tirar)`, [['Ver a empresa', 'empresa'], ['Impulsionar', 'empresa acoes']]); }
+            if (['retirar', 'sacar', 'tirar'].includes(a0)) { const ap = Math.floor(Math.min(e.aporte || 0, e.caixa || 0)); const v = ECOPRO.lerValor(vtxt, 0); if (!(v > 0)) return pedirValor(`*TIRAR DO CAIXA* · ${e.nome}\nO dinheiro que você pôs: ${fm(ap)} (sai sem taxa)\nO lucro sai com ${P}empresa coletar.`, 'empresa retirar {v}', { base: ap }); const r = EXT.tirarDoCaixa(me, v); return fim(`Tirou *${fm(r.v)}* do caixa para a carteira.\nCaixa: ${fm(r.caixa)}`, [['Ver a empresa', 'empresa']]); }
+            if (a0 === 'dividendo' || a0 === 'dividendos') { const v = ECOPRO.lerValor(vtxt, 0); if (!(v > 0)) return pedirValor(`*DIVIDENDO EXTRA* · ${e.nome}\nReparte dinheiro entre quem tem cotas da sua empresa. A cota sobe 3% (o mercado gosta).\nCaixa: ${fm(e.caixa)} · carteira: ${fm(me.wallet)}`, 'empresa dividendo {v}', { base: Math.floor(e.caixa || 0) }); const r = EXT.dividendoExtra(econ, me, v); try { const BEd = await import('./funcs/utils/bolsaEmp.js'); if (e.acoes?.ticker) BEd.noticia(econ, `${e.nome} (${e.acoes.ticker}) paga dividendo extra de ${ECOPRO.abrev(v)}`, e.acoes.ticker); } catch { } return fim(`Dividendo extra pago: *${fm(r.pago)}* para ${r.pessoas} cotista(s).`, [['Ver a empresa', 'empresa']]); }
+            if (a0 === 'negociar' || a0 === 'greve') { if (!e.greve) return fim(`A equipe da ${e.nome} está trabalhando normalmente.\nDica: aumente o salário de vez em quando para evitar greve (${P}empresa salario).`); const op = String(argsE[1] || '').toLowerCase(); if (!['aumento', 'bonus', 'bônus'].includes(op)) return escolherOpcao(`*GREVE NA ${e.nome.toUpperCase()}*\n\nDesde ${new Date(e.greve.desde).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · o lucro está pela metade.\n\nAumento: salário fixo +15% (para sempre)\nBônus: paga ${fm(Math.round(EMPR.lucroHora({ ...e, boosts: {} }) * 4))} uma vez`, '', [], [['Dar aumento', 'empresa negociar aumento'], ['Pagar bônus', 'empresa negociar bonus']]); const r = EXT.negociarGreve(me, op === 'bônus' ? 'bonus' : op); return fim(`*Greve encerrada!* A equipe voltou ao trabalho.${r.opcao === 'aumento' ? `\nNovo salário: ${fm(r.salario)}` : '\nBônus pago.'}`, [['Ver a empresa', 'empresa']]); }
+            EXT.atualizarMercado(econ); const M = global.__astaConcorr?.[e.tipo] || { n: 1, lider: e.nome }; const mult = EXT.multConcorrencia(e); const dip = EXT.diplomaDoRamo(e.tipo);
+            return fim(`*MERCADO DO SEU RAMO* · ${EMPR.TIPOS[e.tipo].nome}\n\nEmpresas do ramo: ${M.n}${M.n > 1 ? ' (dividem os clientes: até −25%)' : ' (só a sua: sem concorrência)'}\nLíder: ${M.lider}${M.lider === e.nome ? ' (você! +8%)' : ''}\nDiploma do dono (${(await import('./funcs/utils/empregos.js')).CURSOS[dip]?.nome || dip}): ${e.formado ? 'tem (+10%)' : `não tem — faça o curso para ganhar +10% (${P}estudar ${dip})`}\nEfeito total no lucro: ${mult >= 1 ? '+' : ''}${Math.round((mult - 1) * 100)}%`, [['Ver a empresa', 'empresa'], ['Cursos', 'cursos']]);
+          }
+          if (['promocao', 'promoção', 'campanha', 'marketing', 'fidelidade'].includes(a0)) {
+            const k = a0 === 'marketing' ? 'campanha' : a0 === 'promoção' ? 'promocao' : a0; const A = EMPR.ACOES_DONO[k]; const c = EMPR.custoAcaoDono(e, k);
+            if (!args.map(x => x.toLowerCase()).includes('sim')) return escolherOpcao(`*${A.nome.toUpperCase()}* · ${e.nome}\n\n${A.desc}\nCusta: *${fm(c)}* (sai do caixa e, se faltar, da carteira)\nLucro agora: ${fm(EMPR.lucroHora(e))}/h ➜ ${fm(Math.round(EMPR.lucroHora(e) * (1 + A.pct)))}/h\nPode repetir a cada ${A.esperaH >= 48 ? `${A.esperaH / 24} dias` : `${A.esperaH} h`}`, '', [], [[`Ativar (${ab(c)})`, `empresa ${k} sim`], ['Outras ações', 'empresa acoes']]);
+            const r = EMPR.usarAcaoDono(me, k); return fim(`*Ativado: ${A.nome}*\n\n${A.desc}\nPagou: ${fm(r.custo)}\nVale até: ${new Date(r.ate).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}\nLucro agora: *${fm(EMPR.lucroHora(e))}/h*`, [['Ver a empresa', 'empresa'], ['Outras ações', 'empresa acoes']]);
+          }
+          if (a0 === 'evento' || a0 === 'eventos') {
+            const nomeEv = EMPR.EVENTOS[e.tipo] || 'Evento especial'; const custoEv = Math.round(EMPR.lucroHora(e) * 3);
+            if (!args.map(x => x.toLowerCase()).includes('sim')) return escolherOpcao(`*EVENTO: ${nomeEv}*\n\nCusta ${fm(custoEv)} (3 h de lucro), 1 por dia.\nResultado: 85% de chance de lucrar de 4 a 30 h de lucro no caixa · 15% de chance de flopar${EMPR.TIPOS[e.tipo].esp === 'eventos' ? '\nSua empresa tem *Eventos lotados*: rende o dobro!' : ''}`, '', [], [[`Fazer (${ab(custoEv)})`, 'empresa evento sim'], ['Outras ações', 'empresa acoes']]);
+            const r = EMPR.fazerEvento(me); const T = { flop: 'Flopou: quase ninguém apareceu.', bom: 'Foi bom!', otimo: 'Foi ótimo!', lotado: 'LOTOU! Sucesso total!' };
+            return fim(`*${r.nome}* · ${e.nome}\n\n${T[r.res]}\nGastou: ${fm(r.custo)}\nEntrou no caixa: *${fm(r.ganho)}*${r.dobro ? ' (em dobro)' : ''}\nResultado: ${r.ganho - r.custo >= 0 ? '+' : ''}${fm(r.ganho - r.custo)}`, [['Coletar o caixa', 'empresa coletar'], ['Ver a empresa', 'empresa']]);
+          }
+          if (a0 === 'parceria' || a0 === 'parcerias') {
+            if (me !== meT) throw new Error(`Parceria é só com a empresa da frente (${meT.empresa.nome}).`);
+            if (!alvoE) { const p = e.parceria; return escolherOpcao(`*PARCERIAS* · ${e.nome}\n\n${p ? `Parceira: *${p.nome}* desde ${new Date(p.desde).toLocaleDateString('pt-BR')}\nAs duas ganham +6% de lucro.` : 'Sem parceria. Duas empresas parceiras ganham +6% de lucro cada.'}${e.pedidoParceria ? `\n\nPedido de parceria da *${e.pedidoParceria.nome}*` : ''}\n\nPropor: ${P}empresa parceria @dono`, '', [], [...(e.pedidoParceria ? [['Aceitar', 'empresa aceitarparceria'], ['Recusar', 'empresa recusarparceria']] : []), ...(p ? [['Desfazer', 'empresa desfazerparceria']] : []), ['Ranking de empresas', 'empresas']]); }
+            const r = EMPR.proporParceria(econ, sender, alvoE); saveEconomy(econ);
+            return nazu.sendMessage(from, { text: `*PEDIDO DE PARCERIA*\n\n@${alvoE.split('@')[0]}, a *${r.a.nome}* quer ser parceira da sua *${r.b.nome}*.\nAs duas ganham +6% de lucro enquanto durar.\n\nAceitar: ${P}empresa aceitarparceria`, mentions: [alvoE] }, { quoted: info });
+          }
+          if (me !== meT && /parceria/.test(a0)) throw new Error(`Parceria é só com a empresa da frente (${meT.empresa.nome}).`);
+          if (a0 === 'aceitarparceria') { const r = EMPR.aceitarParceria(econ, sender); return fim(`*PARCERIA FECHADA!*\n\n${r.a.nome} + ${r.b.nome}\nAs duas ganham +6% de lucro.`, [['Ver a empresa', 'empresa']]); }
+          if (a0 === 'recusarparceria') { delete e.pedidoParceria; return fim('Pedido de parceria recusado.'); }
+          if (a0 === 'desfazerparceria') { const r = EMPR.desfazerParceria(econ, sender); return fim(`Parceria com a ${r.nome || 'outra empresa'} desfeita.`); }
+          if (a0 === 'acoes' || a0 === 'ações' || a0 === 'impulsionar') {
+            const ag = Date.now(); const st = (k) => { const b = e.boosts?.[k]; return b?.ate > ag ? 'ativa' : (b?.t || 0) + EMPR.ACOES_DONO[k].esperaH * 36e5 > ag ? 'esperando' : 'pronta'; };
+            const esp = EMPR.ESPECIALIDADES[EMPR.TIPOS[e.tipo].esp];
+            return escolherOpcao(`*IMPULSIONAR* · ${e.nome}\n\nLucro agora: ${fm(EMPR.lucroHora(e))}/h${esp ? `\nEspecialidade: *${esp.nome}* (${esp.desc})` : ''}`, 'Escolher ação', [{ titulo: 'Aumentar o lucro', itens: [...Object.entries(EMPR.ACOES_DONO).map(([k, A]) => ({ t: A.nome.slice(0, 24), d: `${A.desc} · ${ab(EMPR.custoAcaoDono(e, k))} · ${st(k)}`, cmd: `empresa ${k}` })), { t: 'Evento especial', d: `${EMPR.EVENTOS[e.tipo] || 'evento'} · 1 por dia`, cmd: 'empresa evento' }, { t: 'Parceria', d: '+6% para as duas empresas', cmd: 'empresa parceria' }] }], []);
+          }
+          if (a0 === 'coletar') { const r = EMPR.coletar(me, econ); return fim(`💰 *CAIXA COLETADO* — ${e.nome}\n\n📈 Lucro bruto: ${fm(r.bruto)}${r.folha ? `\n👥 Salários pagos: -${fm(r.folha)} (${r.pagos.length} funcionário(s))` : ''}${r.imposto ? `\n🏛️ Imposto (${String(r.pct).replace('.', ',')}% do lucro${r.alvara ? ' + alvará' : ''}): -${fm(r.imposto)}` : ''}${r.ficouDevendo ? `\n⚠️ Imposto que ficou para a próxima coleta: ${fm(r.ficouDevendo)}` : ''}${r.dividendos?.total ? `\n📊 Dividendos aos cotistas: -${fm(r.dividendos.total)} (${r.dividendos.pagos.length} pessoa(s))` : ''}\n💵 Para você: *${fm(r.liquido)}*\n💼 Carteira: ${fm(me.wallet)}`, [['⬆️ Melhorar', 'empresa melhorar']]); }
+          if (a0 === 'melhorar' && e.nivel >= EMPR.NIVEL_MAX) return escolherOpcao(`👑 *${e.nome}* já está no nível máximo (${EMPR.NIVEL_MAX}).\n💡 Continue crescendo com os aprimoramentos: ${P}aprimorar`, '', [], [['🔧 Aprimorar', 'aprimorar']]);
+          if (a0 === 'melhorar') { const qN = Math.floor(Number(args.find(x => /^\d+$/.test(x)) || (args.some(x => /^(max|maximo|tudo)$/i.test(x)) ? EMPR.NIVEL_MAX : 1))) || 1;
+            if (qN > 1) { const o = EMPR.orcarNiveis(e, qN);
+              if (!args.map(x => x.toLowerCase()).includes('sim')) return escolherOpcao(`⏩ *SUBIR ${o.qtd} NÍVEIS — ${e.nome}*\n\nNível ${e.nivel} ➜ ${o.ate} de ${EMPR.NIVEL_MAX} · ${EMPR.porte(o.ate).emoji} ${EMPR.porte(o.ate).nome}\n💸 Preço normal: ${fm(o.base)}\n⚡ Taxa de urgência (+${Math.round(EMPR.taxaUrgencia(o.qtd) * 100)}%): ${fm(o.taxa)}\n💰 *Total: ${fm(o.total)}*\n\n📈 Lucro: ${fm(EMPR.lucroHora(e))}/h ➜ ${fm(EMPR.lucroHora({ ...e, nivel: o.ate }))}/h\n👥 Vagas: ${EMPR.maxFuncionarios(e)} ➜ ${EMPR.maxFuncionarios({ ...e, nivel: o.ate })}${EMPR.ehBanco(e) ? `\n🏦 Limite de depósitos: ${ab(EMPR.capacidadeBanco(e))} ➜ ${ab(EMPR.capacidadeBanco({ ...e, nivel: o.ate }))}` : ''}\n\n💡 Subir vários de uma vez custa mais caro que um por um.`, '', [], [[`✅ Pagar ${ab(o.total)}`, `empresa melhorar ${o.qtd} sim`], ['1️⃣ Só um nível', 'empresa melhorar']]);
+              await cartao(o.total, `subir ${o.qtd} níveis de ${e.nome}`); const r = EMPR.melhorarVarios(me, qN); return fim(`⏩ *${r.e.nome}* subiu do nível ${r.de} para o *${r.e.nivel}* (${EMPR.porte(r.e.nivel).emoji} ${EMPR.porte(r.e.nivel).nome})!\n💸 Pagou: ${fm(r.total)} (urgência ${fm(r.taxa)})\n💰 Lucro: ${fm(EMPR.lucroHora(r.e))}/h${EMPR.ehBanco(r.e) ? `\n🏦 Limite de depósitos: ${ab(EMPR.capacidadeBanco(r.e))}` : ''}`); } }
+          if (a0 === 'melhorar') { if (!args.map(x => x.toLowerCase()).includes('sim')) return escolherOpcao(`⬆️ *MELHORAR ${e.nome}*\n\nNível ${e.nivel} ➜ ${e.nivel + 1} de ${EMPR.NIVEL_MAX} · ${EMPR.porte(e.nivel + 1).emoji} ${EMPR.porte(e.nivel + 1).nome}${EMPR.porte(e.nivel + 1).nome !== EMPR.porte(e.nivel).nome ? ' (novo porte!)' : ''}\n💸 Custa: *${fm(EMPR.custoMelhoria(e))}*${EMPR.ehBanco(e) ? `\n🏦 Limite de depósitos: ${ab(EMPR.capacidadeBanco(e))} ➜ ${ab(EMPR.capacidadeBanco({ ...e, nivel: e.nivel + 1 }))}` : ''}\n💰 Lucro: ${fm(EMPR.lucroHora(e))}/h ➜ ${fm(EMPR.lucroHora({ ...e, nivel: e.nivel + 1 }))}/h\n👥 Vagas: ${EMPR.maxFuncionarios(e)} ➜ ${EMPR.maxFuncionarios({ ...e, nivel: e.nivel + 1 })}`, '', [], [['✅ Melhorar', 'empresa melhorar sim'], ...(e.nivel + 1 < EMPR.NIVEL_MAX ? [['⏩ Subir 5 níveis', 'empresa melhorar 5'], ['⏫ Até o máximo', 'empresa melhorar max']] : [])]); await cartao(EMPR.custoMelhoria(e), `melhorar ${e.nome}`); const r = EMPR.melhorar(me); return fim(`⬆️ *${r.e.nome}* agora é nível *${r.e.nivel}* (${EMPR.porte(r.e.nivel).emoji} ${EMPR.porte(r.e.nivel).nome})!\n💰 Lucro: ${fm(EMPR.lucroHora(r.e))}/h\n💸 Pagou: ${fm(r.preco)}${EMPR.ehBanco(r.e) ? `\n🏦 Limite de depósitos: ${ab(EMPR.capacidadeBanco(r.e))}` : ''}`); }
+          if (a0 === 'aprimorar' || a0 === 'aprimoramentos' || a0 === 'upgrades') { saveEconomy(econ); return __astaAprimorar(argsE.slice(1)); }
+          if (a0 === 'preco' || a0 === 'preço' || a0 === 'precos' || a0 === 'preços') {
+            if (!EMPR.temProdutos(e)) return reply(`🏪 A ${e.nome} não vende produtos para os outros. Estabelecimentos: ${Object.values(EMPR.TIPOS).filter(t => t.produtos).map(t => t.emoji + ' ' + t.nome).join(', ')}`);
+            if (argsE[1] && argsE[2]) { const pr = EMPR.mudarPreco(e, String(argsE[1]).toLowerCase(), ECOPRO.lerValor(argsE[2])); return fim(`✅ ${pr.emoji} ${pr.nome} agora custa ${fm(EMPR.precoProduto(e, pr.k))}.`); }
+            return fim(`🏪 *PREÇOS DA ${e.nome.toUpperCase()}*\n\n${EMPR.produtos(e).map(x => `${x.emoji} *${x.k}* — ${x.nome}: ${fm(x.preco)}\n   ${CONS.descricao(x.ef)}`).join('\n')}\n\n💰 Vendas: ${e.vendas || 0} · faturou ${fm(e.faturado || 0)} (vai para o caixa)\n✏️ ${P}empresa preco <produto> <valor> (de 50% a 300% do preço base)`);
+          }
+          if (a0 === 'vagas' || a0 === 'vaga') {
+            const nV = parseInt(argsE[1], 10); const salV = argsE[2] ? ECOPRO.lerValor(argsE[2]) : null;
+            if (!(nV >= 0)) return fim(`📢 *VAGAS DA ${e.nome.toUpperCase()}*\n\n👥 Funcionários: ${(e.funcionarios || []).length}/${EMPR.maxFuncionarios(e)}\n📢 Vagas abertas: ${e.vagas || 0}\n💵 Salário: ${e.salario > 0 ? fm(e.salario) + ' por pagamento' : `não definido (recebem ${Math.round(EMPR.SALARIO_FUNC * 100)}% da coleta)`}\n📝 Candidatos: ${(e.candidatos || []).length}\n\n${P}empresa vagas <quantas> [salário] — abrir vagas (0 fecha)\n${P}empresa salario <valor>\n${P}empresa candidatos — ver e contratar\n${P}pagarfuncionarios — paga todos`);
+            EMPR.abrirVagas(e, nV, salV); saveEconomy(econ); return nV ? escolherOpcao(`📢 *${nV} VAGA(S) ABERTA(S)* na ${e.nome}${e.salario > 0 ? ` · salário ${fm(e.salario)}` : ''}\n\nDivulgue no grupo: aparece o botão *Me candidatar* e os pedidos chegam no seu privado.`, '', [], [['📢 Divulgar neste grupo', 'empresa divulgar'], ['📝 Candidatos', 'empresa candidatos']]) : reply('✅ Vagas fechadas.');
+          }
+          if (a0 === 'divulgar' || a0 === 'anunciar') {
+            if (!isGroup) return reply(`📢 Mande ${P}empresa divulgar dentro do grupo onde você quer anunciar as vagas — o anúncio sai só naquele grupo.`);
+            const espD = (e.divulgouEm?.[from] || 0) + 20 * 60e3 - Date.now(); if (espD > 0) return reply(`⏳ Você já divulgou aqui há pouco. Pode divulgar de novo em ${Math.ceil(espD / 6e4)} min.`);
+            if (!(e.vagas > 0)) return escolherOpcao(`📢 Abra vagas antes de divulgar: ${P}empresa vagas <quantas> [salário]`, '', [], [['📢 Abrir 2 vagas', 'empresa vagas 2']]);
+            const livres = Math.min(e.vagas, EMPR.maxFuncionarios(e) - (e.funcionarios || []).length); const dDono = String(sender).split('@')[0];
+            const tA = `📢 *VAGA DE EMPREGO!*\n\n${EMPR.TIPOS[e.tipo].emoji} *${e.nome}* (${EMPR.TIPOS[e.tipo].nome}, nível ${e.nivel})\n👥 ${livres} vaga(s)\n💵 ${e.salario > 0 ? `Salário: ${fm(e.salario)} por pagamento` : `Paga ${Math.round(EMPR.SALARIO_FUNC * 100)}% de cada coleta`}\n👔 Patrão: @${dDono}\n\nToque em *Me candidatar*: o pedido vai para o privado do dono.`;
+            e.divulgouEm = { ...(e.divulgouEm || {}), [from]: Date.now() }; saveEconomy(econ);
+            try { await sendButtons(nazu, from, { text: tA, footer: '★彡 ASTA MD 彡★', mentions: [sender], publico: true, forcarBotoes: true, buttons: [quickReply('📝 Me candidatar', `${P}candidatar @${dDono}`), quickReply('📢 Outras vagas', `${P}vagasempresas`)] }); } catch { await reply(`${tA}\n\n${P}candidatar @${dDono}`, { mentions: [sender] }); }
+            return;
+          }
+          if (a0 === 'salario' || a0 === 'salário') { const v = ECOPRO.lerValor(argsE[1] || ''); if (!(v >= 0) || !argsE[1]) return reply(`💵 Use: ${P}empresa salario <valor por pagamento>\nCom salário fixo, os funcionários não recebem mais a % da coleta: você paga com ${P}pagarfuncionarios.`); e.salario = Math.round(v); return fim(`✅ Salário da ${e.nome}: ${fm(e.salario)} por pagamento.\n💡 ${P}pagarfuncionarios paga todo mundo (sai do caixa e, se faltar, da sua carteira).`); }
+          if (a0 === 'candidatos') {
+            const cs = (e.candidatos || []).filter(id => econ.users[id]); if (!cs.length) return fim(`📝 Ninguém se candidatou ainda.${e.vagas > 0 ? '' : `\n💡 Abra vagas: ${P}empresa vagas 2 5k`}`);
+            return escolherOpcao(`📝 *CANDIDATOS — ${e.nome}*\n\n${cs.map(id => { const u = econ.users[id]; return `• @${getUserName(id)} — nível prof. ${u.xpTrabalho ? Math.floor(u.xpTrabalho / 3) : 0} · score ${ECOPRO.scoreDe(u)}${u.empregadoEm ? ' · ⚠️ já trabalha em outra empresa' : ''}`; }).join('\n')}`, '🤝 Contratar', [{ titulo: 'Contratar', itens: cs.slice(0, 10).map(id => ({ t: `🤝 ${String(id).split('@')[0]}`, d: `score ${ECOPRO.scoreDe(econ.users[id])}`, cmd: `empresa contratar @${String(id).split('@')[0]}` })) }, { titulo: 'Recusar', itens: cs.slice(0, 10).map(id => ({ t: `❌ ${String(id).split('@')[0]}`, d: 'tirar da lista', cmd: `empresa recusar @${String(id).split('@')[0]}` })) }], []);
+          }
+          if (a0 === 'recusar') { if (!alvoE) return reply(`Use: ${P}empresa recusar @pessoa`); e.candidatos = (e.candidatos || []).filter(x => x !== alvoE && !IDENT.mesmaPessoa?.(x, alvoE)); try { await nazu.sendMessage(alvoE, { text: `📝 A *${e.nome}* não seguiu com a sua candidatura desta vez. Veja outras vagas: ${P}vagasempresas` }); } catch { } return fim(`✅ Candidatura de @${getUserName(alvoE)} recusada.`); }
+          if (a0 === 'contratar') { if (!alvoE) return reply(`Marque quem vai contratar: ${P}empresa contratar @pessoa`); if (IDENT.mesmaPessoa?.(alvoE, sender)) return reply('❌ Você é o dono, não pode se contratar.'); EMPR.contratar(me, alvoE, getEcoUser(econ, alvoE), econ); if (e.__transf) { const tr = e.__transf; delete e.__transf; try { await nazu.sendMessage(tr.donoId, { text: `📤 @${String(alvoE).split('@')[0]} saiu da *${tr.de}* para trabalhar na *${e.nome}* e pagou a multa de ${ECOPRO.fmt(tr.multa)} (foi para o caixa).`, mentions: [alvoE] }); } catch { } } e.candidatos = (e.candidatos || []).filter(x => x !== alvoE && !IDENT.mesmaPessoa?.(x, alvoE)); if (e.vagas > 0) e.vagas--; try { await nazu.sendMessage(alvoE, { text: `🎉 Você foi *contratado(a)* pela *${e.nome}*!${e.salario > 0 ? `\n💵 Salário: ${fm(e.salario)}` : ''}` }); } catch { } return fim(`🤝 @${getUserName(alvoE)} agora trabalha na *${e.nome}*!\n📈 Lucro da empresa: +${Math.round(EMPR.BONUS_FUNC * 100)}%\n💵 ${e.salario > 0 ? `Salário: ${fm(e.salario)} (pago com ${P}pagarfuncionarios)` : `A pessoa recebe ${Math.round(EMPR.SALARIO_FUNC * 100)}% de cada coleta (ou defina um salário: ${P}empresa salario <valor>)`}`); }
+          if (['trocar', 'usar', 'mudar', 'todas', 'minhas', 'lista', 'coletartodas', 'coletartudo'].includes(a0)) {
+            const todas = EMPR.todasDe(me);
+            if (a0 === 'coletartodas' || a0 === 'coletartudo') { const r = EMPR.coletarTodas(me, econ); if (!r.length) return fim('Os caixas estão vazios.'); const tot = r.reduce((q, x) => q + (x.liquido || 0), 0); return fim(`*COLETOU ${r.length} EMPRESA(S)*\n\n${r.map(x => `• ${x.nome}: ${fm(x.liquido || 0)}`).join('\n')}\n\nTotal na carteira: *${fm(tot)}*`, [['Minhas empresas', 'minhasempresas']]); }
+            const n = Number(String(argsE[1] || '').replace('#', ''));
+            if ((a0 === 'trocar' || a0 === 'usar' || a0 === 'mudar') && n === 1) { EMPR.usarEmpresa(me, 1); return fim(`Você voltou a usar a *${me.empresa.nome}*, a empresa da frente.`, [['Ver a empresa', 'minhaempresa'], ['Minhas empresas', 'minhasempresas']]); }
+            if ((a0 === 'trocar' || a0 === 'usar' || a0 === 'mudar') && n >= 2) { const r = EMPR.trocarAtiva(me, n, econ, Object.keys(econ.users || {}).find(k => econ.users[k] === me)); if (r.uso) return fim(`Agora você está usando a *${r.nova.nome}* (${EMPR.TIPOS[r.nova.tipo].nome}).\nA *${r.velha.nome}* continua na frente porque ${r.motivo}. Os seus comandos valem para a ${r.nova.nome}.\nPara voltar: ${P}empresa trocar 1`, [['Ver a empresa', 'minhaempresa'], ['Minhas empresas', 'minhasempresas']]); return fim(`Agora a empresa da frente é a *${r.nova.nome}* (${EMPR.TIPOS[r.nova.tipo].nome}).\nA ${r.velha.nome} continua lucrando na sua lista.`, [['Ver a empresa', 'minhaempresa'], ['Minhas empresas', 'minhasempresas']]); }
+            const cap = (x) => EMPR.lucroHora(x) * EMPR.horasAcumula(x), usoN = EMPR.posEmUso(me); saveEconomy(econ);
+            if (!todas.length) return escolherOpcao('Você ainda não tem empresa.', '', [], [['Abrir empresa', 'empresa abrir'], ['Pedir de graça', 'solicitarempresa']]);
+            return escolherOpcao(`*MINHAS EMPRESAS* (${todas.length}/${EMPR.MAX_EMPRESAS})\n\n${todas.map((x, k) => { EMPR.atualizar(x); return `${k + 1}. ${EMPR.TIPOS[x.tipo].emoji} *${x.nome}*${k === 0 ? ' · na frente' : ''}${todas.length > 1 && usoN === k + 1 ? ' · em uso' : ''}\n   nível ${x.nivel} · ${ab(EMPR.lucroHora(x))}/h · caixa ${ab(x.caixa || 0)} de ${ab(cap(x))} · ${(x.funcionarios || []).length} func.`; }).join('\n')}\n\nTodas lucram o tempo todo.\n\nUsar outra: ${P}empresa trocar 2\nDireto numa delas: ${P}empresa 2 coletar${todas.length < EMPR.MAX_EMPRESAS ? `\nAbrir mais uma: ${P}empresa abrir` : ''}`, 'Escolher', [{ titulo: 'Usar outra', itens: todas.map((x, k) => ({ t: `${k + 1}. ${x.nome}`, d: `${EMPR.TIPOS[x.tipo].nome} · caixa ${ab(x.caixa || 0)}`, cmd: `empresa trocar ${k + 1}`, k: k + 1 })).filter(x => x.k !== usoN).map(({ k, ...x }) => x) }, { titulo: 'Ações', itens: [{ t: 'Coletar todas', d: 'caixa de todas as empresas', cmd: 'empresa coletartodas' }, ...(todas.length < EMPR.MAX_EMPRESAS ? [{ t: 'Abrir mais uma', d: `${todas.length}/${EMPR.MAX_EMPRESAS}`, cmd: 'empresa abrir' }] : [])] }].filter(x => x.itens.length), []);
+          }
+          if (['promover', 'rebaixar', 'cargo', 'cargos'].includes(a0)) {
+            if (!alvoE) return escolherOpcao(`*CARGOS* · ${e.nome}\n\n${EMPR.CARGOS_EMP.map(c => `${c.nome}: salário ×${String(c.sal).replace('.', ',')} · rende ×${String(c.bonus).replace('.', ',')} de bônus`).join('\n')}\n\n${(e.funcionarios || []).map(f => `• @${String(f).split('@')[0]} — ${EMPR.cargoDe(e, f).nome}`).join('\n') || 'Sem funcionários.'}\n\n${P}empresa promover @pessoa · ${P}empresa rebaixar @pessoa · ${P}empresa cargo @pessoa gerente`, '', [], [['Funcionários', 'minhaempresa funcionarios']], { mentions: e.funcionarios || [] });
+            const alvoK = Object.keys(econ.users).find(x => x === alvoE || IDENT.mesmaPessoa?.(x, alvoE)) || alvoE;
+            const destino = a0 === 'promover' ? '+' : a0 === 'rebaixar' ? '-' : argsE.filter(x => !x.startsWith('@')).slice(1).join(' ').toLowerCase();
+            const r = EMPR.mudarCargo(e, alvoK, destino);
+            try { await nazu.sendMessage(alvoK, { text: `${CARGOS_SUBIU(r) ? '🎉 Você foi *promovido(a)*' : '📉 Seu cargo mudou'} na *${e.nome}*: ${r.de.nome} → *${r.para.nome}*${r.salario > 0 ? `\nSalário: ${fm(r.salario)}` : ''}` }); } catch { }
+            return fim(`@${String(alvoK).split('@')[0]}: ${r.de.nome} → *${r.para.nome}*${r.salario > 0 ? `\nSalário agora: ${fm(r.salario)}` : ''}\nBônus da equipe no lucro: +${Math.round(EMPR.bonusEquipe(e) * 100)}%`, [['Promover de novo', `empresa promover @${String(alvoK).split('@')[0]}`], ['Funcionários', 'minhaempresa funcionarios']]);
+          }
+          if (a0 === 'multa') { const v = ECOPRO.lerValor(argsE.slice(1).join(' '), 0); if (!(v > 0)) return fim(`*MULTA DE SAÍDA* · ${e.nome}\nQuem sair para outra empresa paga: *${fm(EMPR.multaSaida(e))}* (vai para o caixa).\nMudar: ${P}empresa multa <valor>`); e.multa = Math.round(v); return fim(`Multa de saída da ${e.nome}: *${fm(e.multa)}*.`); }
+          if (a0 === 'demitir') { if (!alvoE) return reply(`Marque quem vai demitir: ${P}empresa demitir @pessoa`); EMPR.demitir(me, alvoE, econ.users[alvoE]); return fim(`👋 @${getUserName(alvoE)} foi demitido(a) da ${e.nome}.`); }
+          if (a0 === 'nome') { const nn = args.slice(1).join(' ').trim(); if (nn.length < 3) return reply('Nome com pelo menos 3 letras.'); e.nome = nn.slice(0, 40); return fim(`✏️ Sua empresa agora se chama *${e.nome}*.`); }
+          if (a0 === 'vender') { if (!args.map(x => x.toLowerCase()).includes('sim')) return escolherOpcao(`💼 *VENDER ${e.nome}?*\n\nVocê recebe metade do que investiu (${fm(Math.floor(e.investido * 0.5))}) + o caixa (${fm(e.caixa)}).\nOs funcionários ficam sem emprego.`, '', [], [['✅ Vender', 'empresa vender sim']]); const r = EMPR.vender(me, econ); return fim(`💼 Empresa vendida por ${fm(r.valor)} (+ caixa ${fm(r.caixa)}).\n💼 Carteira: ${fm(me.wallet)}`); }
+        } catch (err) { if (desfazer) desfazer(); delete me.__id; saveEconomy(econ); return escolherOpcao('❌ ' + err.message, '', [], /você tem/i.test(err.message) && !pagaCartao && (a0 === 'abrir' || a0 === 'melhorar') ? [['💳 Pagar no cartão', `empresa ${args.join(' ')} cartao`]] : []); }
+        const t = EMPR.TIPOS[e.tipo], teto = EMPR.lucroHora(e) * EMPR.horasAcumula(e);
+        const emB = EMPR.ehBanco(e), LI = (...l) => l.filter(Boolean).join('\n'), aprs = EMPR.aprimoramentosDe(e).filter(([k]) => EMPR.apr(e, k));
+        return fim(`${LI(
+          `🏢 *${e.nome}*`, `${t.nome}, nível ${e.nivel} de ${EMPR.NIVEL_MAX} (${EMPR.porte(e.nivel).nome.toLowerCase()})`, '',
+          e.paradoAte > Date.now() && '🔥 *Parada por incêndio*', e.criseAte > Date.now() && '📉 *Em crise: o lucro está menor*', e.leilao && '🔨 *Está em leilão*'
+        )}\n\n*Dinheiro*\n${LI(
+          `💰 No caixa: *${fm(e.caixa)}* ${e.caixa >= teto ? '(cheio, colete agora!)' : `(cabe até ${ab(teto)})`}`, `📈 Lucro: ${fm(EMPR.lucroHora(e))} por hora`, `💸 Você investiu ${fm(e.investido)}`, `📥 Já coletou ${fm(e.coletado || 0)}`
+        )}\n\n*Equipe*\n${LI(
+          `👥 ${(e.funcionarios || []).length} de ${EMPR.maxFuncionarios(e)} funcionários${(e.funcionarios || []).length ? `: ${e.funcionarios.map(f => '@' + getUserName(f)).join(', ')}` : ''}`, `💵 Salário: ${e.salario > 0 ? `${fm(e.salario)} (pague com ${P}pagarfuncionarios)` : `${Math.round(EMPR.SALARIO_FUNC * 100)}% do que você coletar`}`, e.vagas > 0 && `📢 ${e.vagas} vaga(s) aberta(s)`, (e.candidatos || []).length && `📝 ${e.candidatos.length} candidato(s) esperando`
+        )}${EMPR.temProdutos(e) ? `\n\n*Loja*\n${LI(`🏪 Vende: ${EMPR.produtos(e).map(x => `${x.nome} (${ab(x.preco)})`).join(', ')}`, `🧾 ${e.vendas || 0} venda(s) até agora`, `📦 Estoque: ${e.estoque ?? 50} de ${CID.capEstoque(e)}`, `⭐ ${CID.estrelas(e)}`)}` : ''}${emB ? `\n\n*Banco*\n${LI(`🏦 ${Object.keys(e.banco.depositos).length} cliente(s)`, `💰 Depositado: ${fm(EMPR.totalDepositos(e))} (cabe até ${ab(EMPR.capacidadeBanco(e))})`, `📈 Paga ${String(e.banco.juros).replace('.', ',')}% de juros ao dia`, e.banco.semLiquidez && '⚠️ Sem caixa para pagar os juros')}` : ''}${e.acoes ? `\n\n*Bolsa*\n${LI(`📈 Cada cota vale ${fm(EMPR.precoCota(e))}`, `👥 ${EMPR.cotasNoMercado(e)} cota(s) com investidores`, `🛒 ${e.acoes.aVenda} cota(s) à venda`)}` : ''}\n\n*Extras*\n${LI(
+          `🔧 Melhorias: ${aprs.length ? aprs.map(([k, a]) => `${a.nome} ${EMPR.apr(e, k)}`).join(', ') : `nenhuma (${P}aprimorar)`}`, `🛡️ Seguro: ${CID.temSeguroEmp(e) ? 'ativo' : `não tem (${P}seguroempresa)`}`, (e.franquias || []).length && `🗺️ ${e.franquias.length} franquia(s)`
+        )}\n\nPara ver tudo que dá para fazer: ${P}minhaempresa`, [['💰 Coletar', 'empresa coletar'], ...((e.funcionarios || []).length && e.salario > 0 ? [['💵 Pagar funcionários', 'pagarfuncionarios']] : [['📢 Vagas', 'empresa vagas']]), ['⬆️ Melhorar', 'empresa melhorar']]);
+      }
+
+      // ═════════════ 📈 BOLSA DOS JOGADORES (cotas) E 🏦 BANCOS DOS JOGADORES ═════════════
+      case 'bolsaempresas': case 'acoesempresas': case 'açõesempresas': case 'comprarcota': case 'vendercota': case 'minhascotas': case 'cotas':
+      case 'acaoempresa': case 'açãoempresa': case 'cotaempresa': case 'alertacota': case 'ordemcota': case 'ordenscota': case 'noticiasempresas': case 'notíciasempresas':
+      case 'bancos': case 'depositarbanco': case 'sacarbanco': case 'meusbancos': case 'abrirconta': case 'fecharconta': case 'minhascontas': {
+        if (isGroup && !groupData.modorpg) return reply(`⚔️ Isso faz parte do Modo RPG. Use ${prefix}modorpg`);
+        const EMPR = await import('./funcs/utils/empresas.js');
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        const P = prefix, fm = (n) => ECOPRO.fmt(n), ab = (n) => ECOPRO.abrev(n), cmdC = command;
+        const __dgC = (args.join(' ').match(/@(\d{8,16})/) || [])[1];
+        const alvoC = (menc_jid2 && menc_jid2[0]) || (__dgC ? await __astaParaLid(/^55\d{10,11}$/.test(__dgC) ? `${__dgC}@s.whatsapp.net` : `${__dgC}@lid`) : null);
+        const chaveDe = (id) => id ? Object.keys(econ.users || {}).find(k => k === id || IDENT.mesmaPessoa?.(k, id)) : null;
+        let donoK = chaveDe(alvoC), donoU = donoK ? econ.users[donoK] : null;
+        let nums = args.filter(x => !x.startsWith('@'));
+        const BE = await import('./funcs/utils/bolsaEmp.js'); BE.garantirTickers(econ);
+        // aceita o código da empresa (LANC3) no lugar do @dono
+        if (!donoK && ['comprarcota', 'vendercota', 'acaoempresa', 'açãoempresa', 'cotaempresa', 'alertacota'].includes(command) && nums[0] && !/^\d/.test(nums[0])) { const xT = BE.achar(econ, nums[0]); if (xT) { donoK = xT.donoId; donoU = xT.u; nums = nums.slice(1); } }
+        const empC = donoU ? EMPR.empDaChave(donoU, donoK) : null; /* v10.88.4: a empresa pode ser uma extra (chave dono#TICKER) */
+        const fim = (t, bts = []) => { saveEconomy(econ); return bts.length ? escolherOpcao(t, '', [], bts) : reply(t); };
+        try {
+          // ----- bolsa dos jogadores -----
+          if (['bolsaempresas', 'acoesempresas', 'açõesempresas'].includes(cmdC)) {
+            const l = BE.lista(econ); saveEconomy(econ);
+            if (!l.length) return escolherOpcao(`📈 *BOLSA DAS EMPRESAS*\n\nNenhuma empresa abriu capital ainda.\n💡 Donos de empresa: ${P}empresa ipo <cotas> <preço>`, '', [], [['🏢 Minha empresa', 'minhaempresa']]);
+            const ind = BE.indiceEmp(l), nts = BE.noticias(econ, 5);
+            try { const CE = await import('./funcs/utils/cartoesEco.js'); const img = await CE.cartaoBolsaEmpresas(l, { indice: ind, noticias: nts, nomeBot: nomebot }); await nazu.sendMessage(from, { image: img, caption: `📈 *Bolsa das empresas*\n${l.length} empresa(s), ${Math.abs(ind) < 0.005 ? 'sem mudança hoje' : `${ind > 0 ? 'subiram' : 'caíram'} ${Math.abs(ind).toFixed(2).replace('.', ',')}% em 24 horas`}` }, { quoted: info }); } catch (e) { console.error('[BOLSA EMP] imagem:', e.message); }
+            return escolherOpcao(`📈 *BOLSA DAS EMPRESAS*\n\n${l.slice(0, 12).map(x => `*${x.nome}* (código ${x.ticker})\n   ${fm(x.preco)} por cota, ${Math.abs(x.var24h) < 0.005 ? 'sem mudança hoje' : `${x.var24h > 0 ? '🟢 subiu' : '🔴 caiu'} ${Math.abs(x.var24h).toFixed(2).replace('.', ',')}%`}${x.yield7d > 0 ? `\n   Pagou ${x.yield7d.toFixed(2).replace('.', ',')}% aos sócios em 7 dias` : ''}`).join('\n')}\n\n*Como usar*\n• Ver uma empresa: ${P}acaoempresa ${l[0].ticker}\n• Comprar 2 cotas: ${P}comprarcota ${l[0].ticker} 2\n• Vender 2 cotas: ${P}vendercota ${l[0].ticker} 2\n• Comprar quando baratear: ${P}ordemcota compra ${l[0].ticker} 2 <preço>\n• Avisar quando mudar: ${P}alertacota ${l[0].ticker} <preço>\n• Suas cotas: ${P}minhascotas\n• Notícias: ${P}noticiasempresas`, '🔎 Ver empresa', [{ titulo: 'Empresas na bolsa', itens: l.slice(0, 10).map(x => ({ t: `${x.ticker} · ${x.nome}`, d: `${ab(x.preco)}/cota · ${x.var24h >= 0 ? '+' : ''}${x.var24h.toFixed(1).replace('.', ',')}% · ${x.socios} sócio(s)`, cmd: `acaoempresa ${x.ticker}` })) }], []);
+          }
+          if (['acaoempresa', 'açãoempresa', 'cotaempresa'].includes(cmdC)) {
+            if (!empC?.acoes) { const l = BE.lista(econ); saveEconomy(econ); if (!l.length) return reply(`📈 Nenhuma empresa na bolsa ainda.`); return escolherOpcao(`🔎 Qual empresa? Use ${P}acaoempresa <código>`, '🔎 Ver', [{ titulo: 'Empresas', itens: l.slice(0, 10).map(x => ({ t: `${x.ticker} · ${x.nome}`, d: `${ab(x.preco)}/cota`, cmd: `acaoempresa ${x.ticker}` })) }], []); }
+            const x = BE.indicadores({ donoId: donoK, u: donoU, e: empC }); saveEconomy(econ);
+            const nomes = {}; for (const [id] of x.donos) nomes[id] = getUserName(id) || id.split('@')[0];
+            try { const CE = await import('./funcs/utils/cartoesEco.js'); const img = await CE.cartaoAcaoEmpresa(x, { nomes, nomeBot: nomebot }); await nazu.sendMessage(from, { image: img, caption: `📈 *${x.ticker}* · ${x.nome}` }, { quoted: info }); } catch (e) { console.error('[BOLSA EMP] ficha:', e.message); }
+            const minhas = empC.acoes.donos?.[IDENT.canon(sender)] || empC.acoes.donos?.[sender] || 0;
+            return escolherOpcao(`📈 *${x.ticker} · ${x.nome}*\n\n💰 ${fm(x.preco)} por cota (${x.var24h >= 0 ? '+' : ''}${x.var24h.toFixed(2).replace('.', ',')}% em 24 h)\n📊 Valor justo ${fm(x.justo)} · humor ${x.humorTxt.toLowerCase()}${x.motivos.length ? ` (${x.motivos.map(m => m[0]).join(', ')})` : ''}\n⏳ A cota se paga em ${x.pagaEmDias == null ? '—' : Math.round(x.pagaEmDias) + ' dia(s)'} de dividendos\n🛒 ${x.aVenda} à venda pela empresa · ${x.nOfertas} oferta(s) de jogadores\n👥 ${x.socios} sócio(s)${minhas ? `\n💼 Você tem *${minhas} cota(s)* = ${fm(minhas * x.preco)}` : ''}`, '', [], [[`🛒 Comprar`, `comprarcota ${x.ticker}`], ...(minhas ? [[`💰 Vender`, `vendercota ${x.ticker}`]] : []), [`🔔 Alerta`, `alertacota ${x.ticker}`]]);
+          }
+          if (['noticiasempresas', 'notíciasempresas'].includes(cmdC)) {
+            const n = BE.noticias(econ, 15); saveEconomy(econ);
+            return escolherOpcao(n.length ? `📰 *NOTÍCIAS DA BOLSA DAS EMPRESAS*\n\n${n.map(z => `• ${new Date(z.t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} — ${z.txt}`).join('\n')}` : '📰 Nenhuma notícia ainda: elas aparecem quando uma empresa mexe muito, abre capital ou paga dividendo extra.', '', [], [['📈 Bolsa das empresas', 'bolsaempresas']]);
+          }
+          if (cmdC === 'alertacota') {
+            const eu = IDENT.canon(sender);
+            if (/^(apagar|remover|tirar|cancelar)$/i.test(nums[0] || '')) { const a = BE.apagarAlerta(econ, eu, parseInt(nums[1], 10) || 1); return fim(`🔕 Alerta de ${a.tk} em ${fm(a.alvo)} apagado.`); }
+            if (!empC?.acoes) { const l = BE.alertasDe(econ, eu); saveEconomy(econ); return reply(l.length ? `🔔 *SEUS ALERTAS*\n\n${l.map((a, i) => `${i + 1}. ${a.tk} ${a.dir === 'sobe' ? 'subir até' : 'cair até'} ${fm(a.alvo)}`).join('\n')}\n\nApagar: ${P}alertacota apagar <nº>` : `🔔 Use: ${P}alertacota <código> <preço>\nO bot te avisa no PV quando a cota chegar nesse preço.`); }
+            const x = { donoId: donoK, u: donoU, e: empC }; const p0 = EMPR.precoCota(x.e);
+            if (!nums[0]) { saveEconomy(econ); return escolherOpcao(`🔔 *ALERTA · ${x.e.acoes.ticker}*\nPreço agora: ${fm(p0)}\n\nUse: ${P}alertacota ${x.e.acoes.ticker} <preço>`, '', [], [[`−10% (${ab(p0 * 0.9)})`, `alertacota ${x.e.acoes.ticker} ${Math.round(p0 * 0.9)}`], [`+10% (${ab(p0 * 1.1)})`, `alertacota ${x.e.acoes.ticker} ${Math.round(p0 * 1.1)}`]]); }
+            const a = BE.criarAlerta(econ, eu, x, ECOPRO.lerValor(nums[0], p0));
+            return fim(`🔔 Combinado: te aviso no PV quando *${a.tk}* ${a.dir === 'sobe' ? 'subir até' : 'cair até'} *${fm(a.alvo)}* (agora ${fm(a.atual)}).`);
+          }
+          if (['ordemcota', 'ordenscota'].includes(cmdC)) {
+            const eu = IDENT.canon(sender); const a0 = (nums[0] || '').toLowerCase();
+            if (/^(cancelar|apagar|remover)$/.test(a0)) { const o = BE.cancelarOrdem(econ, eu, parseInt(nums[1], 10) || 1); return fim(`🗑️ Ordem de ${o.tipo} de ${o.tk} cancelada.`); }
+            if (!['compra', 'venda'].includes(a0)) { const l = BE.ordensDe(econ, eu); saveEconomy(econ); return reply(`🤖 *ORDENS AUTOMÁTICAS*\n\n${l.length ? l.map((o, i) => `${i + 1}. ${o.tipo} ${o.qtd} cota(s) de ${o.tk} ${o.tipo === 'compra' ? 'até' : 'a partir de'} ${fm(o.limite)} · vence ${new Date(o.ate).toLocaleDateString('pt-BR')}`).join('\n') : 'Nenhuma ordem aberta.'}\n\n• ${P}ordemcota compra <código> <qtd> <preço máximo>\n• ${P}ordemcota venda <código> <qtd> <preço mínimo>\n• ${P}ordemcota cancelar <nº>\nO bot executa sozinho quando o preço chegar (confere a cada minuto, vale 7 dias).`); }
+            const x = BE.achar(econ, nums[1]); if (!x) return reply(`❌ Não achei essa empresa na bolsa. Veja os códigos em ${P}bolsaempresas`);
+            const o = BE.criarOrdem(econ, eu, a0, x, ECOPRO.lerValor(nums[2] || '', 0), ECOPRO.lerValor(nums[3] || '', 0));
+            return fim(`🤖 *ORDEM CRIADA*\n\n${o.tipo === 'compra' ? '🛒 Comprar' : '💰 Vender'} ${o.qtd} cota(s) de *${o.tk}* quando o preço ${o.tipo === 'compra' ? 'for até' : 'chegar a'} *${fm(o.limite)}*\n📈 Agora: ${fm(EMPR.precoCota(x.e))}\n⏳ Vale 7 dias. Ver: ${P}ordemcota`);
+          }
+          if (cmdC === 'comprarcota') {
+            if (!empC?.acoes) return reply(`❌ Diga o código da empresa (ex.: ${P}comprarcota ${BE.lista(econ)[0]?.ticker || 'LANC3'} 5) ou marque o dono. Veja: ${P}bolsaempresas`);
+            if (EMPR.donoIdDe(donoK) === sender) return reply('Você já é o dono dessa empresa. 😄');
+            const e = EMPR.atualizar(empC), p = EMPR.precoCota(e);
+            if (!nums[0]) { saveEconomy(econ); return pedirValor(`📈 *${e.nome}*\n💰 ${fm(p)} por cota · ${e.acoes.aVenda} à venda\n📊 Cada cota = 1% dos dividendos a cada coleta (lucra ${fm(EMPR.lucroHora(e))}/h)\n💼 Sua carteira: ${fm(me.wallet)} (dá para ${Math.floor((me.wallet || 0) / p)} cota(s))\n\nQuantas cotas?`, `comprarcota ${e.acoes.ticker || '@' + donoK.split('@')[0]} {v}`, { sugestoes: ['1', '5', String(Math.max(1, Math.min(e.acoes.aVenda, Math.floor((me.wallet || 0) / p))))], fixo: true, dica: 'quantidade de cotas' }); }
+            const r = EMPR.comprarCota(me, sender, donoU, ECOPRO.lerValor(nums[0], e.acoes.aVenda), donoK);
+            return fim(`✅ Você comprou cotas da *${r.e.nome}* por ${fm(r.preco)} cada (total ${fm(r.total)}).\n📊 Agora tem ${r.e.acoes.donos[sender]} cota(s) = ${r.e.acoes.donos[sender]}% dos dividendos`);
+          }
+          if (cmdC === 'vendercota') {
+            if (!empC?.acoes) return reply(`❌ Diga o código da empresa ou marque o dono. Veja as suas: ${P}minhascotas`);
+            const tem = empC.acoes.donos?.[sender] || 0;
+            if (!nums[0]) { saveEconomy(econ); return pedirValor(`📉 *VENDER COTAS — ${empC.nome}*\nVocê tem ${tem} cota(s) · ${fm(EMPR.precoCota(empC))} cada (taxa ${EMPR.TAXA_RECOMPRA * 100}%)\n\nQuantas quer vender?`, `vendercota ${empC.acoes.ticker || '@' + donoK.split('@')[0]} {v}`, { sugestoes: ['1', String(tem)], fixo: true, dica: 'quantidade de cotas' }); }
+            const r = EMPR.venderCota(me, sender, donoU, /^tudo$/i.test(nums[0]) ? tem : ECOPRO.lerValor(nums[0], tem), donoK);
+            return fim(`💰 Vendeu cotas da *${r.e.nome}*: recebeu ${fm(r.liquido)} (já com a taxa).`);
+          }
+          if (['minhascotas', 'cotas'].includes(cmdC)) {
+            const l = EMPR.cotasDe(econ, sender); saveEconomy(econ);
+            if (!l.length) return escolherOpcao('📊 Você não tem cotas de nenhuma empresa.', '', [], [['📈 Ver a bolsa', 'bolsaempresas']]);
+            const linhas = l.map(x => { const tk = x.e.acoes.ticker || x.e.nome; const custo = me.cotasCusto?.[x.donoId] || 0; const res = custo ? x.valor - custo : 0; const div = me.divRecebidos?.[tk] || me.divRecebidos?.[x.e.nome] || 0; return { x, tk, custo, res, div }; });
+            const tot = l.reduce((a, x) => a + x.valor, 0), totC = linhas.reduce((a, z) => a + z.custo, 0), totD = linhas.reduce((a, z) => a + z.div, 0);
+            return escolherOpcao(`📊 *MINHAS COTAS*\n\n${linhas.map(z => `*${z.tk}* · ${z.x.e.nome} — ${z.x.qtd} cota(s) = ${fm(z.x.valor)}\n   ${z.custo ? `${z.res >= 0 ? '🟢 +' : '🔴 '}${fm(z.res)} (${z.res >= 0 ? '+' : ''}${(z.res / z.custo * 100).toFixed(1).replace('.', ',')}%) · ` : ''}dividendos recebidos ${fm(z.div)}\n   recebe ${z.x.qtd}% de cada coleta`).join('\n')}\n\n💰 Total: ${fm(tot)}${totC ? ` · pagou ${fm(totC)}` : ''}\n💸 Dividendos já recebidos: ${fm(totD)}\n\n🤖 Vender sozinho num preço: ${P}ordemcota venda <código> <qtd> <preço>`, '📉 Vender', [{ titulo: 'Suas cotas', itens: l.map(x => ({ t: `${x.e.acoes.ticker || ''} ${x.e.nome}`.trim().slice(0, 24), d: `${x.qtd} cota(s) · ${ab(x.valor)}`, cmd: `vendercota ${x.e.acoes.ticker || '@' + x.donoId.split('@')[0]}` })) }, { titulo: 'Ver ficha', itens: l.map(x => ({ t: `🔎 ${x.e.acoes.ticker || x.e.nome}`, d: x.e.nome.slice(0, 40), cmd: `acaoempresa ${x.e.acoes.ticker || '@' + x.donoId.split('@')[0]}` })) }], []);
+          }
+          // ----- bancos dos jogadores -----
+          if (cmdC === 'bancos') {
+            const l = EMPR.bancos(econ); saveEconomy(econ);
+            if (!l.length) return reply(`🏦 Nenhum jogador abriu banco ainda.\n💡 ${P}empresa abrir cooperativa (ou banco) e depois ${P}empresa juros <taxa>`);
+            return escolherOpcao(`🏦 *BANCOS DOS JOGADORES*\n\n${l.map(b => `${EMPR.TIPOS[b.e.tipo].emoji} *${b.e.nome}* — paga *${String(b.juros).replace('.', ',')}%/dia*${b.semLiquidez ? ' ⚠️ juros suspensos (sem caixa)' : ''}\n   de @${getUserName(b.donoId)} · ${b.clientes} cliente(s) · ${ab(b.depositos)} de ${ab(b.capacidade)}`).join('\n')}\n\n🔒 Seu depósito fica guardado (o dono não mexe). Se o banco fechar, você recebe tudo de volta.`, '🏦 Abrir conta / depositar', [{ titulo: 'Abrir conta', itens: l.slice(0, 10).map(b => ({ t: `📝 ${b.e.nome}`, d: `${String(b.juros).replace('.', ',')}%/dia · ${ab(b.depositos)} guardados`, cmd: `abrirconta @${b.donoId.split('@')[0]}` })) }], [['💼 Minhas contas', 'minhascontas']]);
+          }
+          if (cmdC === 'depositarbanco') {
+            if (!EMPR.ehBanco(donoU?.empresa)) return reply(`❌ Marque o dono de um banco. Veja: ${P}bancos`);
+            if (donoK === sender) return reply('Você é o dono desse banco: o dinheiro do banco já é seu. 😄');
+            if (!nums[0]) { EMPR.atualizarBanco(empC); saveEconomy(econ); return pedirValor(`🏦 *${empC.nome}* — paga ${String(empC.banco.juros).replace('.', ',')}% ao dia\n💼 Sua carteira: ${fm(me.wallet)}\n\nQuanto quer depositar?`, `depositarbanco @${donoK.split('@')[0]} {v}`); }
+            const e = EMPR.depositarNoBanco(me, sender, donoU, ECOPRO.lerValor(nums[0], me.wallet)); try { EMPR.abrirConta(me, donoK, donoU); } catch { }
+            return fim(`🏦 *DEPÓSITO FEITO*\n\n🏦 Onde: *${e.nome}* (banco de @${getUserName(donoK)})\n💰 Seu saldo lá: ${fm(e.banco.depositos[sender])}\n📈 Rende ${String(e.banco.juros).replace('.', ',')}% ao dia\n💼 Carteira: ${fm(me.wallet)}`);
+          }
+          if (cmdC === 'sacarbanco') {
+            if (!EMPR.ehBanco(donoU?.empresa)) return reply(`❌ Marque o dono do banco. Veja os seus: ${P}meusbancos`);
+            const tem = Math.floor(EMPR.atualizarBanco(empC).banco.depositos[sender] || 0);
+            if (!nums[0]) { saveEconomy(econ); return pedirValor(`🏦 *${empC.nome}*\n💰 Seu saldo lá: ${fm(tem)}\n\nQuanto quer sacar?`, `sacarbanco @${donoK.split('@')[0]} {v}`, { base: tem }); }
+            const r = EMPR.sacarDoBanco(me, sender, donoU, /^tudo$/i.test(nums[0]) ? tem : ECOPRO.lerValor(nums[0], tem));
+            return fim(`💵 *SAQUE FEITO*\n\n🏦 De onde: *${r.e.nome}* (banco de @${getUserName(donoK)})\n💰 Sacou: ${fm(r.sacado)}\n🏦 Ficou lá: ${fm(Math.floor(r.e.banco.depositos[sender] || 0))}\n💼 Carteira: ${fm(me.wallet)}`);
+          }
+          if (cmdC === 'abrirconta') {
+            if (!EMPR.ehBanco(donoU?.empresa)) { const l = EMPR.bancos(econ).filter(b => b.donoId !== sender); saveEconomy(econ); if (!l.length) return reply(`🏦 Nenhum jogador abriu banco ainda.`); return escolherOpcao(`📝 *ABRIR CONTA*\n\nEm qual banco? Depois o ${P}depositar e o ${P}sacar perguntam onde você quer guardar.`, '🏦 Escolher banco', [{ titulo: 'Bancos', itens: l.slice(0, 10).map(b => ({ t: b.e.nome.slice(0, 24), d: `paga ${String(b.juros).replace('.', ',')}%/dia · ${b.clientes} cliente(s)`, cmd: `abrirconta @${b.donoId.split('@')[0]}` })) }], []); }
+            if (donoK === sender) return reply('Esse banco é seu. 😄');
+            const e = EMPR.abrirConta(me, donoK, donoU);
+            return fim(`📝 *CONTA ABERTA NO ${e.nome.toUpperCase()}*\n\n📈 Rende ${String(e.banco?.juros || 0).replace('.', ',')}% ao dia\n💡 Agora o ${P}depositar e o ${P}sacar perguntam em qual banco você quer.`, [['🏦 Depositar agora', `depositarbanco @${donoK.split('@')[0]}`], ['💼 Minhas contas', 'minhascontas']]);
+          }
+          if (cmdC === 'fecharconta') {
+            if (!donoK) return reply(`Use: ${P}fecharconta @dono-do-banco`);
+            EMPR.fecharConta(me, sender, donoK, donoU); return fim('✅ Conta fechada.');
+          }
+          if (cmdC === 'minhascontas') {
+            const l = EMPR.contasDe(econ, IDENT.canon(sender)); saveEconomy(econ);
+            if (!l.length) return escolherOpcao(`🏦 Você só tem conta no ASTABANK (${fm(me.bank)}).\n💡 Abra conta num banco de jogador para render juros.`, '', [], [['📝 Abrir conta', 'abrirconta'], ['🏦 Ver os bancos', 'bancos']]);
+            return escolherOpcao(`💼 *MINHAS CONTAS*\n\n🏛️ ASTABANK: ${fm(me.bank)} · sem juros\n${l.map(c => `🏦 *${c.e.nome}*: ${fm(c.saldo)} · ${String(c.juros).replace('.', ',')}%/dia`).join('\n')}\n\n💡 ${P}depositar e ${P}sacar perguntam em qual banco`, '🏦 Escolher', [{ titulo: 'Depositar', itens: l.map(c => ({ t: `➕ ${c.e.nome}`, d: `saldo ${fm(c.saldo)}`, cmd: `depositarbanco @${c.donoId.split('@')[0]}` })) }, { titulo: 'Sacar', itens: l.filter(c => c.saldo > 0).map(c => ({ t: `➖ ${c.e.nome}`, d: `saldo ${fm(c.saldo)}`, cmd: `sacarbanco @${c.donoId.split('@')[0]}` })) }].filter(x => x.itens.length), []);
+          }
+          if (cmdC === 'meusbancos') {
+            const l = EMPR.bancos(econ).filter(b => b.e.banco.depositos[sender]); saveEconomy(econ);
+            if (!l.length) return escolherOpcao('🏦 Você não tem dinheiro em banco de jogador.', '', [], [['🏦 Ver os bancos', 'bancos']]);
+            return escolherOpcao(`💼 *MEUS DEPÓSITOS*\n\n${l.map(b => `🏦 *${b.e.nome}*: ${fm(b.e.banco.depositos[sender])} · ${String(b.juros).replace('.', ',')}%/dia`).join('\n')}`, '💵 Sacar', [{ titulo: 'Bancos', itens: l.map(b => ({ t: b.e.nome.slice(0, 24), d: ab(b.e.banco.depositos[sender]), cmd: `sacarbanco @${b.donoId.split('@')[0]}` })) }]);
+          }
+        } catch (e) { saveEconomy(econ); return reply('❌ ' + e.message); }
+        break;
+      }
+
+      // ═════════════ ⚔️ APOSTA X1 (contra outro jogador) ═════════════
+      case 'x1': case 'apostax1': case 'desafiox1': {
+        if (isGroup && !groupData.modorpg) return reply(`⚔️ O X1 faz parte do Modo RPG. Use ${prefix}modorpg`);
+        const CAS = await import('./funcs/utils/cassino.js');
+        const P = prefix, fm = (n) => ECOPRO.fmt(n);
+        const X = global.__astaX1 || (global.__astaX1 = new Map());
+        const a0 = (args[0] || '').toLowerCase();
+        const chaveX = (id) => `${from}|${String(id).split(':')[0]}`;
+        if (['aceitar', 'aceito', 'recusar', 'recuso'].includes(a0)) {
+          const d = X.get(chaveX(sender));
+          if (!d || d.ate < Date.now()) return reply('❌ Você não tem nenhum desafio X1 pendente (ou ele expirou).');
+          X.delete(chaveX(sender));
+          if (a0.startsWith('recus')) return reply(`🏳️ @${getUserName(sender)} recusou o X1 de @${getUserName(d.de)}.`, { mentions: [sender, d.de] });
+          const econ = loadEconomy(); const ua = getEcoUser(econ, d.de), ub = getEcoUser(econ, sender);
+          try { CAS.validar(ua, 'x1', d.v); } catch (e) { return reply(`❌ @${getUserName(d.de)}: ${e.message}`, { mentions: [d.de] }); }
+          try { CAS.validar(ub, 'x1', d.v); } catch (e) { return reply('❌ ' + e.message); }
+          CAS.debitar(ua, 'x1', d.v); CAS.debitar(ub, 'x1', d.v);
+          let ra, rb, txtJ;
+          if (d.jogo === 'moeda') { const lado = Math.random() < 0.5; ra = lado ? 1 : 0; rb = 1 - ra; txtJ = `🪙 Moeda: @${getUserName(d.de)} é *cara* · @${getUserName(sender)} é *coroa*\nSaiu: *${lado ? '🙂 CARA' : '👑 COROA'}*`; }
+          else { do { ra = 1 + Math.floor(Math.random() * 6); rb = 1 + Math.floor(Math.random() * 6); } while (ra === rb); const dd = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅']; txtJ = `🎲 @${getUserName(d.de)} tirou *${dd[ra]} ${ra}*\n🎲 @${getUserName(sender)} tirou *${dd[rb]} ${rb}*`; }
+          const venc = ra > rb ? d.de : sender, perd = venc === d.de ? sender : d.de;
+          const premio = Math.floor(d.v * 2 * (1 - CAS.cfg().vantagemCasa / 100));
+          CAS.liquidar(venc === d.de ? ua : ub, 'x1', d.v, premio, { id: venc, nome: '' }); CAS.liquidar(venc === d.de ? ub : ua, 'x1', d.v, 0, { id: perd });
+          saveEconomy(econ);
+          return reply(`⚔️ *X1 — ${fm(d.v)} cada*\n\n${txtJ}\n\n🏆 @${getUserName(venc)} venceu e levou *${fm(premio)}*!\n😵 @${getUserName(perd)} perdeu ${fm(d.v)}`, { mentions: [d.de, sender] });
+        }
+        const __dgX = (args.join(' ').match(/@(\d{8,16})/) || [])[1];
+        const alvoX = (menc_jid2 && menc_jid2[0]) || (__dgX ? await __astaParaLid(/^55\d{10,11}$/.test(__dgX) ? `${__dgX}@s.whatsapp.net` : `${__dgX}@lid`) : null);
+        const tokV = args.find(x => !x.startsWith('@') && !/^(dados|dado|moeda)$/i.test(x));
+        const jogo = args.some(x => /^moeda$/i.test(x)) ? 'moeda' : 'dados';
+        if (!alvoX) return escolherOpcao(`⚔️ *APOSTA X1*\n\nDesafie alguém valendo moedas:\n${P}x1 @pessoa <valor> [dados|moeda]\n\nA pessoa tem 2 minutos para aceitar. Quem ganhar leva o pote (a casa fica com ${CAS.cfg().vantagemCasa}%).`, '', [], [['🎲 Cassino', 'cassino'], ['💰 Saldo', 'saldo']]);
+        if (IDENT.mesmaPessoa?.(alvoX, sender) || alvoX === sender) return reply('❌ Não dá para fazer X1 com você mesmo.');
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        if (!tokV) return pedirValor(`⚔️ *X1 contra @${getUserName(alvoX)}* (${jogo})\n💼 Carteira: ${fm(me.wallet)}\n\nQuanto vale o X1?`, `x1 @${String(alvoX).split('@')[0]} ${jogo} {v}`);
+        const v = ECOPRO.lerValor(tokV, me.wallet);
+        try { CAS.validar(me, 'x1', v); } catch (e) { return reply('❌ ' + e.message); }
+        X.set(chaveX(alvoX), { de: sender, v, jogo, ate: Date.now() + 120e3 });
+        const txt = `⚔️ *DESAFIO X1!*\n\n@${getUserName(sender)} desafiou @${getUserName(alvoX)}\n💰 Valendo: *${fm(v)}* cada (prêmio ${fm(Math.floor(v * 2 * (1 - CAS.cfg().vantagemCasa / 100)))})\n🎮 Jogo: ${jogo === 'moeda' ? '🪙 cara ou coroa' : '🎲 dados (maior número ganha)'}\n⏳ 2 minutos para responder`;
+        try { await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★ · X1', mentions: [sender, alvoX], quoted: info, buttons: [quickReply('✅ Aceitar', `${P}x1 aceitar`), quickReply('🏳️ Recusar', `${P}x1 recusar`)] }); }
+        catch { await reply(`${txt}\n\n${P}x1 aceitar · ${P}x1 recusar`, { mentions: [sender, alvoX] }); }
+        return;
+      }
+
+      // ═════════════ 🎡 ROLETA AO VIVO (todo mundo aposta na mesma rodada) ═════════════
+      case 'roletaaovivo': case 'rodada': case 'rodadaaovivo': case 'apostarrodada': {
+        if (!isGroup) return reply('A roleta ao vivo é só em grupo.');
+        if (!groupData.modorpg) return reply(`⚔️ Use ${prefix}modorpg para ativar o RPG.`);
+        const CAS = await import('./funcs/utils/cassino.js');
+        const P = prefix, fm = (n) => ECOPRO.fmt(n);
+        const RV = global.__astaRoletaVivo || (global.__astaRoletaVivo = new Map());
+        const R0 = RV.get(from);
+        const OPC = { vermelho: ['🔴', 2], preto: ['⚫', 2], verde: ['🟢', 14], par: ['2️⃣', 2], impar: ['1️⃣', 2] };
+        const botoesR = [quickReply('🔴 Vermelho', `${P}apostarrodada vermelho`), quickReply('⚫ Preto', `${P}apostarrodada preto`), quickReply('🟢 Verde (14x)', `${P}apostarrodada verde`)];
+        if (command === 'apostarrodada') {
+          if (!R0 || R0.ate < Date.now()) return reply(`🎡 Não tem rodada aberta. Comece uma com ${P}roletaaovivo`);
+          const op = args.map(x => x.toLowerCase()).find(x => OPC[x]); const tokV = args.find(x => !OPC[x.toLowerCase()]);
+          if (!op) return reply(`Escolha: vermelho, preto, verde, par ou ímpar. Ex.: ${P}apostarrodada 1k vermelho`);
+          const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+          if (!tokV) return pedirValor(`🎡 *RODADA AO VIVO* — ${OPC[op][0]} ${op} (paga ${OPC[op][1]}x)\n⏳ Faltam ${Math.ceil((R0.ate - Date.now()) / 1000)}s · 💼 ${fm(me.wallet)}\n\nQuanto quer apostar?`, `apostarrodada {v} ${op}`);
+          const v = ECOPRO.lerValor(tokV, me.wallet);
+          try { CAS.validar(me, 'roleta', v); CAS.debitar(me, 'roleta', v); } catch (e) { return reply('❌ ' + e.message); }
+          me.cassino.ultima = 0; saveEconomy(econ);
+          R0.apostas.push({ id: sender, nome: pushname, v, op });
+          return reply(`✅ @${getUserName(sender)} apostou *${fm(v)}* no ${OPC[op][0]} ${op} · ${R0.apostas.length} aposta(s) na mesa · ⏳ ${Math.ceil((R0.ate - Date.now()) / 1000)}s`, { mentions: [sender] });
+        }
+        if (R0 && R0.ate > Date.now()) return reply(`🎡 Já tem uma rodada aberta! Faltam ${Math.ceil((R0.ate - Date.now()) / 1000)}s. Aposte com ${P}apostarrodada <valor> <cor>`);
+        const SEG = Number(process.env.ASTA_RODADA_SEG) || 45; const rodadaR = { ate: Date.now() + SEG * 1000, apostas: [], por: sender };
+        RV.set(from, rodadaR);
+        const txt = `🎡 *ROLETA AO VIVO!*\n\n@${getUserName(sender)} abriu uma rodada. Todo mundo pode apostar!\n⏳ *${SEG} segundos*\n\n*Quanto paga*\n🔴 Vermelho: 2x\n⚫ Preto: 2x\n🔢 Par ou ímpar: 2x\n🟢 Verde (o zero): 14x\n\nToque em um botão ou mande ${P}apostarrodada <valor> <cor>`;
+        try { await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★ · roleta ao vivo', mentions: [sender], buttons: botoesR }); } catch { await reply(txt, { mentions: [sender] }); }
+        setTimeout(async () => {
+          try {
+            if (RV.get(from) !== rodadaR) return; RV.delete(from);
+            const n = Math.floor(Math.random() * 37); const cor = n === 0 ? 'verde' : [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36].includes(n) ? 'vermelho' : 'preto';
+            if (!rodadaR.apostas.length) return nazu.sendMessage(from, { text: `🎡 A bolinha parou no ${OPC[cor][0]} *${n}*… mas ninguém apostou nesta rodada. 😴` });
+            const econ = loadEconomy(); const linhas = []; const ments = new Set();
+            for (const a of rodadaR.apostas) {
+              const u = getEcoUser(econ, a.id); const ganhou = a.op === cor || (n !== 0 && ((a.op === 'par' && n % 2 === 0) || (a.op === 'impar' && n % 2 === 1)));
+              const pago = ganhou ? Math.floor(a.v * OPC[a.op][1]) : 0;
+              CAS.liquidar(u, 'roleta', a.v, pago, { id: a.id, nome: a.nome }); ments.add(a.id);
+              linhas.push(`${ganhou ? '✅' : '❌'} @${getUserName(a.id)} — ${OPC[a.op][0]} ${fm(a.v)} ${ganhou ? `→ *+${fm(pago - a.v)}*` : ''}`);
+            }
+            ECOPRO.comContexto({ cmd: 'roleta', porNome: 'Roleta ao vivo', grupo: from }, () => saveEconomy(econ));
+            const txtF = `🎡 *RESULTADO DA RODADA*\n\nA bolinha parou no... ${OPC[cor][0]} *${n}*!\n\n${linhas.join('\n')}\n\n🔁 Nova rodada: ${P}roletaaovivo`;
+            try { await sendButtons(nazu, from, { text: txtF, footer: '★彡 ASTA MD 彡★', mentions: [...ments], buttons: [quickReply('🎡 Nova rodada', `${P}roletaaovivo`)] }); } catch { await nazu.sendMessage(from, { text: txtF, mentions: [...ments] }); }
+          } catch (e) { console.error('[ROLETA AO VIVO]', e.message); }
+        }, SEG * 1000);
+        return;
+      }
+
+      // ═════════════ 🏦 POUPANÇA, CDB, SEGURO, SCORE, EVENTOS, AUTOEXCLUSÃO (funcs/utils/financas.js) ═════════════
+      case 'poupanca': case 'poupança': case 'cdb': case 'cdbs': case 'seguro': case 'seguros':
+      case 'score': case 'meuscore': case 'credito': case 'crédito':
+      case 'autoexclusao': case 'autoexclusão': case 'eventoeco': case 'eventoeconomico': case 'crise': {
+        const FIN = await import('./funcs/utils/financas.js');
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        const P = prefix, fm = (n) => ECOPRO.fmt(n), cmdF = command, ehDono = isOwner || isSubOwner;
+        const dataC = (t) => new Date(t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const a0 = (args[0] || '').toLowerCase();
+
+        if (['poupanca', 'poupança'].includes(cmdF)) {
+          const p = FIN.poupanca(me), c = FIN.cfg();
+          if (/^(depositar|dep|guardar|colocar)$/.test(a0)) {
+            if (!args[1]) { saveEconomy(econ); return pedirValor(`🐷 *POUPANÇA* — depositar\n\n💰 Na poupança: ${fm(p.valor)}\n💼 Carteira: ${fm(me.wallet)}\n📈 Rende ${String(c.poupancaDia * FIN.multRendimento()).replace('.', ',')}% ao dia\n\nQuanto quer guardar?`, 'poupanca depositar {v}'); }
+            try { FIN.poupancaDepositar(me, ECOPRO.lerValor(args[1], me.wallet)); saveEconomy(econ); } catch (e) { return reply('❌ ' + e.message); }
+          } else if (/^(sacar|tirar|retirar)$/.test(a0)) {
+            if (!args[1]) { saveEconomy(econ); return pedirValor(`🐷 *POUPANÇA* — sacar\n\n💰 Na poupança: ${fm(p.valor)}\n\nQuanto quer tirar?`, 'poupanca sacar {v}', { base: p.valor }); }
+            try { FIN.poupancaSacar(me, ECOPRO.lerValor(args[1], p.valor)); saveEconomy(econ); } catch (e) { return reply('❌ ' + e.message); }
+          } else saveEconomy(econ);
+          const ev = FIN.eventoAtual();
+          return escolherOpcao(`🐷 *POUPANÇA*\n\n💰 Guardado: *${fm(me.poupanca.valor)}*\n📈 Já rendeu: ${fm(me.poupanca.rendeu || 0)}\n🗓️ Rende *${String(c.poupancaDia * FIN.multRendimento()).replace('.', ',')}% ao dia* (juros compostos), saca quando quiser${ev?.rendimento ? `\n${ev.emoji} ${ev.nome}: rendimento em dobro!` : ''}\n💼 Carteira: ${fm(me.wallet)}\n\n💡 Para ganhar mais deixando travado: ${P}cdb`, '', [], [['🐷 Depositar', 'poupanca depositar'], ['💸 Sacar', 'poupanca sacar'], ['🔒 Ver CDB', 'cdb']]);
+        }
+        if (['cdb', 'cdbs'].includes(cmdF)) {
+          const c = FIN.cfg();
+          if (/^(resgatar|sacar|tirar)$/.test(a0)) {
+            const antes = args.map(x => x.toLowerCase()).includes('agora');
+            const r = FIN.cdbResgatar(me, { antes }); saveEconomy(econ);
+            if (!r.feitos.length) { const aberto = (me.cdbs || [])[0]; return escolherOpcao(`🔒 Nenhum CDB venceu ainda.${aberto ? `\nO próximo vence em ${dataC(Math.min(...me.cdbs.map(x => x.fim)))}.` : ''}\n\n⚠️ Tirar antes do prazo: perde o rendimento e paga ${c.cdbMultaPct}% de multa.`, '', [], aberto ? [['⚠️ Tirar agora mesmo assim', 'cdb resgatar agora']] : []); }
+            return reply(`🔓 *CDB RESGATADO*\n\n💰 Voltou para a carteira: *${fm(r.total)}*${r.rendeu ? `\n📈 Rendimento: +${fm(r.rendeu)}` : ''}${r.multa ? `\n⚠️ Multa por tirar antes: -${fm(r.multa)}` : ''}\n💼 Carteira: ${fm(me.wallet)}`);
+          }
+          const dias = Number(a0);
+          if (c.cdb[dias]) {
+            if (!args[1]) { saveEconomy(econ); return pedirValor(`🔒 *CDB ${dias} DIAS* — rende *${String(c.cdb[dias] * FIN.multRendimento()).replace('.', ',')}%* no total\n💼 Carteira: ${fm(me.wallet)}\n\nQuanto quer aplicar?`, `cdb ${dias} {v}`); }
+            let desfC = null; try { const vC = ECOPRO.lerValor(args[1], me.wallet + (args.some(x => /^cart(a|ã)o$/i.test(x)) ? 1e15 : 0)); if (args.some(x => /^cart(a|ã)o$/i.test(x))) { const SOCc = await import('./funcs/utils/economiaSocial.js'); desfC = SOCc.viaCartao(me, vC, `CDB ${dias} dias`); } const x = FIN.cdbAplicar(me, dias, vC); saveEconomy(econ); return reply(`🔒 *CDB APLICADO*\n\n💰 ${fm(x.valor)} por ${dias} dias a ${String(x.taxa).replace('.', ',')}%\n📅 Vence: ${dataC(x.fim)}\n🎯 Vai receber: *${fm(x.valor + Math.floor(x.valor * x.taxa / 100))}*\n\n💡 Quando vencer: ${P}cdb resgatar`); } catch (e) { if (desfC) desfC(); return reply('❌ ' + e.message); }
+          }
+          const venc = FIN.cdbResgatar(me); saveEconomy(econ);
+          const l = me.cdbs || [];
+          return escolherOpcao(`🔒 *CDB — DINHEIRO TRAVADO QUE RENDE MAIS*${venc.feitos.length ? `\n\n✅ ${venc.feitos.length} CDB venceu e voltou para a carteira: +${fm(venc.total)} (rendeu ${fm(venc.rendeu)})` : ''}\n\n📋 Planos:\n${Object.entries(c.cdb).map(([d, t]) => `• ${d} dias: *${String(t * FIN.multRendimento()).replace('.', ',')}%*`).join('\n')}\nMínimo ${fm(c.cdbMinimo * ECOPRO.indice())} · sacar antes: perde o rendimento + ${c.cdbMultaPct}% de multa\n\n${l.length ? `📦 Seus CDBs:\n${l.map(x => `• ${fm(x.valor)} a ${String(x.taxa).replace('.', ',')}% — vence ${dataC(x.fim)}`).join('\n')}` : '📦 Você não tem CDB aplicado.'}`, '', [], Object.keys(c.cdb).map(d => [`🔒 ${d} dias (${c.cdb[d]}%)`, `cdb ${d}`]));
+        }
+        if (['seguro', 'seguros'].includes(cmdF)) {
+          if (FIN.PLANOS[a0]) { let desf = null; try { if (args.some(x => /^cart(a|ã)o$/i.test(x))) { const SOCc = await import('./funcs/utils/economiaSocial.js'); desf = SOCc.viaCartao(me, FIN.precoSeguro(me, a0), FIN.PLANOS[a0].nome); } const r = FIN.contratarSeguro(me, a0); saveEconomy(econ); return reply(`🛡️ *${FIN.PLANOS[a0].nome.toUpperCase()} CONTRATADO*\n\n${FIN.PLANOS[a0].emoji} ${FIN.PLANOS[a0].faz}\n💸 Pago: ${fm(r.preco)}\n📅 Válido até: ${dataC(r.s.ate)}${desf ? '\n💳 Pago no cartão (vai na fatura)' : ''}`); } catch (e) { if (desf) desf(); return escolherOpcao('❌ ' + e.message, '', [], /você tem/i.test(e.message) && !desf ? [['💳 Pagar no cartão', `seguro ${a0} cartao`]] : []); } }
+          const s = FIN.seguroAtivo(me); saveEconomy(econ);
+          return escolherOpcao(`🛡️ *SEGUROS* (valem 7 dias)\n\n${s ? `✅ Você tem: *${FIN.PLANOS[s.plano].nome}* até ${dataC(s.ate)}${s.usado ? `\n💰 Já te devolveu: ${fm(s.usado)}` : ''}\n\n` : ''}${Object.entries(FIN.PLANOS).map(([k, p]) => `${p.emoji} *${p.nome}* — ${fm(FIN.precoSeguro(me, k))}/semana\n   ${p.faz}`).join('\n\n')}\n\n💡 O preço depende do seu patrimônio.`, '', [], Object.entries(FIN.PLANOS).map(([k, p]) => [`${p.emoji} ${p.nome.replace('Seguro ', '')}`, `seguro ${k}`]));
+        }
+        if (['score', 'meuscore', 'credito', 'crédito'].includes(cmdF)) {
+          const v = ECOPRO.scoreDe(me), [nome, mult, jur] = ECOPRO.faixaScore(v), h = (me.score?.hist || []).slice(-6).reverse(); saveEconomy(econ);
+          const pos = Math.round((v - 300) / 700 * 10);
+          return reply(`📊 *SCORE DE CRÉDITO*\n\n*${v}* — ${nome}\n${'🟩'.repeat(pos)}${'⬜'.repeat(10 - pos)}\n300 ─────────── 1000\n\n💳 Limite de empréstimo: x${String(mult).replace('.', ',')}\n📈 Juros: ${jur > 0 ? '+' : ''}${String(jur).replace('.', ',')} ponto(s) ao dia\n💰 Seu limite agora: ${fm(ECOPRO.limiteEmprestimo(me))}\n\n⬆️ Sobe: pagar dívida e imposto em dia\n⬇️ Cai: atrasar, imposto vencido, ser negativado${h.length ? `\n\n🕘 Últimas mudanças:\n${h.map(x => `${x.d > 0 ? '🟢 +' : '🔴 '}${x.d} ${x.m}`).join('\n')}` : ''}`);
+        }
+        if (['autoexclusao', 'autoexclusão'].includes(cmdF)) {
+          if (a0 === 'liberar' && ehDono) { const __dgA = (args.join(' ').match(/@(\d{8,16})/) || [])[1]; const alvoAE = (menc_jid2 && menc_jid2[0]) || (__dgA ? await __astaParaLid(/^55\d{10,11}$/.test(__dgA) ? `${__dgA}@s.whatsapp.net` : `${__dgA}@lid`) : null); if (!alvoAE) return reply(`Marque a pessoa: ${P}autoexclusao liberar @pessoa`); const uA = getEcoUser(econ, alvoAE); if (uA.cassino) uA.cassino.autoexclusao = 0; saveEconomy(econ); return reply(`✅ @${getUserName(alvoAE)} pode voltar ao cassino.`, { mentions: [alvoAE] }); }
+          const dias = { '1d': 1, '1': 1, '7d': 7, '7': 7, '30d': 30, '30': 30, '90d': 90, '90': 90 }[a0];
+          const ate = FIN.excluidoAte(me);
+          if (!dias) return escolherOpcao(`🛑 *AUTOEXCLUSÃO DO CASSINO*\n\nSe você sente que está apostando demais, pode se bloquear do cassino por um tempo. Ninguém (nem você) consegue desfazer antes do prazo.${ate ? `\n\n✅ Você já está fora até ${dataC(ate)}.` : ''}\n\n💚 Cuidar de si vale mais que qualquer jackpot.`, '', [], [['🛑 1 dia', 'autoexclusao 1d'], ['🛑 7 dias', 'autoexclusao 7d'], ['🛑 30 dias', 'autoexclusao 30d']]);
+          const fimAE = FIN.autoexcluir(me, dias); saveEconomy(econ);
+          return reply(`🛑 Pronto. Você está fora do cassino até *${dataC(fimAE)}*.\n💚 Boa decisão. Os outros comandos continuam normais.`);
+        }
+        // eventos econômicos
+        const ev = FIN.eventoAtual();
+        if (ehDono && FIN.EVENTOS[a0]) { const e = FIN.iniciarEvento(a0, pushname || 'Dono'); await reply(textoEv(e) + '\n\n📢 Anunciando nos grupos RPG…'); FIN.anunciar(FIN.textoEvento(e)); return; }
+        if (ehDono && /^(encerrar|parar|fim)$/.test(a0)) { FIN.encerrarEvento(); return reply('✅ Evento encerrado. Tudo voltou ao normal.'); }
+        function textoEv(e) { return FIN.textoEvento(e); }
+        const hist = FIN.historicoEventos().slice(0, 5);
+        return escolherOpcao(`🌍 *EVENTOS ECONÔMICOS*\n\n${ev ? textoEv(ev) : '😌 Nenhum evento agora. A economia está calma.'}\n\nDe vez em quando acontece: ${Object.values(FIN.EVENTOS).map(e => `${e.emoji} ${e.nome}`).join(', ')}.${hist.length ? `\n\n🕘 Últimos: ${hist.map(h => `${FIN.EVENTOS[h.tipo]?.emoji || ''} ${FIN.EVENTOS[h.tipo]?.nome || h.tipo} (${dataC(h.inicio)})`).join(' · ')}` : ''}`, ehDono ? '🎲 Começar um evento' : '', ehDono ? [{ titulo: 'Eventos (dono)', itens: Object.entries(FIN.EVENTOS).map(([k, e]) => ({ t: `${e.emoji} ${e.nome}`, d: e.texto.slice(0, 70), cmd: `eventoeco ${k}` })) }] : [], ehDono && ev ? [['⏹️ Encerrar evento', 'eventoeco encerrar']] : []);
+      }
+
+      // ═════════════ 🏛️ IMPOSTO (funcs/utils/impostos.js) ═════════════
+      case 'imposto': case 'impostos': case 'tributos': case 'meuimposto': case 'boleto': case 'receita':
+      case 'pagarimposto': case 'pagartributo':
+      case 'cobrarimposto': case 'impostoconfig': case 'configimposto': {
+        const IMP = await import('./funcs/utils/impostos.js');
+        if (isGroup && !groupData.modorpg) return reply(`🏛️ O imposto faz parte do Modo RPG. Um admin precisa ativar com ${prefix}modorpg`);
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        const P = prefix, fm = (n) => ECOPRO.fmt(n), ehDono = isOwner || isSubOwner, cmdI = command;
+        const dataBRc = (t) => new Date(t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        IMP.vencer(econ);
+
+        // ----- pagar -----
+        if (['pagarimposto', 'pagartributo'].includes(cmdI)) {
+          const falta = IMP.restante(me);
+          if (!falta) { saveEconomy(econ); return reply('✅ Você não tem imposto para pagar. Tudo em dia!'); }
+          const tem = Math.max(0, Number(me.wallet) || 0) + Math.max(0, Number(me.bank) || 0);
+          if (!args[0]) return pedirValor(`${IMP.textoBoleto(me, nomebot)}\n\n💼 Carteira: ${fm(me.wallet)} · 🏦 Banco: ${fm(me.bank)}\n\nQuanto quer pagar agora?`, 'pagarimposto {v}', { base: Math.min(falta, tem) });
+          const v = /^(tudo|all|total)$/i.test(args[0]) ? Infinity : ECOPRO.lerValor(args[0], Math.min(falta, tem));
+          if (!(v > 0)) return reply(`❌ Valor inválido. Ex.: ${P}pagarimposto tudo · ${P}pagarimposto 5k`);
+          try {
+            const r = IMP.pagar(me, v, econ);
+            let __cofreV = 0; if (isGroup) { try { const SOCi = await import('./funcs/utils/economiaSocial.js'); __cofreV = Math.floor(r.pago * SOCi.cfg().cofrePctImposto / 100); if (__cofreV > 0) { econ.treasury = Math.max(0, (Number(econ.treasury) || 0) - __cofreV); SOCi.cofreEntrar(from, __cofreV, 'imposto', sender); TES_MOD.registrar('cofre', -__cofreV, groupName || 'grupo'); } } catch { } }
+            saveEconomy(econ);
+            return escolherOpcao(`${r.quitou ? '✅ *IMPOSTO PAGO!*' : '🧾 *PAGAMENTO FEITO*'}\n\n💸 Pago: *${fm(r.pago)}*${r.doBanco ? `\n   (💼 ${fm(r.daCarteira)} da carteira + 🏦 ${fm(r.doBanco)} do banco)` : ''}\n${r.quitou ? '🎉 Você está em dia com a Receita!' : `⏳ Ainda falta: *${fm(r.resta)}*`}\n💼 Carteira: ${fm(me.wallet)} · 🏦 Banco: ${fm(me.bank)}${r.quitou ? `\n📈 Score: ${ECOPRO.scoreDe(me)}` : ''}${__cofreV ? `\n🏦 ${fm(__cofreV)} foram para o cofre deste grupo` : ''}`, '', [], r.quitou ? [] : [['🧾 Pagar o resto', 'pagarimposto tudo']]);
+          } catch (e) { saveEconomy(econ); return reply('❌ ' + e.message); }
+        }
+
+        // ----- dono: cobrar / configurar -----
+        if (['cobrarimposto'].includes(cmdI) || (ehDono && ['imposto', 'impostos', 'receita'].includes(cmdI) && /^(cobrar|gerar|lembrar|status|cancelar|grupos|pv)$/i.test(args[0] || ''))) {
+          if (!ehDono) return reply('🔒 Só o dono do bot pode cobrar imposto.');
+          const a = String((cmdI === 'cobrarimposto' ? args[0] : args[1] || args[0]) || '').toLowerCase();
+          const c = IMP.cfg(), abertos = Object.entries(econ.users || {}).filter(([, u]) => IMP.pendente(u));
+          const soAqui = isGroup && args.map(x => x.toLowerCase()).some(x => ['aqui', 'grupo', 'estegrupo'].includes(x));
+          const cRpg = await IMP.contasNoRpg(nazu, econ, soAqui ? from : null);
+          const prev = Object.entries(econ.users || {}).filter(([id]) => cRpg.ids.has(id)).map(([, u]) => IMP.calcular(u, c).valor).filter(v => v > 0);
+          const nb = { prefixo: P, nomeBot: nomebot };
+          const fim = (x) => nazu.sendMessage(from, { text: `✅ Aviso de imposto enviado em *${x.enviados}* grupo(s) (${x.pessoas} pessoa(s)).` });
+          if (['gerar', 'cobrar', 'grupos', 'pv'].includes(a)) {
+            const modo = args.map(x => x.toLowerCase()).includes('pv') || a === 'pv' ? 'pv' : args.map(x => x.toLowerCase()).includes('so') || args.map(x => x.toLowerCase()).includes('só') ? 'so' : 'grupos';
+            let r;
+            if (!cRpg.grupos) return reply('⚔️ Nenhum grupo com o Modo RPG ligado. O imposto só vale para quem está em grupo com RPG.');
+            try { r = ECOPRO.comContexto({ cmd: 'imposto', por: sender, porNome: pushname }, () => IMP.gerarRodada(econ, { porNome: pushname || 'Dono', contas: cRpg.ids, grupo: soAqui ? from : null })); } catch (e) { return reply('❌ ' + e.message); }
+            saveEconomy(econ);
+            if (!r.n) return reply(`🤷 Ninguém ${soAqui ? 'deste grupo ' : ''}tem dinheiro suficiente para pagar imposto (todos isentos).`);
+            let extra = soAqui ? '\n📍 Só os membros deste grupo' : `\n⚔️ ${cRpg.grupos} grupo(s) com RPG · ${r.fora} conta(s) fora do RPG não foram cobradas`;
+            if (modo === 'grupos') { const g = await IMP.anunciarGrupos(nazu, econ, { ...nb, aoTerminar: fim, soGrupo: soAqui ? from : null }); extra += g.grupos ? `\n📢 Anunciando em ${g.grupos} grupo(s)…` : '\n⚠️ Nenhum devedor em grupos com o bot.'; }
+            if (modo === 'pv') { const n = await IMP.avisarPv(nazu, econ, nb); extra = `\n📨 Mandando no privado de ${n} pessoa(s)…`; }
+            return reply(`🏛️ *RODADA DE IMPOSTO GERADA* (${r.id})\n\n🧾 Boletos: *${r.n}* · isentos: ${r.isentos}${r.somados ? ` · ${r.somados} somaram com a rodada anterior` : ''}\n💰 Total a arrecadar: *${fm(r.total)}*\n📅 Vence: ${dataBRc(r.vence)} (${c.prazoDias} dia(s))\n⚠️ Atraso: vira dívida + ${c.multaPct}% de multa${extra}`);
+          }
+          if (a === 'lembrar') {
+            if (!abertos.length) return reply('🎉 Ninguém está com imposto em aberto.');
+            const modo = (args[cmdI === 'cobrarimposto' ? 1 : 2] || 'grupos').toLowerCase();
+            if (modo === 'pv') { const n = await IMP.avisarPv(nazu, econ, nb); return reply(`📨 Lembrando ${n} pessoa(s) no privado…`); }
+            const g = await IMP.anunciarGrupos(nazu, econ, { ...nb, aoTerminar: fim, soGrupo: soAqui ? from : null });
+            return reply(g.grupos ? `📢 Lembrando ${g.pessoas} pessoa(s) em ${g.grupos} grupo(s)…` : '⚠️ Nenhum devedor em grupos com o bot. Use: lembrar pv');
+          }
+          if (a === 'coletar' || a === 'coletartodos' || a === 'recolher') { const r = IMP.coletarTodos(econ); saveEconomy(econ); if (!r.n) return reply('🎉 Ninguém está com imposto em aberto.'); return reply(`💰 *IMPOSTOS COLETADOS*\n\n🧾 Boletos: ${r.n}\n✅ Quitados: ${r.quitados}${r.parciais ? `\n🟡 Pagaram parte (o resto segue em aberto): ${r.parciais}` : ''}${r.semDinheiro ? `\n❌ Sem dinheiro nenhum: ${r.semDinheiro}` : ''}\n🏛️ Foi para o tesouro: *${fm(r.total)}*`); }
+          if (a === 'cancelar') { const n = IMP.cancelar(econ); saveEconomy(econ); return reply(`🗑️ ${n} boleto(s) em aberto foram cancelados (o que já foi pago fica).`); }
+          // menu do dono
+          const r0 = IMP.estado().rodadas[0];
+          return escolherOpcao(`🏛️ *RECEITA — IMPOSTO*\n\n${c.ligado ? '🟢 Ligado' : '🔴 Desligado'} · base: ${c.base.replace('+', ' + ')} · prazo ${c.prazoDias}d · multa ${c.multaPct}%\n🤖 Automático: ${c.automatico ? `todo dia ${c.diaDoMes} às ${c.horaCobranca}h` : 'desligado'}\n\n📊 *Faixas*\n${IMP.tabelaFaixas(c)}\n\n⚔️ Vale só para quem está em grupo com RPG (${cRpg.grupos} grupo(s)${soAqui ? ', contando só este' : ''}) e tem dinheiro acima da faixa isenta.\n🔮 Se cobrar agora: *${prev.length}* pessoa(s), *${fm(prev.reduce((x, y) => x + y, 0))}*\n🧾 Em aberto: ${abertos.length} (${fm(abertos.reduce((x, [, u]) => x + IMP.restante(u), 0))})\n💰 Arrecadado no total: ${fm(IMP.estado().arrecadado)}${r0 ? `\n\n📋 Última rodada ${r0.id}: ${r0.pagos}/${r0.n} pagos · ${fm(r0.arrecadado)} de ${fm(r0.total)} · ${r0.vencidos} vencido(s)` : ''}`, '⚙️ Mais opções',
+            [{ titulo: 'Cobrar', itens: [{ t: '📢 Gerar e anunciar nos grupos', d: 'todos os grupos com RPG · cada um vê quanto deve', cmd: 'cobrarimposto gerar' }, ...(isGroup ? [{ t: '📍 Só este grupo', d: 'cobra só os membros daqui', cmd: 'cobrarimposto gerar aqui' }] : []), { t: '📨 Gerar e mandar no PV', d: 'boleto no privado de cada um', cmd: 'cobrarimposto gerar pv' }, { t: '🧾 Só gerar os boletos', d: 'sem avisar ninguém', cmd: 'cobrarimposto gerar só' }] }, { titulo: 'Em aberto', itens: [{ t: '🔔 Lembrar nos grupos', cmd: 'cobrarimposto lembrar' }, { t: '📨 Lembrar no PV', cmd: 'cobrarimposto lembrar pv' }, { t: '🗑️ Cancelar boletos abertos', cmd: 'cobrarimposto cancelar' }] }, { titulo: 'Ajustes', itens: [{ t: '⚙️ Ver configuração', d: 'faixas, prazo, multa, automático', cmd: 'impostoconfig' }] }],
+            [['📢 Cobrar nos grupos', 'cobrarimposto gerar'], isGroup ? ['📍 Só este grupo', 'cobrarimposto gerar aqui'] : ['📨 Cobrar no PV', 'cobrarimposto gerar pv'], ['🔔 Lembrar', 'cobrarimposto lembrar'], ['💰 Coletar todos agora', 'cobrarimposto coletar']]);
+        }
+        if (['impostoconfig', 'configimposto'].includes(cmdI)) {
+          if (!ehDono) return reply('🔒 Só o dono do bot.');
+          const k = (args[0] || '').toLowerCase(), val = args.slice(1).join(' ');
+          try {
+            if (k === 'faixas') IMP.salvarCfg({ faixas: IMP.lerFaixas(val) });
+            else if (k === 'prazo') { const n = Number(val); if (!(n >= 1 && n <= 60)) throw new Error('Prazo de 1 a 60 dias.'); IMP.salvarCfg({ prazoDias: n }); }
+            else if (k === 'multa') { const n = Number(val.replace('%', '').replace(',', '.')); if (!(n >= 0 && n <= 200)) throw new Error('Multa de 0 a 200%.'); IMP.salvarCfg({ multaPct: n }); }
+            else if (k === 'auto') IMP.salvarCfg({ automatico: /^(on|ligar|sim|1)$/i.test(val) });
+            else if (k === 'dia') { const n = Number(val); if (!(n >= 1 && n <= 28)) throw new Error('Dia de 1 a 28.'); IMP.salvarCfg({ diaDoMes: n }); }
+            else if (k === 'hora') { const n = Number(val); if (!(n >= 0 && n <= 23)) throw new Error('Hora de 0 a 23.'); IMP.salvarCfg({ horaCobranca: n }); }
+            else if (k === 'base') { const b = { banco: 'banco', carteira: 'carteira', tudo: 'carteira+banco', patrimonio: 'patrimonio', 'patrimônio': 'patrimonio' }[val.toLowerCase()]; if (!b) throw new Error('Base: banco, carteira, tudo ou patrimonio'); IMP.salvarCfg({ base: b }); }
+            else if (k === 'ligar' || k === 'desligar') IMP.salvarCfg({ ligado: k === 'ligar' });
+            else if (k === 'atraso') { const m = /^(bloq|trav)/i.test(val) ? 'bloqueio' : /^div/i.test(val) ? 'divida' : null; if (!m) throw new Error('Use: atraso bloqueio | atraso divida'); IMP.salvarCfg({ atraso: m }); }
+            else if (k === 'multadia') { const n = Number(val.replace('%', '').replace(',', '.')); if (!(n >= 0 && n <= 100)) throw new Error('De 0 a 100%.'); IMP.salvarCfg({ multaDiaPct: n }); }
+            else if (k === 'penhora') { const n = Number(val); if (!(n >= 1 && n <= 60)) throw new Error('De 1 a 60 dias.'); IMP.salvarCfg({ penhoraDias: n }); }
+            else if (k) throw new Error('Opção não existe.');
+          } catch (e) { return reply('❌ ' + e.message); }
+          const c = IMP.cfg();
+          return reply(`⚙️ *CONFIGURAÇÃO DO IMPOSTO*${k ? '\n✅ Salvo!' : ''}\n\n${c.ligado ? '🟢 Ligado' : '🔴 Desligado'}\n💰 Base: *${c.base.replace('+', ' + ')}*\n📅 Prazo: *${c.prazoDias} dia(s)* · ⚠️ multa *${c.multaPct}%*\n🤖 Automático: *${c.automatico ? `sim, dia ${c.diaDoMes} às ${c.horaCobranca}h` : 'não'}*\n🚨 Quem atrasa: *${c.atraso === 'bloqueio' ? `economia trava (+${c.multaDiaPct}% de multa por dia; penhora com ${c.penhoraDias} dias)` : 'vira dívida'}*\n\n📊 Faixas:\n${IMP.tabelaFaixas(c)}\n\n✏️ Mudar:\n${P}impostoconfig faixas 10k:2, 100k:4, 1m:6, 100m:8\n${P}impostoconfig prazo 3 · multa 20\n${P}impostoconfig base banco | carteira | tudo | patrimonio\n${P}impostoconfig auto on · dia 1 · hora 12\n${P}impostoconfig atraso bloqueio | divida\n${P}impostoconfig multadia 10 · penhora 7\n${P}impostoconfig ligar | desligar\n\n🖥️ Ou no painel: Economia ➜ Impostos`);
+        }
+
+        // ----- pessoa: meu boleto / simulação -----
+        const bol = IMP.textoBoleto(me, nomebot); saveEconomy(econ);
+        if (bol) return escolherOpcao(bol, '', [], [['🧾 Pagar tudo', 'pagarimposto tudo'], ['💵 Pagar uma parte', 'pagarimposto'], ...(ehDono ? [['🏛️ Receita (dono)', 'cobrarimposto']] : [])]);
+        const sim = IMP.calcular(me);
+        return escolherOpcao(`🏛️ *IMPOSTO*\n\n✅ Você não tem boleto em aberto.\n\n🔮 Se a Receita cobrasse hoje:\n💰 Sua base: ${fm(sim.base)}\n🧾 Você pagaria: *${fm(sim.valor)}*${sim.valor ? ` (${sim.efetiva.toFixed(2).replace('.', ',')}% do total)` : ' (isento)'}\n\n📊 Faixas (cada parte do dinheiro paga a sua):\n${IMP.tabelaFaixas()}\n\n📈 Pagar em dia aumenta seu score de crédito.`, '', [], ehDono ? [['🏛️ Receita (dono)', 'cobrarimposto']] : []);
+      }
+
+      // ═════════════ 📨 COBRANÇA DE DÍVIDA (dono) ═════════════
+      case 'coletardividas': case 'coletardivida': case 'coletadividas': case 'coletadivida': {
+        if (!(isOwner || isSubOwner)) return reply('🔒 Só o dono do bot pode coletar dívidas.');
+        const COL = await import('./funcs/utils/coletaDividas.js'); const P = prefix, econ = loadEconomy(), fm = (n) => ECOPRO.fmt(n), a0 = String(args[0] || '').toLowerCase(), a1 = String(args[1] || '').toLowerCase();
+        if (['auto', 'automatica', 'automática'].includes(a0)) {
+          if (/^(on|ligar|sim)$/.test(a1)) { COL.salvarCfg({ automatica: true }); return reply(`💳 Coleta automática ligada.\n\nA cada ${COL.cfg().cadaH} h eu tiro ${COL.cfg().quem === 'todas' ? 'todas as dívidas' : 'as dívidas vencidas'} direto do dinheiro de quem deve, sem pedir confirmação.`); }
+          if (/^(off|desligar|nao|não)$/.test(a1)) { COL.salvarCfg({ automatica: false }); return reply('⏸️ Coleta automática desligada. Você ainda pode coletar na hora com ' + P + 'coletardividas'); }
+          return reply(`💳 Coleta automática: *${COL.cfg().automatica ? 'ligada' : 'desligada'}*\n\nLigar: ${P}coletardividas auto on\nDesligar: ${P}coletardividas auto off`);
+        }
+        const dgC = (q.match(/@(\d{8,16})/) || [])[1], alvoC = (menc_jid2 && menc_jid2[0]) || (dgC ? await __astaParaLid(/^55\d{10,11}$/.test(dgC) ? `${dgC}@s.whatsapp.net` : `${dgC}@lid`) : null);
+        const feito = (r) => { ECOPRO.comContexto({ cmd: 'coletadivida', por: sender, porNome: pushname || 'Dono' }, () => saveEconomy(econ)); COL.avisar(r.l); };
+        if (alvoC) {
+          const idC = Object.keys(econ.users || {}).find(k => k === alvoC || IDENT.mesmaPessoa?.(k, alvoC)); if (!idC || !(econ.users[idC].divida?.valor > 0)) return reply('✅ Essa pessoa não deve nada.');
+          const r = COL.coletar(econ, { ids: [idC], quem: 'todas' }); if (!r.n) return reply(`💳 @${getUserName(idC)} deve ${fm(econ.users[idC].divida.valor)}, mas não tem dinheiro para coletar agora.`, { mentions: [idC] });
+          feito(r); const x = r.l[0]; return reply(`💳 *Dívida coletada*\n\nSaíram *${fm(x.pago)}* de @${getUserName(idC)}:\n${COL.deOnde(x.de)}\n\n${x.quitou ? '✅ Dívida quitada.' : `Ainda deve ${fm(x.resta)}.`}`, { mentions: [idC] });
+        }
+        const quemC = /^vencid/.test(a0) ? 'vencidas' : /^tod/.test(a0) ? 'todas' : null;
+        if (!quemC) { const v = COL.previa(econ, { quem: 'vencidas' }), t = COL.previa(econ, { quem: 'todas' }), C = COL.cfg(); if (!t.devedores) return reply('🎉 Ninguém está devendo.');
+          return escolherOpcao(`💳 *Coletar dívidas*\n\nTiro direto do dinheiro de quem deve, sem pedir confirmação à pessoa.\n\n*Vencidas*\n${v.devedores ? `• ${v.devedores === 1 ? '1 pessoa deve' : `${v.devedores} pessoas devem`} ${fm(v.deve)}\n• Dá para coletar agora: ${fm(v.total)}` : 'Nenhuma.'}\n\n*Todas*\n• ${t.devedores === 1 ? '1 pessoa deve' : `${t.devedores} pessoas devem`} ${fm(t.deve)}\n• Dá para coletar agora: ${fm(t.total)}\n\n🔄 Automática: ${C.automatica ? `ligada, a cada ${C.cadaH} h` : 'desligada'}`, '', [], [['Coletar vencidas', 'coletardividas vencidas'], ['Coletar todas', 'coletardividas todas'], [C.automatica ? 'Desligar automática' : 'Ligar automática', `coletardividas auto ${C.automatica ? 'off' : 'on'}`]]); }
+        const r = COL.coletar(econ, { quem: quemC }); if (!r.devedores) return reply(quemC === 'vencidas' ? '🎉 Ninguém está com a dívida vencida.' : '🎉 Ninguém está devendo.'); if (!r.n) return reply('💳 Quem deve não tem dinheiro para coletar agora.');
+        feito(r); const tp = [...r.l].sort((a, b) => b.pago - a.pago).slice(0, 10); return reply(`💳 *Coleta feita*\n\n• Total: *${fm(r.total)}*\n• Pessoas: ${r.n}\n• Quitaram: ${r.quitados}${r.semSaldo ? `\n• Sem saldo: ${r.semSaldo}` : ''}\n\n*Maiores*\n${tp.map(x => `• @${getUserName(x.id)}: ${fm(x.pago)}${x.quitou ? ' ✅' : ''}`).join('\n')}`, { mentions: tp.map(x => x.id) });
+      }
+      case 'cobrar': case 'cobrardivida': case 'cobranca': case 'cobrança': {
+        if (!(isOwner || isSubOwner)) return reply('🔒 Só o dono do bot pode cobrar dívidas.\n💳 Para ver a sua: ' + prefix + 'divida');
+        const econ = loadEconomy(); const P = prefix, fm = (n) => ECOPRO.fmt(n);
+        const nomeDe = (id) => ECOPRO.quem(id).nome || `@${getUserName(id)}`;
+        const devedores = () => Object.entries(econ.users || {}).filter(([, u]) => { ECOPRO.aplicarJuros(u); return (u?.divida?.valor || 0) > 0; }).map(([id, u]) => ({ id, u })).sort((a, b) => b.u.divida.valor - a.u.divida.valor);
+        const dig = (id) => String(id).split('@')[0].split(':')[0];
+        // botões que o devedor recebe
+        const botoesDevedor = [quickReply('💳 Pagar tudo', `${P}pagardivida tudo`), quickReply('💵 Pagar uma parte', `${P}pagardivida`), quickReply('📋 Ver minha dívida', `${P}divida`)];
+        const enviarCobranca = async (id, u, chat) => {
+          const n = ECOPRO.registrarCobranca(u);
+          const txt = `${chat === id ? '' : `@${getUserName(id)}\n\n`}${ECOPRO.textoCobranca(u, nomebot)}`;
+          try { await sendButtons(nazu, chat, { text: txt, footer: '★彡 ASTA MD 彡★ · cobrança', mentions: [id], buttons: botoesDevedor }); }
+          catch { await nazu.sendMessage(chat, { text: `${txt}\n\n💡 ${P}pagardivida tudo`, mentions: [id] }); }
+          return n;
+        };
+        const a0 = (args[0] || '').toLowerCase();
+        // ----- todos -----
+        if (a0 === 'todos' || a0 === 'all') {
+          const l = devedores(); if (!l.length) return reply('🎉 Ninguém está devendo.');
+          const modo = (args[1] || '').toLowerCase();
+          if (!['pv', 'privado', 'grupo', 'aqui', 'grupos'].includes(modo)) return escolherOpcao(`📨 *COBRAR TODOS*\n\n👥 ${l.length} devedor(es) · total ${fm(l.reduce((a, x) => a + x.u.divida.valor, 0))}\n\nComo cobrar?`, '', [], [['📨 No privado de cada um', 'cobrar todos pv'], ['📢 Em todos os grupos', 'cobrar todos grupos'], ...(isGroup ? [['📍 Só aqui no grupo', 'cobrar todos grupo']] : [])]);
+          if (modo === 'grupos') {
+            const COB = await import('./funcs/utils/cobranca.js');
+            const r = await COB.cobrarTodosNosGrupos(nazu, econ, { prefixo: P, nomeBot: nomebot, aoTerminar: (x) => nazu.sendMessage(from, { text: `✅ Cobrança geral enviada em *${x.enviados}* grupo(s) (${x.devedores} devedor(es)).` }) });
+            saveEconomy(econ);
+            if (!r.grupos) return reply('🤷 Nenhum devedor está em grupos com o bot (ou os grupos desligaram as cobranças).');
+            return reply(`📢 Cobrando *${r.devedores}* devedor(es) em *${r.grupos}* grupo(s)…\n⏱️ Uma mensagem por grupo, com uns segundos entre cada. Aviso quando terminar.`);
+          }
+          if (modo === 'grupo' || modo === 'aqui') {
+            if (!isGroup) return reply('Use num grupo.');
+            const ps = new Set((groupMetadata?.participants || []).flatMap(p => [p.id, p.lid, p.phoneNumber].filter(Boolean)));
+            const aqui = l.filter(x => ps.has(x.id) || [...ps].some(p => { try { return IDENT.mesmaPessoa(p, x.id); } catch { return false; } }));
+            if (!aqui.length) return reply('🎉 Ninguém deste grupo está devendo.');
+            aqui.forEach(x => ECOPRO.registrarCobranca(x.u)); saveEconomy(econ);
+            const txt = `📢 *COBRANÇA GERAL* — banco do ${nomebot}\n\nOs seguintes membros estão devendo:\n\n${aqui.slice(0, 30).map((x, i) => `${i + 1}. @${getUserName(x.id)} — *${fm(x.u.divida.valor)}*${x.u.divida.negativado ? ' 🚫 negativado' : x.u.divida.vence < Date.now() ? ' ⚠️ vencida' : ''}`).join('\n')}\n\n💳 Paguem com ${P}pagardivida tudo\n⚖️ Quem não pagar pode ter os bens *penhorados*.`;
+            try { await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★ · cobrança', mentions: aqui.slice(0, 30).map(x => x.id), quoted: info, buttons: botoesDevedor }); }
+            catch { await reply(txt, { mentions: aqui.slice(0, 30).map(x => x.id) }); }
+            return;
+          }
+          // no privado: manda em segundo plano (2,5 s entre cada um)
+          await reply(`📨 Enviando a cobrança no privado de *${Math.min(l.length, 60)}* devedor(es)… (uns segundos entre cada um)`);
+          (async () => { let ok = 0; for (const x of l.slice(0, 60)) { try { const e2 = loadEconomy(); const u2 = e2.users[x.id]; if (u2?.divida?.valor > 0) { await enviarCobranca(x.id, u2, x.id); saveEconomy(e2); ok++; } } catch { } await new Promise(r => setTimeout(r, 2500)); } try { await nazu.sendMessage(from, { text: `✅ Cobrança enviada para ${ok} devedor(es).` }); } catch { } })();
+          return;
+        }
+        // ----- alvo -----
+        const __dg = (q.match(/@(\d{8,16})/) || [])[1];
+        let alvo = (menc_jid2 && menc_jid2[0]) || (menc_prt && dig(menc_prt) !== dig(nazu.user?.id) && dig(menc_prt) !== dig(nazu.user?.lid) ? menc_prt : null) || (__dg ? await __astaParaLid(/^55\d{10,11}$/.test(__dg) ? `${__dg}@s.whatsapp.net` : `${__dg}@lid`) : null);
+        if (!alvo) {
+          const l = devedores();
+          if (!l.length) return reply('🎉 Ninguém está devendo. Nome limpo geral!');
+          return escolherOpcao(`📨 *COBRAR DÍVIDAS*\n\n👥 ${l.length} devedor(es) · total *${fm(l.reduce((a, x) => a + x.u.divida.valor, 0))}*\n🚫 ${l.filter(x => x.u.divida.negativado).length} negativado(s) · ⚠️ ${l.filter(x => !x.u.divida.negativado && x.u.divida.vence < Date.now()).length} vencida(s)\n\nQuem você quer cobrar?`, '👥 Escolher devedor',
+            [{ titulo: 'Maiores dívidas', itens: l.slice(0, 10).map(x => ({ t: `${x.u.divida.negativado ? '🚫' : x.u.divida.vence < Date.now() ? '⚠️' : '💳'} ${nomeDe(x.id)}`, d: `deve ${fm(x.u.divida.valor)} · ${x.u.divida.cobrancas || 0} cobrança(s)`, cmd: `cobrar @${dig(x.id)}` })) }, ...(l.length > 10 ? [{ titulo: 'Outros', itens: l.slice(10, 20).map(x => ({ t: nomeDe(x.id).slice(0, 24), d: `deve ${fm(x.u.divida.valor)}`, cmd: `cobrar @${dig(x.id)}` })) }] : [])],
+            [['📨 Cobrar todos', 'cobrar todos'], ['💳 Coletar direto', 'coletardividas']]);
+        }
+        const chaveU = Object.keys(econ.users || {}).find(k => k === alvo || IDENT.mesmaPessoa?.(k, alvo));
+        const u = chaveU ? econ.users[chaveU] : null; if (chaveU) alvo = chaveU;
+        if (!u) return reply('❌ Essa pessoa não tem conta na economia.');
+        ECOPRO.aplicarJuros(u);
+        if (!(u.divida?.valor > 0)) { saveEconomy(econ); return reply(`✅ @${getUserName(alvo)} não deve nada.`, { mentions: [alvo] }); }
+        const acao = args.find(x => /^(pv|privado|grupo|aqui|grupos|penhorar|penhora|negativar|leilao|leilão)$/i.test(x))?.toLowerCase();
+        const sim = args.some(x => /^(sim|confirmar)$/i.test(x));
+        const d = u.divida, tag = `@${dig(alvo)}`;
+        if (!acao) {
+          const inv = ECOPRO.valorInvestido(u);
+          return escolherOpcao(`📨 *COBRAR @${getUserName(alvo)}*\n\n💳 Deve: *${fm(d.valor)}* (pegou ${fm(d.tomado || 0)})\n📈 Juros: ${d.jurosDia ?? ECOPRO.cfg().jurosDia}% ao dia\n${d.negativado ? '🚫 Negativado' : d.vence < Date.now() ? '⚠️ Prazo vencido' : `⏳ Vence ${new Date(d.vence).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}`}\n📨 Cobranças feitas: ${d.cobrancas || 0}${d.ultimaCobranca ? ` (última ${new Date(d.ultimaCobranca).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })})` : ''}\n\n💰 Bens: carteira ${fm(u.wallet)} · banco ${fm(u.bank)} · bolsa ${fm(inv)}\n${(u.wallet || 0) + (u.bank || 0) + inv >= d.valor ? '✅ Dá para penhorar a dívida toda' : `⚠️ Os bens cobrem ${fm((u.wallet || 0) + (u.bank || 0) + inv)}`}`, '⚖️ Mais ações',
+            [{ titulo: 'Ações', itens: [{ t: '📨 Cobrar no privado', d: 'mensagem com botões para pagar', cmd: `cobrar ${tag} pv` }, { t: '📢 Em todos os grupos dele', d: 'marca a pessoa em cada grupo que ela está', cmd: `cobrar ${tag} grupos` }, ...(isGroup ? [{ t: '📍 Só aqui no grupo', d: 'marca a pessoa neste grupo', cmd: `cobrar ${tag} grupo` }] : []), { t: '⚖️ Penhorar', d: 'tira à força: carteira, banco e bolsa', cmd: `cobrar ${tag} penhorar` }, ...(u.empresa && isGroup ? [{ t: '🔨 Leiloar a empresa', d: `${u.empresa.nome} vai a leilão; o lance paga a dívida`, cmd: `cobrar ${tag} leilao empresa` }] : []), ...(ECOPRO.valorInvestido(u) > 0 && isGroup ? [{ t: '🔨 Leiloar os investimentos', d: 'a carteira da bolsa vai a leilão', cmd: `cobrar ${tag} leilao investimentos` }] : []), ...(d.negativado ? [] : [{ t: '🚫 Negativar', d: `nome sujo + multa de ${ECOPRO.cfg().multaAtrasoPct}%`, cmd: `cobrar ${tag} negativar` }]), { t: '🤝 Perdoar a dívida', d: 'limpa o nome', cmd: `perdoardivida ${tag}` }] }],
+            [['📨 No privado', `cobrar ${tag} pv`], ['📢 Nos grupos dele', `cobrar ${tag} grupos`], ['⚖️ Penhorar', `cobrar ${tag} penhorar`]]);
+        }
+        if (['pv', 'privado'].includes(acao)) {
+          const n = await enviarCobranca(alvo, u, alvo); saveEconomy(econ);
+          return reply(`📨 Cobrança enviada no privado de @${getUserName(alvo)} (${n}ª cobrança).\n💳 Deve ${fm(u.divida.valor)}`, { mentions: [alvo] });
+        }
+        if (['grupo', 'aqui'].includes(acao)) { if (!isGroup) return reply('Use num grupo, ou escolha "nos grupos dele".'); await enviarCobranca(alvo, u, from); saveEconomy(econ); return; }
+        if (acao === 'grupos') {
+          const COB = await import('./funcs/utils/cobranca.js');
+          const gs = await COB.cobrarPessoaNosGrupos(nazu, alvo, u, { prefixo: P, nomeBot: nomebot, aoTerminar: (x) => nazu.sendMessage(from, { text: `✅ Cobrança de @${getUserName(alvo)} enviada em *${x.enviados}* grupo(s).`, mentions: [alvo] }) });
+          saveEconomy(econ);
+          if (!gs.length) return reply(`🤷 @${getUserName(alvo)} não está em nenhum grupo com o bot (ou os grupos desligaram as cobranças).\n💡 Use "no privado".`, { mentions: [alvo] });
+          return reply(`📢 Cobrando @${getUserName(alvo)} em *${gs.length}* grupo(s):\n${gs.slice(0, 15).map(g => `• ${g.subject || 'grupo'}`).join('\n')}${gs.length > 15 ? `\n• … e mais ${gs.length - 15}` : ''}\n\n⏱️ Uns segundos entre cada grupo. Aviso quando terminar.`, { mentions: [alvo] });
+        }
+        if (acao === 'negativar') {
+          if (d.negativado) return reply('Já está negativado.');
+          if (!sim) return escolherOpcao(`🚫 *Negativar @${getUserName(alvo)}?*\n\nA dívida ganha ${ECOPRO.cfg().multaAtrasoPct}% de multa (${fm(d.valor)} → ${fm(Math.round(d.valor * (1 + ECOPRO.cfg().multaAtrasoPct / 100)))}), os comandos de dinheiro ficam bloqueados e ${ECOPRO.cfg().descontoGanhosPct}% do que ganhar vai para a dívida.`, '', [], [['✅ Negativar', `cobrar ${tag} negativar sim`], ['❌ Voltar', `cobrar ${tag}`]]);
+          d.valor = Math.round(d.valor * (1 + ECOPRO.cfg().multaAtrasoPct / 100)); d.negativado = true; d.negativadoEm = Date.now(); ECOPRO.registrarCobranca(u); saveEconomy(econ);
+          try { await nazu.sendMessage(alvo, { text: `🚫 *VOCÊ FOI NEGATIVADO*\n\nO dono do ${nomebot} negativou seu nome por causa da dívida.\n💳 Agora você deve *${fm(d.valor)}* (com multa).\n🔒 Comandos de dinheiro bloqueados até pagar.\n\n💡 ${P}pagardivida tudo` }); } catch { }
+          return reply(`🚫 @${getUserName(alvo)} foi *negativado(a)*. Dívida com multa: *${fm(d.valor)}*. Avisei no privado.`, { mentions: [alvo] });
+        }
+        if (acao === 'leilao' || acao === 'leilão') {
+          if (!isGroup) return reply('Abra o leilão dentro de um grupo (é lá que as pessoas dão os lances).');
+          const bem = /invest|bolsa/i.test(args.join(' ')) ? 'investimentos' : 'empresa';
+          const SOC = await import('./funcs/utils/economiaSocial.js');
+          try {
+            const L = SOC.abrirLeilao(from, alvo, u, bem); saveEconomy(econ);
+            const txt = `🔨 *LEILÃO JUDICIAL ${L.id}*
+
+Por causa da dívida de @${getUserName(alvo)} (${fm(d.valor)}), vai a leilão:
+${SOC.nomeBem(L)}
+
+💰 Lance mínimo: *${fm(L.lanceMin)}*
+⏳ Termina ${new Date(L.ate).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })} (lance no último minuto dá mais 1 min)
+💳 O valor arrematado paga a dívida; o que sobrar volta para @${getUserName(alvo)}`;
+            try { await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★ · leilão', mentions: [alvo], buttons: [quickReply(`🔨 Dar lance (${ECOPRO.abrev(L.lanceMin)})`, `${P}lance ${L.id} ${L.lanceMin}`), quickReply('🔨 Outro valor', `${P}lance ${L.id}`)] }); } catch { await reply(`${txt}
+
+${P}lance ${L.id} <valor>`, { mentions: [alvo] }); }
+            return;
+          } catch (e) { return reply('❌ ' + e.message); }
+        }
+        if (acao === 'penhorar' || acao === 'penhora') {
+          const inv = ECOPRO.valorInvestido(u), bens = (u.wallet || 0) + (u.bank || 0) + inv;
+          if (bens <= 0) return reply(`⚖️ @${getUserName(alvo)} não tem nada para penhorar (carteira, banco e bolsa zerados).`, { mentions: [alvo] });
+          if (!sim) return escolherOpcao(`⚖️ *Penhorar @${getUserName(alvo)}?*\n\n💳 Dívida: *${fm(d.valor)}*\nVai tirar, nesta ordem: 💼 carteira (${fm(u.wallet)}) → 🏦 banco (${fm(u.bank)}) → 📈 bolsa (${fm(inv)})\n${bens >= d.valor ? '✅ Quita a dívida toda' : `⚠️ Só cobre ${fm(bens)} — o resto continua devendo`}`, '', [], [['✅ Penhorar agora', `cobrar ${tag} penhorar sim`], ['❌ Voltar', `cobrar ${tag}`]]);
+          const r = ECOPRO.penhorar(u); saveEconomy(econ);
+          const det = [r.de.carteira && `💼 carteira ${fm(r.de.carteira)}`, r.de.banco && `🏦 banco ${fm(r.de.banco)}`, r.de.investimentos && `📈 bolsa ${fm(r.de.investimentos)}`].filter(Boolean).join(' · ');
+          try { await nazu.sendMessage(alvo, { text: `⚖️ *SEUS BENS FORAM PENHORADOS*\n\nO dono do ${nomebot} cobrou sua dívida à força.\n💸 Levado: *${fm(r.pago)}* (${det})\n${r.quitou ? '✅ Sua dívida foi quitada. Nome limpo!' : `💳 Ainda deve: *${fm(r.resta)}*`}` }); } catch { }
+          return reply(`⚖️ *PENHORA FEITA* — @${getUserName(alvo)}\n\n💸 Recuperado: *${fm(r.pago)}*\n${det}\n${r.quitou ? '✅ Dívida quitada, nome limpo.' : `💳 Ainda deve: *${fm(r.resta)}*`}`, { mentions: [alvo] });
+        }
+        break;
+      }
+
+      // ═════════════ 💼 EMPREGOS, CARREIRA E CURSOS (funcs/utils/empregos.js) ═════════════
+      case 'vagas': case 'empregos': case 'emprego': case 'trabalhar': case 'work': case 'trampar':
+      case 'carreira': case 'meuemprego': case 'cursos': case 'faculdade': case 'estudar': case 'diplomas':
+      case 'bico': case 'freela': case 'horaextra': case 'demitir': case 'pedirdemissao': case 'salarios': case 'rankcarreira': {
+        if (isGroup && !groupData.modorpg) return reply(`⚔️ Empregos fazem parte do Modo RPG. Um admin precisa ativar com ${prefix}modorpg`);
+        const EMP = await import('./funcs/utils/empregos.js');
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); me.cooldowns = me.cooldowns || {};
+        if (me.job && !EMP.EMPREGOS[me.job] && EMP.LEGADO[me.job]) { me.job = EMP.LEGADO[me.job]; me.xpTrabalho = Math.max(Number(me.xpTrabalho) || 0, 15); }
+        const P = prefix, fm = (n) => ECOPRO.fmt(n), cmdE = command;
+        const faixaTxt = (k, cg = 0) => { const j = EMP.EMPREGOS[k]; if (j.esp === 'trader') return 'pode ganhar ou perder'; const [a, b] = EMP.faixa(k, cg); return `${ECOPRO.abrev(a)}–${ECOPRO.abrev(b)}${j.esp === 'investidor' ? ' + dividendos' : j.esp === 'banqueiro' ? ' + rendimento do banco' : j.esp === 'magnata' ? ' + % do patrimônio' : j.esp === 'viral' ? ' (pode viralizar)' : ''}`; };
+        const tempo = (ms) => { const m = Math.ceil(ms / 6e4); return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+
+        if (['vagas', 'empregos'].includes(cmdE) || (cmdE === 'emprego' && !args[0])) {
+          const areaSel = Object.keys(EMP.AREAS).find(a => a === (args[0] || '').toLowerCase());
+          const secoes = Object.entries(EMP.AREAS).filter(([a]) => !areaSel || a === areaSel).map(([a, n]) => ({ titulo: n, itens: Object.entries(EMP.EMPREGOS).filter(([, j]) => j.area === a).map(([k, j]) => { const imp = EMP.podeTrabalhar(me, k); return { t: `${imp ? '🔒' : j.emoji} ${j.nome}`, d: imp ? imp.replace(/ \(.*\)/, '').replace(/^precisa d[oe] /, 'Falta: ') : `Paga ${faixaTxt(k)}`, cmd: `emprego ${k}` }; }) }));
+          const livres = Object.keys(EMP.EMPREGOS).filter(k => !EMP.podeTrabalhar(me, k)).length;
+          return escolherOpcao(`💼 *VAGAS DE EMPREGO*\n\n👤 Nível profissional: *${EMP.nivelProf(me)}* (sobe trabalhando)\n🎓 Diplomas: ${Object.keys(me.diplomas || {}).length}\n✅ Você pode trabalhar em *${livres}* de ${Object.keys(EMP.EMPREGOS).length} empregos\n${me.job ? `\n💼 Emprego atual: *${EMP.EMPREGOS[me.job]?.nome || me.job}*\n` : ''}\n🔒 = falta nível ou diploma (veja ${P}cursos)`, '💼 Ver vagas', secoes, [['🎓 Cursos', 'cursos'], ['📋 Minha carreira', 'carreira'], ['🔨 Fazer um bico', 'bico']]);
+        }
+        if (cmdE === 'emprego') {
+          const k = EMP.acharEmprego(args.join(' '));
+          if (!k) return reply(`❌ Não achei esse emprego. Veja a lista: ${P}vagas`);
+          const j = EMP.EMPREGOS[k], imp = EMP.podeTrabalhar(me, k);
+          if (imp) return escolherOpcao(`🔒 *${j.emoji} ${j.nome}*\n\nVocê ${imp}.`, '', [], j.curso && !EMP.temCurso(me, j.curso) ? [[`🎓 Estudar ${EMP.CURSOS[j.curso].nome}`.slice(0, 20), `estudar ${j.curso}`], ['💼 Outras vagas', 'vagas']] : [['💼 Outras vagas', 'vagas']]);
+          if (me.job === k) return reply(`💼 Você já é ${j.nome}! Use ${P}trabalhar`);
+          const ant = me.job; me.job = k; EMP.carreira(me); saveEconomy(econ);
+          return escolherOpcao(`╭━━━⊱ ✅ *CONTRATADO!* ⊱━━━╮\n\n${j.emoji} *${j.nome}* — Júnior\n💰 Salário: ${faixaTxt(k)}\n⏱️ Trabalha a cada ${j.cd} min\n📈 Promoções: Pleno (15 trabalhos) · Sênior (40) · Chefe (90) · Lenda (180)${ant ? `\n\n👋 Saiu de: ${EMP.EMPREGOS[ant]?.nome || ant}` : ''}\n╰━━━━━━━━━━━━━━━━━━━━╯`, '', [], [['💼 Trabalhar agora', 'trabalhar'], ['📋 Minha carreira', 'carreira']]);
+        }
+        if (['demitir', 'pedirdemissao'].includes(cmdE)) {
+          if (!me.job) return reply(`Você não tem emprego. ${P}vagas`);
+          const ant = EMP.EMPREGOS[me.job]?.nome || me.job; me.job = null; EMP.carreira(me); saveEconomy(econ);
+          return escolherOpcao(`👋 Você pediu demissão de *${ant}*.\nO tempo de casa fica no seu histórico.`, '', [], [['💼 Ver vagas', 'vagas']]);
+        }
+        if (['trabalhar', 'work', 'trampar', 'horaextra'].includes(cmdE)) {
+          const extra = cmdE === 'horaextra';
+          if (!me.job || !EMP.EMPREGOS[me.job]) {
+            if (me.job && !EMP.EMPREGOS[me.job]) me.job = null; // emprego do sistema antigo que não existe mais
+            return escolherOpcao(`💼 Você está desempregado(a)!\n\nArrume um emprego ou faça um bico rápido.`, '', [], [['💼 Ver vagas', 'vagas'], ['🔨 Fazer um bico', 'bico']]);
+          }
+          const imp = EMP.podeTrabalhar(me, me.job);
+          if (imp) return reply(`⚠️ Você não pode mais trabalhar como ${EMP.EMPREGOS[me.job].nome}: ${imp}.`);
+          const chaveCd = extra ? 'horaextra' : 'work';
+          if (extra && Date.now() < (me.cooldowns.work || 0) - EMP.descanso(me.job) + 60e3) return reply('🌙 Hora extra só depois de trabalhar o turno normal.');
+          const cd = me.cooldowns[chaveCd] || 0;
+          if (Date.now() < cd) return escolherOpcao(`⏳ Você está descansando. ${extra ? 'Hora extra' : 'Próximo turno'} em *${tempo(cd - Date.now())}*.`, '', [], [['🔨 Fazer um bico', 'bico'], ['📋 Minha carreira', 'carreira']]);
+          const { workBonus: wb = 0 } = (typeof applyShopBonuses === 'function' ? applyShopBonuses(me, econ) : {}) || {};
+          const r = EMP.trabalhar(me, (wb || 0) + (getSkillBonus(me, 'working') || 0), { extra });
+          me.cooldowns[chaveCd] = Date.now() + Math.round((extra ? 45 * 60e3 : EMP.descanso(me.job)) * (1 - (me.buffs?.descanso?.ate > Date.now() ? me.buffs.descanso.v : 0) / 100)) + ((me.__descansoExtra || 0) * 60e3); delete me.__descansoExtra;
+          addSkillXP(me, 'working', 1); updateChallenge(me, 'work', 1, true); updatePeriodChallenge(me, 'work', 1, true);
+          me.stats = me.stats || {}; me.stats.totalWork = (me.stats.totalWork || 0) + 1; me.stats.workCount = (me.stats.workCount || 0) + 1;
+          saveEconomy(econ);
+          const prx = EMP.proximo(r.c);
+          const txt = `${r.j.emoji} *${r.j.nome.toUpperCase()}* · ${r.cargo}\n\n${r.linhas.join('\n')}\n\n${r.ganho >= 0 ? `💰 Ganhou *${fm(r.ganho)}*` : `💸 Perdeu *${fm(-r.ganho)}*`}\n💼 Carteira: ${fm(me.wallet)}${r.subiuNivel ? `\n⭐ Subiu para o *nível profissional ${r.nivel}*!${(() => { const nv = Object.values(EMP.EMPREGOS).filter(x => x.nivel === r.nivel); return nv.length ? ` Liberou: ${nv.map(x => x.emoji + ' ' + x.nome).join(', ')}` : ''; })()}` : ''}${r.promovido ? `\n\n🎉🎉 *PROMOVIDO A ${r.cargo.toUpperCase()}!* Seu salário subiu!` : prx ? `\n📈 ${prx.nome} em ${prx.falta} trabalho(s) ${EMP.barra(prx.pct)}` : '\n👑 Cargo máximo!'}\n⏱️ Próximo turno em ${tempo(me.cooldowns[chaveCd] - Date.now())}`;
+          return escolherOpcao(txt, '', [], extra ? [['📋 Carreira', 'carreira']] : [['🌙 Hora extra', 'horaextra'], ['📋 Carreira', 'carreira']]);
+        }
+        if (['carreira', 'meuemprego'].includes(cmdE)) {
+          if (!me.job || !EMP.EMPREGOS[me.job]) return escolherOpcao(`📋 Você está sem emprego.${me.carreira?.historico?.length ? `\n\n📜 Já trabalhou como: ${me.carreira.historico.map(h => EMP.EMPREGOS[h.job]?.nome || h.job).join(', ')}` : ''}`, '', [], [['💼 Ver vagas', 'vagas'], ['🎓 Cursos', 'cursos']]);
+          const c = EMP.carreira(me), j = EMP.EMPREGOS[me.job], prx = EMP.proximo(c);
+          const cd = (me.cooldowns.work || 0) - Date.now();
+          return escolherOpcao(`╭━━━⊱ 📋 *MINHA CARREIRA* ⊱━━━╮\n\n${j.emoji} *${j.nome}* · ${EMP.CARGOS[c.cargo][0]}\n💰 Salário agora: ${faixaTxt(me.job, c.cargo)}\n🔨 Trabalhos: ${fm(c.vezes)} · ganhou ${fm(c.total)} no total\n🔥 Dias seguidos: ${c.seguidos || 0}\n⭐ Nível profissional: *${EMP.nivelProf(me)}* (${Math.floor(me.xpTrabalho || 0)} turnos)\n${prx ? `📈 Próximo cargo: *${prx.nome}* (x${String(prx.mult).replace('.', ',')})\n${EMP.barra(prx.pct)} falta(m) ${prx.falta}` : '👑 Você chegou ao topo!'}\n⏱️ ${cd > 0 ? `Próximo turno em ${tempo(cd)}` : 'Pode trabalhar agora!'}\n\n🎓 Diplomas: ${Object.keys(me.diplomas || {}).map(d => EMP.CURSOS[d]?.emoji + ' ' + (EMP.CURSOS[d]?.nome || d)).join(', ') || 'nenhum'}${me.estudando ? `\n📖 Estudando: ${EMP.CURSOS[me.estudando.curso].nome} (${me.estudando.feitas}/${me.estudando.total})` : ''}\n╰━━━━━━━━━━━━━━━━━━━━╯`, '', [], [[cd > 0 ? '🔨 Fazer um bico' : '💼 Trabalhar', cd > 0 ? 'bico' : 'trabalhar'], ['💼 Vagas', 'vagas'], ['🎓 Cursos', 'cursos']]);
+        }
+        if (['cursos', 'faculdade', 'diplomas'].includes(cmdE) || (cmdE === 'estudar' && !args[0] && !me.estudando)) {
+          const secoes = [{ titulo: 'Cursos', itens: Object.entries(EMP.CURSOS).map(([k, c]) => ({ t: `${me.diplomas?.[k] ? '✅' : me.estudando?.curso === k ? '📖' : c.emoji} ${c.nome}`, d: me.diplomas?.[k] ? 'diploma conquistado' : `${ECOPRO.abrev(EMP.precoCurso(k))} · ${c.aulas} aulas · libera: ${Object.values(EMP.EMPREGOS).filter(j => j.curso === k).map(j => j.nome).join(', ').slice(0, 40)}`, cmd: `estudar ${k}` })) }];
+          // a lista do WhatsApp aceita até 10 linhas por seção: divide em duas
+          const it = secoes[0].itens;
+          return escolherOpcao(`🎓 *CURSOS E FACULDADES*\n\nPague a matrícula e faça as aulas com ${P}estudar (${ECOPRO.cfg().aulaSemTempo ? 'sem esperar: cada .estudar já é uma aula' : 'uma a cada poucos minutos — cada curso tem o seu tempo'}). No fim, ganha o diploma e libera empregos melhores.\n💼 Carteira: *${fm(me.wallet)}*${me.estudando ? `\n📖 Estudando: *${EMP.CURSOS[me.estudando.curso].nome}* (${me.estudando.feitas}/${me.estudando.total})` : ''}`, '🎓 Escolher curso', [{ titulo: 'Técnicos', itens: it.slice(0, 10) }, { titulo: 'Faculdades', itens: it.slice(10, 20) }, { titulo: 'Pós e especiais', itens: it.slice(20) }], me.estudando ? [['📖 Ir para a aula', 'estudar']] : []);
+        }
+        if (cmdE === 'estudar') {
+          const viaCt = args.some(x => /^cart(a|ã)o$/i.test(x)); const argsCt = args.filter(x => !/^cart(a|ã)o$/i.test(x));
+          const k = argsCt[0] ? EMP.acharCurso(argsCt.join(' ')) : me.estudando?.curso;
+          if (!k) return reply(`❌ Não achei esse curso. Veja: ${P}cursos`);
+          let desfE = null;
+          try {
+            if (viaCt && !me.estudando) { const SOCc = await import('./funcs/utils/economiaSocial.js'); desfE = SOCc.viaCartao(me, EMP.precoCurso(k), `matrícula em ${EMP.CURSOS[k].nome}`); }
+            const r = EMP.estudar(me, k); saveEconomy(econ);
+            if (r.formou) return escolherOpcao(`🎓🎉 *FORMADO(A) EM ${r.cs.nome.toUpperCase()}!*\n\nNovos empregos liberados: ${Object.entries(EMP.EMPREGOS).filter(([, j]) => j.curso === k).map(([, j]) => `${j.emoji} ${j.nome}`).join(', ')}`, '', [], [['💼 Ver vagas', 'vagas']]);
+            return escolherOpcao(`${r.cs.emoji} *${r.cs.nome}*${r.matricula ? `\n🧾 Matrícula paga: ${fm(r.matricula)}` : ''}\n\n📖 Aula ${r.feitas} de ${r.total} concluída!\n${EMP.barra(r.feitas / r.total * 100)}\n${ECOPRO.cfg().aulaSemTempo ? '⚡ Pode estudar de novo agora' : `⏱️ Próxima aula em ${Number(r.cs.min) >= 0 ? r.cs.min : 10} min`}`, '', [], [['📋 Minha carreira', 'carreira']]);
+          } catch (e) { if (desfE) desfE(); return escolherOpcao('❌ ' + e.message, '', [], /você tem/i.test(e.message) && !viaCt ? [['💳 Pagar no cartão', `estudar ${k} cartao`]] : []); }
+        }
+        if (['bico', 'freela'].includes(cmdE)) {
+          const cd = me.cooldowns.bico || 0;
+          if (Date.now() < cd) return reply(`⏳ Próximo bico em ${tempo(cd - Date.now())}.`);
+          const r = EMP.bico(me); me.cooldowns.bico = Date.now() + 10 * 60e3; saveEconomy(econ);
+          return escolherOpcao(`🔨 *BICO*\n\n${r.texto} e ganhou *${fm(r.ganho)}*!\n💼 Carteira: ${fm(me.wallet)}\n⏱️ Outro bico em 10 min`, '', [], me.job ? [['💼 Trabalhar', 'trabalhar']] : [['💼 Arrumar emprego', 'vagas']]);
+        }
+        if (cmdE === 'salarios') {
+          const l = Object.entries(EMP.EMPREGOS).filter(([, j]) => j.esp !== 'trader').sort(([, a], [, b]) => (b.min + b.max) - (a.min + a.max));
+          return reply(`💰 *SALÁRIOS (cargo Júnior)*\n\n${l.map(([k, j], i) => `${i + 1}. ${j.emoji} ${j.nome} — ${faixaTxt(k)} · nível ${j.nivel}${j.curso ? ` · 🎓 ${EMP.CURSOS[j.curso].nome}` : ''}`).join('\n')}\n\n📈 Cargos multiplicam: Pleno x1,35 · Sênior x1,8 · Chefe x2,5 · Lenda x3,5`);
+        }
+        if (cmdE === 'rankcarreira') {
+          let l = Object.entries(econ.users || {}).filter(([, u]) => u?.carreira?.total).map(([id, u]) => ({ id, total: u.carreira.total, job: u.job, cargo: u.carreira.cargo || 0 }));
+          if (isGroup) { const ps = new Set((groupMetadata?.participants || []).flatMap(p => [p.id, p.lid, p.phoneNumber].filter(Boolean))); const f = l.filter(x => ps.has(x.id)); if (f.length) l = f; }
+          l.sort((a, b) => b.total - a.total); const top = l.slice(0, 10);
+          if (!top.length) return reply('Ninguém trabalhou ainda.');
+          return nazu.sendMessage(from, { text: `🏆 *RANKING DE CARREIRA*\n_(quanto ganhou no emprego atual)_\n\n${top.map((x, i) => `${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} @${x.id.split('@')[0]} — ${EMP.EMPREGOS[x.job]?.emoji || '💼'} ${EMP.EMPREGOS[x.job]?.nome || 'sem emprego'} ${EMP.CARGOS[x.cargo][0]} · ${ECOPRO.abrev(x.total)}`).join('\n')}`, mentions: top.map(x => x.id) }, { quoted: info });
+        }
+        break;
+      }
+
+      // ═════════════ 🎰 CASSINO ASTA (jogos honestos — funcs/utils/cassino.js) ═════════════
+      case 'cassino': case 'casino': case 'cassinos':
+      case 'apostar': case 'aposta': case 'bet': case 'dobroounada':
+      case 'caraoucoroa': case 'coinflip': case 'moeda': case 'cc':
+      case 'dado': case 'dados': case 'dice':
+      case 'roleta': case 'roulette':
+      case 'double': case 'blaze':
+      case 'crash': case 'aviaozinho': case 'foguetinho':
+      case 'plinko':
+      case 'tigrinho': case 'slots': case 'slot': case 'cacaniquel': case 'slotmachine': case 'fortunetiger':
+      case 'raspadinha': case 'raspar':
+      case 'caixamisteriosa': case 'lootbox': case 'abrircaixa':
+      case 'bicho': case 'jogodobicho':
+      case 'corrida': case 'cavalos': case 'horserace':
+      case 'mines': case 'minas': case 'campominado':
+      case 'blackjack': case 'bj': case '21':
+      case 'loteria': case 'lottery': case 'mega':
+      case 'jogos': case 'bets': case 'liga': case 'ligaasta': case 'palpite': case 'apostarjogo': case 'minhasbets':
+      case 'meucassino': case 'rankcassino': case 'topcassino': case 'jackpot': {
+        const CAS = await import('./funcs/utils/cassino.js');
+        const P = prefix, cmdC = command;
+        const fm = (n) => ECOPRO.fmt(n);
+        const ehDono = isOwner || isSubOwner;
+        // dono abre/fecha o cassino em qualquer lugar
+        if (['cassino', 'casino', 'cassinos'].includes(cmdC) && ehDono && /^(abrir|fechar|on|off|ligar|desligar)$/i.test(args[0] || '')) {
+          const lig = /^(abrir|on|ligar)$/i.test(args[0]);
+          CAS.salvarCfg({ ligado: lig });
+          return reply(lig ? '🎰 Cassino *ABERTO*!' : '🔒 Cassino *FECHADO*. Ninguém consegue apostar até você abrir de novo.');
+        }
+        if (isGroup && !groupData.modorpg) return reply(`⚔️ O cassino faz parte do Modo RPG. Um admin precisa ativar com ${P}modorpg`);
+        const econ = loadEconomy();
+        const me = getEcoUser(econ, sender);
+        const nomeEu = pushname || 'Jogador';
+        const val = (t) => ECOPRO.lerValor(t, Number(me.wallet) || 0);
+        const ex = { id: sender, nome: nomeEu };
+        const jogar = async (jogo, valor, fn) => {
+          try {
+            const r = CAS.rodada(me, jogo, valor, fn, ex);
+            saveEconomy(econ);
+            return reply(r.texto + '\n' + CAS.rodape(r));
+          } catch (e) { return reply('❌ ' + e.message); }
+        };
+        const comoUsar = (t) => reply(`🎰 *Como jogar*\n\n${t}\n\n💡 Valores: 500 · 5k · 2,5k · 1kk · tudo · metade`);
+
+        // ───── hub, estatísticas, ranking, jackpot ─────
+        if (['cassino', 'casino', 'cassinos'].includes(cmdC)) {
+          const c = CAS.cfg(), E = CAS.estado();
+          const hubTxt = `╭━━━⊱ 🎰 *CASSINO ASTA* 🎰 ⊱━━━╮
+│ ${c.ligado ? '🟢 Aberto' : '🔴 Fechado'} · casa fica com ${c.vantagemCasa}% em média
+│ 💰 Jackpot: *${fm(E.jackpot)}*
+│ 🎟️ Aposta: ${fm(c.minAposta)} a ${ECOPRO.abrev(c.maxAposta)}
+│
+│ ⚡ *RÁPIDOS*
+│ ${P}apostar <valor> — dobro ou nada
+│ ${P}caraoucoroa <cara|coroa> <valor>
+│ ${P}dado <valor> [acima|abaixo] [nº]
+│ ${P}roleta <valor> <vermelho|preto|par|impar|baixo|alto|duzia1-3|coluna1-3|0-36>
+│ ${P}double <valor> <vermelho|preto|branco>
+│ ${P}crash <valor> <alvo ex.: 2 ou 5,5>
+│ ${P}plinko <valor> [baixo|medio|alto]
+│ ${P}tigrinho <valor> — 🐯 7️⃣7️⃣7️⃣ = JACKPOT
+│ ${P}raspadinha <valor>
+│ ${P}caixamisteriosa <bronze|prata|ouro|diamante>
+│ ${P}bicho <valor> <grupo|dezena|centena|milhar> <palpite>
+│ ${P}corrida <valor> <cavalo 1-6>
+│
+│ 🧠 *DE ESTRATÉGIA*
+│ ${P}mines <valor> [bombas 1-24]
+│ ${P}blackjack <valor>
+│
+│ 🗓️ *COLETIVOS*
+│ ${P}loteria — sorteio todo dia às ${c.loteriaHora}h
+│ ${P}jogos — Liga ASTA (bets) · ${P}palpite
+│
+│ 📊 ${P}meucassino · ${P}rankcassino · ${P}jackpot
+╰━━━━━━━━━━━━━━━━━━━━━━━━━╯${ehDono ? `\n\n👑 Dono: ${P}cassino fechar / abrir · ajustes no painel web (Economia ➜ Cassino)` : ''}`;
+          return escolherOpcao(hubTxt, '🎰 Jogar agora', [
+            { titulo: '⚡ Rápidos', itens: [['🎲 Dobro ou nada', 'apostar'], ['🪙 Cara ou coroa', 'caraoucoroa'], ['🎯 Dado', 'dado'], ['🎡 Roleta', 'roleta'], ['🔴 Double', 'double'], ['🚀 Crash', 'crash'], ['🔻 Plinko', 'plinko'], ['🐯 Tigrinho', 'tigrinho'], ['🎟️ Raspadinha', 'raspadinha'], ['🎁 Caixa misteriosa', 'caixamisteriosa']].map(([t, cmd]) => ({ t, cmd })) },
+            { titulo: '🧠 Estratégia e sorte', itens: [['💣 Mines', 'mines'], ['🃏 Blackjack', 'blackjack'], ['🦁 Jogo do bicho', 'bicho'], ['🏇 Corrida', 'corrida']].map(([t, cmd]) => ({ t, cmd })) },
+            { titulo: '🗓️ Coletivos e ranking', itens: [['🎰 Loteria', 'loteria'], ['⚽ Liga ASTA', 'palpite'], ['📊 Meu cassino', 'meucassino'], ['🏆 Ranking', 'rankcassino'], ['💰 Jackpot', 'jackpot']].map(([t, cmd]) => ({ t, cmd })) }
+          ], [['🐯 Tigrinho', 'tigrinho'], ['💣 Mines', 'mines'], ['🚀 Crash', 'crash']]);
+        }
+        if (cmdC === 'jackpot') {
+          const E = CAS.estado(); const ult = E.grandes.find(g => g.jogo === 'tigrinho' && g.mult > 100);
+          return reply(`💰 *JACKPOT ACUMULADO*\n\n🏆 *${fm(E.jackpot)}* moedas\n\nSai no ${P}tigrinho quando a linha do meio fecha 7️⃣7️⃣7️⃣.\n${CAS.cfg().jackpotPct}% de cada aposta do cassino alimenta o pote.${ult ? `\n\nÚltimo grande prêmio: ${ult.nome || 'alguém'} (${fm(ult.pago)})` : ''}`);
+        }
+        if (cmdC === 'meucassino') {
+          const cs = me.cassino || {};
+          const lucro = (cs.pago || 0) - (cs.apostado || 0);
+          return reply(`🎰 *SEU CASSINO* — ${nomeEu}\n\n🎲 Apostas: ${fm(cs.n)}\n💸 Apostado: ${fm(cs.apostado)}\n💰 Recebido: ${fm(cs.pago)}\n${lucro >= 0 ? '📈 Lucro' : '📉 Prejuízo'}: *${fm(Math.abs(lucro))}*\n🏆 Maior ganho: ${fm(cs.maior)}${cs.perdaDia?.v ? `\n😬 Perdas hoje: ${fm(cs.perdaDia.v)}` : ''}${cs.mines ? `\n\n💣 Você tem um Mines aberto (${P}mines)` : ''}${cs.bj ? `\n🃏 Você tem uma mão de blackjack aberta (${P}bj)` : ''}`);
+        }
+        if (cmdC === 'rankcassino' || cmdC === 'topcassino') {
+          let lista = Object.entries(econ.users || {}).filter(([, u]) => u?.cassino?.n).map(([id, u]) => ({ id, l: (u.cassino.pago || 0) - (u.cassino.apostado || 0), n: u.cassino.n }));
+          if (isGroup) { const ps = new Set((groupMetadata?.participants || []).flatMap(p => [p.id, p.lid, p.phoneNumber].filter(Boolean))); const f = lista.filter(x => ps.has(x.id)); if (f.length) lista = f; }
+          lista.sort((a, b) => b.l - a.l);
+          if (!lista.length) return reply('🎰 Ninguém jogou no cassino ainda.');
+          const top = lista.slice(0, 10);
+          return nazu.sendMessage(from, { text: `🏆 *RANKING DO CASSINO*\n_(lucro total)_\n\n${top.map((x, i) => `${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} @${x.id.split('@')[0]} — ${x.l >= 0 ? '+' : '-'}${ECOPRO.abrev(Math.abs(x.l))} (${fm(x.n)} jogadas)`).join('\n')}`, mentions: top.map(x => x.id) }, { quoted: info });
+        }
+
+        // ───── jogos instantâneos ─────
+        if (['apostar', 'aposta', 'bet', 'dobroounada'].includes(cmdC)) {
+          const v = val(args[0]); if (!(v > 0)) return pedirValor(`🎲 *DOBRO OU NADA*\n\n50% de chance de levar ${(2 * (1 - CAS.cfg().vantagemCasa / 100)).toFixed(2).replace('.', ',')}x\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer apostar?`, 'apostar {v}');
+          return jogar('apostar', v, CAS.dobroOuNada());
+        }
+        if (['caraoucoroa', 'coinflip', 'moeda', 'cc'].includes(cmdC)) {
+          const norm = args.map(a => a.toLowerCase());
+          const lado = norm.find(a => ['cara', 'coroa'].includes(a));
+          const tokV = args.find(a => !['cara', 'coroa'].includes(a.toLowerCase()));
+          if (!tokV && lado) return pedirValor(`🪙 *CARA OU COROA* — você escolheu *${lado}*\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer apostar?`, `caraoucoroa ${lado} {v}`);
+          if (!tokV) return escolherOpcao(`🪙 *CARA OU COROA*\n\nAcertou, leva ${(2 * (1 - CAS.cfg().vantagemCasa / 100)).toFixed(2).replace('.', ',')}x. Qual lado?`, 'Escolher', [], [['🙂 Cara', 'caraoucoroa cara'], ['👑 Coroa', 'caraoucoroa coroa']]);
+          if (!lado) return escolherOpcao(`🪙 *CARA OU COROA*\n\nAposta: *${fm(val(tokV))}*\nCara ou coroa?`, 'Escolher', [], [['🙂 Cara', `caraoucoroa cara ${tokV}`], ['👑 Coroa', `caraoucoroa coroa ${tokV}`]]);
+          return jogar('caraoucoroa', val(tokV), CAS.caraOuCoroa(lado));
+        }
+        if (['dado', 'dados', 'dice'].includes(cmdC)) {
+          const v = val(args[0]);
+          if (!(v > 0)) {
+            const modoD = /^(abaixo|menor|under|baixo)$/i.test(args[0] || '') ? 'abaixo' : /^(acima|maior|over)$/i.test(args[0] || '') ? 'acima' : null;
+            if (modoD) { const nD = Math.floor(Number(args[1]) || 50); return pedirValor(`🎯 *DADO* — ${modoD} de ${nD}\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer apostar?`, `dado {v} ${modoD} ${nD}`); }
+            return escolherOpcao(`🎯 *DADO 1-100*\n\nSai um número de 1 a 100. Quanto menor a chance, maior o prêmio.`, '🎯 Escolher aposta', [{ titulo: 'Acima de…', itens: [[50, '~1,9x'], [70, '~3,2x'], [90, '~9,7x'], [95, '~19x']].map(([n, m]) => ({ t: `⬆️ Acima de ${n}`, d: `${100 - n}% de chance · paga ${m}`, cmd: `dado acima ${n}` })) }, { titulo: 'Abaixo de…', itens: [[51, '~1,9x'], [31, '~3,2x'], [11, '~9,7x'], [6, '~19x']].map(([n, m]) => ({ t: `⬇️ Abaixo de ${n}`, d: `${n - 1}% de chance · paga ${m}`, cmd: `dado abaixo ${n}` })) }], [['⬆️ Acima de 50', 'dado acima 50'], ['🍀 Acima de 90', 'dado acima 90']]);
+          }
+          const modo = /^(abaixo|menor|under|baixo)$/i.test(args[1] || '') ? 'abaixo' : 'acima';
+          const n = Math.floor(Number(args[2]) || 50);
+          if (modo === 'acima' && (n < 2 || n > 97)) return reply('❌ Para "acima", escolha um número de 2 a 97.');
+          if (modo === 'abaixo' && (n < 4 || n > 99)) return reply('❌ Para "abaixo", escolha um número de 4 a 99.');
+          return jogar('dado', v, CAS.dado(modo, n));
+        }
+        if (['roleta', 'roulette'].includes(cmdC)) {
+          let v = val(args[0]); let ap = CAS.lerApostaRoleta(args.slice(1).join(''));
+          if (!(v > 0) && !ap && args[0]) { ap = CAS.lerApostaRoleta(args.join('')); v = NaN; } // ".roleta vermelho" (veio do botão)
+          if (ap && !(v > 0)) return pedirValor(`🎡 *ROLETA* — você vai em *${ap.nome}* (paga ${ap.paga}x)\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer apostar?`, `roleta {v} ${args.join('')}`);
+          if (!(v > 0) && !ap) return escolherOpcao(`🎡 *ROLETA EUROPEIA*\n\nOnde você quer apostar?`, '🎡 Escolher aposta', [{ titulo: 'Pagam 2x', itens: [['🔴 Vermelho', 'vermelho'], ['⚫ Preto', 'preto'], ['Par', 'par'], ['Ímpar', 'impar'], ['1 a 18', 'baixo'], ['19 a 36', 'alto']].map(([t, c]) => ({ t, cmd: `roleta ${c}` })) }, { titulo: 'Pagam 3x', itens: [['1ª dúzia (1-12)', 'duzia1'], ['2ª dúzia (13-24)', 'duzia2'], ['3ª dúzia (25-36)', 'duzia3'], ['Coluna 1', 'coluna1'], ['Coluna 2', 'coluna2'], ['Coluna 3', 'coluna3']].map(([t, c]) => ({ t, cmd: `roleta ${c}` })) }, { titulo: 'Número (36x)', itens: [0, 7, 13, 17, 21, 32].map(n => ({ t: `🎯 Número ${n}`, d: 'ou digite .roleta <valor> <0-36>', cmd: `roleta ${n}` })) }], [['🔴 Vermelho', 'roleta vermelho'], ['⚫ Preto', 'roleta preto']]);
+          if (!(v > 0) || !ap) return comoUsar(`${P}roleta <valor> <aposta>\n🔴 vermelho · ⚫ preto · par · impar · baixo (1-18) · alto (19-36) → 2x\nduzia1 / duzia2 / duzia3 · coluna1 / 2 / 3 → 3x\nnúmero 0 a 36 → 36x\nEx.: ${P}roleta 1k vermelho`);
+          return jogar('roleta', v, CAS.roleta(ap));
+        }
+        if (['double', 'blaze'].includes(cmdC)) {
+          const v = val(args[0]); const t = (args[1] || '').toLowerCase();
+          const cor = /^(vermelho|red|v)$/.test(t) ? 'vermelho' : /^(preto|black|p)$/.test(t) ? 'preto' : /^(branco|white|b)$/.test(t) ? 'branco' : null;
+          const corB = !(v > 0) && /^(vermelho|red|v|preto|black|p|branco|white|b)$/i.test(args[0] || '') ? (/^(vermelho|red|v)$/i.test(args[0]) ? 'vermelho' : /^(preto|black|p)$/i.test(args[0]) ? 'preto' : 'branco') : null;
+          if (corB) return pedirValor(`🔴⚫ *DOUBLE* — você vai no *${corB}*\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer apostar?`, `double {v} ${corB}`);
+          if (!(v > 0) && !cor) return escolherOpcao(`🔴⚫ *DOUBLE*\n\n🔴/⚫ pagam ~2,1x · ⚪ branco paga ~14,5x\nEm qual cor?`, 'Escolher', [], [['🔴 Vermelho', 'double vermelho'], ['⚫ Preto', 'double preto'], ['⚪ Branco', 'double branco']]);
+          if (v > 0 && !cor) return escolherOpcao(`🔴⚫ *DOUBLE* — aposta de *${fm(v)}*\nEm qual cor?`, 'Escolher', [], [['🔴 Vermelho', `double ${args[0]} vermelho`], ['⚫ Preto', `double ${args[0]} preto`], ['⚪ Branco', `double ${args[0]} branco`]]);
+          return jogar('double', v, CAS.double(cor));
+        }
+        if (['crash', 'aviaozinho', 'foguetinho'].includes(cmdC)) {
+          const v = val(args[0]); const alvo = Number(String(args[1] || '2').replace(',', '.').replace(/x$/i, ''));
+          if (!(v > 0) && /^alvo$/i.test(args[0] || '')) { const aC = Number(String(args[1] || '2').replace(',', '.')) || 2; return pedirValor(`🚀 *CRASH* — alvo *${String(aC).replace('.', ',')}x* (${(100 * (1 - CAS.cfg().vantagemCasa / 100) / aC).toFixed(1).replace('.', ',')}% de chance)\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer apostar?`, `crash {v} ${aC}`); }
+          if (!(v > 0)) return escolherOpcao(`🚀 *CRASH*\n\nO foguete sobe e explode em algum ponto. Se passar do seu alvo, você leva valor × alvo.\nQual alvo?`, '🚀 Outros alvos', [{ titulo: 'Alvos', itens: [1.2, 1.5, 3, 10, 25, 50, 100].map(a => ({ t: `🎯 ${String(a).replace('.', ',')}x`, d: `${(100 * (1 - CAS.cfg().vantagemCasa / 100) / a).toFixed(1).replace('.', ',')}% de chance`, cmd: `crash alvo ${a}` })) }], [['🛡️ 1,5x', 'crash alvo 1.5'], ['🎯 2x', 'crash alvo 2'], ['🔥 5x', 'crash alvo 5']]);
+          if (!(alvo >= 1.01 && alvo <= 1000)) return reply('❌ O alvo vai de 1,01x a 1000x.');
+          return jogar('crash', v, CAS.crash(Math.floor(alvo * 100) / 100));
+        }
+        if (cmdC === 'plinko') {
+          const v = val(args[0]); const r = (args[1] || 'medio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const risco = ['baixo', 'medio', 'alto'].includes(r) ? r : null;
+          const riscoP = ['baixo', 'medio', 'alto'].find(x => (args[0] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') === x);
+          if (!(v > 0) && riscoP) return pedirValor(`🔻 *PLINKO* — risco *${riscoP}* (até ${String(CAS.tabelaPlinko(riscoP)[0]).replace('.', ',')}x)\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer apostar?`, `plinko {v} ${riscoP}`);
+          if (!(v > 0) || !risco) return escolherOpcao(`🔻 *PLINKO*\n\nA bolinha cai por 12 pinos. Qual risco?`, 'Escolher', [], [[`🟢 Baixo (até ${String(CAS.tabelaPlinko('baixo')[0]).replace('.', ',')}x)`.slice(0, 20), 'plinko baixo'], [`🟡 Médio (até ${String(CAS.tabelaPlinko('medio')[0]).replace('.', ',')}x)`.slice(0, 20), 'plinko medio'], [`🔴 Alto (até ${String(CAS.tabelaPlinko('alto')[0]).replace('.', ',')}x)`.slice(0, 20), 'plinko alto']]);
+          return jogar('plinko', v, CAS.plinko(risco));
+        }
+        if (['tigrinho', 'slots', 'slot', 'cacaniquel', 'slotmachine', 'fortunetiger'].includes(cmdC)) {
+          if (!args[0]) return pedirValor(`🐯 *TIGRINHO*\n\n5 linhas · 🐯 é coringa · 7️⃣7️⃣7️⃣ no meio = *JACKPOT* (${fm(CAS.estado().jackpot)})\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer girar?`, 'tigrinho {v}', { sugestoes: ['100', '1k', '10k'] });
+          const v = val(args[0]);
+          if (!(v > 0)) { const t = CAS.tabelaTigrinho(); return comoUsar(`${P}tigrinho <valor>\n5 linhas (3 horizontais + 2 diagonais); a aposta é dividida entre elas. 🐯 é coringa.\nTrio na linha paga (× aposta da linha): ${Object.entries(t).map(([s, m]) => `${s} ${m}x`).join(' · ')}\n7️⃣7️⃣7️⃣ na linha do meio = JACKPOT (${fm(CAS.estado().jackpot)})`); }
+          return jogar('tigrinho', v, CAS.tigrinho());
+        }
+        if (['raspadinha', 'raspar'].includes(cmdC)) {
+          const v = val(args[0]); if (!(v > 0)) return pedirValor(`🎟️ *RASPADINHA*\n\nAche 3 símbolos iguais e ganhe até ~100x.\n💼 Carteira: *${fm(me.wallet)}*\n\nDe quanto é a raspadinha?`, 'raspadinha {v}', { sugestoes: ['100', '1k', '10k'] });
+          return jogar('raspadinha', v, CAS.raspadinha());
+        }
+        if (['caixamisteriosa', 'lootbox', 'abrircaixa'].includes(cmdC)) {
+          const tipo = (args[0] || '').toLowerCase();
+          if (!CAS.CAIXAS[tipo]) return escolherOpcao(`🎁 *CAIXA MISTERIOSA*\n\nPode sair de 0,2x até 200x o preço.\n💼 Carteira: *${fm(me.wallet)}*`, '📦 Escolher caixa', [{ titulo: 'Caixas', itens: Object.entries(CAS.CAIXAS).map(([k, p]) => ({ t: `📦 ${k[0].toUpperCase() + k.slice(1)}`, d: `${fm(p)} moedas`, cmd: `caixamisteriosa ${k}` })) }], [['🥉 Bronze', 'caixamisteriosa bronze'], ['🥈 Prata', 'caixamisteriosa prata'], ['🥇 Ouro', 'caixamisteriosa ouro']]);
+          return jogar('caixa', CAS.CAIXAS[tipo], CAS.caixa(tipo));
+        }
+        if (['bicho', 'jogodobicho'].includes(cmdC)) {
+          const v = val(args[0]); const modo = (args[1] || '').toLowerCase(); const ap = CAS.lerBicho(modo, args[2]);
+          if (!(v > 0) && /^(grupo|dezena|centena|milhar)$/i.test(args[0] || '')) {
+            const mB = args[0].toLowerCase(), apB = CAS.lerBicho(mB, args[1]);
+            if (apB) return pedirValor(`🦁 *JOGO DO BICHO* — *${apB.nome}* (paga ${String(apB.paga).replace('.', ',')}x)\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer apostar?`, `bicho {v} ${mB} ${args[1]}`);
+            if (mB === 'grupo') return escolherOpcao(`🦁 *JOGO DO BICHO* — por grupo\n\nEm qual bicho?`, '🦁 Escolher bicho', [0, 10, 20].map(i0 => ({ titulo: `Bichos ${i0 + 1} a ${Math.min(25, i0 + 10)}`, itens: CAS.BICHOS.slice(i0, i0 + 10).map((b, i) => ({ t: `${i0 + i + 1}. ${b}`, cmd: `bicho grupo ${b}` })) })), [['🦁 Leão', 'bicho grupo leao'], ['🐒 Macaco', 'bicho grupo macaco']]);
+            PERG.perguntar(from, sender, `bicho ${mB} {v}`, { tipo: 'texto' });
+            return reply(`🦁 *JOGO DO BICHO* — ${mB}\n\n💬 Digite os ${{ dezena: 2, centena: 3, milhar: 4 }[mB]} números do seu palpite.\n_Só @${getUserName(sender)} pode responder · *cancelar* para sair_`, { mentions: [sender] });
+          }
+          if (!(v > 0)) return escolherOpcao(`🦁 *JOGO DO BICHO*\n\nComo você quer jogar?`, 'Escolher', [], [[`🦁 Grupo (~${Math.round(25 * (1 - CAS.cfg().vantagemCasa / 100))}x)`, 'bicho grupo'], ['🔢 Dezena (~97x)', 'bicho dezena'], ['💎 Milhar (~9.700x)', 'bicho milhar']]);
+          if (!(v > 0) || !ap) return comoUsar(`${P}bicho <valor> <modo> <palpite>\n• grupo <bicho ou 1-25> (~${(25 * (1 - CAS.cfg().vantagemCasa / 100)).toFixed(0)}x)\n• dezena <2 dígitos> · centena <3> · milhar <4>\nEx.: ${P}bicho 500 grupo leao · ${P}bicho 100 milhar 1234\n\nBichos: ${CAS.BICHOS.map((b, i) => `${i + 1} ${b}`).join(', ')}`);
+          return jogar('bicho', v, CAS.bicho(ap));
+        }
+        if (['corrida', 'cavalos', 'horserace'].includes(cmdC)) {
+          const v = val(args[0]); const c = Number(args[1]) - 1;
+          if (/^cavalo$/i.test(args[0] || '')) { const cc = Number(args[1]) - 1; if (cc >= 0 && cc < 6) return pedirValor(`🏇 *CORRIDA* — cavalo *${cc + 1}. ${CAS.CAVALOS[cc][0]}* (paga ${String(CAS.pagaCavalo(cc)).replace('.', ',')}x)\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer apostar?`, `corrida {v} ${cc + 1}`); }
+          if (!(v > 0) || !(c >= 0 && c < 6)) return escolherOpcao(`🏇 *CORRIDA DE CAVALOS*\n\nEm qual cavalo você aposta?`, '🏇 Escolher cavalo', [{ titulo: 'Cavalos', itens: CAS.CAVALOS.map((x, i) => ({ t: `${i + 1}. ${x[0]}`, d: `${(x[1] * 100).toFixed(0)}% de chance · paga ${String(CAS.pagaCavalo(i)).replace('.', ',')}x`, cmd: `corrida cavalo ${i + 1}` })) }], [[`🏇 1. ${CAS.CAVALOS[0][0]}`, 'corrida cavalo 1'], [`🐴 6. ${CAS.CAVALOS[5][0]}`, 'corrida cavalo 6']]);
+          if (!(v > 0) || !(c >= 0 && c < 6)) return comoUsar(`${P}corrida <valor> <cavalo>\n${CAS.CAVALOS.map((x, i) => `🏇 ${i + 1}. ${x[0]} — ${(x[1] * 100).toFixed(0)}% · paga ${String(CAS.pagaCavalo(i)).replace('.', ',')}x`).join('\n')}`);
+          return jogar('corrida', v, CAS.corrida(c));
+        }
+
+        // ───── mines ─────
+        if (['mines', 'minas', 'campominado'].includes(cmdC)) {
+          const a0 = (args[0] || '').toLowerCase(); const g = me.cassino?.mines;
+          const botoes = async (texto, ops) => { try { await sendButtons(nazu, from, { text: texto, footer: '★彡 ASTA MD 彡★ · Mines', buttons: ops.map(([l, c]) => quickReply(l, c)) }); } catch { await reply(texto); } };
+          try {
+            if (g && /^(sacar|parar|cashout|retirar)$/.test(a0)) {
+              const r = CAS.minesSacar(me); saveEconomy(econ);
+              return reply(`💣 *MINES* — você sacou em *${String(r.mult).replace('.', ',')}x*!\n\n${CAS.minesTabuleiro(r.g, true)}\n${CAS.rodape({ ...r, saldo: me.wallet })}`);
+            }
+            if (g && /^\d{1,2}$/.test(a0)) {
+              const r = CAS.minesAbrir(me, Number(a0)); saveEconomy(econ);
+              if (r.explodiu) return reply(`💥 *BOOM!* Casa ${a0} tinha uma bomba.\n\n${CAS.minesTabuleiro(r.g, true)}\n${CAS.rodape({ ...r, saldo: me.wallet })}`);
+              if (r.fim) return reply(`🏆 *Você abriu todas as casas seguras!* (${String(r.mult).replace('.', ',')}x)\n\n${CAS.minesTabuleiro(r.g, true)}\n${CAS.rodape({ ...r, saldo: me.wallet })}`);
+              return botoes(`💎 Casa ${a0} segura!\n\n${CAS.minesTabuleiro(r.g)}\n💰 Sacar agora: *${fm(r.g.aposta * r.mult)}* (${String(r.mult).replace('.', ',')}x)\n➡️ Próxima casa: ${String(r.prox).replace('.', ',')}x\n\n${P}mines <1-25> abre outra · ${P}mines sacar`, [['💰 SACAR', `${P}mines sacar`]]);
+            }
+            if (g) return botoes(`💣 *SEU MINES* (${g.bombas} bombas · aposta ${fm(g.aposta)})\n\n${CAS.minesTabuleiro(g)}\n${g.abertas.length ? `💰 Sacar agora: ${fm(g.aposta * CAS.multMines(g.bombas, g.abertas.length))}\n` : ''}${P}mines <1-25> abre uma casa · ${P}mines sacar`, g.abertas.length ? [['💰 SACAR', `${P}mines sacar`]] : []);
+            if (/^bombas$/i.test(a0)) { const bM = Math.min(24, Math.max(1, Math.floor(Number(args[1]) || 3))); return pedirValor(`💣 *MINES* — ${bM} bomba(s) · 1ª casa paga ${String(CAS.multMines(bM, 1)).replace('.', ',')}x\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer apostar?`, `mines {v} ${bM}`); }
+            const v = val(args[0]); const b = Math.floor(Number(args[1]) || 3);
+            if (!(v > 0)) return escolherOpcao(`💣 *MINES*\n\nTabuleiro 5x5 com bombas escondidas. Cada 💎 aumenta o prêmio; saque quando quiser.\nQuantas bombas?`, '💣 Mais opções', [{ titulo: 'Bombas', itens: [1, 2, 3, 5, 7, 10, 15, 20, 24].map(n => ({ t: `💣 ${n} bomba(s)`, d: `1ª casa paga ${String(CAS.multMines(n, 1)).replace('.', ',')}x`, cmd: `mines bombas ${n}` })) }], [['🟢 3 bombas', 'mines bombas 3'], ['🟡 5 bombas', 'mines bombas 5'], ['🔴 10 bombas', 'mines bombas 10']]);
+            if (!(v > 0)) return comoUsar(`${P}mines <valor> [bombas]\nTabuleiro 5x5 com bombas escondidas (padrão 3). Abra casas com ${P}mines <1-25>; cada 💎 aumenta o prêmio. Saque quando quiser com ${P}mines sacar — se achar uma 💣, perde tudo.`);
+            if (b < 1 || b > 24) return reply('❌ Bombas: de 1 a 24.');
+            const ng = CAS.minesNovo(me, v, b); saveEconomy(econ);
+            return reply(`💣 *MINES* — ${b} bomba(s) · aposta ${fm(v)}\n\n${CAS.minesTabuleiro(ng)}\n1ª casa segura paga ${String(CAS.multMines(b, 1)).replace('.', ',')}x\n\n👉 ${P}mines <1-25> para abrir`);
+          } catch (e) { return reply('❌ ' + e.message); }
+        }
+
+        // ───── blackjack ─────
+        if (['blackjack', 'bj', '21'].includes(cmdC)) {
+          const a0 = (args[0] || '').toLowerCase();
+          const acao = /^(pedir|hit|carta|mais)$/.test(a0) ? 'pedir' : /^(parar|stand|ficar)$/.test(a0) ? 'parar' : /^(dobrar|double)$/.test(a0) ? 'dobrar' : null;
+          const tela = (r) => `🃏 *BLACKJACK*\n\n🫵 Você: ${CAS.mao(r.g.eu)} = *${CAS.pontos(r.g.eu)}*\n🏦 Banca: ${r.fim ? `${CAS.mao(r.g.banca)} = *${CAS.pontos(r.g.banca)}*` : `${CAS.mao([r.g.banca[0]])} 🂠`}`;
+          try {
+            let r;
+            if (acao) r = CAS.bjAcao(me, acao);
+            else if (me.cassino?.bj) r = { fim: false, g: me.cassino.bj };
+            else {
+              const v = val(args[0]);
+              if (!(v > 0)) return pedirValor(`🃏 *BLACKJACK*\n\nChegue mais perto de 21 que a banca sem passar. Blackjack paga 3 para 2.\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer apostar?`, 'blackjack {v}');
+              if (!(v > 0)) return comoUsar(`${P}blackjack <valor>\nChegue mais perto de 21 que a banca sem passar. Blackjack paga 3 para 2; a banca para no 17.\nDepois: ${P}bj pedir · ${P}bj parar · ${P}bj dobrar`);
+              r = CAS.bjNovo(me, v);
+            }
+            saveEconomy(econ);
+            if (r.fim) return reply(`${tela(r)}\n\n${r.res}\n${CAS.rodape({ ...r, saldo: me.wallet })}`);
+            const ops = [['🃏 PEDIR', `${P}bj pedir`], ['✋ PARAR', `${P}bj parar`]]; if (r.g.eu.length === 2) ops.push(['✖️2 DOBRAR', `${P}bj dobrar`]);
+            const t = `${tela(r)}\n\nAposta: ${fm(r.g.aposta)}\n${P}bj pedir · ${P}bj parar${r.g.eu.length === 2 ? ` · ${P}bj dobrar` : ''}`;
+            try { await sendButtons(nazu, from, { text: t, footer: '★彡 ASTA MD 彡★ · Blackjack', buttons: ops.map(([l, c]) => quickReply(l, c)) }); } catch { await reply(t); }
+            return;
+          } catch (e) { return reply('❌ ' + e.message); }
+        }
+
+        // ───── loteria ─────
+        if (['loteria', 'lottery', 'mega'].includes(cmdC)) {
+          const c = CAS.cfg(), E = CAS.estado();
+          if (/^(comprar|buy|bilhete|bilhetes)$/i.test(args[0] || '')) {
+            try {
+              const r = CAS.loteriaComprar(me, sender, nomeEu, Number(args[1]) || 1); saveEconomy(econ);
+              return reply(`🎫 Você comprou *${r.qtd}* bilhete(s) por ${fm(r.custo)}!\n\n🎟️ Seus bilhetes hoje: ${r.meus} de ${r.total}\n💰 Prêmio acumulado: *${fm(r.pote)}*\n⏰ Sorteio às ${c.loteriaHora}h`);
+            } catch (e) { return reply('❌ ' + e.message); }
+          }
+          const meus = E.loteria.bilhetes.filter(b => b.id === sender).length, tot = E.loteria.bilhetes.length;
+          const u = E.loteria.ultimo;
+          if (/^(comprar|buy)$/i.test(args[0] || '') && !args[1]) return pedirValor(`🎫 Quantos bilhetes? (${fm(c.loteriaPreco)} cada)`, 'loteria comprar {v}', { sugestoes: ['1', '5', '10'], fixo: true, dica: 'quantos bilhetes' });
+          return escolherOpcao(`🎰 *LOTERIA ASTA*\n\n💰 Prêmio de hoje: *${fm(CAS.loteriaPote())}*\n🎟️ Bilhetes vendidos: ${fm(E.loteria.bilhetes.length)} · seus: ${E.loteria.bilhetes.filter(b => b.id === sender).length}\n💵 ${fm(c.loteriaPreco)} cada · sorteio às ${c.loteriaHora}h${E.loteria.ultimo && !E.loteria.ultimo.vazio ? `\n🏆 Último: ${E.loteria.ultimo.nome || 'alguém'} levou ${fm(E.loteria.ultimo.pote)}` : ''}`, 'Escolher', [], [['🎫 Comprar 1', 'loteria comprar 1'], ['🎫 Comprar 5', 'loteria comprar 5'], ['🎫 Comprar 10', 'loteria comprar 10']]);
+          return reply(`🎰 *LOTERIA ASTA*\n\n💰 Prêmio de hoje: *${fm(CAS.loteriaPote())}*\n🎟️ Bilhetes vendidos: ${fm(tot)}\n🫵 Seus bilhetes: ${meus}${tot ? ` (${(meus / tot * 100).toFixed(1)}% de chance)` : ''}\n💵 Preço: ${fm(c.loteriaPreco)} · sorteio todo dia às ${c.loteriaHora}h\n${c.loteriaCasaPct}% fica com a casa, o resto vai inteiro pro vencedor.${u && !u.vazio ? `\n\n🏆 Último: ${u.nome || 'alguém'} levou ${fm(u.pote)} (bilhete #${u.bilhete})` : ''}\n\n👉 ${P}loteria comprar <qtd>`);
+        }
+
+        // ───── bets: Liga ASTA ─────
+        if (['jogos', 'bets', 'liga', 'ligaasta'].includes(cmdC)) {
+          const E = CAS.estado(); if (!E.bets.jogos.length) CAS.betsNovaRodada();
+          const ab = E.bets.jogos.filter(j => !j.fim);
+          const falta = ab[0] ? Math.max(0, ab[0].inicio - Date.now()) : 0;
+          const ult = E.bets.resultados.slice(0, 4);
+          return escolherOpcao(`⚽ *LIGA ASTA — RODADA ${E.bets.rodada}*\n⏰ Resultado em ${Math.floor(falta / 36e5)}h${String(Math.floor(falta % 36e5 / 6e4)).padStart(2, '0')}min\n\n${ab.map(CAS.textoJogo).join('\n\n')}\n\n👉 ${P}palpite <jogo> <casa|empate|fora> <valor>\nEx.: ${P}palpite ${ab[0]?.id || '1A'} casa 1k${ult.length ? `\n\n📋 *Últimos resultados*\n${ult.map(j => `${j.casa} ${j.gc} x ${j.gf} ${j.fora}`).join('\n')}` : ''}\n\n${P}minhasbets — suas apostas abertas`, '⚽ Escolher jogo', [{ titulo: 'Jogos abertos', itens: ab.map(j => ({ t: `${j.id} ${j.casa}`, d: `x ${j.fora}`, cmd: `palpite ${j.id}` })) }], [['⚽ Fazer palpite', 'palpite'], ['📋 Minhas bets', 'minhasbets']]);
+        }
+        if (cmdC === 'minhasbets') {
+          const E = CAS.estado(); const m = E.bets.apostas.filter(a => a.id === sender);
+          if (!m.length) return reply(`⚽ Você não tem apostas abertas. Veja os jogos: ${P}jogos`);
+          const nomeP = ['casa', 'empate', 'fora'];
+          return reply(`⚽ *SUAS BETS ABERTAS*\n\n${m.map(a => { const j = E.bets.jogos.find(x => x.id === a.jogo); return `*${a.jogo}* ${j ? `${j.casa} x ${j.fora}` : ''}\n   ${nomeP[a.k]} @ ${String(a.odd).replace('.', ',')} · ${fm(a.valor)} → ${fm(a.valor * a.odd)}`; }).join('\n')}`);
+        }
+        if (['palpite', 'apostarjogo'].includes(cmdC)) {
+          const [jid, pal, tv] = args;
+          const EB = CAS.estado(); if (!EB.bets.jogos.length) CAS.betsNovaRodada(); const abB = EB.bets.jogos.filter(j => !j.fim);
+          if (!jid) return escolherOpcao(`⚽ *LIGA ASTA — RODADA ${EB.bets.rodada}*\n\nEm qual jogo?`, '⚽ Escolher jogo', [{ titulo: 'Jogos abertos', itens: abB.map(j => ({ t: `${j.id} ${j.casa}`, d: `x ${j.fora} · ${j.odds.map(o => String(o).replace('.', ',')).join(' / ')}`, cmd: `palpite ${j.id}` })) }]);
+          const jB = abB.find(j => j.id.toLowerCase() === String(jid).toLowerCase());
+          if (jB && !pal) return escolherOpcao(`⚽ *${jB.casa} x ${jB.fora}*\n\nQual é o seu palpite?`, 'Escolher', [], [[`🏠 Casa ${String(jB.odds[0]).replace('.', ',')}`, `palpite ${jB.id} casa`], [`🤝 Empate ${String(jB.odds[1]).replace('.', ',')}`, `palpite ${jB.id} empate`], [`✈️ Fora ${String(jB.odds[2]).replace('.', ',')}`, `palpite ${jB.id} fora`]]);
+          if (jB && pal && !tv) { const kB = { casa: 0, '1': 0, empate: 1, x: 1, fora: 2, '2': 2 }[String(pal).toLowerCase()]; if (kB !== undefined) return pedirValor(`⚽ *${jB.casa} x ${jB.fora}*\n🎯 Palpite: *${['casa', 'empate', 'fora'][kB]}* @ ${String(jB.odds[kB]).replace('.', ',')}\n💼 Carteira: *${fm(me.wallet)}*\n\nQuanto quer apostar?`, `palpite ${jB.id} ${pal} {v}`); }
+          if (!jid || !pal || !tv) return comoUsar(`${P}palpite <jogo> <casa|empate|fora> <valor>\nVeja os jogos com ${P}jogos`);
+          try {
+            const r = CAS.betsApostar(me, sender, nomeEu, jid, pal, val(tv)); saveEconomy(econ);
+            return reply(`✅ *APOSTA FEITA*\n\n⚽ ${r.j.casa} x ${r.j.fora}\n🎯 Palpite: *${['casa', 'empate', 'fora'][r.k]}* @ ${String(r.odd).replace('.', ',')}\n💰 Retorno se acertar: *${fm(r.retorno)}*\n\nO resultado sai sozinho e o prêmio cai na carteira.`);
+          } catch (e) { return reply('❌ ' + e.message); }
+        }
+        break;
+      }
+
       case 'modorpg':
       case 'rpgmode': {
         if (!isGroup) return reply('Este comando só funciona em grupos.');
         if (!isGroupAdmin) return reply('Apenas administradores podem usar este comando.');
-        groupData.modorpg = !groupData.modorpg;
+        groupData.modorpg = !groupData.modorpg; groupData.modorpgManual = true;
         writeJsonFile(groupFile, groupData);
         // Otimização: Invalida cache quando groupData é salvo
         if (isGroup) {
@@ -8612,17 +10057,17 @@ Ou mande *cancelar*.`);
       case 'itens': // atalho
       case 'inventario':
       case 'inv':
-      case 'aposta': // atalho
-      case 'apostar':
-      case 'bet':
-      case 'slots':
+      case 'velho_aposta': // atalho
+      case 'velho_apostar':
+      case 'velho_bet':
+      case 'velho_slots':
       case 'minerar':
       case 'mine':
-      case 'trabalhar':
-      case 'work':
-      case 'emprego':
-      case 'vagas':
-      case 'demitir':
+      case 'velho_trabalhar':
+      case 'velho_work':
+      case 'velho_emprego':
+      case 'velho_vagas':
+      case 'velho_demitir':
       case 'pescar':
       case 'fish':
       case 'explorar':
@@ -8685,8 +10130,7 @@ Ou mande *cancelar*.`);
       case 'daily':
       case 'resetrpg':
         {
-          if (['loja', 'comprar', 'buy'].includes(command) && (!isGroup || !groupData.modorpg)) { await astaLoja(command === 'loja' ? '' : 'comprar'); break; }
-          if (!isGroup) return reply('⚔️ Os comandos RPG funcionam apenas em grupos.');
+          if (['loja', 'comprar', 'buy'].includes(command) && (!groupData.modorpg)) { await astaLoja(command === 'loja' ? '' : 'comprar'); break; }
           if (!groupData.modorpg) return reply(`⚔️ *Modo RPG desativado!*\n\n🔒 Este recurso está disponível apenas quando o Modo RPG está ativado.\n🔐 *Administradores* podem ativar com: ${prefix}modorpg\n\n💡 Use ${prefix}menurpg para ver todos os comandos!`);
           const econ = loadEconomy();
           const changedEconomy = ensureEconomyDefaults(econ);
@@ -8747,7 +10191,11 @@ Ou mande *cancelar*.`);
             sortedUsers.forEach(([userId, data], index) => { rankMessage += `${index + 1}. @${getUserName(userId)} - Nível ${data?.level || 1} (XP: ${data?.xp || 0})\n`; mentionsG.push(userId); });
             return reply(rankMessage, { mentions: mentionsG });
           }
-          const mentioned = (menc_jid2 && menc_jid2[0]) || (q.includes('@') ? q.split(' ')[0].replace('@', '') : null);
+          // quem recebe: marcado > mensagem respondida (que não seja do bot) > @número digitado
+          const __digDig = (q.match(/@(\d{8,16})/) || [])[1];
+          const mentioned = (menc_jid2 && menc_jid2[0])
+            || (menc_prt && menc_prt.split('@')[0].split(':')[0] !== String(nazu.user?.id || '').split('@')[0].split(':')[0] && menc_prt.split('@')[0].split(':')[0] !== String(nazu.user?.lid || '').split('@')[0].split(':')[0] ? menc_prt : null)
+            || (__digDig ? await __astaParaLid(/^55\d{10,11}$/.test(__digDig) ? `${__digDig}@s.whatsapp.net` : `${__digDig}@lid`) : null);
 
           if (sub === 'resetrpg') {
             if (!(isOwner && !isSubOwner && (sender === nmrdn || isBotSender))) return reply('Apenas o Dono principal pode resetar usuários.');
@@ -8906,7 +10354,7 @@ Ou mande *cancelar*.`);
             text += `🏆 *COLECIONÁVEIS*\n`;
             text += `├ Conquistas: ${achievements}\n`;
             text += `├ Pets: ${pets}\n`;
-            text += `└ Itens Premium: ${premiumItems}\n\n`;
+            text += `└ Itens premium: ${premiumItems}\n\n`;
 
             text += `⭐ *REPUTAÇÃO*\n`;
             text += `├ Pontos: ${reputation}\n`;
@@ -8919,13 +10367,21 @@ Ou mande *cancelar*.`);
 
           if (sub === 'carteira') {
             const total = (me.wallet || 0) + (me.bank || 0);
+            if (ECOPRO.aplicarJuros(me)) saveEconomy(econ);
+            const __inv = ECOPRO.valorInvestido(me), __div = Number(me.divida?.valor) || 0;
+            const __pp = Number(me.poupanca?.valor) || 0, __cdb = (me.cdbs || []).reduce((a, x) => a + (Number(x.valor) || 0), 0), __emp = me.empresa ? Number(me.empresa.caixa) || 0 : 0;
+            const __imp = me.imposto && !me.imposto.pago ? Math.max(0, me.imposto.valor - (me.imposto.pagoParcial || 0)) : 0;
+            const __liq = total + __inv + __pp + __cdb + __emp - __div;
+            const __EMPm = await import('./funcs/utils/empregos.js').catch(() => null);
+            const __sc = ECOPRO.scoreDe(me), __fs = ECOPRO.faixaScore(__sc)[0];
             return reply(`╭━━━⊱ 👤 *PERFIL FINANCEIRO* 👤 ⊱━━━╮
 │
-│   *Carteira:* ${fmt(me.wallet)}
-│ 🏦 *Banco:* ${fmt(me.bank)}
-│   *Total:* ${fmt(total)}
+│ 💵 *Carteira:* ${fmt(me.wallet)}
+│ 🏦 *Banco:* ${fmt(me.bank)}${__pp ? `\n│ 🐷 *Poupança:* ${fmt(__pp)}` : ''}${__cdb ? `\n│ 🔒 *CDB:* ${fmt(__cdb)}` : ''}${__inv ? `\n│ 📈 *Bolsa:* ${fmt(__inv)}` : ''}${me.empresa ? `\n│ 🏢 *Empresa:* ${me.empresa.nome} (caixa ${fmt(__emp)})` : ''}${__div ? `\n│ 💳 *Dívida:* -${fmt(__div)}${me.divida.negativado ? ' 🚫 NEGATIVADO' : ''}` : ''}${__imp ? `\n│ 🧾 *Imposto a pagar:* ${fmt(__imp)}` : ''}
+│ 💰 *Total:* ${__liq < 0 ? '🔴 ' : ''}${fmt(__liq)}
 │
-│ 💼 *Emprego:* ${me.job ? econ.jobCatalog[me.job]?.name || me.job : 'Desempregado(a)'}
+│ 💼 *Emprego:* ${me.job ? (__EMPm?.EMPREGOS?.[me.job]?.nome || econ.jobCatalog?.[me.job]?.name || me.job) : 'Desempregado(a)'}
+│ 📊 *Score:* ${__sc} (${__fs})${me.seguro && me.seguro.ate > Date.now() ? `\n│ 🛡️ *Seguro:* ${me.seguro.plano}` : ''}
 │
 ╰━━━━━━━━━━━━━━━━━━━━━━━━━╯`);
           }
@@ -8940,6 +10396,7 @@ Ou mande *cancelar*.`);
           }
 
           if (sub === 'depositar' || sub === 'dep') {
+            if (!q.trim()) return pedirValor(`🏦 *DEPOSITAR*\n\n💼 Carteira: *${fmt(me.wallet)}*\n🏦 Banco: *${fmt(me.bank)}*${isFinite(bankCapacity) ? ` de ${fmt(bankCapacity)}` : ''}\n\nQuanto quer guardar no banco?`, `${sub} {v} bot`, { sugestoes: ['tudo', 'metade', '1k'] });
             const amount = parseAmount(q.split(' ')[0], me.wallet);
             if (!isFinite(amount) || amount <= 0) return reply('❌ Informe um valor válido (ou "all").');
             if (amount > me.wallet) return reply('❌ Você não tem tudo isso na carteira.');
@@ -8952,13 +10409,15 @@ Ou mande *cancelar*.`);
             return reply(`╭━━━⊱ 💰 *DEPÓSITO* 💰 ⊱━━━╮
 │
 │ ✅ Depositado: ${fmt(toDep)}
+│ 🏛️ Onde: *ASTABANK*
 │
-│ 🏦 Banco: ${fmt(me.bank)}
+│ 🏛️ Saldo no ASTABANK: ${fmt(me.bank)}
 │ 💼 Carteira: ${fmt(me.wallet)}
 │
 ╰━━━━━━━━━━━━━━━━━━━━━╯`);
           }
           if (sub === 'sacar' || sub === 'saque') {
+            if (!q.trim()) return pedirValor(`💳 *SACAR*\n\n🏦 Banco: *${fmt(me.bank)}*\n💼 Carteira: *${fmt(me.wallet)}*\n💸 Taxa de saque: 5%\n\nQuanto quer tirar do banco?`, `${sub} {v} bot`, { base: Number(me.bank) || 0 });
             const amount = parseAmount(q.split(' ')[0], me.bank);
             if (!isFinite(amount) || amount <= 0) return reply('❌ Informe um valor válido (ou "all").');
             if (amount > me.bank) return reply('❌ Saldo insuficiente no banco.');
@@ -8971,10 +10430,11 @@ Ou mande *cancelar*.`);
             return reply(`╭━━━⊱ 💳 *SAQUE* 💳 ⊱━━━╮
 │
 │ 💰 Valor sacado: ${fmt(amount)}
+│ 🏛️ De onde: *ASTABANK*
 │ 💸 Taxa (5%): ${fmt(taxa)}
 │ ✅ Recebido: ${fmt(received)}
 │
-│ 🏦 Banco: ${fmt(me.bank)}
+│ 🏛️ Saldo no ASTABANK: ${fmt(me.bank)}
 │ 💼 Carteira: ${fmt(me.wallet)}
 │
 ╰━━━━━━━━━━━━━━━━━━━━━╯`);
@@ -8992,6 +10452,7 @@ Ou mande *cancelar*.`);
 │ ${prefix}${sub} @user 100
 │
 ╰━━━━━━━━━━━━━━━━━━━━━━━╯`);
+            if (!args.some(a => !String(a).startsWith('@'))) { if (mentioned === sender) return reply('❌ Você não pode transferir para si mesmo.'); return pedirValor(`💸 *PIX* para @${getUserName(mentioned)}\n\n💼 Sua carteira: *${fmt(me.wallet)}*\n⚠️ Taxa: 15% (sai de você, a pessoa recebe o valor cheio)\n\nQuanto quer mandar?`, `${sub} @${String(mentioned).split('@')[0].split(':')[0]} {v}`, { sugestoes: ['100', '1k', '10k'] }); }
             const amount = parseAmount(args.slice(-1)[0], me.wallet);
             if (!isFinite(amount) || amount <= 0) return reply('❌ Informe um valor válido.');
             // TAXA DE TRANSFERÊNCIA: 15%
@@ -9000,6 +10461,7 @@ Ou mande *cancelar*.`);
             if (totalNeeded > me.wallet) return reply(`❌ Você não tem saldo suficiente.\n💰 Valor: ${fmt(amount)}\n💸 Taxa (15%): ${fmt(taxa)}\n📊 Total necessário: ${fmt(totalNeeded)}\n💼 Seu saldo: ${fmt(me.wallet)}`);
             const other = getEcoUser(econ, mentioned);
             if (mentioned === sender) return reply('❌ Você não pode transferir para si mesmo.');
+            if (!isOwnerOrSub) { try { (await import('./funcs/utils/protecao.js')).checarLimite(me, 'pix', amount); } catch (eL) { return reply(eL.message); } }
             me.wallet -= totalNeeded; // Desconta valor + taxa
             other.wallet += amount; // Destinatário recebe valor sem taxa
             saveEconomy(econ);
@@ -9014,6 +10476,12 @@ Ou mande *cancelar*.`);
           }
 
           if (sub === 'loja' || sub === 'lojarps') {
+            const __cat = Object.entries(CONS.CATEGORIAS).map(([c, n]) => ({ titulo: n, itens: Object.entries(CONS.CATALOGO).filter(([, it]) => it.cat === c).map(([k, it]) => ({ t: `${it.emoji} ${it.nome}`, d: `${fmt(CONS.precoLoja(k))} · ${CONS.descricao(it.ef)}`.slice(0, 72), cmd: `compraritem ${k}` })) }));
+            const __antigos = Object.entries(econ.shop || {}).filter(([, it]) => !it.oculto).slice(0, 10);
+            if (__antigos.length) __cat.push({ titulo: '🛠️ Ferramentas e itens', itens: __antigos.map(([k, it]) => ({ t: String(it.name || k).slice(0, 24), d: `${fmt(it.price)}`, cmd: `comprar ${k}` })) });
+            return escolherOpcao(`╭━━━⊱ 🛍️ *LOJA DO RPG* 🛍️ ⊱━━━╮\n\n💼 Sua carteira: *${fmt(me.wallet)}*\n\n${Object.entries(CONS.CATEGORIAS).map(([c, n]) => `*${n}*\n${Object.entries(CONS.CATALOGO).filter(([, it]) => it.cat === c).map(([k, it]) => `${it.emoji} ${it.nome} — ${fmt(CONS.precoLoja(k))}`).join('\n')}`).join('\n\n')}\n\n✨ Os itens vão para a ${prefix}mochila e você usa quando quiser (${prefix}usar).\n🏪 Mais coisas nos estabelecimentos da galera: ${prefix}lugares\n╰━━━━━━━━━━━━━━━━━━━━╯`, '🛒 Comprar', __cat, [['🎒 Mochila', 'mochila'], ['✨ Meus bônus', 'bonus'], ['🏪 Lugares', 'lugares']]);
+          }
+          if (sub === 'loja_antiga') {
             const items = Object.entries(econ.shop || {});
             if (items.length === 0) return reply('❌ A loja está vazia no momento.');
             let text = '╭━━━⊱ 🛍️ *LOJA DE ITENS* 🛍️ ⊱━━━╮\n│\n';
@@ -9035,6 +10503,7 @@ Ou mande *cancelar*.`);
 │ 🛍️ Ver loja: ${prefix}loja
 │
 ╰━━━━━━━━━━━━━━━━━━━━╯`);
+            if (!findKeyIgnoringAccents(econ.shop || {}, rawKey) && CONS.acharItem(rawKey)) { try { const kN = CONS.acharItem(rawKey); const rN = CONS.comprar(me, kN, parseInt(args[1], 10) || 1); saveEconomy(econ); return reply(`✅ Comprou ${rN.qtd}x ${rN.it.emoji} *${rN.it.nome}* por ${fmt(rN.total)}\n🎒 Use com ${prefix}usar ${kN}`); } catch (eN) { return reply('❌ ' + eN.message); } }
             // Normaliza a busca do item ignorando acentos e underscores
             const key = findKeyIgnoringAccents(econ.shop || {}, rawKey) || normalizeParam(rawKey).replace(/\s+/g, '_');
             const it = (econ.shop || {})[key];
@@ -9080,6 +10549,13 @@ Ou mande *cancelar*.`);
               text += '│ 📭 (vazio)\n';
             }
             text += '│\n';
+            // ingredientes (peixe, carne, plantação...) e materiais (minérios) também são do jogador
+            const __ing = Object.entries(me.ingredients || {}).filter(([, q]) => q > 0);
+            if (__ing.length) { text += '╠━━━⊱ 🍖 *INGREDIENTES* ⊱━━━╣\n│\n'; for (const [k, q] of __ing) text += `│ • ${k} x${q}\n`; text += '│\n'; }
+            const __mat = Object.entries(me.materials || {}).filter(([, q]) => q > 0);
+            if (__mat.length) { text += '╠━━━⊱ 🪨 *MATERIAIS* ⊱━━━╣\n│\n'; for (const [k, q] of __mat) text += `│ • ${k} x${q}\n`; text += '│\n'; }
+            const __sem = Object.entries(me.seeds || {}).filter(([, q]) => q > 0);
+            if (__sem.length) { text += '╠━━━⊱ 🌱 *SEMENTES* ⊱━━━╣\n│\n'; for (const [k, q] of __sem) text += `│ • ${k} x${q}\n`; text += '│\n'; }
             // Ferramentas
             const pk = me.tools?.pickaxe;
             text += '╠━━━⊱ 🛠️ *FERRAMENTAS* 🛠️ ⊱━━━╣\n│\n';
@@ -10191,33 +11667,12 @@ Ou mande *cancelar*.`);
           }
 
           if (sub === 'assaltar' || sub === 'roubar') {
-            if (!mentioned) return reply('Marque alguém para assaltar.');
-            if (mentioned === sender) return reply('Você não pode assaltar a si mesmo.');
-            if (temEscudo(mentioned)) return reply(`🛡️ @${getUserName(mentioned)} está com um *escudo contra roubo* ativo! Tente outra pessoa.`, { mentions: [mentioned] });
-            const cd = me.cooldowns?.rob || 0;
-            if (Date.now() < cd) return reply(`⏳ Aguarde ${timeLeft(cd)} para tentar novamente.`);
-            const target = getEcoUser(econ, mentioned);
-            const chance = Math.random();
-            const maxSteal = Math.min(target.wallet, 300);
-            if (maxSteal <= 0) {
-              me.cooldowns.rob = Date.now() + 10 * 60 * 1000; // 10 min
-              saveEconomy(econ);
-              return reply('A vítima está sem dinheiro na carteira. Roubo falhou.');
-            }
-            if (chance < 0.5) {
-              const amt = 50 + Math.floor(Math.random() * Math.max(1, maxSteal - 49));
-              target.wallet -= amt; me.wallet += amt;
-              me.cooldowns.rob = Date.now() + 10 * 60 * 1000;
-              saveEconomy(econ);
-              return reply(`🦹 Sucesso! Você roubou ${fmt(amt)} de @${getUserName(mentioned)}.`, { mentions: [mentioned] });
-            } else {
-              const multa = 80 + Math.floor(Math.random() * 121); // 80-200
-              const pay = Math.min(me.wallet, multa);
-              me.wallet -= pay; target.wallet += pay;
-              me.cooldowns.rob = Date.now() + 10 * 60 * 1000;
-              saveEconomy(econ);
-              return reply(`🚨 Você foi pego! Pagou ${fmt(pay)} de multa para @${getUserName(mentioned)}.`, { mentions: [mentioned] });
-            }
+            if (!mentioned) return reply(`🦹 Marque alguém: ${prefix}roubar @pessoa\n🚔 Chance de dar certo: ${CID.cfg().chanceRoubo}% · se falhar, multa e 30 min preso\n📢 A vítima pode ${prefix}denunciar você na primeira hora`);
+            if (IDENT.mesmaPessoa?.(mentioned, sender)) return reply('Você não pode roubar a si mesmo.');
+            const kV = Object.keys(econ.users).find(x => x === mentioned || IDENT.mesmaPessoa?.(x, mentioned)) || mentioned; const vit = getEcoUser(econ, kV);
+            try { const r = CID.roubar(econ, me, IDENT.canon(sender), vit, kV, { escudo: temEscudo(mentioned) }); saveEconomy(econ);
+              if (r.ok) return reply(`🦹 *DEU CERTO!* Você levou ${fmt(r.v)} de @${getUserName(mentioned)}.${r.reembolso ? `\n🛡️ O seguro dela devolveu ${fmt(r.reembolso)}.` : ''}\n\n@${getUserName(mentioned)}, você pode ${prefix}denunciar @${getUserName(sender)} na próxima 1 hora.`, { mentions: [mentioned, sender] });
+              return reply(`🚔 *PRESO!* A polícia te pegou.\n💸 Multa: ${fmt(r.multa)} (foi para o tesouro)\n⏳ 30 min sem trabalhar nem roubar.`); } catch (e) { return reply(e.message); }
           }
 
           if (sub === 'diario' || sub === 'daily') {
@@ -10253,8 +11708,8 @@ Ou mande *cancelar*.`);
             }
 
             // Calcula recompensa baseada no streak
-            const baseReward = 150;
-            const streakBonus = Math.min(me.streak.count * 10, 300); // Máx +300
+            const baseReward = EDITOR_ECO.premio('diario');
+            const streakBonus = Math.min(me.streak.count * EDITOR_ECO.premio('diarioStreak'), EDITOR_ECO.premio('diarioStreakMax')); // editável no painel
             const totalReward = baseReward + streakBonus;
 
             // Bônus especial a cada 7 dias
@@ -10347,7 +11802,6 @@ Ou mande *cancelar*.`);
       case 'equipamentos':
       case 'gear':
       case 'equip': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -10385,7 +11839,6 @@ Ou mande *cancelar*.`);
       case 'conquistas':
       case 'achievements':
       case 'medalhas': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -10401,7 +11854,7 @@ Ou mande *cancelar*.`);
           { id: 'cacador', name: '🏹 Caçador', desc: 'Cace 50 vezes', req: me.stats.totalHunt >= 50, progress: `${me.stats.totalHunt || 0}/50` },
           { id: 'explorador', name: '🗺️ Explorador', desc: 'Explore 100 vezes', req: me.stats.totalExplore >= 100, progress: `${me.stats.totalExplore || 0}/100` },
           { id: 'gladiador', name: '⚔️ Gladiador', desc: 'Vença 25 batalhas', req: me.stats.totalWins >= 25, progress: `${me.stats.totalWins || 0}/25` },
-          { id: 'milionario', name: '💰 Milionário', desc: 'Tenha 500K no banco', req: (me.bank || 0) >= 500000, progress: `${(me.bank || 0).toLocaleString()}/500.000` },
+          { id: 'milionario', name: '💰 Milionário', desc: 'Tenha 500K no banco', req: (me.bank || 0) >= 500000, progress: `${ECOPRO.fmt(me.bank || 0)}/500.000` },
           { id: 'veterano', name: '🏆 Veterano', desc: 'Alcance nível 50', req: (me.level || 1) >= 50, progress: `${me.level || 1}/50` },
           { id: 'colecionador', name: '🐾 Colecionador', desc: 'Tenha 5 pets', req: (me.pets?.length || 0) >= 5, progress: `${me.pets?.length || 0}/5` },
           { id: 'criminoso', name: '🦹 Criminoso', desc: 'Cometa 30 crimes', req: me.stats.totalCrimes >= 30, progress: `${me.stats.totalCrimes || 0}/30` }
@@ -10436,7 +11889,6 @@ Ou mande *cancelar*.`);
       // Sistema de Pets
       case 'pets':
       case 'meuspets': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -10455,7 +11907,7 @@ Ou mande *cancelar*.`);
           text += `│ Você ainda não tem companheiros!\n`;
           text += `╰━━━━━━━━━━━━━━━━━━━━╯\n\n`;
           text += `🦊 *PETS DISPONÍVEIS:*\n\n`;
-          text += `  *Lobo* - Veloz e leal\n`;
+          text += `🐺 *Lobo* - Veloz e leal\n`;
           text += `🐉 *Dragão* - Poderoso e raro\n`;
           text += `🔥 *Fênix* - Imortal e místico\n`;
           text += `🐯 *Tigre* - Feroz e forte\n`;
@@ -10537,7 +11989,6 @@ Ou mande *cancelar*.`);
 
       case 'adotar':
       case 'adopt': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -10567,7 +12018,7 @@ Ou mande *cancelar*.`);
             text += `${pet.emoji} *${pet.name}*\n`;
             text += `┌─────────────────\n`;
             text += `│ 📝 ${pet.desc}\n`;
-            text += `│   Preço: ${pet.cost.toLocaleString()}\n`;
+            text += `│   Preço: ${ECOPRO.fmt(pet.cost)}\n`;
             text += `│ ❤️ HP: ${pet.hp}\n`;
             text += `│ ⚔️ ATK: ${pet.attack}\n`;
             text += `│ 🛡️ DEF: ${pet.defense}\n`;
@@ -10580,7 +12031,7 @@ Ou mande *cancelar*.`);
 
         const pet = petTypes[type];
         if (me.wallet < pet.cost) {
-          return reply(`💰 Você precisa de *${pet.cost.toLocaleString()}* moedas!\n\n💸 Você tem: ${me.wallet.toLocaleString()}\n❌ Faltam: ${(pet.cost - me.wallet).toLocaleString()}`);
+          return reply(`💰 Você precisa de *${ECOPRO.fmt(pet.cost)}* moedas!\n\n💸 Você tem: ${ECOPRO.fmt(me.wallet)}\n❌ Faltam: ${ECOPRO.fmt(pet.cost - me.wallet)}`);
         }
 
         me.wallet -= pet.cost;
@@ -10616,7 +12067,6 @@ Ou mande *cancelar*.`);
 
       case 'alimentar':
       case 'feed': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -10668,7 +12118,6 @@ Ou mande *cancelar*.`);
 
       case 'treinar':
       case 'train': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -10746,7 +12195,6 @@ Ou mande *cancelar*.`);
 
       case 'evoluirpet':
       case 'evolve': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -10867,7 +12315,6 @@ Ou mande *cancelar*.`);
 
       case 'renomearpet':
       case 'renamepet': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -10909,7 +12356,6 @@ Ou mande *cancelar*.`);
 
       case 'batalhapet':
       case 'petbattle': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -11085,7 +12531,7 @@ Ou mande *cancelar*.`);
           battleLog += `│ ${myPet.emoji} *${myPet.name}* venceu!\n`;
           battleLog += `╰━━━━━━━━━━━━━━━━━━━━━━━╯\n\n`;
           battleLog += `📊 *RECOMPENSAS:*\n`;
-          battleLog += `💰 Moedas: +${reward.toLocaleString()}\n`;
+          battleLog += `💰 Moedas: +${ECOPRO.fmt(reward)}\n`;
           battleLog += `✨ EXP: +${expGain}\n`;
           if (itemDropped) {
             battleLog += `🎁 Item dropado: *${itemDropped}*\n`;
@@ -11128,7 +12574,6 @@ Ou mande *cancelar*.`);
       // Apostar com Pets
       case 'apostarpet':
       case 'petbet': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -11175,16 +12620,16 @@ Ou mande *cancelar*.`);
 
         let resultMsg = `╭━━━⊱ 🎰 *APOSTA DE PETS* ⊱━━━╮\n\n`;
         resultMsg += `${myPet.emoji} *${myPet.name}* (Lv.${myPet.level}) VS ${oppPet.emoji} *${oppPet.name}* (Lv.${oppPet.level})\n\n`;
-        resultMsg += `💰 Aposta: ${betAmount.toLocaleString()}\n\n`;
+        resultMsg += `💰 Aposta: ${ECOPRO.fmt(betAmount)}\n\n`;
 
         if (won) {
           me.wallet += betAmount;
           opponent.wallet -= betAmount;
-          resultMsg += `🏆 *VOCÊ VENCEU!*\n💰 Ganhou: +${betAmount.toLocaleString()}`;
+          resultMsg += `🏆 *VOCÊ VENCEU!*\n💰 Ganhou: +${ECOPRO.fmt(betAmount)}`;
         } else {
           me.wallet -= betAmount;
           opponent.wallet += betAmount;
-          resultMsg += `💀 *VOCÊ PERDEU!*\n💸 Perdeu: -${betAmount.toLocaleString()}`;
+          resultMsg += `💀 *VOCÊ PERDEU!*\n💸 Perdeu: -${ECOPRO.fmt(betAmount)}`;
         }
 
         resultMsg += `\n╰━━━━━━━━━━━━━━━━━━━━━━╯`;
@@ -11196,7 +12641,6 @@ Ou mande *cancelar*.`);
       // Equipar item no Pet
       case 'equippet':
       case 'equiparpet': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -11268,7 +12712,6 @@ Ou mande *cancelar*.`);
       // Desequipar item do Pet
       case 'unequippet':
       case 'desequiparpet': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -11298,7 +12741,6 @@ Ou mande *cancelar*.`);
       // Equipar item para o Jogador
       case 'equipar':
       case 'equip': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -11361,7 +12803,6 @@ Ou mande *cancelar*.`);
       // Desequipar item do Jogador
       case 'desequipar':
       case 'unequip': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -11412,7 +12853,6 @@ Ou mande *cancelar*.`);
       case 'masmorrasolo':
       case 'dungeonsolo':
       case 'dg': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -11494,7 +12934,7 @@ Ou mande *cancelar*.`);
           text += `🎉 *Você derrotou todos os monstros!*\n\n`;
           text += `┌─⊱ 💰 *RECOMPENSAS* ⊰─┐\n`;
           text += `│\n`;
-          text += `│ 💵 Moedas: *+${reward.toLocaleString()}*\n`;
+          text += `│ 💵 Moedas: *+${ECOPRO.fmt(reward)}*\n`;
           text += `│ ✨ EXP: *+${dungeon.exp}*\n`;
 
           if (leveledUp) {
@@ -11528,7 +12968,7 @@ Ou mande *cancelar*.`);
           text += `😵 *Você foi derrotado pelos monstros...*\n\n`;
           text += `┌─⊱ 💸 *PERDAS* ⊰─┐\n`;
           text += `│\n`;
-          text += `│ 💵 Moedas: *-${loss.toLocaleString()}*\n`;
+          text += `│ 💵 Moedas: *-${ECOPRO.fmt(loss)}*\n`;
           text += `│\n`;
           text += `└━━━━━━━━━━━━━━━━━━━━┘\n\n`;
           text += `💪 *Fortaleça-se e tente novamente!*`;
@@ -11543,7 +12983,6 @@ Ou mande *cancelar*.`);
       case 'cheferpg':
       case 'bossrpg':
       case 'bossfight': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -11575,7 +13014,7 @@ Ou mande *cancelar*.`);
         let turns = 0;
         const maxTurns = 15;
 
-        let battleLog = `╭━━━⊱ 👹 *BOSS FIGHT!* ⊱━━━╮\n\n`;
+        let battleLog = `╭━━━⊱ 👹 *LUTA CONTRA O CHEFE* ⊱━━━╮\n\n`;
         battleLog += `${boss.emoji} *${boss.name}*\n`;
         battleLog += `❤️ HP: ${boss.hp} | ⚔️ ATK: ${boss.attack} | 🛡️ DEF: ${boss.defense}\n\n`;
         battleLog += `VS\n\n`;
@@ -11609,7 +13048,7 @@ Ou mande *cancelar*.`);
           battleLog += `\n╭━━━⊱ 🏆 *VITÓRIA!* ⊱━━━╮\n`;
           battleLog += `│ Você derrotou ${boss.emoji} *${boss.name}*!\n`;
           battleLog += `│\n`;
-          battleLog += `│ 💰 Recompensa: +${boss.reward.toLocaleString()}\n`;
+          battleLog += `│ 💰 Recompensa: +${ECOPRO.fmt(boss.reward)}\n`;
           battleLog += `│ ✨ XP: +${boss.xp}\n`;
           battleLog += `│ 🏅 Bosses derrotados: ${me.stats.bossesDefeated}\n`;
           battleLog += `╰━━━━━━━━━━━━━━━━━━━━╯`;
@@ -11630,7 +13069,6 @@ Ou mande *cancelar*.`);
       case 'eventos':
       case 'events':
       case 'eventosrpg': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const now = new Date();
@@ -11689,7 +13127,6 @@ Ou mande *cancelar*.`);
       case 'duelarrpg':
       case 'duelorpg':
       case 'duelrpg': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -11770,7 +13207,7 @@ Ou mande *cancelar*.`);
           text += battle;
           text += `\n╭━━━⊱ 🏆 *VITÓRIA!* 🏆 ⊱━━━╮\n`;
           text += `│\n`;
-          text += `│ 💰 Recompensa: *+${reward.toLocaleString()}*\n`;
+          text += `│ 💰 Recompensa: *+${ECOPRO.fmt(reward)}*\n`;
           text += `│ ✨ EXP: *+150*\n`;
 
           if (leveledUp) {
@@ -11808,7 +13245,7 @@ Ou mande *cancelar*.`);
           text += battle;
           text += `\n╭━━━⊱ 💀 *DERROTA!* 💀 ⊱━━━╮\n`;
           text += `│\n`;
-          text += `│ 💸 Perdeu: *-${loss.toLocaleString()}*\n`;
+          text += `│ 💸 Perdeu: *-${ECOPRO.fmt(loss)}*\n`;
           text += `│\n`;
           text += `╰━━━━━━━━━━━━━━━━━━━━━╯\n\n`;
           text += `💪 *Treine mais e desafie novamente!*`;
@@ -11821,7 +13258,6 @@ Ou mande *cancelar*.`);
 
       // Sistema de Arena
       case 'arena': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -11890,7 +13326,7 @@ Ou mande *cancelar*.`);
           text += `⚔️ *Derrotou:* ${wins}/${arena.enemies} inimigos\n\n`;
           text += `┌─⊱ 🎁 *RECOMPENSAS* ⊰─┐\n`;
           text += `│\n`;
-          text += `│ 💰 Prêmio: *+${reward.toLocaleString()}*\n`;
+          text += `│ 💰 Prêmio: *+${ECOPRO.fmt(reward)}*\n`;
           text += `│ ✨ EXP: *+${arena.enemies * 50}*\n`;
           text += `│\n`;
           text += `└━━━━━━━━━━━━━━━━━━━━━┘\n\n`;
@@ -11914,7 +13350,7 @@ Ou mande *cancelar*.`);
           text += `⚔️ *Derrotou:* ${wins}/${arena.enemies} inimigos\n\n`;
           text += `┌─⊱ 💸 *PERDAS* ⊰─┐\n`;
           text += `│\n`;
-          text += `│ 💵 Moedas: *-${loss.toLocaleString()}*\n`;
+          text += `│ 💵 Moedas: *-${ECOPRO.fmt(loss)}*\n`;
           text += `│\n`;
           text += `└━━━━━━━━━━━━━━━━━━━━━┘\n\n`;
           text += `💪 *Continue treinando!*`;
@@ -11928,7 +13364,6 @@ Ou mande *cancelar*.`);
       // Sistema de Encantamento
       case 'encantar':
       case 'enchant': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -11953,7 +13388,7 @@ Ou mande *cancelar*.`);
           text += `╰━━━━━━━━━━━━━━━━━━━━╯\n\n`;
           text += `💎 Próximo nível: +${enchantLevel + 1}\n`;
           text += `┌─────────────────\n`;
-          text += `│ 💰 Custo: ${cost.toLocaleString()}\n`;
+          text += `│ 💰 Custo: ${ECOPRO.fmt(cost)}\n`;
           text += `│ 💎 Cristais: ${crystals}x\n`;
           text += `│ ⚔️ ATK: +${(enchantLevel + 1) * 5}\n`;
           text += `│ 🎲 Chance: ${Math.max(30, 90 - (enchantLevel * 6))}%\n`;
@@ -11965,7 +13400,7 @@ Ou mande *cancelar*.`);
 
         if (q.toLowerCase() !== 'confirmar') return reply('❌ Use "confirmar" para prosseguir');
 
-        if (me.wallet < cost) return reply(`💰 Você precisa de ${cost.toLocaleString()} moedas!`);
+        if (me.wallet < cost) return reply(`💰 Você precisa de ${ECOPRO.fmt(cost)} moedas!`);
         if (!me.materials || (me.materials.cristal || 0) < crystals) {
           return reply(`💎 Você precisa de ${crystals}x cristais!`);
         }
@@ -11997,7 +13432,7 @@ Ou mande *cancelar*.`);
             return reply(`💥 *FALHA CRÍTICA!*\n\n😱 Sua arma foi destruída no processo...\n\n⚠️ Você perdeu: ${weapon.emoji} ${weapon.name} +${enchantLevel}`);
           } else {
             saveEconomy(econ);
-            return reply(`❌ *FALHA!*\n\n😔 O encantamento falhou, mas sua arma permaneceu intacta.\n\n💰 Perdeu: ${cost.toLocaleString()}\n💎 Perdeu: ${crystals}x cristais`);
+            return reply(`❌ *FALHA!*\n\n😔 O encantamento falhou, mas sua arma permaneceu intacta.\n\n💰 Perdeu: ${ECOPRO.fmt(cost)}\n💎 Perdeu: ${crystals}x cristais`);
           }
         }
         break;
@@ -12006,7 +13441,6 @@ Ou mande *cancelar*.`);
       // Sistema de Desmontar
       case 'desmontar':
       case 'dismantle': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -12074,7 +13508,6 @@ Ou mande *cancelar*.`);
       case 'classe':
       case 'class':
       case 'profissao': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -12084,7 +13517,7 @@ Ou mande *cancelar*.`);
           'guerreiro': { emoji: '⚔️', name: 'Guerreiro', bonus: { attack: 20, defense: 10 }, skill: 'Fúria', skillDesc: '+30% dano em duelos' },
           'mago': { emoji: '🧙', name: 'Mago', bonus: { attack: 15, mana: 30 }, skill: 'Arcano', skillDesc: '+25% ganho em mineração mágica' },
           'arqueiro': { emoji: '🏹', name: 'Arqueiro', bonus: { attack: 18, speed: 15 }, skill: 'Precisão', skillDesc: '+20% chance de crítico' },
-          'curandeiro': { emoji: '💚', name: 'Curandeiro', bonus: { defense: 15, healing: 25 }, skill: 'Cura', skillDesc: 'Cura 20% HP após batalhas' },
+          'curandeiro': { emoji: '💚', name: 'Curandeiro', bonus: { defense: 15, healing: 25 }, skill: 'Cura', skillDesc: 'Recupera 20% da vida depois das batalhas' },
           'ladino': { emoji: '🗡️', name: 'Ladino', bonus: { attack: 12, luck: 20 }, skill: 'Roubo', skillDesc: '+15% ganho em crimes' },
           'paladino': { emoji: '🛡️', name: 'Paladino', bonus: { defense: 25, attack: 10 }, skill: 'Proteção', skillDesc: '-20% dano recebido' }
         };
@@ -12116,7 +13549,7 @@ Ou mande *cancelar*.`);
         // Custo para trocar classe (grátis se não tiver nenhuma)
         const custo = me.classe ? 50000 : 0;
         if (me.wallet < custo) {
-          return reply(`💰 Você precisa de ${custo.toLocaleString()} para trocar de classe!`);
+          return reply(`💰 Você precisa de ${ECOPRO.fmt(custo)} para trocar de classe!`);
         }
 
         me.wallet -= custo;
@@ -12135,7 +13568,6 @@ Ou mande *cancelar*.`);
       case 'casa':
       case 'house':
       case 'lar': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -12191,7 +13623,7 @@ Ou mande *cancelar*.`);
             text += `🏘️ *CASAS DISPONÍVEIS:*\n\n`;
             for (const [id, data] of Object.entries(casas)) {
               text += `${data.emoji} *${data.name}*\n`;
-              text += `   💰 ${data.price.toLocaleString()} | 📦 +${data.bonus.storage}\n\n`;
+              text += `   💰 ${ECOPRO.fmt(data.price)} | 📦 +${data.bonus.storage}\n\n`;
             }
             text += `💡 Use: ${prefix}casa comprar <tipo>`;
           }
@@ -12208,7 +13640,7 @@ Ou mande *cancelar*.`);
 
           const casa = casas[tipo];
           if (me.wallet < casa.price) {
-            return reply(`💰 Você precisa de ${casa.price.toLocaleString()} para comprar ${casa.name}!`);
+            return reply(`💰 Você precisa de ${ECOPRO.fmt(casa.price)} para comprar ${casa.name}!`);
           }
 
           me.wallet -= casa.price;
@@ -12240,7 +13672,7 @@ Ou mande *cancelar*.`);
           me.house.lastCollect = agora;
 
           saveEconomy(econ);
-          return reply(`💰 *RENDA COLETADA*\n\n${casa.emoji} ${casa.name}\n💵 +${rendaTotal.toLocaleString()} (${Math.min(diasPassados, 7)} dias)`);
+          return reply(`💰 *RENDA COLETADA*\n\n${casa.emoji} ${casa.name}\n💵 +${ECOPRO.fmt(rendaTotal)} (${Math.min(diasPassados, 7)} dias)`);
         }
 
         // Decorar
@@ -12253,7 +13685,7 @@ Ou mande *cancelar*.`);
             for (const [id, data] of Object.entries(decoracoes)) {
               const owned = me.house.decorations.includes(id) ? '✅' : '';
               text += `${data.emoji} *${data.name}* ${owned}\n`;
-              text += `   💰 ${data.price.toLocaleString()} | +${data.value} ${data.bonus}\n\n`;
+              text += `   💰 ${ECOPRO.fmt(data.price)} | +${data.value} ${data.bonus}\n\n`;
             }
             text += `💡 Use: ${prefix}casa decorar <nome>`;
             return reply(text);
@@ -12263,7 +13695,7 @@ Ou mande *cancelar*.`);
           if (me.house.decorations.includes(decId)) return reply('❌ Você já tem essa decoração!');
 
           const dec = decoracoes[decId];
-          if (me.wallet < dec.price) return reply(`💰 Você precisa de ${dec.price.toLocaleString()}!`);
+          if (me.wallet < dec.price) return reply(`💰 Você precisa de ${ECOPRO.fmt(dec.price)}!`);
 
           me.wallet -= dec.price;
           me.house.decorations.push(decId);
@@ -12281,7 +13713,6 @@ Ou mande *cancelar*.`);
       case 'dungeon':
       case 'masmorra':
       case 'raid': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -12303,7 +13734,7 @@ Ou mande *cancelar*.`);
 
         // Listar dungeons
         if (!sub || sub === 'lista') {
-          let text = `╭━━━⊱ 🏰 *DUNGEONS* ⊱━━━╮\n`;
+          let text = `╭━━━⊱ 🏰 *MASMORRAS* ⊱━━━╮\n`;
           text += `│ Seu Nível: ${me.level || 1}\n`;
           text += `╰━━━━━━━━━━━━━━━━━━━━╯\n\n`;
 
@@ -12311,7 +13742,7 @@ Ou mande *cancelar*.`);
             const available = (me.level || 1) >= data.level ? '✅' : '🔒';
             text += `${data.emoji} *${data.name}* ${available}\n`;
             text += `   📊 Nv.${data.level}+ | 👥 ${data.players} jogadores\n`;
-            text += `   💰 ${data.reward.toLocaleString()} | ✨ ${data.xp} XP\n`;
+            text += `   💰 ${ECOPRO.fmt(data.reward)} | ✨ ${data.xp} XP\n`;
             text += `   👹 Boss: ${data.boss}\n\n`;
           }
 
@@ -12491,7 +13922,6 @@ Ou mande *cancelar*.`);
       case 'mercadoplayer':
       case 'auction':
       case 'leilaoplayer': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -12515,7 +13945,7 @@ Ou mande *cancelar*.`);
             text += `📦 *ITENS À VENDA:*\n\n`;
             listings.slice(0, 15).forEach((item, i) => {
               text += `${i + 1}. *${item.name}* ${item.enchant ? `+${item.enchant}` : ''}\n`;
-              text += `   💰 ${item.price.toLocaleString()} | 👤 @${item.seller.split('@')[0]}\n`;
+              text += `   💰 ${ECOPRO.fmt(item.price)} | 👤 @${item.seller.split('@')[0]}\n`;
             });
           }
 
@@ -12558,7 +13988,7 @@ Ou mande *cancelar*.`);
           });
 
           saveEconomy(econ);
-          return reply(`✅ *ITEM LISTADO*\n\n📦 ${itemName}\n💰 ${preco.toLocaleString()}\n\n⚠️ Taxa de ${econ.playerMarket.fee * 100}% será cobrada na venda`);
+          return reply(`✅ *ITEM LISTADO*\n\n📦 ${itemName}\n💰 ${ECOPRO.fmt(preco)}\n\n⚠️ Taxa de ${econ.playerMarket.fee * 100}% será cobrada na venda`);
         }
 
         // Comprar item
@@ -12573,7 +14003,7 @@ Ou mande *cancelar*.`);
           const listing = listings[index];
 
           if (me.wallet < listing.price) {
-            return reply(`💰 Você precisa de ${listing.price.toLocaleString()}!`);
+            return reply(`💰 Você precisa de ${ECOPRO.fmt(listing.price)}!`);
           }
 
           // Processar compra
@@ -12590,7 +14020,7 @@ Ou mande *cancelar*.`);
           econ.playerMarket.listings = econ.playerMarket.listings.filter(l => l.id !== listing.id);
 
           saveEconomy(econ);
-          return reply(`✅ *COMPRA REALIZADA*\n\n📦 ${listing.name}\n💰 -${listing.price.toLocaleString()}\n\n📬 Vendedor @${listing.seller.split('@')[0]} recebeu ${valorLiquido.toLocaleString()}`);
+          return reply(`✅ *COMPRA REALIZADA*\n\n📦 ${listing.name}\n💰 -${ECOPRO.fmt(listing.price)}\n\n📬 Vendedor @${listing.seller.split('@')[0]} recebeu ${ECOPRO.fmt(valorLiquido)}`);
         }
 
         // Meus anúncios
@@ -12604,7 +14034,7 @@ Ou mande *cancelar*.`);
           let text = `🛒 *SEUS ANÚNCIOS*\n\n`;
           meusAnuncios.forEach((item, i) => {
             text += `${i + 1}. *${item.name}*\n`;
-            text += `   💰 ${item.price.toLocaleString()}\n\n`;
+            text += `   💰 ${ECOPRO.fmt(item.price)}\n\n`;
           });
 
           text += `💡 Use ${prefix}mercadoplayer cancelar <nº> para cancelar`;
@@ -12641,7 +14071,6 @@ Ou mande *cancelar*.`);
       case 'missoes':
       case 'quests':
       case 'missao': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -12693,7 +14122,7 @@ Ou mande *cancelar*.`);
           text += `${i + 1}. ${quest.name}\n`;
           text += `┌─────────────────\n`;
           text += `│ 📊 Progresso: ${quest.progress}/${quest.goal}\n`;
-          text += `│ 💰 Recompensa: ${quest.reward.toLocaleString()}\n`;
+          text += `│ 💰 Recompensa: ${ECOPRO.fmt(quest.reward)}\n`;
           text += `│ ✨ EXP: ${quest.exp}\n`;
           if (claimed) {
             text += `│ ✅ Reivindicado!\n`;
@@ -12718,7 +14147,6 @@ Ou mande *cancelar*.`);
       case 'guerra':
       case 'war':
       case 'guerracla': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -12750,7 +14178,6 @@ Ou mande *cancelar*.`);
       // Criar clã
       case 'criarcla':
       case 'criarclã': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -12769,7 +14196,7 @@ Ou mande *cancelar*.`);
 
         // Custo para criar clã
         const clanCost = 20000;
-        if ((me.wallet || 0) < clanCost) return reply(`💰 Você precisa de ${clanCost.toLocaleString()} moedas para criar um clã.`);
+        if ((me.wallet || 0) < clanCost) return reply(`💰 Você precisa de ${ECOPRO.fmt(clanCost)} moedas para criar um clã.`);
 
         me.wallet -= clanCost;
 
@@ -12787,7 +14214,6 @@ Ou mande *cancelar*.`);
       // Info de Clã
       case 'cla':
       case 'claninfo': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -12830,7 +14256,6 @@ Ou mande *cancelar*.`);
       case 'convidar':
       case 'invite':
       case 'convite': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -12865,7 +14290,6 @@ Ou mande *cancelar*.`);
       // Remover convite pendente (apenas líder)
       case 'rmconvite':
       case 'removerconvite': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
         const econ2 = loadEconomy();
         const me2 = getEcoUser(econ2, sender);
@@ -12885,7 +14309,6 @@ Ou mande *cancelar*.`);
 
       // Sair do clã
       case 'sair': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -12994,7 +14417,6 @@ Ou mande *cancelar*.`);
       // Expulsar membro do clã (apenas líder)
       case 'expulsar':
       case 'kickcla': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
         const econ = loadEconomy();
         const me = getEcoUser(econ, sender);
@@ -13023,7 +14445,6 @@ Ou mande *cancelar*.`);
       case 'filhos': // atalho
       case 'familia':
       case 'family': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -13115,7 +14536,6 @@ Ou mande *cancelar*.`);
 
       case 'adotaruser':
       case 'adotarfilho': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -13143,7 +14563,7 @@ Ou mande *cancelar*.`);
         // Custo da adoção
         const adoptCost = 10000;
         if (me.wallet < adoptCost) {
-          return reply(`💰 Você precisa de ${adoptCost.toLocaleString()} moedas para adotar!`);
+          return reply(`💰 Você precisa de ${ECOPRO.fmt(adoptCost)} moedas para adotar!`);
         }
 
         me.wallet -= adoptCost;
@@ -13170,7 +14590,7 @@ Ou mande *cancelar*.`);
         text += `╰━━━━━━━━━━━━━━━━━━━━╯\n\n`;
         text += `🎉 Parabéns!\n\n`;
         text += `${pushname} adotou @${target.split('@')[0]}!\n\n`;
-        text += `💰 Custo: ${adoptCost.toLocaleString()}\n`;
+        text += `💰 Custo: ${ECOPRO.fmt(adoptCost)}\n`;
         text += `👨‍👩‍👧‍👦 Agora você tem ${me.family.children.length} filho(s)!`;
 
         saveEconomy(econ);
@@ -13181,7 +14601,6 @@ Ou mande *cancelar*.`);
       case 'deserdar':
       case 'desherdar':
       case 'removerfilho': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -13234,7 +14653,6 @@ Ou mande *cancelar*.`);
 
       case 'arvore':
       case 'familytree': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -13343,7 +14761,6 @@ Ou mande *cancelar*.`);
           try { await astaDuelo(true); } catch (e) { console.error('[TORNEIO] Erro:', e); await reply('❌ Erro no torneio.'); }
           break;
         }
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -13369,7 +14786,7 @@ Ou mande *cancelar*.`);
             tournament.prize = 50000;
 
             saveEconomy(econ);
-            return reply(`╭━━━⊱ 🏆 *TORNEIO ABERTO!* ⊱━━━╮\n╰━━━━━━━━━━━━━━━━━━━━╯\n\n⚔️ Um torneio foi iniciado!\n\n💰 Prêmio: ${tournament.prize.toLocaleString()}\n⏰ Inscrições abertas!\n\n💡 Use ${prefix}torneio entrar`);
+            return reply(`╭━━━⊱ 🏆 *TORNEIO ABERTO!* ⊱━━━╮\n╰━━━━━━━━━━━━━━━━━━━━╯\n\n⚔️ Um torneio foi iniciado!\n\n💰 Prêmio: ${ECOPRO.fmt(tournament.prize)}\n⏰ Inscrições abertas!\n\n💡 Use ${prefix}torneio entrar`);
           }
 
           return reply(`❌ Não há torneio ativo!\n\n💡 Admins: Use ${prefix}torneio criar`);
@@ -13383,7 +14800,7 @@ Ou mande *cancelar*.`);
 
           const entryCost = 5000;
           if (me.wallet < entryCost) {
-            return reply(`💰 Você precisa de ${entryCost.toLocaleString()} moedas para participar!`);
+            return reply(`💰 Você precisa de ${ECOPRO.fmt(entryCost)} moedas para participar!`);
           }
 
           me.wallet -= entryCost;
@@ -13391,7 +14808,7 @@ Ou mande *cancelar*.`);
           tournament.prize += entryCost;
 
           saveEconomy(econ);
-          return reply(`✅ Você entrou no torneio!\n\n👥 Participantes: ${tournament.participants.length}\n💰 Prêmio acumulado: ${tournament.prize.toLocaleString()}`);
+          return reply(`✅ Você entrou no torneio!\n\n👥 Participantes: ${tournament.participants.length}\n💰 Prêmio acumulado: ${ECOPRO.fmt(tournament.prize)}`);
         }
 
         // Iniciar torneio
@@ -13432,7 +14849,7 @@ Ou mande *cancelar*.`);
           winnerData.wallet += tournament.prize;
 
           results += `\n🏆 *CAMPEÃO:* @${winner.split('@')[0]}\n`;
-          results += `💰 Prêmio: ${tournament.prize.toLocaleString()}`;
+          results += `💰 Prêmio: ${ECOPRO.fmt(tournament.prize)}`;
 
           tournament.active = false;
           tournament.participants = [];
@@ -13445,7 +14862,7 @@ Ou mande *cancelar*.`);
         let text = `╭━━━⊱ 🏆 *TORNEIO ATIVO* ⊱━━━╮\n`;
         text += `╰━━━━━━━━━━━━━━━━━━━━╯\n\n`;
         text += `👥 Participantes: ${tournament.participants.length}\n`;
-        text += `💰 Prêmio: ${tournament.prize.toLocaleString()}\n\n`;
+        text += `💰 Prêmio: ${ECOPRO.fmt(tournament.prize)}\n\n`;
         text += `📋 *INSCRITOS:*\n`;
         tournament.participants.slice(0, 10).forEach((p, i) => {
           text += `${i + 1}. @${p.split('@')[0]}\n`;
@@ -13462,7 +14879,6 @@ Ou mande *cancelar*.`);
       // Interações Sociais RPG
       case 'abracarrpg':
       case 'hugrpg': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const target = (menc_jid2 && menc_jid2[0]) || null;
@@ -13484,7 +14900,6 @@ Ou mande *cancelar*.`);
       case 'beijorpg': // atalho
       case 'beijarrpg':
       case 'kissrpg': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const target = (menc_jid2 && menc_jid2[0]) || null;
@@ -13505,7 +14920,6 @@ Ou mande *cancelar*.`);
       case 'baterrpg':
       case 'taparpg':
       case 'slaprpg': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const target = (menc_jid2 && menc_jid2[0]) || null;
@@ -13525,7 +14939,6 @@ Ou mande *cancelar*.`);
 
       case 'proteger':
       case 'protect': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -13537,7 +14950,7 @@ Ou mande *cancelar*.`);
 
         const protectCost = 2000;
         if (me.wallet < protectCost) {
-          return reply(`💰 Você precisa de ${protectCost.toLocaleString()} moedas para proteger alguém!`);
+          return reply(`💰 Você precisa de ${ECOPRO.fmt(protectCost)} moedas para proteger alguém!`);
         }
 
         me.wallet -= protectCost;
@@ -13554,7 +14967,7 @@ Ou mande *cancelar*.`);
         text += `${pushname} está protegendo @${target.split('@')[0]}!\n\n`;
         text += `⏰ Duração: 1 hora\n`;
         text += `🚫 Ataques e roubos bloqueados!\n`;
-        text += `💰 Custo: ${protectCost.toLocaleString()}`;
+        text += `💰 Custo: ${ECOPRO.fmt(protectCost)}`;
 
         return reply(text, { mentions: [target] });
         break;
@@ -13564,7 +14977,6 @@ Ou mande *cancelar*.`);
       case 'reputacao':
       case 'rep':
       case 'reputation': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -13603,7 +15015,6 @@ Ou mande *cancelar*.`);
 
       case 'votar':
       case 'vote': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -13688,7 +15099,7 @@ Ou mande *cancelar*.`);
           const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
           const userName = user.id.split('@')[0];
           text += `${medal} @${userName}\n`;
-          text += `   💰 ${user.totalWealth.toLocaleString()} | Lv.${user.level} | ⚔️ ${user.power}\n`;
+          text += `   💰 ${ECOPRO.fmt(user.totalWealth)} | Lv.${user.level} | ⚔️ ${user.power}\n`;
           text += `   📊 Score: ${user.score.toLocaleString()}\n\n`;
           mentions.push(user.id);
         });
@@ -13707,20 +15118,20 @@ Ou mande *cancelar*.`);
       case 'rpgaddmoney':
       case 'adicionardinheiro': {
         if (!isOwnerOrSub) return reply('🚫 Só o dono do bot (ou subdono) pode mexer no dinheiro, nível e itens dos jogadores.');
-
-        const target = (menc_jid2 && menc_jid2[0]) || null;
-        if (!target) return reply(`❌ Marque um usuário!\n\n💡 Uso: ${prefix}rpgadd @user <valor>`);
-
-        const amount = Math.min(parseInt(String(args[args.length - 1] || '').replace(/[.,]/g, '')) || 0, 1_000_000_000_000);
-        if (amount <= 0) return reply('❌ Informe um valor válido maior que 0! (máximo 1 trilhão por vez)');
-
+        const __digA = (q.match(/@(\d{8,16})/) || [])[1];
+        const target = (menc_jid2 && menc_jid2[0]) || menc_prt || (__digA ? await __astaParaLid(/^55\d{10,11}$/.test(__digA) ? `${__digA}@s.whatsapp.net` : `${__digA}@lid`) : null);
+        if (!target) return reply(`❌ Marque um usuário (ou responda a mensagem dele)!\n\n💡 Uso: ${prefix}rpgadd @user <valor> [banco]\n💰 Aceita: 1000 · 1.000.000 · 5k · 2kk · 3m · 1b · 2tri`);
+        const __argsA = args.filter(x => !String(x).startsWith('@'));
+        const __noBanco = __argsA.some(x => /^(banco|bank)$/i.test(x));
+        const amount = ECOPRO.lerValor(__argsA.find(x => /^\d/.test(x)));
+        if (!amount) return reply('❌ Informe um valor válido! Ex.: 5000 · 1.000.000 · 2kk · 3m · 1b');
+        if (amount > ECOPRO.MAX_VALOR) return reply(`❌ Máximo de ${ECOPRO.fmt(ECOPRO.MAX_VALOR)} (1 quatrilhão) por vez.`);
         const econ = loadEconomy();
         const targetData = getEcoUser(econ, target);
-
-        targetData.wallet = (targetData.wallet || 0) + amount;
+        if (__noBanco) { targetData.bank = (targetData.bank || 0) + amount; targetData.bankExtra = (Number(targetData.bankExtra) || 0) + amount; }
+        else targetData.wallet = (targetData.wallet || 0) + amount;
         saveEconomy(econ);
-
-        return reply(`╭━━━⊱ ✅ *DINHEIRO ADICIONADO* ⊱━━━╮\n│\n│ 👤 @${target.split('@')[0]}\n│ 💰 +${amount.toLocaleString()} moedas\n│ 💼 Carteira atual: ${targetData.wallet.toLocaleString()}\n│\n╰━━━━━━━━━━━━━━━━━━━━━━━━━╯`, { mentions: [target] });
+        return reply(`╭━━━⊱ ✅ *DINHEIRO ADICIONADO* ⊱━━━╮\n│\n│ 👤 @${getUserName(target)}\n│ 💰 +${ECOPRO.fmt(amount)} moedas (${ECOPRO.abrev(amount)})\n│ ${__noBanco ? '🏦 Banco' : '💼 Carteira'} atual: ${ECOPRO.fmt(__noBanco ? targetData.bank : targetData.wallet)}\n│\n╰━━━━━━━━━━━━━━━━━━━━╯`, { mentions: [target] });
       }
 
       // Remover dinheiro de jogador
@@ -13728,21 +15139,21 @@ Ou mande *cancelar*.`);
       case 'rpgremovemoney':
       case 'removerdinheiro': {
         if (!isOwnerOrSub) return reply('🚫 Só o dono do bot (ou subdono) pode mexer no dinheiro, nível e itens dos jogadores.');
-
-        const target = (menc_jid2 && menc_jid2[0]) || null;
-        if (!target) return reply(`❌ Marque um usuário!\n\n💡 Uso: ${prefix}rpgremove @user <valor>`);
-
-        const amount = Math.min(parseInt(String(args[args.length - 1] || '').replace(/[.,]/g, '')) || 0, 1_000_000_000_000);
-        if (amount <= 0) return reply('❌ Informe um valor válido maior que 0! (máximo 1 trilhão por vez)');
-
+        const __digR = (q.match(/@(\d{8,16})/) || [])[1];
+        const target = (menc_jid2 && menc_jid2[0]) || menc_prt || (__digR ? await __astaParaLid(/^55\d{10,11}$/.test(__digR) ? `${__digR}@s.whatsapp.net` : `${__digR}@lid`) : null);
+        if (!target) return reply(`❌ Marque um usuário (ou responda a mensagem dele)!\n\n💡 Uso: ${prefix}rpgremove @user <valor|tudo> [banco]`);
+        const __argsR = args.filter(x => !String(x).startsWith('@'));
+        const __doBanco = __argsR.some(x => /^(banco|bank)$/i.test(x));
         const econ = loadEconomy();
         const targetData = getEcoUser(econ, target);
-
-        targetData.wallet = Math.max(0, (targetData.wallet || 0) - amount);
-        targetData.bank = Math.max(0, (targetData.bank || 0));
+        const campoR = __doBanco ? 'bank' : 'wallet';
+        const amount = ECOPRO.lerValor(__argsR.find(x => /^(\d|tudo|metade|all)/i.test(x)), Number(targetData[campoR]) || 0);
+        if (!amount) return reply('❌ Informe um valor válido! Ex.: 5000 · 2kk · 3m · tudo');
+        if (amount > ECOPRO.MAX_VALOR) return reply(`❌ Máximo de ${ECOPRO.fmt(ECOPRO.MAX_VALOR)} (1 quatrilhão) por vez.`);
+        const tirou = Math.min(amount, Math.max(0, Number(targetData[campoR]) || 0));
+        targetData[campoR] = Math.max(0, (Number(targetData[campoR]) || 0) - amount);
         saveEconomy(econ);
-
-        return reply(`╭━━━⊱ ✅ *DINHEIRO REMOVIDO* ⊱━━━╮\n│\n│ 👤 @${target.split('@')[0]}\n│ 💸 -${amount.toLocaleString()} moedas\n│ 💼 Carteira atual: ${targetData.wallet.toLocaleString()}\n│\n╰━━━━━━━━━━━━━━━━━━━━━━━━━╯`, { mentions: [target] });
+        return reply(`╭━━━⊱ ✅ *DINHEIRO REMOVIDO* ⊱━━━╮\n│\n│ 👤 @${getUserName(target)}\n│ 💸 -${ECOPRO.fmt(tirou)} moedas\n│ ${__doBanco ? '🏦 Banco' : '💼 Carteira'} atual: ${ECOPRO.fmt(targetData[campoR])}\n│\n╰━━━━━━━━━━━━━━━━━━━━╯`, { mentions: [target] });
       }
 
       // Definir level de jogador
@@ -13887,15 +15298,15 @@ Ou mande *cancelar*.`);
 
         let text = `╭━━━⊱ 📊 *ESTATÍSTICAS DO RPG* ⊱━━━╮\n│\n`;
         text += `│ 👥 Total de jogadores: ${allUsers.length}\n`;
-        text += `│ 💰 Dinheiro em circulação: ${totalMoney.toLocaleString()}\n`;
-        text += `│ 🏦 Dinheiro em bancos: ${totalBank.toLocaleString()}\n`;
-        text += `│ 💵 Total geral: ${(totalMoney + totalBank).toLocaleString()}\n`;
+        text += `│ 💰 Dinheiro em circulação: ${ECOPRO.fmt(totalMoney)}\n`;
+        text += `│ 🏦 Dinheiro em bancos: ${ECOPRO.fmt(totalBank)}\n`;
+        text += `│ 💵 Total geral: ${ECOPRO.fmt(totalMoney + totalBank)}\n`;
         text += `│ 🐾 Total de pets: ${totalPets}\n`;
         text += `│ 📈 Maior nível: ${maxLevel}\n`;
         text += `│\n`;
         if (richestUser.id) {
           text += `│ 🏆 Mais rico: @${richestUser.id.split('@')[0]}\n`;
-          text += `│    💎 ${richestUser.wealth.toLocaleString()}\n`;
+          text += `│    💎 ${ECOPRO.fmt(richestUser.wealth)}\n`;
         }
         text += `│\n╰━━━━━━━━━━━━━━━━━━━━━━━━━╯`;
 
@@ -13911,7 +15322,6 @@ Ou mande *cancelar*.`);
       case 'lojapremium':
       case 'premiumshop':
       case 'lojadeluxo': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const premiumItems = [
@@ -13933,7 +15343,7 @@ Ou mande *cancelar*.`);
 
         premiumItems.forEach(item => {
           text += `${item.name}\n`;
-          text += `   💰 ${item.price.toLocaleString()} moedas\n`;
+          text += `   💰 ${ECOPRO.fmt(item.price)} moedas\n`;
           text += `   📝 ${item.desc}\n`;
           text += `   🛒 ${prefix}comprarpremium ${item.id}\n\n`;
         });
@@ -13944,7 +15354,6 @@ Ou mande *cancelar*.`);
       // Comprar item premium
       case 'comprarpremium':
       case 'buypremium': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const rawItemId = (args[0] || '');
@@ -13972,7 +15381,7 @@ Ou mande *cancelar*.`);
         const me = getEcoUser(econ, sender);
 
         if (me.wallet < item.price) {
-          return reply(`❌ Saldo insuficiente!\n\n💰 Necessário: ${item.price.toLocaleString()}\n💼 Sua carteira: ${me.wallet.toLocaleString()}`);
+          return reply(`❌ Saldo insuficiente!\n\n💰 Necessário: ${ECOPRO.fmt(item.price)}\n💼 Sua carteira: ${ECOPRO.fmt(me.wallet)}`);
         }
 
         me.wallet -= item.price;
@@ -13987,13 +15396,12 @@ Ou mande *cancelar*.`);
 
         saveEconomy(econ);
 
-        return reply(`╭━━━⊱ ✅ *COMPRA PREMIUM* ⊱━━━╮\n│\n│ 🛒 ${item.name}\n│ 💰 -${item.price.toLocaleString()}\n│\n│ ✨ Item adicionado com sucesso!\n│\n╰━━━━━━━━━━━━━━━━━━━━━━━━━╯`);
+        return reply(`╭━━━⊱ ✅ *COMPRA PREMIUM* ⊱━━━╮\n│\n│ 🛒 ${item.name}\n│ 💰 -${ECOPRO.fmt(item.price)}\n│\n│ ✨ Item adicionado com sucesso!\n│\n╰━━━━━━━━━━━━━━━━━━━━━━━━━╯`);
       }
 
       // Cassino Roleta - NERFADO
-      case 'roleta':
-      case 'roulette': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
+      case 'velho_roleta':
+      case 'velho_roulette': {
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -14046,17 +15454,17 @@ Ou mande *cancelar*.`);
         me.cooldowns.roleta = Date.now() + 10 * 60 * 1000; // 10 minutos
 
         let text = `╭━━━⊱ 🎰 *ROLETA* ⊱━━━╮\n\n`;
-        text += `🎯 Sua aposta: ${colorEmoji[choice]} ${bet.toLocaleString()}\n`;
+        text += `🎯 Sua aposta: ${colorEmoji[choice]} ${ECOPRO.fmt(bet)}\n`;
         text += `🎲 Resultado: ${colorEmoji[winColor]} ${winColor.toUpperCase()}\n\n`;
 
         if (normalizedChoice === winColor) {
           const multiplier = winColor === 'verde' ? 5 : 1.5; // multiplicadores reduzidos (era 14x e 2x)
           const winnings = Math.floor(bet * multiplier);
           me.wallet += winnings - bet;
-          text += `🏆 *VITÓRIA RARA!*\n💰 +${winnings.toLocaleString()} (${multiplier}x)`;
+          text += `🏆 *VITÓRIA RARA!*\n💰 +${ECOPRO.fmt(winnings)} (${multiplier}x)`;
         } else {
           me.wallet -= bet;
-          text += `💀 *VOCÊ PERDEU!*\n💸 -${bet.toLocaleString()}\n🎰 A roleta parece viciada...`;
+          text += `💀 *VOCÊ PERDEU!*\n💸 -${ECOPRO.fmt(bet)}\n🎰 A roleta parece viciada...`;
         }
 
         text += `\n\n╰━━━━━━━━━━━━━━━━━━━━╯`;
@@ -14066,10 +15474,9 @@ Ou mande *cancelar*.`);
       }
 
       // Blackjack - NERFADO
-      case 'blackjack':
-      case 'bj':
-      case '21': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
+      case 'velho_blackjack':
+      case 'velho_bj':
+      case 'velho_21': {
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -14141,20 +15548,20 @@ Ou mande *cancelar*.`);
 
         if (playerValue > 21) {
           me.wallet -= bet;
-          text += `💀 *BUST!* Você passou de 21!\n💸 -${bet.toLocaleString()}\n🃏 Que azar...`;
+          text += `💀 *BUST!* Você passou de 21!\n💸 -${ECOPRO.fmt(bet)}\n🃏 Que azar...`;
         } else if (dealerValue > 21 || playerValue > dealerValue) {
           // Ganhos reduzidos
           const winnings = playerValue === 21 && playerCards.length === 2 ? Math.floor(bet * 1.8) : Math.floor(bet * 1.4);
           me.wallet += winnings - bet;
-          text += `🏆 *VITÓRIA RARA!*\n💰 +${(winnings - bet).toLocaleString()}`;
+          text += `🏆 *VITÓRIA RARA!*\n💰 +${ECOPRO.fmt(winnings - bet)}`;
         } else if (playerValue === dealerValue) {
           // Empate agora perde 30% da aposta
           const loss = Math.floor(bet * 0.3);
           me.wallet -= loss;
-          text += `🤝 *EMPATE!*\n💸 Taxa de empate: -${loss.toLocaleString()}`;
+          text += `🤝 *EMPATE!*\n💸 Taxa de empate: -${ECOPRO.fmt(loss)}`;
         } else {
           me.wallet -= bet;
-          text += `💀 *DEALER VENCEU!*\n💸 -${bet.toLocaleString()}\n🃏 O dealer parece ter sorte demais...`;
+          text += `💀 *DEALER VENCEU!*\n💸 -${ECOPRO.fmt(bet)}\n🃏 O dealer parece ter sorte demais...`;
         }
 
         text += `\n\n╰━━━━━━━━━━━━━━━━━━━━╯`;
@@ -14164,10 +15571,9 @@ Ou mande *cancelar*.`);
       }
 
       // Sistema de Slots (Caça-níqueis) - NERFADO
-      case 'slots':
-      case 'slotmachine':
-      case 'cacaniquel': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
+      case 'velho_slots':
+      case 'velho_slotmachine':
+      case 'velho_cacaniquel': {
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -14220,16 +15626,16 @@ Ou mande *cancelar*.`);
           const winnings = Math.floor(bet * multi);
           me.wallet += winnings - bet;
           text += `🎉 *JACKPOT RARO!* 🎉\n`;
-          text += `💰 Você ganhou ${winnings.toLocaleString()}! (${multi}x)`;
+          text += `💰 Você ganhou ${ECOPRO.fmt(winnings)}! (${multi}x)`;
         } else if (slot1 === slot2 || slot2 === slot3 || slot1 === slot3) {
           // 2 iguais - agora paga menos
           const winnings = Math.floor(bet * 1.1);
           me.wallet += winnings - bet;
           text += `⭐ *PAR!*\n`;
-          text += `💰 Você ganhou ${(winnings - bet).toLocaleString()}! (1.1x)`;
+          text += `💰 Você ganhou ${ECOPRO.fmt(winnings - bet)}! (1.1x)`;
         } else {
           me.wallet -= bet;
-          text += `💀 *PERDEU!*\n💸 -${bet.toLocaleString()}\n🎰 A máquina parece viciada...`;
+          text += `💀 *PERDEU!*\n💸 -${ECOPRO.fmt(bet)}\n🎰 A máquina parece viciada...`;
         }
 
         text += `\n\n╰━━━━━━━━━━━━━━━━━━━━╯`;
@@ -14239,10 +15645,9 @@ Ou mande *cancelar*.`);
       }
 
       // Loteria
-      case 'loteria':
-      case 'lottery':
-      case 'mega': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
+      case 'velho_loteria':
+      case 'velho_lottery':
+      case 'velho_mega': {
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -14272,11 +15677,11 @@ Ou mande *cancelar*.`);
           const nextDraw = new Date(nextDrawTime).toLocaleString('pt-BR');
 
           let text = `╭━━━⊱ 🎫 *LOTERIA* ⊱━━━╮\n\n`;
-          text += `💰 Jackpot: *${econ.lottery.jackpot.toLocaleString()}*\n`;
+          text += `💰 Jackpot: *${ECOPRO.fmt(econ.lottery.jackpot)}*\n`;
           text += `🎟️ Total de bilhetes: ${totalTickets}\n`;
           text += `📅 Próximo sorteio: ${nextDraw}\n\n`;
           text += `🎫 Seus bilhetes: ${myTickets}\n`;
-          text += `💵 Preço: ${ticketPrice.toLocaleString()}/bilhete\n\n`;
+          text += `💵 Preço: ${ECOPRO.fmt(ticketPrice)}/bilhete\n\n`;
           text += `💡 Use ${prefix}loteria comprar <qtd>`;
 
           return reply(text);
@@ -14287,7 +15692,7 @@ Ou mande *cancelar*.`);
           const totalCost = ticketPrice * qty;
 
           if (me.wallet < totalCost) {
-            return reply(`❌ Saldo insuficiente!\n\n💰 Necessário: ${totalCost.toLocaleString()}\n💼 Sua carteira: ${me.wallet.toLocaleString()}`);
+            return reply(`❌ Saldo insuficiente!\n\n💰 Necessário: ${ECOPRO.fmt(totalCost)}\n💼 Sua carteira: ${ECOPRO.fmt(me.wallet)}`);
           }
 
           me.wallet -= totalCost;
@@ -14296,17 +15701,16 @@ Ou mande *cancelar*.`);
 
           saveEconomy(econ);
 
-          return reply(`╭━━━⊱ 🎫 *BILHETES COMPRADOS* ⊱━━━╮\n\n🎟️ Quantidade: ${qty}\n💰 Total: -${totalCost.toLocaleString()}\n\n🎫 Seus bilhetes: ${econ.lottery.tickets[sender]}\n💰 Jackpot atual: ${econ.lottery.jackpot.toLocaleString()}\n\n╰━━━━━━━━━━━━━━━━━━━━╯`);
+          return reply(`╭━━━⊱ 🎫 *BILHETES COMPRADOS* ⊱━━━╮\n\n🎟️ Quantidade: ${qty}\n💰 Total: -${ECOPRO.fmt(totalCost)}\n\n🎫 Seus bilhetes: ${econ.lottery.tickets[sender]}\n💰 Jackpot atual: ${ECOPRO.fmt(econ.lottery.jackpot)}\n\n╰━━━━━━━━━━━━━━━━━━━━╯`);
         }
 
         return reply(`❌ Subcomando inválido!\n\n💡 Use:\n${prefix}loteria - Ver informações\n${prefix}loteria comprar <qtd> - Comprar bilhetes`);
       }
 
       // Corrida de cavalos
-      case 'corrida':
-      case 'horserace':
-      case 'cavalos': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
+      case 'velho_corrida':
+      case 'velho_horserace':
+      case 'velho_cavalos': {
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -14350,17 +15754,17 @@ Ou mande *cancelar*.`);
 
         let text = `╭━━━⊱ 🏇 *CORRIDA* ⊱━━━╮\n\n`;
         text += `🎯 Você apostou: ${selectedHorse.name}\n`;
-        text += `💰 Valor: ${bet.toLocaleString()}\n\n`;
+        text += `💰 Valor: ${ECOPRO.fmt(bet)}\n\n`;
         text += `🏁 E o vencedor é...\n\n`;
         text += `🏆 *${horses[winner - 1].name}*\n\n`;
 
         if (winner === horse) {
           const winnings = Math.floor(bet * selectedHorse.odds);
           me.wallet += winnings - bet;
-          text += `🎉 *VOCÊ GANHOU!*\n💰 +${winnings.toLocaleString()} (${selectedHorse.odds}x)`;
+          text += `🎉 *VOCÊ GANHOU!*\n💰 +${ECOPRO.fmt(winnings)} (${selectedHorse.odds}x)`;
         } else {
           me.wallet -= bet;
-          text += `💀 *VOCÊ PERDEU!*\n💸 -${bet.toLocaleString()}`;
+          text += `💀 *VOCÊ PERDEU!*\n💸 -${ECOPRO.fmt(bet)}`;
         }
 
         text += `\n\n╰━━━━━━━━━━━━━━━━━━━━╯`;
@@ -14373,7 +15777,6 @@ Ou mande *cancelar*.`);
       case 'leilao':
       case 'leilaorpg':
       case 'leiloar': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -14393,7 +15796,7 @@ Ou mande *cancelar*.`);
           econ.auctions.forEach((auction, i) => {
             const endsIn = Math.max(0, Math.floor((auction.endTime - Date.now()) / 60000));
             text += `${i + 1}. ${auction.item}\n`;
-            text += `   💰 Lance atual: ${auction.currentBid.toLocaleString()}\n`;
+            text += `   💰 Lance atual: ${ECOPRO.fmt(auction.currentBid)}\n`;
             text += `   👤 Maior lance: @${auction.highestBidder ? auction.highestBidder.split('@')[0] : 'Ninguém'}\n`;
             text += `   ⏰ Termina em: ${endsIn} min\n\n`;
           });
@@ -14430,7 +15833,7 @@ Ou mande *cancelar*.`);
 
           saveEconomy(econ);
 
-          return reply(`╭━━━⊱ 🏛️ *LEILÃO CRIADO* ⊱━━━╮\n\n📦 Item: ${item}\n💰 Preço inicial: ${price.toLocaleString()}\n⏰ Duração: 1 hora\n\n╰━━━━━━━━━━━━━━━━━━━━╯`);
+          return reply(`╭━━━⊱ 🏛️ *LEILÃO CRIADO* ⊱━━━╮\n\n📦 Item: ${item}\n💰 Preço inicial: ${ECOPRO.fmt(price)}\n⏰ Duração: 1 hora\n\n╰━━━━━━━━━━━━━━━━━━━━╯`);
         }
 
         if (sub === 'dar' || sub === 'bid') {
@@ -14448,7 +15851,7 @@ Ou mande *cancelar*.`);
           }
 
           if (bidAmount <= auction.currentBid) {
-            return reply(`❌ Lance deve ser maior que ${auction.currentBid.toLocaleString()}!`);
+            return reply(`❌ Lance deve ser maior que ${ECOPRO.fmt(auction.currentBid)}!`);
           }
 
           if (me.wallet < bidAmount) {
@@ -14467,7 +15870,7 @@ Ou mande *cancelar*.`);
 
           saveEconomy(econ);
 
-          return reply(`╭━━━⊱ 🏛️ *LANCE DADO* ⊱━━━╮\n\n📦 Item: ${auction.item}\n💰 Seu lance: ${bidAmount.toLocaleString()}\n🏆 Você é o maior lance!\n\n╰━━━━━━━━━━━━━━━━━━━━╯`);
+          return reply(`╭━━━⊱ 🏛️ *LANCE DADO* ⊱━━━╮\n\n📦 Item: ${auction.item}\n💰 Seu lance: ${ECOPRO.fmt(bidAmount)}\n🏆 Você é o maior lance!\n\n╰━━━━━━━━━━━━━━━━━━━━╯`);
         }
 
         return reply(`❌ Subcomando inválido!\n\n💡 Use:\n${prefix}leilao - Ver leilões\n${prefix}leilao criar <item> <preço>\n${prefix}leilao dar <nº> <valor>`);
@@ -14495,7 +15898,7 @@ Ou mande *cancelar*.`);
         rankedUsers.forEach((user, i) => {
           const medal = i === 0 ? '👑' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
           text += `${medal} @${user.id.split('@')[0]}\n`;
-          text += `   💰 ${user.totalWealth.toLocaleString()}\n`;
+          text += `   💰 ${ECOPRO.fmt(user.totalWealth)}\n`;
           mentions.push(user.id);
         });
 
@@ -14506,7 +15909,6 @@ Ou mande *cancelar*.`);
       case 'boost':
       case 'buff':
       case 'impulsionar': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -14543,7 +15945,7 @@ Ou mande *cancelar*.`);
 
           for (const [id, boost] of Object.entries(boosts)) {
             text += `${boost.name}\n`;
-            text += `   💰 ${boost.price.toLocaleString()}\n`;
+            text += `   💰 ${ECOPRO.fmt(boost.price)}\n`;
             text += `   ⏰ ${boost.duration / 60000} minutos\n`;
             text += `   🛒 ${prefix}boost ${id}\n\n`;
           }
@@ -14555,7 +15957,7 @@ Ou mande *cancelar*.`);
         if (!boost) return reply(`❌ Boost não encontrado!\n\n💡 Use ${prefix}boost para ver disponíveis`);
 
         if (me.wallet < boost.price) {
-          return reply(`❌ Saldo insuficiente!\n\n💰 Necessário: ${boost.price.toLocaleString()}\n💼 Sua carteira: ${me.wallet.toLocaleString()}`);
+          return reply(`❌ Saldo insuficiente!\n\n💰 Necessário: ${ECOPRO.fmt(boost.price)}\n💼 Sua carteira: ${ECOPRO.fmt(me.wallet)}`);
         }
 
         me.wallet -= boost.price;
@@ -14568,14 +15970,13 @@ Ou mande *cancelar*.`);
 
         saveEconomy(econ);
 
-        return reply(`╭━━━⊱ ⚡ *BOOST ATIVADO* ⊱━━━╮\n\n${boost.name}\n⏰ Duração: ${boost.duration / 60000} minutos\n💰 Custo: -${boost.price.toLocaleString()}\n\n🔥 Aproveite os bônus!\n\n╰━━━━━━━━━━━━━━━━━━━━╯`);
+        return reply(`╭━━━⊱ ⚡ *BOOST ATIVADO* ⊱━━━╮\n\n${boost.name}\n⏰ Duração: ${boost.duration / 60000} minutos\n💰 Custo: -${ECOPRO.fmt(boost.price)}\n\n🔥 Aproveite os bônus!\n\n╰━━━━━━━━━━━━━━━━━━━━╯`);
       }
 
       // Sistema de Tributos/Impostos
-      case 'tributos':
-      case 'impostos':
-      case 'taxes': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
+      case 'velho_tributos':
+      case 'velho_impostos':
+      case 'velho_taxes': {
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -14624,12 +16025,12 @@ Ou mande *cancelar*.`);
           const dueAmount = daysSincePayment > 0 ? dailyTax * daysSincePayment : 0;
 
           let text = `╭━━━⊱ 🏦 *TRIBUTOS* ⊱━━━╮\n\n`;
-          text += `💎 Riqueza Total: ${totalWealth.toLocaleString()}\n`;
+          text += `💎 Riqueza Total: ${ECOPRO.fmt(totalWealth)}\n`;
           text += `📊 Faixa: ${taxBracket}\n`;
-          text += `💰 Taxa diária: ${dailyTax.toLocaleString()}\n\n`;
+          text += `💰 Taxa diária: ${ECOPRO.fmt(dailyTax)}\n\n`;
           text += `📅 Dias desde pagamento: ${daysSincePayment}\n`;
-          text += `💸 Valor devido: ${dueAmount.toLocaleString()}\n`;
-          text += `📈 Total já pago: ${me.taxes.totalPaid.toLocaleString()}\n\n`;
+          text += `💸 Valor devido: ${ECOPRO.fmt(dueAmount)}\n`;
+          text += `📈 Total já pago: ${ECOPRO.fmt(me.taxes.totalPaid)}\n\n`;
 
           if (dueAmount > 0) {
             text += `⚠️ Pague seus tributos!\n`;
@@ -14654,7 +16055,7 @@ Ou mande *cancelar*.`);
           }
 
           if (me.wallet < dueAmount) {
-            return reply(`❌ Saldo insuficiente!\n\n💸 Valor devido: ${dueAmount.toLocaleString()}\n💼 Sua carteira: ${me.wallet.toLocaleString()}`);
+            return reply(`❌ Saldo insuficiente!\n\n💸 Valor devido: ${ECOPRO.fmt(dueAmount)}\n💼 Sua carteira: ${ECOPRO.fmt(me.wallet)}`);
           }
 
           me.wallet -= dueAmount;
@@ -14663,7 +16064,7 @@ Ou mande *cancelar*.`);
 
           saveEconomy(econ);
 
-          return reply(`╭━━━⊱ ✅ *TRIBUTOS PAGOS* ⊱━━━╮\n\n💸 Valor: -${dueAmount.toLocaleString()}\n📅 Próximo: Em 1 dia\n\n✅ Você está em dia!\n\n╰━━━━━━━━━━━━━━━━━━━━╯`);
+          return reply(`╭━━━⊱ ✅ *TRIBUTOS PAGOS* ⊱━━━╮\n\n💸 Valor: -${ECOPRO.fmt(dueAmount)}\n📅 Próximo: Em 1 dia\n\n✅ Você está em dia!\n\n╰━━━━━━━━━━━━━━━━━━━━╯`);
         }
 
         return reply(`❌ Subcomando inválido!\n\n💡 Use:\n${prefix}tributos - Ver situação\n${prefix}tributos pagar - Pagar tributos`);
@@ -14674,14 +16075,31 @@ Ou mande *cancelar*.`);
       case 'doar':
       case 'donate':
       case 'doacao': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
         const me = getEcoUser(econ, sender);
 
-        const amount = parseInt(args[0]) || 0;
-        if (amount < 1000) return reply(`💝 *DOAÇÃO*\n\n💡 Uso: ${prefix}doar <valor>\n\n📌 Mínimo: 1.000 moedas\n✨ Ganhe karma e reputação por doar!`);
+        // valor: o primeiro número da mensagem (aceita 5k = 5.000, 2m = 2.000.000)
+        const __vDoar = (args.find(x => /^\d/.test(x)) || '').toLowerCase().replace(/\./g, '').replace(',', '.');
+        const amount = Math.floor((parseFloat(__vDoar) || 0) * (/k$/.test(__vDoar) ? 1e3 : /m$/.test(__vDoar) ? 1e6 : 1));
+        // doar PARA ALGUÉM: marcado, mensagem respondida ou @número digitado → o dinheiro vai para a carteira da pessoa
+        const __eBot = (j) => { const d = String(j || '').split('@')[0].split(':')[0]; return d === String(nazu.user?.id || '').split('@')[0].split(':')[0] || d === String(nazu.user?.lid || '').split('@')[0].split(':')[0]; };
+        const __digD = (q.match(/@(\d{8,16})/) || [])[1];
+        const alvoDoar = (menc_jid2 && menc_jid2[0]) || (menc_prt && !__eBot(menc_prt) ? menc_prt : null) || (__digD ? await __astaParaLid(/^55\d{10,11}$/.test(__digD) ? `${__digD}@s.whatsapp.net` : `${__digD}@lid`) : null);
+        if (alvoDoar) {
+          if (IDENT.mesmaPessoa(alvoDoar, sender)) return reply('❌ Você não pode doar para você mesmo.');
+          if (amount < 1) { const meD = getEcoUser(loadEconomy(), sender); return pedirValor(`💝 *DOAR PARA @${getUserName(alvoDoar)}*\n💼 Sua carteira: ${ECOPRO.fmt(meD.wallet || 0)}\n✅ Sem taxa — cai inteiro na carteira dela.\n\nQuanto quer doar?`, `doar @${String(alvoDoar).split('@')[0]} {v}`, { base: meD.wallet || 0 }); }
+          if ((me.wallet || 0) < amount) return reply(`❌ Saldo insuficiente na carteira!\n💼 Você tem: ${ECOPRO.fmt(me.wallet || 0)}\n💡 Saque do banco com ${prefix}sacar <valor>`);
+          const outro = getEcoUser(econ, alvoDoar);
+          if (!isOwnerOrSub) { try { (await import('./funcs/utils/protecao.js')).checarLimite(me, 'doar', amount); } catch (eL) { return reply(eL.message); } }
+          me.wallet -= amount;
+          outro.wallet = (outro.wallet || 0) + amount;
+          me.donations = me.donations || { total: 0, count: 0 }; me.donations.total += amount; me.donations.count++;
+          saveEconomy(econ);
+          return reply(`╭━━━⊱ 💝 *DOAÇÃO ENVIADA* ⊱━━━╮\n\n👤 Para: @${getUserName(alvoDoar)}\n💰 Valor: ${ECOPRO.fmt(amount)}\n💼 Sua carteira agora: ${ECOPRO.fmt(me.wallet)}\n\n✨ O dinheiro já está na carteira dela!\n\n╰━━━━━━━━━━━━━━━━━━╯`, { mentions: [alvoDoar] });
+        }
+        if (amount < 1000) return reply(`💝 *DOAÇÃO*\n\n👤 *Para alguém:* ${prefix}doar @pessoa <valor>\n   (ou responda a mensagem da pessoa)\n\n🏛️ *Para o tesouro do RPG* (some da economia e vira karma/reputação): ${prefix}doar <valor>\n📌 Mínimo para o tesouro: 1.000 moedas`);
 
         if (me.wallet < amount) return reply('❌ Saldo insuficiente!');
 
@@ -14700,28 +16118,30 @@ Ou mande *cancelar*.`);
 
         // Adicionar ao tesouro do RPG
         if (!econ.treasury) econ.treasury = 0;
-        econ.treasury += amount;
+        econ.treasury += amount; TES_MOD.registrar('doacao', amount, pushname || '');
 
         saveEconomy(econ);
 
-        return reply(`╭━━━⊱ 💝 *DOAÇÃO* ⊱━━━╮\n\n💰 Valor: ${amount.toLocaleString()}\n☯️ Karma: +${karmaGain}\n⭐ Reputação: +${Math.floor(karmaGain / 2)}\n\n📊 Total doado: ${me.donations.total.toLocaleString()}\n🏦 Tesouro: ${econ.treasury.toLocaleString()}\n\n✨ Obrigado pela generosidade!\n\n╰━━━━━━━━━━━━━━━━━━━━╯`);
+        return reply(`╭━━━⊱ 💝 *DOAÇÃO AO TESOURO* ⊱━━━╮\n\n🏛️ Foi para o tesouro do RPG (não para uma pessoa).\n💡 Para dar a alguém: ${prefix}doar @pessoa <valor>\n\n💰 Valor: ${ECOPRO.fmt(amount)}\n☯️ Karma: +${karmaGain}\n⭐ Reputação: +${Math.floor(karmaGain / 2)}\n\n📊 Total doado: ${ECOPRO.fmt(me.donations.total)}\n🏦 Tesouro: ${ECOPRO.fmt(econ.treasury)}\n\n✨ Obrigado pela generosidade!\n\n╰━━━━━━━━━━━━━━━━━━━━╯`);
       }
 
       // Sistema de Presente
       case 'presente':
       case 'gift': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
         const me = getEcoUser(econ, sender);
 
-        const target = (menc_jid2 && menc_jid2[0]) || null;
-        if (!target) return reply(`🎁 *PRESENTE*\n\n💡 Uso: ${prefix}presente @user <item> <quantidade>\n\n📦 Envie itens do seu inventário para outros jogadores!`);
-        if (target === sender) return reply('❌ Você não pode enviar presentes para si mesmo!');
+        const __digP = (q.match(/@(\d{8,16})/) || [])[1];
+        const __eBotP = (j) => { const d = String(j || '').split('@')[0].split(':')[0]; return d === String(nazu.user?.id || '').split('@')[0].split(':')[0] || d === String(nazu.user?.lid || '').split('@')[0].split(':')[0]; };
+        const target = (menc_jid2 && menc_jid2[0]) || (menc_prt && !__eBotP(menc_prt) ? menc_prt : null) || (__digP ? await __astaParaLid(/^55\d{10,11}$/.test(__digP) ? `${__digP}@s.whatsapp.net` : `${__digP}@lid`) : null);
+        if (!target) return reply(`🎁 *PRESENTE*\n\n💡 Uso: ${prefix}presente @user <item> <quantidade>\n   (ou responda a mensagem da pessoa)\n\n📦 Envie itens do seu inventário para outros jogadores!`);
+        if (IDENT.mesmaPessoa(target, sender)) return reply('❌ Você não pode enviar presentes para si mesmo!');
 
-        const item = (args[0] || '').toLowerCase();
-        const qty = parseInt(args[1]) || 1;
+        const __argsP = args.filter(x => !String(x).startsWith('@')); // tira a marcação do meio
+        const item = (__argsP.find(x => !/^\d+$/.test(x)) || '').toLowerCase();
+        const qty = Math.max(1, parseInt(__argsP.find(x => /^\d+$/.test(x))) || 1);
 
         if (!item) return reply('❌ Informe o item que deseja enviar!');
 
@@ -14745,7 +16165,6 @@ Ou mande *cancelar*.`);
       case 'meustats':
       case 'mystats':
       case 'statsrpg': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -14763,10 +16182,10 @@ Ou mande *cancelar*.`);
         text += `╰━━━━━━━━━━━━━━━━━━━━━━━━━━╯\n\n`;
 
         text += `💰 *FINANÇAS*\n`;
-        text += `├ Carteira: ${(me.wallet || 0).toLocaleString()}\n`;
-        text += `├ Banco: ${(me.bank || 0).toLocaleString()}\n`;
-        text += `├ Total: ${totalWealth.toLocaleString()}\n`;
-        text += `└ Doações: ${(me.donations?.total || 0).toLocaleString()}\n\n`;
+        text += `├ Carteira: ${ECOPRO.fmt(me.wallet || 0)}\n`;
+        text += `├ Banco: ${ECOPRO.fmt(me.bank || 0)}\n`;
+        text += `├ Total: ${ECOPRO.fmt(totalWealth)}\n`;
+        text += `└ Doações: ${ECOPRO.fmt(me.donations?.total || 0)}\n\n`;
 
         text += `⚔️ *COMBATE*\n`;
         text += `├ Batalhas vencidas: ${me.battlesWon || 0}\n`;
@@ -14781,7 +16200,7 @@ Ou mande *cancelar*.`);
         text += `└ Caça: ${me.stats?.huntCount || 0}\n\n`;
 
         text += `🎰 *APOSTAS*\n`;
-        text += `├ Ganhou: ${(me.stats?.gamblingWins || 0).toLocaleString()}\n`;
+        text += `├ Ganhou: ${ECOPRO.fmt(me.stats?.gamblingWins || 0)}\n`;
         text += `├ Perdeu: ${(me.stats?.gamblingLosses || 0).toLocaleString()}\n`;
         text += `└ Saldo: ${((me.stats?.gamblingWins || 0) - (me.stats?.gamblingLosses || 0)).toLocaleString()}\n\n`;
 
@@ -14790,7 +16209,7 @@ Ou mande *cancelar*.`);
         text += `├ Prestige: ${me.prestige?.level || 0}\n`;
         text += `├ Conquistas: ${achievements}\n`;
         text += `├ Pets: ${pets}\n`;
-        text += `└ Itens Premium: ${premiumItems}\n\n`;
+        text += `└ Itens premium: ${premiumItems}\n\n`;
 
         text += `⭐ *REPUTAÇÃO*\n`;
         text += `├ Pontos: ${me.reputation?.points || 0}\n`;
@@ -14805,7 +16224,6 @@ Ou mande *cancelar*.`);
       case 'evoluir':
       case 'evolucao':
       case 'prestige': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -14836,8 +16254,8 @@ Ou mande *cancelar*.`);
           text += `📊 *REQUISITOS PARA PRESTIGE ${me.prestige.level + 1}:*\n`;
           text += `┌─────────────────────────\n`;
           text += `│ 📈 Level: ${me.level || 1}/${requiredLevel} ${(me.level || 1) >= requiredLevel ? '✅' : '❌'}\n`;
-          text += `│ 💰 Carteira: ${(me.wallet || 0).toLocaleString()}/${requiredCoins.toLocaleString()} ${(me.wallet || 0) >= requiredCoins ? '✅' : '❌'}\n`;
-          text += `│ 💎 Riqueza Total: ${currentTotalWealth.toLocaleString()}/${requiredTotalWealth.toLocaleString()} ${currentTotalWealth >= requiredTotalWealth ? '✅' : '❌'}\n`;
+          text += `│ 💰 Carteira: ${ECOPRO.fmt(me.wallet || 0)}/${ECOPRO.fmt(requiredCoins)} ${(me.wallet || 0) >= requiredCoins ? '✅' : '❌'}\n`;
+          text += `│ 💎 Riqueza Total: ${ECOPRO.fmt(currentTotalWealth)}/${ECOPRO.fmt(requiredTotalWealth)} ${currentTotalWealth >= requiredTotalWealth ? '✅' : '❌'}\n`;
           text += `│ 🏆 Conquistas: ${currentAchievements}/${requiredAchievements} ${currentAchievements >= requiredAchievements ? '✅' : '❌'}\n`;
           text += `│ ⚔️ Batalhas: ${currentBattlesWon}/${requiredBattlesWon} ${currentBattlesWon >= requiredBattlesWon ? '✅' : '❌'}\n`;
           text += `│ 💼 Trabalhos: ${currentWorkTimes}/${requiredWorkTimes} ${currentWorkTimes >= requiredWorkTimes ? '✅' : '❌'}\n`;
@@ -14884,11 +16302,11 @@ Ou mande *cancelar*.`);
         }
 
         if ((me.wallet || 0) < requiredCoins) {
-          return reply(`💰 Você precisa de ${requiredCoins.toLocaleString()} moedas na carteira!\n📊 Atual: ${(me.wallet || 0).toLocaleString()}`);
+          return reply(`💰 Você precisa de ${ECOPRO.fmt(requiredCoins)} moedas na carteira!\n📊 Atual: ${ECOPRO.fmt(me.wallet || 0)}`);
         }
 
         if (currentTotalWealth < requiredTotalWealth) {
-          return reply(`💎 Você precisa de ${requiredTotalWealth.toLocaleString()} em riqueza total!\n📊 Atual: ${currentTotalWealth.toLocaleString()}`);
+          return reply(`💎 Você precisa de ${ECOPRO.fmt(requiredTotalWealth)} em riqueza total!\n📊 Atual: ${ECOPRO.fmt(currentTotalWealth)}`);
         }
 
         if (currentAchievements < requiredAchievements) {
@@ -14945,10 +16363,1215 @@ Ou mande *cancelar*.`);
         break;
       }
 
-      // Sistema de Investimentos
+      // ===================== ECONOMIA COMPLETA: mercado, investimentos, dívida, inflação =====================
+      case 'bolsa':
+      case 'cotacoes':
+      case 'cotações':
+      case 'mercadoreal':
+      case 'precos2': {
+        const catB = ECOPRO.acharCategoria(args[0]);
+        const qs = ECOPRO.cotacoes().filter(x => !catB || x.cat === catB), inf = ECOPRO.inflacaoInfo();
+        const seta = (v) => v > 0.05 ? '🟢▲' : v < -0.05 ? '🔴▼' : '⚪';
+        const pc = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(2).replace('.', ',')}%`;
+        let t = `╭━━━⊱ 📈 *BOLSA DO ${String(nomebot).toUpperCase()}* ⊱━━━╮\n\n`;
+        for (const x of qs) t += `${x.emoji} *${x.nome}* — ${ECOPRO.fmtPreco(x.preco)} moedas\n   ${seta(x.var24h)} 24h ${pc(x.var24h)} · 1h ${pc(x.var1h)}${x.fonte === 'real' ? ' · 🌎 real' : ''}\n\n`;
+        t += `🔥 *Inflação:* ${pc(inf.dia)} hoje · ${pc(inf.mes)} no mês\n💹 Índice de preços: ${inf.indice.toFixed(3).replace('.', ',')}\n\n`;
+        t += `💡 ${prefix}investir dolar 1000\n💡 ${prefix}resgatar dolar tudo\n💡 ${prefix}investimentos · ${prefix}grafico bitcoin 7d\n\n╰━━━━━━━━━━━━━━━━━━━━╯`;
+        // cartão em imagem (o texto fica de reserva se der erro)
+        try {
+          let lkB = null, lkP = null; try { const LP = await import('./funcs/utils/linkPublico.js'); lkB = LP.link(); if (!lkB && LP.cfg().ligado && !process.env.ASTA_SEM_TUNEL) lkP = LP.garantirLink(); } catch { }
+          if (lkP) lkP.then(l => { if (l) nazu.sendMessage(from, { text: `🌐 *Bolsa ao vivo com gráficos:*\n${l}/bolsa` }).catch(() => { }); }).catch(() => { });
+          const img = await ECOPRO.cartaoBolsaPng(nomebot, catB);
+          const sobe = qs.filter(x => x.var24h > 0.05).length;
+          const maior = [...qs].filter(x => !x.fixo).sort((x, y) => y.var24h - x.var24h);
+          return nazu.sendMessage(from, { image: img, caption: `📈 *Bolsa ao vivo*\n${sobe} de ${qs.length} investimentos subiram nas últimas 24 horas${maior.length ? `\n\n🚀 Mais subiu: ${maior[0].nome} (${pc(maior[0].var24h)})\n🔻 Mais caiu: ${maior.at(-1).nome} (${pc(maior.at(-1).var24h)})` : ''}\n\n*Como usar*\n• Comprar: ${prefix}investir bitcoin 1000\n• Vender: ${prefix}resgatar bitcoin tudo\n• Ver o seu dinheiro: ${prefix}investimentos\n• Ver o gráfico: ${prefix}grafico bitcoin 7d\n• Ver só um tipo: ${prefix}bolsa cripto (ou moedas, bolsas, acoes, commodities, rpg)${(() => { try { const lbB = EMPR_MOD.bancosNaBolsa(loadEconomy()); return lbB.length ? `\n\n🏦 *Bancos na bolsa:* ${lbB.slice(0, 4).map(b => `${b.nome} ${ECOPRO.abrev(b.preco)} (${b.var24h >= 0 ? '+' : ''}${b.var24h.toFixed(1).replace('.', ',')}%)`).join(' · ')}\n💡 ${prefix}investirbanco` : ''; } catch { return ''; } })()}${lkB ? `\n\n🌐 *Bolsa ao vivo com gráficos:* ${lkB}/bolsa` : ''}` }, { quoted: info });
+        } catch (e) { console.error('[BOLSA] cartão:', e.message); }
+        return reply(t);
+      }
+      case 'licitacoes': case 'licitações': case 'licitacao': case 'licitação': case 'contratosgoverno': {
+        const EXT = await import('./funcs/utils/extrasEmp.js'); const econ = loadEconomy(); const me = getEcoUser(econ, sender); const L = EXT.estadoLic();
+        if (!L.abertas.length) { EXT.fecharVencidas(econ); saveEconomy(econ); }
+        const L2 = EXT.estadoLic(); const idL = String(args[0] || '').toUpperCase(); const x = L2.abertas.find(l => l.id === idL);
+        if (x) { const v = ECOPRO.lerValor(args.slice(1).join(' '), 0); const menor = Object.values(x.lances).reduce((a, l) => Math.min(a, l.v), x.valor);
+          if (!(v > 0)) return escolherOpcao(`*LICITAÇÃO ${x.id}* · ${x.titulo}\nTeto: ${ECOPRO.fmt(x.valor)} · menor lance agora: ${ECOPRO.fmt(menor)}\nGanha o MENOR lance quando fechar (${new Date(x.fecha).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}).\n\nQuanto você cobra? Toque ou digite: ${prefix}licitacao ${x.id} <valor>`, '', [], [...new Set([Math.floor(menor * 0.97), Math.floor(x.valor * 0.85), Math.floor(x.valor * 0.7)].filter(n => n >= x.valor * 0.4 && n <= x.valor))].map(n => [`Cobrar ${ECOPRO.abrev(n)}`, `licitacao ${x.id} ${n}`]));
+          try { const r = EXT.darLance(econ, sender, x.id, v); return escolherOpcao(`Lance registrado: *${ECOPRO.fmt(r.v)}* em "${x.titulo}"\nVocê está em ${r.posicao}º lugar.`, '', [], [['Ver licitações', 'licitacoes'], ['Minha empresa', 'minhaempresa']]); } catch (e) { return reply('❌ ' + e.message); } }
+        const minha = me.empresa?.tipo; const hm = (t) => new Date(t).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+        const linhas = L2.abertas.map(l => { const menor = Object.values(l.lances).reduce((a, q) => Math.min(a, q.v), Infinity); return `*${l.titulo}* (código ${l.id})\n• Paga até ${ECOPRO.abrev(l.valor)}\n• Fecha às ${hm(l.fecha)}\n• Precisa de empresa nível ${l.nivelMin} ou mais\n• ${Object.keys(l.lances).length ? `${Object.keys(l.lances).length} lance(s), o menor é ${ECOPRO.abrev(menor)}` : 'Nenhum lance ainda'}${minha && l.ramos.includes(minha) ? '\n✅ Sua empresa pode participar' : ''}`; });
+        const ult = (L2.historico || []).slice(-3).reverse().map(h => `• ${h.titulo}: ${h.vencedor ? `${h.nomeVenc} (${ECOPRO.abrev(h.pago)})` : 'sem lances'}`);
+        const minhas = L2.abertas.filter(l => minha && l.ramos.includes(minha));
+        return escolherOpcao(`*LICITAÇÕES DO GOVERNO*\nO governo contrata uma empresa para cada serviço abaixo. Ganha quem cobrar *menos* até a hora de fechar.\n\n${linhas.join('\n\n') || 'Nenhuma aberta agora.'}${ult.length ? `\n\n*Últimas*\n${ult.join('\n')}` : ''}`, 'Dar lance', minhas.length ? [{ titulo: 'Para a sua empresa', itens: minhas.map(l => ({ t: l.titulo.slice(0, 24), d: `teto ${ECOPRO.abrev(l.valor)} · fecha ${hm(l.fecha)}`, cmd: `licitacao ${l.id}` })) }] : [], minhas.length ? [] : [['Abrir empresa', 'empresa abrir'], ['Minha empresa', 'minhaempresa']]);
+      }
+      case 'missaodupla': case 'missãodupla': case 'dupla': case 'missaoemdupla': {
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const ag = Date.now(); const pat = (u) => Math.max(0, ECOPRO.patrimonio(u));
+        const dg = (args.join(' ').match(/@(\d{8,16})/) || [])[1]; const alvo = (menc_jid2 && menc_jid2[0]) || (dg ? await __astaParaLid(/^55\d{10,11}$/.test(dg) ? `${dg}@s.whatsapp.net` : `${dg}@lid`) : null);
+        const M = me.dupla;
+        if (M && M.ate > ag && !M.feita) { const par = getEcoUser(econ, M.com); const ganho = (pat(me) - M.ini) + (pat(par) - (par.dupla?.ini || 0)); const pct = Math.max(0, Math.min(100, Math.round(ganho / M.meta * 100)));
+          if (ganho >= M.meta) { const premio = Math.round(M.meta * 0.2); for (const u of [me, par]) { u.wallet = (Number(u.wallet) || 0) + premio; if (u.dupla) u.dupla.feita = true; } econ.treasury = (Number(econ.treasury) || 0) - premio * 2; saveEconomy(econ); return nazu.sendMessage(from, { text: `*MISSÃO EM DUPLA CUMPRIDA!*\n\n@${sender.split('@')[0]} + @${M.com.split('@')[0]} juntaram ${ECOPRO.fmt(ganho)} de patrimônio novo.\nPrêmio: *${ECOPRO.fmt(premio)}* para cada um.`, mentions: [sender, M.com] }, { quoted: info }); }
+          saveEconomy(econ); return escolherOpcao(`*MISSÃO EM DUPLA* com @${M.com.split('@')[0]}\n\nMeta: juntar ${ECOPRO.fmt(M.meta)} de patrimônio novo (vocês dois somados)\nProgresso: ${ECOPRO.fmt(Math.max(0, ganho))} (${pct}%)\nTermina: ${new Date(M.ate).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}\nPrêmio: 20% da meta para cada um`, '', [], [['Ver progresso', 'missaodupla'], ['Trabalhar', 'trabalhar'], ['Investir', 'investimentos']], { mentions: [M.com] }); }
+        if (!alvo) return escolherOpcao(`*MISSÃO EM DUPLA*\n\nChame um amigo: em 24 h vocês dois precisam juntar uma meta de patrimônio novo (trabalhando, investindo, com a empresa…). Se conseguirem, cada um ganha 20% da meta.\n\nUse: ${prefix}missaodupla @amigo`, '', [], [['Missões normais', 'missoes']]);
+        if (alvo === sender) return reply('Escolha outra pessoa.'); const par = getEcoUser(econ, alvo); if (par.dupla && par.dupla.ate > ag && !par.dupla.feita) return reply('Essa pessoa já está numa missão em dupla.');
+        if (args.map(x => x.toLowerCase()).includes('aceitar')) { const ped = me.pedidoDupla; if (!ped || ped.de !== alvo || ag - ped.t > 36e5) return reply('Não tem pedido dessa pessoa (ou já venceu).'); const meta = Math.max(20000 * ECOPRO.indice(), Math.round((pat(me) + pat(par)) * 0.1)); me.dupla = { com: alvo, ini: pat(me), meta, ate: ag + 864e5 }; par.dupla = { com: sender, ini: pat(par), meta, ate: ag + 864e5 }; delete me.pedidoDupla; saveEconomy(econ); return nazu.sendMessage(from, { text: `*MISSÃO EM DUPLA COMEÇOU!*\n\n@${sender.split('@')[0]} + @${alvo.split('@')[0]}\nMeta: juntar *${ECOPRO.fmt(meta)}* de patrimônio novo em 24 h.\nPrêmio: ${ECOPRO.fmt(Math.round(meta * 0.2))} para cada um.\n\nProgresso: ${prefix}missaodupla`, mentions: [sender, alvo] }, { quoted: info }); }
+        par.pedidoDupla = { de: sender, t: ag }; saveEconomy(econ);
+        return nazu.sendMessage(from, { text: `@${alvo.split('@')[0]}, @${sender.split('@')[0]} chamou você para uma *missão em dupla*!\n\nAceitar: ${prefix}missaodupla @${sender.split('@')[0]} aceitar`, mentions: [alvo, sender] }, { quoted: info });
+      }
+      case 'semEmojis': case 'sememojis': case 'sememoji': case 'modosememoji': {
+        if (!isOwnerOrSub) return reply('Só o dono do bot muda isso.');
+        const SE = await import('./funcs/utils/semEmoji.js'); const a0 = String(args[0] || '').toLowerCase();
+        if (['on', 'ligar', 'ativar', '1'].includes(a0)) { SE.definir(true); return reply('Modo sem emojis LIGADO: tudo o que o bot mandar sai sem emojis (só símbolos simples).'); }
+        if (['off', 'desligar', 'desativar', '0'].includes(a0)) { SE.definir(false); return reply('Modo sem emojis desligado: os emojis voltaram.'); }
+        return escolherOpcao(`*MODO SEM EMOJIS* · ${SE.ligado() ? 'ligado' : 'desligado'}\nTira os emojis de todas as mensagens, legendas e botões do bot.`, '', [], [['Ligar', 'semEmojis on'], ['Desligar', 'semEmojis off']]);
+      }
+      case 'cedulas': case 'cedula': case 'moedas': case 'moedasoficiais': case 'notas': {
+        try { const CE = await import('./funcs/utils/cartoesEco.js'); const img = await CE.cartaoMoedas(nomebot); const qs = ECOPRO.cotacoes().filter(x => x.cat === 'moeda' && !x.fixo).sort((x, y) => y.var24h - x.var24h);
+          await nazu.sendMessage(from, { image: img, caption: `*Moedas oficiais* · câmbio de hoje\n${qs.length} moedas do mundo + o Real\nMais subiu: ${qs[0]?.nome || '-'} ${qs[0] ? `${qs[0].var24h >= 0 ? '+' : ''}${qs[0].var24h.toFixed(2).replace('.', ',')}%` : ''}\n\nInvestir: ${prefix}investir dolar 10mil` }, { quoted: info });
+          return escolherOpcao('Quer investir em alguma moeda?', '', [], [['Investir em dólar', 'investir dolar'], ['Ver a bolsa', 'bolsa moedas'], ['Meus investimentos', 'investimentos']]);
+        } catch (e) { return reply('❌ Não consegui montar as cédulas: ' + e.message); }
+      }
+      case 'sairdosite': case 'sairsite': case 'codigosite': {
+        const SITE = await import('./funcs/utils/siteAcoes.js'); const euS = IDENT.canon(sender);
+        if (command === 'codigosite') { try { await SITE.enviarCodigo(euS); return reply('🔐 Mandei o código no seu privado. Ele vale por 10 minutos.'); } catch (e) { return reply('❌ ' + e.message); } }
+        const nS = SITE.sair(euS); return reply(nS ? `🔒 Pronto! ${nS} aparelho(s) saíram da sua conta no site.` : '🔒 Nenhum aparelho estava liberado na sua conta.');
+      }
+      case 'linkpublico':
+      case 'linkbolsa': {
+        if (!isOwnerOrSub) return reply('🚫 Só o dono e subdonos.');
+        const LP = await import('./funcs/utils/linkPublico.js');
+        const op = (args[0] || '').toLowerCase();
+        if (op === 'off' || op === 'desligar') { LP.salvarCfg({ ligado: false }); LP.desligarTunel(); return reply('🌐 Link público *desligado*. Os comandos .investimentos e .bolsa voltam a mandar só a imagem.'); }
+        if (op === 'on' || op === 'ligar') { LP.salvarCfg({ ligado: true }); await reply('🌐 Ligando o link público… (na primeira vez o bot baixa o programa do Cloudflare, pode levar 1 minuto)'); const l = await LP.garantirLink(90e3); return reply(l ? `✅ Link público no ar:\n${l}/bolsa\n\nCada jogador recebe o link da própria carteira no privado ao usar ${prefix}investimentos.` : `❌ Não consegui ligar: ${LP.estado().erro || 'sem resposta do Cloudflare'}`); }
+        if (op === 'url') { const u = (args[1] || '').trim(); if (u && !/^https:\/\/[\w.-]+(:\d+)?(\/.*)?$/.test(u)) return reply('❌ Use um endereço https:// (ou .linkpublico url limpar)'); LP.salvarCfg({ urlFixa: /^limpar$/i.test(u) ? '' : u }); return reply(u && !/^limpar$/i.test(u) ? `✅ Endereço fixo: ${u}\nAponte esse domínio para http://127.0.0.1:${LP.cfg().porta} no seu PC.` : '✅ Voltei a usar o link automático do Cloudflare.'); }
+        if (op === 'acoes' || op === 'ações') { const onA = /^(on|ligar|sim)$/i.test(args[1] || ''), offA = /^(off|desligar|nao|não)$/i.test(args[1] || ''); if (!onA && !offA) return reply(`🕹️ Mexer na conta pelo site: *${LP.cfg().acoes ? 'ligado' : 'desligado'}*\n\nLigar: ${prefix}linkpublico acoes on\nDesligar: ${prefix}linkpublico acoes off`); LP.salvarCfg({ acoes: onA }); return reply(onA ? '🕹️ Pronto! A galera pode administrar empresa, banco e investimentos pelo site, depois de liberar o aparelho com o código do WhatsApp.' : '👀 O site agora é só para ver. Ninguém consegue mexer em nada por lá.'); }
+        if (op === 'novo' || op === 'renovar') { (await import('./funcs/utils/portfolio.js')).renovarLinks(); return reply('🔒 Todos os links de carteira antigos pararam de funcionar. Cada um pede o novo com .investimentos'); }
+        const e = LP.estado();
+        return reply(`🌐 *LINK PÚBLICO*\n\n${e.cfg.ligado ? '🟢 Ligado' : '🔴 Desligado'}${e.url ? `\n🔗 ${e.url}/bolsa` : e.cfg.ligado ? '\n⏳ O túnel liga sozinho quando alguém pede .investimentos ou .bolsa' : ''}${e.baixando ? '\n⬇️ Baixando o Cloudflare…' : ''}${e.erro ? `\n⚠️ ${e.erro}` : ''}\n\n🔒 Só a página da bolsa e a carteira de cada um vão para a internet. Para mexer em algo, a pessoa precisa do código que o bot manda no privado dela (${prefix}linkpublico acoes on/off). O painel do dono continua só no seu PC.\n\n${prefix}linkpublico on · off\n${prefix}linkpublico url https://seudominio.com\n${prefix}linkpublico novo — invalida os links antigos`);
+      }
+      case 'formatovalores':
+      case 'formatovalor': {
+        if (!isOwnerOrSub) return reply('🚫 Só o dono e subdonos.');
+        const op = (args[0] || '').toLowerCase();
+        if (/^(extenso|nome|palavra)/.test(op)) { ECOPRO.salvarCfg({ formatoValores: 'extenso' }); return reply(`✅ Valores por extenso: ${ECOPRO.fmt(2500)} · ${ECOPRO.fmt(3450000)} · ${ECOPRO.fmt(1.2e9)} · ${ECOPRO.fmt(7e15)}`); }
+        if (/^(numero|número|exato)/.test(op)) { ECOPRO.salvarCfg({ formatoValores: 'numero' }); return reply(`✅ Valores em número exato: ${ECOPRO.fmt(2500)} · ${ECOPRO.fmt(3450000)}`); }
+        return reply(`💰 *FORMATO DOS VALORES*\n\nAgora: *${ECOPRO.cfg().formatoValores === 'numero' ? 'número exato' : 'por extenso'}*\nExemplo: ${ECOPRO.fmt(3450000)}\n\n${prefix}formatovalores extenso → 2,5 mil · 3,45 milhões · 1,2 bilhão\n${prefix}formatovalores numero → 2.500 · 3.450.000\n\n💡 A galera pode digitar dos dois jeitos: 2,5 mil · 3 milhões · 2kk · 1 bi`);
+      }
+      case 'impostoempresa':
+      case 'impostoempresas':
+      case 'impostobanco': {
+        const C = EMPR_MOD.cfgEmp(); const op = (args[0] || '').toLowerCase();
+        if (isOwnerOrSub && op) {
+          const num = Number(String(args[1] || '').replace(',', '.'));
+          const mapa = { empresa: 'impostoEmpresaPct', banco: 'impostoBancoPct', alvara: 'alvaraDiaPct', 'alvará': 'alvaraDiaPct' };
+          if (op === 'on' || op === 'off') { EMPR_MOD.salvarCfgEmp({ impostoLigado: op === 'on' }); return reply(`🏛️ Imposto de empresas e bancos ${op === 'on' ? '*ligado*' : '*desligado*'}.`); }
+          if (mapa[op]) { if (!(num >= 0 && num <= 90)) return reply('❌ Use um número de 0 a 90.'); EMPR_MOD.salvarCfgEmp({ [mapa[op]]: num }); return reply(`✅ ${op} = ${String(num).replace('.', ',')}%`); }
+        }
+        const econ = loadEconomy(); const me = EMPR_MOD.comoUso(getEcoUser(econ, sender)); const e = me.empresa ? EMPR_MOD.atualizar(me.empresa) : null; const st = EMPR_MOD.estadoImpostoEmp();
+        return reply(`🏛️ *IMPOSTO DE EMPRESAS E BANCOS*\n\n${C.impostoLigado ? '🟢 Ligado' : '🔴 Desligado'}\n🏢 Empresas: *${String(C.impostoEmpresaPct).replace('.', ',')}%* do lucro (descontando salários)\n🏦 Bancos e cooperativas: *${String(C.impostoBancoPct).replace('.', ',')}%* do lucro\n📄 Alvará: *${String(C.alvaraDiaPct).replace('.', ',')}%* do valor da empresa por dia\n💡 É cobrado sozinho na hora do ${prefix}empresa coletar e vai para o tesouro.\n${e ? `\n📋 *${e.nome}*\n• Alíquota: ${String(EMPR_MOD.aliquota(e)).replace('.', ',')}%\n• Alvará acumulado: ${ECOPRO.fmt(EMPR_MOD.alvaraDevido(e))}\n• Já pagou: ${ECOPRO.fmt(e.impostoPago || 0)}\n` : ''}\n🏛️ Arrecadado de todas: ${ECOPRO.fmt(st.arrecadado)} (empresas ${ECOPRO.fmt(st.empresas)} · bancos ${ECOPRO.fmt(st.bancos)})${isOwnerOrSub ? `\n\n⚙️ ${prefix}impostoempresa on|off · empresa <%> · banco <%> · alvara <%>` : ''}`);
+      }
+      case 'stoploss':
+      case 'vendaem':
+      case 'compraem':
+      case 'ordens':
+      case 'ordem':
+      case 'cancelarordem': {
+        if (!groupData.modorpg) return reply(`⚔️ O Modo RPG está desligado neste grupo. Um admin liga com ${prefix}modorpg`);
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        if (command === 'cancelarordem') { try { ORD.cancelar(me, args[0]); saveEconomy(econ); return reply('✅ Ordem cancelada.'); } catch (e) { return reply('❌ ' + e.message); } }
+        if (command === 'ordens' || command === 'ordem') {
+          const l = ORD.abertas(me);
+          const ajuda = `\n\n🛑 ${prefix}stoploss <ativo> <preço|%> — vende tudo se cair\n🎯 ${prefix}vendaem <ativo> <preço|%> — vende tudo quando subir\n🛒 ${prefix}compraem <ativo> <preço|%> <valor> — compra quando cair\nEx.: ${prefix}stoploss bitcoin 10% · ${prefix}compraem dolar 120 5k`;
+          if (!l.length) return reply(`📋 *ORDENS AUTOMÁTICAS*\n\nVocê não tem ordens abertas. O bot vigia a bolsa e executa sozinho, avisando no privado.${ajuda}`);
+          return escolherOpcao(`📋 *SUAS ORDENS*\n\n${l.map(o => ORD.textoOrdem(o)).join('\n\n')}${ajuda}`, '🗑️ Cancelar ordem', [{ titulo: 'Cancelar', itens: l.map(o => ({ t: `🗑️ ${o.id} · ${ECOPRO.ATIVOS[o.k]?.nome || o.k}`, d: ORD.NOMES[o.tipo], cmd: `cancelarordem ${o.id}` })) }], []);
+        }
+        const tipo = command === 'stoploss' ? 'stop' : command === 'vendaem' ? 'alvo' : 'compra';
+        const k = ECOPRO.acharAtivo(args[0]);
+        if (!k || !args[1]) return reply(`${ORD.NOMES[tipo]}\n\nUse: ${prefix}${command} <ativo> <preço ou %>${tipo === 'compra' ? ' <valor>' : ''}\nEx.: ${prefix}${command} ${tipo === 'compra' ? 'dolar 10% 5k' : 'bitcoin 10%'}\n💡 Com % o bot calcula a partir do preço de agora.`);
+        try { const o = ORD.criar(me, tipo, k, args[1], args[2]); saveEconomy(econ); return reply(`✅ *ORDEM CRIADA* (${o.id})\n\n${ORD.textoOrdem(o)}\n\n🤖 O bot confere a cada minuto e te avisa no privado quando executar.\n📋 ${prefix}ordens`); }
+        catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'noticias':
+      case 'notícias':
+      case 'noticia': {
+        if (command === 'noticia' && isOwnerOrSub) { const n = await ORD.sortearNoticia(true); return reply(n ? `📰 Notícia publicada: ${n.texto} (${n.pct >= 0 ? '+' : ''}${n.pct.toFixed(1).replace('.', ',')}%)` : '❌ Não consegui gerar a notícia.'); }
+        const l = ORD.noticias().slice(0, 10);
+        if (!l.length) return reply('📰 Nenhuma notícia do mercado ainda. Elas saem sozinhas durante o dia (9h às 22h).');
+        return reply(`📰 *NOTÍCIAS DO MERCADO*\n\n${l.map(n => `${n.pct >= 0 ? '🟢' : '🔴'} ${new Date(n.t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} — ${n.texto} (${n.pct >= 0 ? '+' : ''}${n.pct.toFixed(1).replace('.', ',')}%)`).join('\n')}`);
+      }
+      case 'anunciarcota':
+      case 'ofertas':
+      case 'compraroferta':
+      case 'cancelaroferta': {
+        if (!groupData.modorpg) return reply(`⚔️ O Modo RPG está desligado neste grupo. Um admin liga com ${prefix}modorpg`);
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const eu = IDENT.canon(sender);
+        try {
+          if (command === 'ofertas') {
+            const l = EMPR_MOD.todasOfertas(econ); saveEconomy(econ);
+            if (!l.length) return reply(`🏷️ *MERCADO DE COTAS*\n\nNinguém está vendendo cotas agora.\n💡 Para vender as suas para outro jogador: ${prefix}anunciarcota @dono-da-empresa <qtd> <preço>`);
+            return escolherOpcao(`🏷️ *MERCADO DE COTAS*\n\nCotas que os jogadores estão vendendo (pelo preço deles):\n\n${l.slice(0, 15).map(x => `*${x.o.id}* · ${x.e.nome} — ${x.o.qtd} cota(s) a ${ECOPRO.fmt(x.o.preco)} ${x.o.preco < x.mercado ? '🟢 abaixo do mercado' : x.o.preco > x.mercado * 1.1 ? '🔴 acima do mercado' : ''}\n   mercado ${ECOPRO.fmt(x.mercado)} · vendedor @${String(x.o.vendedor).split('@')[0]}`).join('\n\n')}\n\n💸 Taxa de ${EMPR_MOD.cfgEmp().taxaMercadoCotasPct}% para quem vende`, '🛒 Comprar', [{ titulo: 'Ofertas', itens: l.slice(0, 10).map(x => ({ t: `${x.o.id} · ${x.e.nome}`, d: `${x.o.qtd} a ${ECOPRO.fmt(x.o.preco)}`, cmd: `compraroferta ${x.o.id}` })) }], []);
+          }
+          if (command === 'compraroferta') { if (!args[0]) return reply(`Use: ${prefix}compraroferta <id> [quantidade] · veja em ${prefix}ofertas`); const r = EMPR_MOD.comprarOferta(econ, args[0], me, eu, parseInt(args[1], 10) || 0); saveEconomy(econ); return reply(`✅ *COTAS COMPRADAS*\n\n📈 ${r.e.nome}: ${r.qtd} cota(s) por ${ECOPRO.fmt(r.total)}\n👤 De @${String(r.o.vendedor).split('@')[0]}\n📊 Você tem ${r.e.acoes.donos[eu]} cota(s) = ${r.e.acoes.donos[eu]}% dos dividendos`, { mentions: [r.o.vendedor] }); }
+          if (command === 'cancelaroferta') { const r = EMPR_MOD.cancelarOferta(econ, args[0], eu); saveEconomy(econ); return reply(`✅ Oferta cancelada. As ${r.o.qtd} cota(s) da ${r.e.nome} voltaram para você.`); }
+          // anunciar
+          const __dgO = (q.match(/@(\d{8,16})/) || [])[1]; const jO = (menc_jid2 && menc_jid2[0]) || (__dgO ? await __astaParaLid(/^55\d{10,11}$/.test(__dgO) ? `${__dgO}@s.whatsapp.net` : `${__dgO}@lid`) : null);
+          const kO = jO ? Object.keys(econ.users).find(x => x === jO || IDENT.mesmaPessoa?.(x, jO)) : null; const nums = args.filter(x => !x.startsWith('@'));
+          if (!kO || !econ.users[kO]?.empresa?.acoes) { const mc = EMPR_MOD.cotasDe(econ, eu); return reply(`🏷️ *VENDER COTAS PARA OUTRO JOGADOR*\n\nUse: ${prefix}anunciarcota @dono-da-empresa <qtd> <preço por cota>${mc.length ? `\n\nSuas cotas:\n${mc.map(x => `• ${x.e.nome} (@${String(x.donoId).split('@')[0]}): ${x.qtd} cota(s) · mercado ${ECOPRO.fmt(x.preco)}`).join('\n')}` : ''}`); }
+          const o = EMPR_MOD.anunciarCotas(econ.users[kO].empresa, eu, parseInt(nums[0], 10), ECOPRO.lerValor(nums[1] || '')); saveEconomy(econ);
+          return reply(`🏷️ *COTAS À VENDA* (${o.id})\n\n📈 ${econ.users[kO].empresa.nome}: ${o.qtd} cota(s) a ${ECOPRO.fmt(o.preco)} cada\n💡 Quem quiser: ${prefix}compraroferta ${o.id}\n🗑️ Tirar do mercado: ${prefix}cancelaroferta ${o.id}`);
+        } catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'obterempresa': case 'pegarempresa': case 'empresasgratis': case 'empresasgrátis': case 'doacoesempresa': {
+        const DOA = await import('./funcs/utils/doacoesEmp.js'); const econ = loadEconomy(); const eu = IDENT.canon(sender); const P = prefix;
+        try {
+          const cod = String(args[0] || '').toUpperCase();
+          if (!cod || ['empresasgratis', 'empresasgrátis', 'doacoesempresa'].includes(command) && !DOA.achar(cod)) {
+            const l = DOA.abertas(); if (!l.length) return reply(`🎁 Nenhuma empresa sendo doada agora.\n💡 Você também pode pedir uma ao dono: ${P}solicitarempresa`);
+            return escolherOpcao(`🎁 *EMPRESAS DE GRAÇA*\n\n${l.slice(0, 10).map(x => `🔖 *${x.cod}* · ${DOA.nomeTipo(x.tipo)} "${x.nome}" (nível ${x.nivel})\n   📦 ${x.restam} de ${x.quantidade}${x.soSemEmpresa ? ' · só para quem não tem empresa' : ''}`).join('\n\n')}\n\nPegar: ${P}obterempresa <código>`, '', [], l.slice(0, 3).map(x => [`🎁 ${x.nome}`.slice(0, 20), `obterempresa ${x.cod}`]));
+          }
+          const r = DOA.obter(econ, cod, eu); saveEconomy(econ);
+          try { const dj = `${String(numerodono).replace(/\D/g, '')}@s.whatsapp.net`; await nazu.sendMessage(dj, { text: `🎁 @${String(eu).split('@')[0]} pegou a *${r.e.nome}* da doação ${r.x.cod} (${r.x.restam} restante(s)).`, mentions: [eu] }); } catch { }
+          return escolherOpcao(`🎉 *PARABÉNS, @${getUserName(sender)}!*\n\nVocê ganhou ${DOA.nomeTipo(r.e.tipo)} *${r.e.nome}* (nível ${r.e.nivel}) de graça${r.extra ? ' — ela entrou como mais uma das suas empresas' : ''}!\n📦 Ainda restam ${r.x.restam} nessa doação.\n\nComece agora: ${P}minhaempresa`, '', [], [['🏢 Minha empresa', 'minhaempresa'], ['💰 Coletar', 'empresa coletar']], { mentions: [sender] });
+        } catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'solicitarempresa': case 'pedirempresa': case 'empresagratis': case 'empresagrátis':
+      case 'solicitacoesempresa': case 'solicitaçõesempresa': case 'aprovarempresa': case 'recusarempresa': {
+        const SOL = await import('./funcs/utils/solicitacoes.js'); const econ = loadEconomy(); const eu = IDENT.canon(sender); const P = prefix;
+        try {
+          if (['solicitacoesempresa', 'solicitaçõesempresa', 'aprovarempresa', 'recusarempresa'].includes(command)) {
+            if (!isOwnerOrSub) return reply('🚫 Só o dono do bot (ou subdono) decide os pedidos de empresa. Para pedir: ' + P + 'solicitarempresa');
+            if (command === 'aprovarempresa') { const cod = String(args[0] || '').toUpperCase(); if (!cod) return reply(`Use: ${P}aprovarempresa <código>`); const r = SOL.aprovar(econ, cod); saveEconomy(econ); try { await nazu.sendMessage(r.s.id, { text: `🎉 *SEU PEDIDO DE EMPRESA FOI APROVADO!*\n\n${SOL.nomeTipo(r.e.tipo)} *${r.e.nome}* agora é sua, de graça${r.extra ? ' (entrou como mais uma das suas empresas: .minhasempresas)' : ''}.\n\nComece com ${P}minhaempresa` }); } catch { } return reply(`✅ Pedido ${cod} aprovado: *${r.e.nome}* criada para @${String(r.s.id).split('@')[0]}.`, { mentions: [r.s.id] }); }
+            if (command === 'recusarempresa') { const cod = String(args[0] || '').toUpperCase(); if (!cod) return reply(`Use: ${P}recusarempresa <código> [motivo]`); const r = SOL.recusar(cod, args.slice(1).join(' ')); try { await nazu.sendMessage(r.id, { text: `😕 Seu pedido de empresa (*${r.nome}*) foi recusado${r.motivoRecusa ? `: ${r.motivoRecusa}` : ''}.\nVocê pode pedir de novo com ${P}solicitarempresa` }); } catch { } return reply(`❌ Pedido ${cod} recusado.`); }
+            const l = SOL.pendentes(); if (!l.length) return reply('📭 Nenhum pedido de empresa esperando. Eles também aparecem no painel (Empresas e bancos).');
+            return escolherOpcao(`📥 *PEDIDOS DE EMPRESA* (${l.length})\n\n${l.slice(0, 15).map(x => `🔖 *${x.cod}* · @${String(x.id).split('@')[0]}\n   ${SOL.nomeTipo(x.tipo)} · "${x.nome}"${x.motivo ? `\n   💬 ${x.motivo}` : ''}`).join('\n\n')}\n\n✅ ${P}aprovarempresa <código> · ❌ ${P}recusarempresa <código> [motivo]\n✏️ Para mudar tipo, nome, nível ou caixa antes de aprovar, use o painel.`, '', [], l.slice(0, 3).map(x => [`✅ Aprovar ${x.cod}`, `aprovarempresa ${x.cod}`]), { mentions: l.slice(0, 15).map(x => x.id) });
+          }
+          const a0 = (args[0] || '').toLowerCase();
+          if (/^(status|ver|meu|meus|situacao|situação)$/.test(a0)) { const l = SOL.doUsuario(eu).slice(0, 5); if (!l.length) return reply(`📭 Você ainda não pediu empresa. Peça com ${P}solicitarempresa`); const st = { pendente: '⏳ esperando o dono', aprovada: '✅ aprovada', recusada: '❌ recusada', cancelada: '🗑️ cancelada' }; return reply(`📋 *SEUS PEDIDOS DE EMPRESA*\n\n${l.map(x => `🔖 ${x.cod} · ${SOL.nomeTipo(x.tipo)} "${x.nome}"\n   ${st[x.status] || x.status}${x.motivoRecusa ? ` — ${x.motivoRecusa}` : ''}`).join('\n\n')}${l[0].status === 'pendente' ? `\n\nCancelar: ${P}solicitarempresa cancelar` : ''}`); }
+          if (/^(cancelar|desistir)$/.test(a0)) { const r = SOL.cancelar(eu); return reply(`🗑️ Pedido ${r.cod} (${r.nome}) cancelado.`); }
+          const tipo = SOL.acharTipo(args[0]); const nome = args.slice(1).join(' ').trim();
+          if (!tipo) {
+            const tipos = Object.entries(EMPR_MOD.TIPOS); const pend = SOL.doUsuario(eu).find(x => x.status === 'pendente');
+            return escolherOpcao(`🏢 *PEDIR UMA EMPRESA DE GRAÇA*\n\nEscolha o tipo e dê um nome. O pedido vai para o dono do bot, que pode aprovar (e ajustar tipo, nome e nível).\n\nUse: ${P}solicitarempresa <tipo> <nome>\nEx.: ${P}solicitarempresa padaria Padaria do Zé${pend ? `\n\n⏳ Você já tem um pedido esperando: ${SOL.nomeTipo(pend.tipo)} "${pend.nome}" (${P}solicitarempresa status)` : ''}`, '🏢 Escolher o tipo', [{ titulo: 'Pequenas e médias', itens: tipos.slice(0, 10).map(([k, t]) => ({ t: `${t.emoji} ${t.nome}`, d: `lucro ${ECOPRO.abrev(t.lucroHora * ECOPRO.indice())}/h`, cmd: `solicitarempresa ${k}` })) }, { titulo: 'Maiores', itens: tipos.slice(10, 20).map(([k, t]) => ({ t: `${t.emoji} ${t.nome}`, d: `lucro ${ECOPRO.abrev(t.lucroHora * ECOPRO.indice())}/h`, cmd: `solicitarempresa ${k}` })) }, ...(tipos.length > 20 ? [{ titulo: 'Grandes', itens: tipos.slice(20, 30).map(([k, t]) => ({ t: `${t.emoji} ${t.nome}`, d: `lucro ${ECOPRO.abrev(t.lucroHora * ECOPRO.indice())}/h`, cmd: `solicitarempresa ${k}` })) }] : [])], []);
+          }
+          if (!nome) { const sug = `${EMPR_MOD.TIPOS[tipo].nome} de ${pushname || 'Jogador'}`.slice(0, 40); await pedirValor(`✏️ *QUAL VAI SER O NOME DA EMPRESA?*\n\n${SOL.nomeTipo(tipo)}\n\n👉 *Responda esta mensagem com o nome* que você quer (até 40 letras).\nEx.: _${sug}_`, `solicitarempresa ${tipo} {v}`, { tipo: 'texto', sugestoes: [], dica: 'o nome da empresa' }); PERG.perguntar(from, sender, `solicitarempresa ${tipo} {v}`, { tipo: 'texto', segundos: 300 }); return; }
+          const r = SOL.solicitar(econ, eu, tipo, nome, { grupo: isGroup ? (groupName || from) : 'privado' });
+          try { const dj = `${String(numerodono).replace(/\D/g, '')}@s.whatsapp.net`; await sendButtons(nazu, dj, { text: `📥 *NOVO PEDIDO DE EMPRESA*\n\n🔖 ${r.cod} · de @${String(eu).split('@')[0]}\n${SOL.nomeTipo(r.tipo)} · "${r.nome}"\n📍 ${r.grupo}\n\nAprove ou edite no painel (Empresas e bancos) ou aqui:`, footer: '★彡 ASTA MD 彡★', mentions: [eu], buttons: [quickReply('✅ Aprovar', `${P}aprovarempresa ${r.cod}`), quickReply('❌ Recusar', `${P}recusarempresa ${r.cod}`)] }); } catch { }
+          return reply(`📨 *PEDIDO ENVIADO!*\n\n🔖 Código: ${r.cod}\n${SOL.nomeTipo(r.tipo)} · "${r.nome}"\n\nO dono do bot vai analisar. Você recebe a resposta no PV.\nVer: ${P}solicitarempresa status · Cancelar: ${P}solicitarempresa cancelar`);
+        } catch (e) { return reply('❌ ' + e.message); }
+      }
+      // ═════════════ v10.91: o dono do bot tira empresas da bolsa ═════════════
+      case 'tirardabolsa': case 'removerdabolsa': case 'voltarbolsa': case 'liberarbolsa': {
+        if (!isOwnerOrSub) return reply(`🚫 Só o dono do bot tira empresas da bolsa. Para tirar a sua: ${prefix}empresa sairdabolsa`);
+        const econ = loadEconomy(); const BE = await import('./funcs/utils/bolsaEmp.js'); const l = BE.lista(econ); const P = prefix;
+        if (command === 'voltarbolsa' || command === 'liberarbolsa') {
+          const bl = Object.entries(econ.users).flatMap(([id, u]) => EMPR_MOD.todasDe(u).filter(e => e.foraDaBolsa).map(e => ({ id, e }))); const nB = args.join(' ').toLowerCase().trim();
+          const x = nB && bl.find(z => z.e.nome.toLowerCase().includes(nB)); if (x) { delete x.e.foraDaBolsa; saveEconomy(econ); return reply(`✅ A *${x.e.nome}* pode voltar para a bolsa.`); }
+          return reply(bl.length ? `*BLOQUEADAS NA BOLSA*\n\n${bl.map(z => `• ${z.e.nome}`).join('\n')}\n\nLiberar: ${P}voltarbolsa <nome>` : 'Nenhuma empresa está bloqueada na bolsa.');
+        }
+        const pal = args.map(x => String(x)), sim = pal.some(x => /^sim$/i.test(x)), blq = pal.some(x => /^bloquear$/i.test(x)), todasB = pal.some(x => /^todas$/i.test(x)); const cods = pal.filter(x => !/^(sim|bloquear|todas)$/i.test(x));
+        const __dgT = (args.join(' ').match(/@(\d{8,16})/) || [])[1]; const jT = (menc_jid2 && menc_jid2[0]) || (__dgT ? await __astaParaLid(/^55\d{10,11}$/.test(__dgT) ? `${__dgT}@s.whatsapp.net` : `${__dgT}@lid`) : null);
+        const na = BE.naBolsa(econ); const naoAchou = []; let alvos = todasB ? na : [];
+        if (!todasB) { if (jT) alvos.push(...na.filter(x => x.dono === jT || IDENT.mesmaPessoa?.(x.dono, jT))); for (const c of cods.filter(x => !x.startsWith('@'))) { const x = BE.achar(econ, c); const y = x && na.find(z => z.e === x.e); if (y) alvos.push(y); else naoAchou.push(c); } alvos = [...new Set(alvos)]; }
+        if (!alvos.length) { saveEconomy(econ); if (!l.length) return reply('Nenhuma empresa está na bolsa agora.'); return escolherOpcao(`*TIRAR DA BOLSA*${naoAchou.length ? `\n\n❌ Não achei: ${naoAchou.join(', ')}` : ''}\n\n${l.slice(0, 20).map(x => `*${x.ticker}* · ${x.nome} · ${x.socios} sócio(s)`).join('\n')}\n\nUma ou várias: ${P}tirardabolsa ${l.slice(0, 2).map(x => x.ticker).join(' ')}\nTodas de alguém: ${P}tirardabolsa @dono\nSem deixar voltar: coloque *bloquear* no fim`, 'Escolher empresa', [{ titulo: 'Na bolsa', itens: l.slice(0, 10).map(x => ({ t: `${x.ticker} · ${x.nome}`, d: `${x.socios} sócio(s) · cota ${ECOPRO.abrev(x.preco)}`, cmd: `tirardabolsa ${x.ticker}` })) }], []); }
+        const custoT = alvos.reduce((q, x) => q + EMPR_MOD.precoCota(x.e) * (EMPR_MOD.cotasNoMercado(x.e) + (x.e.acoes.ofertas || []).reduce((w, o) => w + (o.qtd || 0), 0)), 0), ids = alvos.map(x => x.e.acoes.ticker).join(' ');
+        if (!sim) { saveEconomy(econ); return escolherOpcao(`📉 *TIRAR DA BOLSA?*\n\n${alvos.map(x => `• *${x.e.acoes.ticker}* · ${x.e.nome}`).join('\n')}${naoAchou.length ? `\n\n❌ Não achei: ${naoAchou.join(', ')}` : ''}\n\nOs sócios recebem ${ECOPRO.fmt(custoT)}. Sai da carteira do dono de cada empresa, depois do caixa dela e, se faltar, do ASTABANK.`, '', [], [['Tirar', `tirardabolsa ${ids}${blq ? ' bloquear' : ''} sim`], ...(blq ? [] : [['Tirar e bloquear', `tirardabolsa ${ids} bloquear sim`]])]); }
+        const rs = alvos.map(x => [x.dono, EMPR_MOD.tirarDaBolsa(econ, x.dono, x.e, { cofre: true, bloquear: blq })]); saveEconomy(econ);
+        for (const [dT, r] of rs) { try { await nazu.sendMessage(dT, { text: `📉 A *${r.e.nome}* saiu da bolsa por decisão do dono do bot.${r.total ? `\nOs sócios receberam ${ECOPRO.fmt(r.total)} pelas cotas.` : ''}` }); } catch { } for (const s of r.socios) if (s.id !== 'ASTABANK') { try { await nazu.sendMessage(s.id, { text: `📉 A *${r.e.nome}* (${r.ticker}) saiu da bolsa.\nVocê recebeu *${ECOPRO.fmt(s.v)}* pelas suas ${s.q} cota(s).` }); } catch { } } }
+        return reply(`📉 *${rs.length} EMPRESA(S) FORA DA BOLSA*\n\n${rs.map(([, r]) => `• ${r.e.nome}: sócios receberam ${ECOPRO.fmt(r.total)}${r.doCofre ? ` (${ECOPRO.fmt(r.doCofre)} do ASTABANK)` : ''}`).join('\n')}${blq ? `\n\nBloqueadas. Para liberar: ${P}voltarbolsa <nome>` : ''}`);
+      }
+      case 'empresasavenda': case 'empresasàvenda': case 'vendaempresas': case 'lojaempresas':
+      case 'anunciarempresa': case 'venderminhaempresa': {
+        if (!groupData.modorpg) return reply(`⚔️ O Modo RPG está desligado neste grupo. Um admin liga com ${prefix}modorpg`);
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        try {
+          if (command === 'anunciarempresa' || command === 'venderminhaempresa') {
+            const mine = EMPR_MOD.todasDe(me); if (!mine.length) return reply(`🏢 Você não tem empresa. Veja as que estão à venda: ${prefix}empresasavenda`);
+            const a0 = (args[0] || '').toLowerCase();
+            if (/^(cancelar|tirar|parar|off)$/.test(a0)) { const nE = Math.max(1, parseInt(args[1], 10) || 1); const e = mine[nE - 1] || mine[0]; if (!e.venda) return reply(`A ${e.nome} não está à venda.`); EMPR_MOD.tirarDaVenda(e); saveEconomy(econ); return reply(`✅ A *${e.nome}* saiu da venda.`); }
+            const vals = args.filter(x => !/^#?\d$/.test(x)); const nE = Math.max(1, parseInt((args.find(x => /^#\d$/.test(x)) || '#1').slice(1), 10)); const e = mine[nE - 1];
+            if (!e) return reply(`Você tem ${mine.length} empresa(s). Use #1 a #${mine.length}.`);
+            const justo = EMPR_MOD.valorEmpresa(EMPR_MOD.atualizar(e)); const preco = ECOPRO.lerValor(vals.join(' '), 0);
+            if (!preco) return escolherOpcao(`🏷️ *VENDER SUA EMPRESA*\n\n🏢 ${e.nome} · nível ${e.nivel}\n📊 Valor estimado: *${ECOPRO.fmt(justo)}*\n\nUse: ${prefix}anunciarempresa <preço>${mine.length > 1 ? ' #2 (para outra empresa)' : ''}\nO primeiro que pagar leva. Taxa de ${EMPR_MOD.cfgEmp().taxaVendaEmpresaPct}% para quem vende; o caixa fica com você.`, '', [], [[`Pelo valor (${ECOPRO.abrev(justo)})`, `anunciarempresa ${justo}${nE > 1 ? ' #' + nE : ''}`], [`+20% (${ECOPRO.abrev(justo * 1.2)})`, `anunciarempresa ${Math.round(justo * 1.2)}${nE > 1 ? ' #' + nE : ''}`], ['🏪 Ver à venda', 'empresasavenda']]);
+            const v = EMPR_MOD.porAVenda(e, preco, 'dono'); saveEconomy(econ);
+            return escolherOpcao(`🏷️ *EMPRESA À VENDA*\n\n🏢 ${e.nome} por *${ECOPRO.fmt(v.preco)}*\n🔖 Código: *${v.cod}*\n📊 Valor estimado: ${ECOPRO.fmt(justo)}\n\nQuem quiser compra com ${prefix}comprarempresa ${v.cod}`, '', [], [['❌ Tirar da venda', `anunciarempresa cancelar ${nE}`], ['🏪 Ver à venda', 'empresasavenda']]);
+          }
+          const l = EMPR_MOD.aVenda(econ); if (!l.length) return reply(`🏪 Nenhuma empresa à venda agora.\n💡 Para vender a sua: ${prefix}anunciarempresa <preço>`);
+          const tx = `🏪 *EMPRESAS À VENDA*\n\n${l.slice(0, 15).map(x => `🔖 *${x.cod}* · ${EMPR_MOD.TIPOS[x.e.tipo]?.emoji || '🏢'} ${x.e.nome}\n   nível ${x.e.nivel} · lucro ${ECOPRO.abrev(x.lh)}/h · vale ~${ECOPRO.abrev(x.valor)}\n   💰 *${ECOPRO.fmt(x.preco)}*${x.preco < x.valor ? ' · abaixo do valor' : ''}`).join('\n\n')}\n\nComprar: ${prefix}comprarempresa <código>`;
+          return escolherOpcao(tx, '🏪 Comprar', [{ titulo: 'À venda', itens: l.slice(0, 10).map(x => ({ t: `${x.cod} · ${String(x.e.nome).slice(0, 18)}`, d: `${ECOPRO.abrev(x.preco)} · nível ${x.e.nivel} · ${ECOPRO.abrev(x.lh)}/h`, cmd: `comprarempresa ${x.cod}` })) }], []);
+        } catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'comprarempresa':
+      case 'venderempresa': {
+        if (!groupData.modorpg) return reply(`⚔️ O Modo RPG está desligado neste grupo. Um admin liga com ${prefix}modorpg`);
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const eu = IDENT.canon(sender);
+        try {
+          if (command === 'comprarempresa' && /^[A-Z0-9]{4}$/i.test(args[0] || '') && !/^\d+$/.test(args[0]) && EMPR_MOD.aVenda(econ).some(x => x.cod === String(args[0]).toUpperCase())) {
+            const r = EMPR_MOD.comprarAVenda(econ, args[0], eu); saveEconomy(econ);
+            try { await nazu.sendMessage(r.donoId, { text: `🤝 *SUA EMPRESA FOI VENDIDA!*\n\n🏢 ${r.e.nome} foi comprada por @${getUserName(sender)}\n💰 Você recebeu ${ECOPRO.fmt(r.preco - r.taxa)} (taxa ${ECOPRO.fmt(r.taxa)})${r.caixa ? ` + ${ECOPRO.fmt(r.caixa)} do caixa` : ''}`, mentions: [sender] }); } catch { }
+            return reply(`🤝 *EMPRESA COMPRADA!*\n\n🏢 ${r.e.nome} agora é sua${r.vira === 'extra' ? ' (entrou como mais uma empresa: troque com .empresa trocar)' : r.vira === 'troca' ? ' (virou a sua principal; a que estava na frente foi para as extras)' : ''}\n💸 Pagou ${ECOPRO.fmt(r.preco)}\n👥 Funcionários continuam`);
+          }
+          if (command === 'venderempresa') {
+            const op = (args[0] || '').toLowerCase(); const pr = EMPR_MOD.propostaCompra(from, eu);
+            if (!pr) return reply(`🤝 Ninguém fez proposta pela sua empresa agora.\n💡 Para comprar a de alguém: ${prefix}comprarempresa @dono <valor>`);
+            if (/^(recusar|nao|não)/.test(op)) { EMPR_MOD.recusarCompra(from, eu); return reply(`❌ @${getUserName(sender)} recusou vender a ${pr.nome}.`, { mentions: [sender] }); }
+            if (!/^(aceitar|aceito|sim)/.test(op)) return reply(`🤝 ${prefix}venderempresa aceitar · ${prefix}venderempresa recusar`);
+            const r = EMPR_MOD.aceitarCompra(from, eu, econ); saveEconomy(econ);
+            return reply(`🤝 *EMPRESA VENDIDA!*\n\n🏢 ${r.e.nome} agora é de @${String(r.p.compradorId).split('@')[0]}\n💰 @${getUserName(sender)} recebeu ${ECOPRO.fmt(r.p.valor - r.taxa)} (taxa ${ECOPRO.fmt(r.taxa)})\n👥 Funcionários e cotistas continuam${EMPR_MOD.ehBanco(r.e) ? '\n🏦 Clientes, depósitos e empréstimos passam para o novo dono' : ''}`, { mentions: [r.p.compradorId, sender] });
+          }
+          const __dgE = (q.match(/@(\d{8,16})/) || [])[1]; const jE = (menc_jid2 && menc_jid2[0]) || (__dgE ? await __astaParaLid(/^55\d{10,11}$/.test(__dgE) ? `${__dgE}@s.whatsapp.net` : `${__dgE}@lid`) : null);
+          const kE = jE ? Object.keys(econ.users).find(x => x === jE || IDENT.mesmaPessoa?.(x, jE)) : null; const valE = ECOPRO.lerValor(args.filter(x => !x.startsWith('@'))[0] || '', me.wallet);
+          if (!kE || !valE) return reply(`🤝 *COMPRAR EMPRESA*\n\nUse: ${prefix}comprarempresa @dono <valor>\nO dono aceita ou recusa no botão (5 min). Leva junto funcionários, cotistas e, se for banco, os clientes.\n💸 Taxa de ${EMPR_MOD.cfgEmp().taxaVendaEmpresaPct}% para quem vende.`);
+          const pr = EMPR_MOD.proporCompra(from, eu, me, kE, econ.users[kE], valE);
+          const txtE = `🤝 *PROPOSTA DE COMPRA*\n\n@${getUserName(sender)} quer comprar *${pr.nome}* de @${String(kE).split('@')[0]} por *${ECOPRO.fmt(valE)}*\n📊 Valor estimado da empresa: ${ECOPRO.fmt(pr.justo)}\n⏳ 5 minutos para responder`;
+          try { await sendButtons(nazu, from, { text: txtE, footer: '★彡 ASTA MD 彡★', mentions: [sender, kE], buttons: [quickReply('✅ Vender', `${prefix}venderempresa aceitar`), quickReply('❌ Recusar', `${prefix}venderempresa recusar`)] }); } catch { await reply(`${txtE}\n\n${prefix}venderempresa aceitar · recusar`, { mentions: [sender, kE] }); }
+          return;
+        } catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'estoque': case 'repor': case 'fornecedor': case 'fornecedores': case 'franquia': case 'franquias': case 'avaliar':
+      case 'leiloesempresas': case 'lanceempresa': case 'leiloarempresa': case 'seguroempresa': case 'prefeito': case 'votarprefeito': case 'apurar':
+      case 'imoveis': case 'imóveis': case 'comprarterreno': case 'construir': case 'alugarimovel': case 'aceitaraluguel': case 'coletaraluguel': case 'venderimovel': case 'despejar':
+      case 'conjunta': case 'contaconjunta': case 'denunciar': case 'procurados': case 'policia': case 'trofeus': case 'troféus': case 'perfileco': case 'campeonato': {
+        if (isGroup && !groupData.modorpg) return reply(`⚔️ O Modo RPG está desligado neste grupo. Um admin liga com ${prefix}modorpg`);
+        const econ = loadEconomy(); const meT = getEcoUser(econ, sender); const me = ['estoque', 'repor', 'franquia', 'franquias', 'seguroempresa'].includes(command) || command === 'fornecedor' ? EMPR_MOD.comoUso(meT) : meT; const eu = IDENT.canon(sender); const fm = ECOPRO.fmt, ab = ECOPRO.abrev;
+        const __dgX = (q.match(/@(\d{8,16})/) || [])[1]; const jX = (menc_jid2 && menc_jid2[0]) || (__dgX ? await __astaParaLid(/^55\d{10,11}$/.test(__dgX) ? `${__dgX}@s.whatsapp.net` : `${__dgX}@lid`) : null);
+        const kX = jX ? Object.keys(econ.users).find(x => x === jX || IDENT.mesmaPessoa?.(x, jX)) || null : null; const dX = kX ? dig2(kX) : '';
+        const nums = args.filter(x => !x.startsWith('@')); const fim = (t, extra = {}) => { saveEconomy(econ); return reply(t, extra); };
+        try {
+          switch (command) {
+            case 'estoque': case 'repor': {
+              const e = me.empresa; if (!EMPR_MOD.temProdutos(e)) return reply(`📦 Só estabelecimentos têm estoque (cafeteria, bar, hotel...). Veja ${prefix}lugares`);
+              if (command === 'repor' || nums[0]) { const r = CID.repor(econ, me, parseInt(nums[0], 10) || 0); return fim(`📦 *ESTOQUE REPOSTO*\n\n+${r.qtd} unidades por ${fm(r.total)}\n📦 Agora: ${r.e.estoque}/${CID.capEstoque(r.e)}${r.fornec ? `\n🚚 ${fm(r.fornec.parte)} foram para o fornecedor *${r.fornec.nome}*` : '\n🚚 Comprado da distribuidora do bot (escolha um fornecedor da galera: .fornecedor @dono)'}`); }
+              if (e.estoque === undefined) e.estoque = 50;
+              return escolherOpcao(`📦 *ESTOQUE — ${e.nome}*\n\n${e.estoque}/${CID.capEstoque(e)} unidades (cada venda usa 1)\n💸 Repor custa ${fm(CID.custoUnit(e))} por unidade\n🚚 Fornecedor: ${e.fornecedor && econ.users[e.fornecedor]?.empresa ? econ.users[e.fornecedor].empresa.nome : 'distribuidora do bot'}\n\n${prefix}repor [qtd] · ${prefix}fornecedores`, '', [], [['📦 Encher o estoque', 'repor'], ['🚚 Fornecedores', 'fornecedores']]);
+            }
+            case 'fornecedores': case 'fornecedor': {
+              if (command === 'fornecedor' && kX) { if (!me.empresa) return reply('Você não tem empresa.'); const f = econ.users[kX]?.empresa; if (!CID.FORNECE.includes(f?.tipo)) return reply(`❌ Fornecedores são: ${CID.FORNECE.map(t => EMPR_MOD.TIPOS[t].nome).join(', ')}.`); me.empresa.fornecedor = kX; return fim(`🚚 Agora a *${me.empresa.nome}* compra estoque da *${f.nome}* (80% do valor vai para ela).`); }
+              const l = CID.fornecedores(econ); return escolherOpcao(`🚚 *FORNECEDORES DA GALERA*\n\n${l.map(x => `${EMPR_MOD.TIPOS[x.e.tipo].emoji} *${x.e.nome}* de @${dig2(x.id)} · ${x.e.fornecido || 0} unidades vendidas`).join('\n') || 'Nenhum ainda. Fábrica, supermercado, transportadora e padaria podem fornecer.'}\n\n💡 ${prefix}fornecedor @dono`, l.length ? '🚚 Escolher' : '', l.length ? [{ titulo: 'Fornecedores', itens: l.slice(0, 10).map(x => ({ t: x.e.nome.slice(0, 24), d: EMPR_MOD.TIPOS[x.e.tipo].nome, cmd: `fornecedor @${dig2(x.id)}` })) }] : [], []);
+            }
+            case 'franquia': case 'franquias': {
+              const e = me.empresa; if (!e) return escolherOpcao('Você ainda não tem empresa. Abra uma primeiro e depois espalhe franquias pelos grupos.', '', [], [['Abrir empresa', 'empresa abrir']]);
+              if (!e.sede && isGroup) e.sede = from;
+              // cidades = grupos do bot com o Modo RPG ligado
+              let gs = []; try { const IMPm = await import('./funcs/utils/impostos.js'); gs = Object.values(await nazu.groupFetchAllParticipating()).filter(g => { try { return IMPm.grupoTemRpg(g.id); } catch { return false; } }); } catch { }
+              const cid = gs.map(g => ({ id: g.id, nome: g.subject || 'grupo', m: (g.participants || []).length || g.size || 0 })).sort((a, b) => b.m - a.m);
+              const livres = cid.filter(g => !CID.naCidade(e, g.id)); const max = CID.maxFranquias(e); const custo = CID.custoFranquia(e); const nF = (e.franquias || []).length;
+              const sub = String(nums[0] || '').toLowerCase();
+              if (['abrir', 'sim', 'aqui'].includes(sub) || /^\d+$/.test(sub) || /^g\d+$/.test(sub)) {
+                let alvo = null; const nEsc = /^\d+$/.test(sub) ? Number(sub) : Number(nums[1]);
+                if (/^g\d+$/.test(sub)) alvo = livres.find(g => g.id.split('@')[0] === sub.slice(1)) || null; else if (nEsc > 0) alvo = livres[nEsc - 1]; else if (isGroup) alvo = cid.find(g => g.id === from) || { id: from, nome: groupName, m: (groupMetadata?.participants || []).length };
+                if (!alvo) { if (!livres.length) return reply('Não tem outra cidade livre: sua empresa já está em todos os grupos com o Modo RPG.'); return escolherOpcao(`Escolha a cidade da franquia:`, 'Escolher cidade', [{ titulo: 'Cidades livres', itens: livres.slice(0, 10).map((g, k) => ({ t: g.nome.slice(0, 24), d: `${g.m} pessoas · +${Math.round(CID.bonusFranquia({ membros: g.m }) * 100)}% de lucro · ${ab(custo)}`, cmd: `franquia g${g.id.split('@')[0]}` })) }], []); }
+                if (alvo.id === e.sede) return escolherOpcao(`Aqui é a *sede* da ${e.nome}. A franquia precisa ser em outra cidade (grupo).`, livres.length ? 'Escolher cidade' : '', livres.length ? [{ titulo: 'Cidades livres', itens: livres.slice(0, 10).map((g) => ({ t: g.nome.slice(0, 24), d: `${g.m} pessoas · ${ab(custo)}`, cmd: `franquia g${g.id.split('@')[0]}` })) }] : [], []);
+                const r = CID.abrirFranquia(me, alvo.id, alvo.nome, alvo.m); saveEconomy(econ);
+                if (alvo.id !== from) { try { await nazu.sendMessage(alvo.id, { text: `*NOVA FRANQUIA NA CIDADE!*\n\n${EMPR_MOD.TIPOS[e.tipo].emoji} *${e.nome}* (${EMPR_MOD.TIPOS[e.tipo].nome}) abriu uma unidade aqui.\nVeja o que tem para comprar: ${prefix}lugares` }); } catch { } }
+                return escolherOpcao(`*FRANQUIA ABERTA* em ${alvo.nome}!\n\nCustou: ${fm(r.custo)}\nBônus desta franquia: +${Math.round(r.bonus * 100)}% de lucro\nFranquias: ${r.n}/${max}\nLucro da empresa agora: *${fm(EMPR_MOD.lucroHora(e))}/h*\n\nA ${e.nome} aparece nos ${prefix}lugares de lá.`, '', [], [['Minhas franquias', 'franquias'], ...(r.n < max && livres.length > 1 ? [['Abrir outra', 'franquia abrir']] : []), ['Minha empresa', 'minhaempresa']]);
+              }
+              if (sub === 'fechar' && nums[1]) { const r = CID.fecharFranquia(me, nums[1]); saveEconomy(econ); return escolherOpcao(`Franquia em ${r.f.nome || 'outra cidade'} fechada. Voltou ${fm(r.volta)} (30% do que custou).`, '', [], [['Minhas franquias', 'franquias']]); }
+              const lista = (e.franquias || []).map((f, k) => `${k + 1}. ${f.nome || 'grupo'} · +${Math.round(CID.bonusFranquia(f) * 100)}% · desde ${new Date(f.t).toLocaleDateString('pt-BR')}`).join('\n');
+              const bonusT = (e.franquias || []).reduce((a, f) => a + CID.bonusFranquia(f), 0);
+              const sec = [];
+              if (nF < max && livres.length) sec.push({ titulo: 'Abrir franquia em', itens: livres.slice(0, 10).map((g) => ({ t: g.nome.slice(0, 24), d: `${g.m} pessoas · +${Math.round(CID.bonusFranquia({ membros: g.m }) * 100)}% · ${ab(custo)}`, cmd: `franquia g${g.id.split('@')[0]}` })) });
+              if (nF) sec.push({ titulo: 'Fechar (volta 30%)', itens: (e.franquias || []).slice(0, 10).map((f, k) => ({ t: `Fechar: ${(f.nome || 'grupo')}`, d: `+${Math.round(CID.bonusFranquia(f) * 100)}% hoje`, cmd: `franquia fechar ${k + 1}` })) });
+              return escolherOpcao(`*FRANQUIAS* · ${e.nome}\n\nSede: ${e.sede ? (cid.find(g => g.id === e.sede)?.nome || (e.sede === from ? 'esta cidade' : 'outro grupo')) : 'ainda sem sede (use a empresa num grupo)'}\nFranquias: ${nF}/${max} (o limite sobe 1 a cada 10 níveis, até 10)\n${lista || 'Nenhuma franquia ainda.'}\n${nF ? `\nBônus total: +${Math.round(bonusT * 100)}% de lucro` : ''}\n\nCada franquia dá de +10% a +20% de lucro (cidade maior, bônus maior).\nPróxima custa: *${fm(custo)}* · carteira: ${fm(me.wallet)}\nCidades livres: ${livres.length}${!livres.length && cid.length ? ' (sua empresa já está em todas)' : ''}`, sec.length ? 'Escolher' : '', sec, sec.length ? [] : [['Minha empresa', 'minhaempresa']]);
+            }
+            case 'avaliar': {
+              if (!kX || !econ.users[kX]?.empresa) return reply(`⭐ Use: ${prefix}avaliar @dono <1 a 5>`); const e = econ.users[kX].empresa; const n = CID.avaliar(e, eu, nums[0]);
+              return fim(`⭐ Obrigado! A *${e.nome}* está com ${CID.estrelas(e)}.`);
+            }
+            case 'leiloesempresas': case 'lanceempresa': case 'leiloarempresa': {
+              if (command === 'leiloarempresa') { if (!me.empresa) return reply('Você não tem empresa.'); if (!/^sim$/i.test(nums.at(-1) || '')) return escolherOpcao(`🔨 *LEILOAR ${me.empresa.nome}?*\n\nO leilão dura 24h. Quem der o maior lance leva a empresa e você recebe o valor (a dívida é paga primeiro).\nLance mínimo: ${fm(Math.round((me.empresa.investido || 0) * 0.3))}`, '', [], [['🔨 Sim, leiloar', 'leiloarempresa sim']]); CID.leiloar(econ, eu, {}); return fim(`🔨 *${me.empresa.nome}* está em leilão por 24h! Lances: ${prefix}lanceempresa @${dig2(eu)} <valor>`); }
+              if (command === 'lanceempresa') { if (!kX) return reply(`Use: ${prefix}lanceempresa @dono <valor>`); const r = CID.darLance(econ, kX, eu, ECOPRO.lerValor(nums[0] || '', me.wallet)); return fim(`🔨 Lance de *${fm(r.valor)}* na *${econ.users[kX].empresa.nome}*! Se alguém cobrir, o dinheiro volta para você.\n⏳ Termina ${new Date(r.L.fim).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`); }
+              const l = CID.leiloes(econ); return escolherOpcao(`🔨 *LEILÕES DE EMPRESAS*\n\n${l.map(x => `${EMPR_MOD.TIPOS[x.e.tipo].emoji} *${x.e.nome}* (nível ${x.e.nivel}) de @${dig2(x.donoId)}\n   ${x.maior ? `maior lance ${fm(x.maior.v)}` : `mínimo ${fm(x.l.minimo)}`} · ${x.l.motivo}\n   termina em ${Math.max(0, Math.round((x.l.fim - Date.now()) / 36e5))}h`).join('\n') || 'Nenhum leilão agora.'}`, l.length ? '🔨 Dar lance' : '', l.length ? [{ titulo: 'Leilões', itens: l.slice(0, 10).map(x => ({ t: x.e.nome.slice(0, 24), d: x.maior ? `lance ${ab(x.maior.v)}` : `mínimo ${ab(x.l.minimo)}`, cmd: `lanceempresa @${dig2(x.donoId)} ${Math.ceil((x.maior ? x.maior.v * 1.05 : x.l.minimo))}` })) }] : [], []);
+            }
+            case 'seguroempresa': {
+              const e = me.empresa; if (!e) return reply('Você não tem empresa.');
+              if (/^(contratar|sim)$/i.test(nums[0] || '')) { const r = CID.contratarSeguroEmp(me); return fim(`🛡️ *SEGURO EMPRESARIAL* contratado por ${fm(r.preco)}.\nVale até ${new Date(r.ate).toLocaleDateString('pt-BR')}. Cobre 90% dos assaltos, metade das multas e encurta incêndios e crises.`); }
+              return escolherOpcao(`🛡️ *SEGURO EMPRESARIAL — ${e.nome}*\n\n${CID.temSeguroEmp(e) ? `✅ Ativo até ${new Date(e.seguroEmp.ate).toLocaleDateString('pt-BR')}` : '❌ Sem seguro'}\n\nImprevistos que podem acontecer: assalto, incêndio, crise no setor e fiscalização.\n💸 7 dias: ${fm(CID.precoSeguroEmp(e))}`, '', [], [['🛡️ Contratar 7 dias', 'seguroempresa contratar']]);
+            }
+            case 'prefeito': case 'votarprefeito': case 'apurar': {
+              if (!isGroup) return reply('🏛️ Cada grupo é uma cidade: use no grupo.');
+              if (command === 'votarprefeito') { if (!kX) return reply(`Use: ${prefix}votarprefeito @pessoa`); const r = CID.votar(from, eu, kX); return reply(`🗳️ Voto em @${dX} registrado! A eleição fecha na virada do mês (ou quando um admin usar ${prefix}apurar).\n\n${r.slice(0, 5).map(([c, n], i) => `${i + 1}. @${dig2(c)} — ${n} voto(s)`).join('\n')}`, { mentions: [kX, ...r.slice(0, 5).map(x => x[0])] }); }
+              if (command === 'apurar') { if (!isGroupAdmin && !isOwner) return reply('Só admins podem apurar a eleição.'); const r = CID.apurar(from); return reply(r.prefeito ? `🏛️ *ELEIÇÃO APURADA!*\n\n@${dig2(r.prefeito)} é o novo prefeito de ${groupName}! (${r.r[0][1]} voto(s))\nEle pode cobrar até 5% nas compras da cidade: ${prefix}prefeito imposto <0 a 5>` : '🗳️ Ninguém recebeu votos ainda.', { mentions: r.prefeito ? [r.prefeito] : [] }); }
+              if (/^imposto$/i.test(nums[0] || '')) { const pct = CID.mudarImposto(from, eu, nums[1]); return reply(`🏛️ Imposto da cidade: *${String(pct).replace('.', ',')}%* em cada compra nos estabelecimentos. Metade vai para o prefeito, metade para o tesouro.`); }
+              const p = CID.prefeitura(from); const r = CID.apuracao(from);
+              return escolherOpcao(`🏛️ *PREFEITURA DE ${String(groupName).toUpperCase()}*\n\n👤 Prefeito: ${p.prefeito ? `@${dig2(p.prefeito)}` : 'ninguém ainda'}\n🧾 Imposto da cidade: ${String(p.imposto || 0).replace('.', ',')}% · arrecadou ${fm(p.arrecadado || 0)}\n\n🗳️ *Eleição deste mês*\n${r.slice(0, 8).map(([c, n], i) => `${i + 1}. @${dig2(c)} — ${n} voto(s)`).join('\n') || 'Ninguém votou ainda.'}\n\n${prefix}votarprefeito @pessoa · fecha na virada do mês`, '', [], [['🗳️ Votar em mim', `votarprefeito @${dig2(eu)}`]], { mentions: [p.prefeito, ...r.slice(0, 8).map(x => x[0])].filter(Boolean) });
+            }
+            case 'imoveis': case 'imóveis': case 'comprarterreno': case 'construir': case 'alugarimovel': case 'aceitaraluguel': case 'coletaraluguel': case 'venderimovel': case 'despejar': {
+              if (command === 'comprarterreno') { const im = CID.comprarTerreno(me); return fim(`🌱 Terreno nº ${im.id} comprado por ${fm(im.investido)}!\nConstrua: ${prefix}construir ${im.id} casa|loja|galpao|predio [@construtora]`); }
+              if (command === 'construir') { const r = CID.construir(econ, me, nums[0], String(nums[1] || '').toLowerCase(), kX); return fim(`🏗️ *OBRA COMEÇOU!* ${r.c.emoji} ${r.c.nome} no terreno nº ${r.im.id}\n💸 ${fm(r.custo)}${r.quem ? ` · ${fm(r.quem.parte)} para a construtora *${r.quem.nome}*` : ''}\n⏳ Fica pronto em 1 hora e rende ${fm(r.c.rendaDia * ECOPRO.indice())} por dia.`); }
+              if (command === 'coletaraluguel') { const v = CID.coletarAlugueis(me); return fim(v ? `🏠 Você recebeu *${fm(v)}* dos seus imóveis!` : '🏠 Nada para receber agora.'); }
+              if (command === 'venderimovel') { const v = CID.venderImovel(econ, me, eu, nums[0]); return fim(`🏷️ Imóvel vendido por ${fm(v)}.`); }
+              if (command === 'alugarimovel') { if (!kX || !econ.users[kX]?.empresa) return reply(`Use: ${prefix}alugarimovel <nº> @dono-da-empresa <valor por dia>`); const im = CID.proporAluguel(me, nums[0], kX, ECOPRO.lerValor(nums[1] || '')); saveEconomy(econ); try { await sendButtons(nazu, from, { text: `🏪 @${dig2(eu)} quer alugar o imóvel nº ${im.id} para a *${econ.users[kX].empresa.nome}* por ${fm(im.proposta.valor)} por dia.\nA empresa ganha +${Math.round(CID.CONSTRUCOES[im.tipo].bonus * 100)}% de lucro.\n\n@${dX}, aceita?`, footer: '★彡 ASTA MD 彡★', mentions: [sender, kX], buttons: [quickReply('✅ Aceitar', `${prefix}aceitaraluguel @${dig2(eu)}`)] }); } catch { await reply(`@${dX}, aceite com ${prefix}aceitaraluguel @${dig2(eu)}`, { mentions: [kX] }); } return; }
+              if (command === 'aceitaraluguel') { if (!kX) return reply(`Use: ${prefix}aceitaraluguel @dono-do-imovel`); const r = CID.aceitarAluguel(econ, eu, kX); return fim(`🏪 Imóvel alugado! A *${r.e.nome}* paga ${fm(r.im.aluguelDia)} por dia (sai do caixa) e ganha +${Math.round(CID.CONSTRUCOES[r.im.tipo].bonus * 100)}% de lucro.`); }
+              if (command === 'despejar') { const im = (me.imoveis || []).find(i => i.id === Number(nums[0])); if (!im?.inquilino) return reply('Esse imóvel não está alugado.'); CID.despejar(econ, eu, im); return fim('🏚️ Inquilino despejado.'); }
+              const l = me.imoveis || []; const tipoN = (im) => im.tipo === 'terreno' ? '🌱 Terreno vazio' : `${CID.CONSTRUCOES[im.tipo].emoji} ${CID.CONSTRUCOES[im.tipo].nome}`;
+              return escolherOpcao(`🏠 *SEUS IMÓVEIS* (${l.length}/6)\n\n${l.map(im => `*nº ${im.id}* ${tipoN(im)}${im.prontoEm > Date.now() ? ' · 🏗️ em obra' : ''}${im.inquilino ? ` · alugado para ${econ.users[im.inquilino]?.empresa?.nome || '?'} por ${ab(im.aluguelDia)}/dia` : im.tipo !== 'terreno' ? ` · rende ${ab(CID.CONSTRUCOES[im.tipo].rendaDia * ECOPRO.indice())}/dia` : ''}`).join('\n') || 'Nenhum ainda.'}\n\n🌱 Terreno: ${fm(CID.precoTerreno())}\n${Object.values(CID.CONSTRUCOES).map(c => `${c.emoji} ${c.nome}: ${ab(c.custo * ECOPRO.indice())} · rende ${ab(c.rendaDia * ECOPRO.indice())}/dia`).join('\n')}\n\n${prefix}comprarterreno · ${prefix}construir <nº> <tipo> [@construtora] · ${prefix}coletaraluguel · ${prefix}alugarimovel <nº> @dono <valor/dia> · ${prefix}venderimovel <nº>`, '', [], [['🌱 Comprar terreno', 'comprarterreno'], ['💰 Receber aluguéis', 'coletaraluguel']]);
+            }
+            case 'conjunta': case 'contaconjunta': {
+              const a0c = String(nums[0] || '').toLowerCase();
+              if (kX && !a0c) { CID.proporConjunta(eu, kX); try { await sendButtons(nazu, from, { text: `💞 @${dig2(eu)} quer abrir uma *conta conjunta* com você, @${dX}!\nO dinheiro guardado nela rende ${'0,8'}% ao dia para o casal.`, footer: '★彡 ASTA MD 彡★', mentions: [sender, kX], buttons: [quickReply('💞 Aceitar', `${prefix}conjunta aceitar`)] }); } catch { await reply(`@${dX}, aceite com ${prefix}conjunta aceitar`, { mentions: [kX] }); } return; }
+              if (a0c === 'aceitar') { const c = CID.aceitarConjunta(eu); return reply(`💞 *CONTA CONJUNTA ABERTA!* @${dig2(c.a)} e @${dig2(c.b)}\nDepositem com ${prefix}conjunta depositar <valor>`, { mentions: [c.a, c.b] }); }
+              if (a0c === 'depositar' || a0c === 'sacar') { const x = CID.moverConjunta(me, eu, ECOPRO.lerValor(nums[1] || '', a0c === 'depositar' ? me.wallet : (CID.conjuntaDe(eu)?.saldo || 0)), a0c === 'depositar'); return fim(`💞 Conta conjunta: *${fm(x.saldo)}*`); }
+              if (a0c === 'encerrar') { const r = CID.encerrarConjunta(econ, eu); return fim(`💔 Conta conjunta encerrada. ${fm(r.total)} divididos: ${fm(r.metade)} para cada.`); }
+              const c = CID.conjuntaDe(eu); if (!c) return reply(`💞 Abra uma conta conjunta com alguém: ${prefix}conjunta @pessoa`);
+              return escolherOpcao(`💞 *CONTA CONJUNTA*\n@${dig2(c.a)} + @${dig2(c.b)}\n\n💰 Saldo: *${fm(c.saldo)}*\n📈 Rende 0,8% ao dia · já rendeu ${fm(c.rendeu || 0)}`, '', [], [['➕ Depositar tudo', 'conjunta depositar tudo'], ['➖ Sacar tudo', 'conjunta sacar tudo'], ['💔 Encerrar', 'conjunta encerrar']], { mentions: [c.a, c.b] });
+            }
+            case 'denunciar': { if (!kX) return reply(`Use: ${prefix}denunciar @ladrão (até 1 hora depois do roubo)`); const r = CID.denunciar(econ, eu, me, kX); return fim(`🚓 *DENÚNCIA ACEITA!* @${dX} foi preso por 1 hora e devolveu ${fm(r.devolve)}.`, { mentions: [kX] }); }
+            case 'procurados': case 'policia': { const l = CID.procurados(econ); return reply(`🚓 *PROCURADOS (últimas 24h)*\n\n${l.map((x, i) => `${i + 1}. @${dig2(x.id)} — ${x.n} roubo(s) hoje · ${x.total} no total${x.preso ? ' · 🔒 preso' : ''}`).join('\n') || 'Cidade tranquila.'}`, { mentions: l.map(x => x.id) }); }
+            case 'trofeus': case 'troféus': { const alvoT = kX ? econ.users[kX] : me; CID.conferirTrofeus(econ, kX || eu, alvoT); saveEconomy(econ); const t = CID.TROFEUS; const tem = t.filter(x => alvoT.trofeus?.[x[0]]).length; return reply(`🏆 *TROFÉUS* ${kX ? `de @${dX}` : ''} (${tem}/${t.length})\n\n${t.map(([k, em, nome, desc, pr]) => `${alvoT.trofeus?.[k] ? '✅' : '⬜'} ${em} *${nome}* — ${desc} · ${ab(pr * ECOPRO.indice())}`).join('\n')}`, { mentions: kX ? [kX] : [] }); }
+            case 'perfileco': { const alvoP = kX || eu; const buf = await CID.perfilPng(econ, alvoP, econ.users[alvoP] || me, getUserName(alvoP) || dig2(alvoP)); return nazu.sendMessage(from, { image: buf, caption: `📇 Perfil de @${dig2(alvoP)} · ${prefix}trofeus`, mentions: [alvoP] }, { quoted: info }); }
+            case 'campeonato': { const r = CID.rankingCamp(); return reply(`🏆 *CAMPEONATO ENTRE GRUPOS* (mês atual)\n\nO grupo onde a galera mais ganha dinheiro no mês vence, e cada pessoa ativa nele ganha ${fm(CID.cfg().premioCampeonato * ECOPRO.indice())} (mínimo 3 pessoas).\n\n${r.slice(0, 10).map((g, i) => `${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} *${g.nome}* — PIB ${ab(g.pib)} · ${g.ativos} pessoa(s)`).join('\n') || 'Ninguém pontuou ainda.'}`); }
+          }
+        } catch (e) { saveEconomy(econ); return reply('❌ ' + e.message); }
+        return;
+      }
+      case 'ia': case 'pergunta': case 'iamoderar': case 'iaesquecer': case 'iastatus': {
+        if (command === 'iaesquecer') { AGT.esquecer(from, sender); return reply('🧹 Esqueci a nossa conversa.'); }
+        if (command === 'iamoderar') { if (!isGroup) return reply('Use no grupo.'); if (!isGroupAdmin && !isOwnerOrSub) return reply('Só admins.'); if (!AGT.cfg().moderacao) return reply('🤖 A moderação automática está desligada no painel do dono (painel › IA).'); const on = /^(on|ligar|ativar|1)$/i.test(args[0] || '') ? true : /^(off|desligar|desativar|0)$/i.test(args[0] || '') ? false : !AGT.moderando(from); AGT.setModeracao(from, on); return reply(on ? '🤖 *Moderação automática LIGADA.* A IA apaga spam e ofensas pesadas (o bot precisa ser admin).' : '🤖 Moderação automática desligada.'); }
+        if (command === 'iastatus') { const c = AGT.cfg(); return reply(`🤖 *IA ${c.nome.toUpperCase()}*\n\n${AGT.pronto() ? '✅ Ligada' : '❌ Desligada ou sem chave'} · ${c.provedor === 'groq' ? `Groq (${c.modeloGroq})` : `Google Gemini (${c.modeloGemini})`}\n💬 Responde: ${[c.comandoIa && `${prefix}ia`, c.responderMencao && 'quando marcam/respondem o bot', c.responderNome && `quando começam com "${c.nome}"`, c.responderPrivado && 'tudo no privado'].filter(Boolean).join(' · ')}\n🛡️ Moderação neste grupo: ${isGroup && AGT.moderando(from) ? 'ligada' : 'desligada'}`); }
+        if (!AGT.cfg().comandoIa && !isOwner) return reply('🤖 O comando da IA está desligado.');
+        if (!q.trim()) return reply(`🤖 Pergunte ou peça qualquer coisa: ${prefix}ia abre uma cafeteria pra mim\n${prefix}ia quanto eu tenho no banco?\n${prefix}iaesquecer — apaga a memória da conversa`);
+        try { try { await nazu.sendPresenceUpdate?.('composing', from); } catch { } const r = await AGT.perguntar(q, ctxIA()); return reply(r.texto || '✅'); } catch (e) { return reply('🤖 ' + e.message); }
+      }
+      case 'lugares':
+      case 'estabelecimentos':
+      case 'visitar':
+      case 'consumir': {
+        if (!groupData.modorpg) return reply(`⚔️ O Modo RPG está desligado neste grupo. Um admin liga com ${prefix}modorpg`);
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const eu = IDENT.canon(sender);
+        const __dgL = (q.match(/@(\d{8,16})/) || [])[1]; const jL = (menc_jid2 && menc_jid2[0]) || (__dgL ? await __astaParaLid(/^55\d{10,11}$/.test(__dgL) ? `${__dgL}@s.whatsapp.net` : `${__dgL}@lid`) : null);
+        const kL = jL ? Object.keys(econ.users).find(x => x === jL || IDENT.mesmaPessoa?.(x, jL)) : null; const dL = kL ? String(kL).split('@')[0] : '';
+        if (command === 'consumir') {
+          if (!kL) return reply(`Use: ${prefix}consumir @dono <produto> · veja os lugares com ${prefix}lugares`);
+          const prod = args.filter(x => !x.startsWith('@'))[0];
+          try { const r = EMPR_MOD.consumir(econ, me, eu, econ.users[kL], String(prod || '').toLowerCase(), CONS.aplicar, { gid: isGroup ? from : null }); saveEconomy(econ); return escolherOpcao(`${r.p.emoji} *${r.p.nome.toUpperCase()}* no ${r.e.nome}\n\n💸 Pagou ${ECOPRO.fmt(r.preco)}${r.taxa ? ` (${ECOPRO.fmt(r.taxa)} de imposto da cidade)` : ''}${r.desc ? ` · ${r.desc}% de desconto de cliente fiel` : ''}\n✨ ${r.txt}\n💼 Carteira: ${ECOPRO.fmt(me.wallet)}${r.extra ? '\n🎉 Feriado: o dono recebeu em dobro!' : ''}\n\n⭐ Que nota você dá?`, '⭐ Avaliar', [{ titulo: 'Sua nota', itens: [5, 4, 3, 2, 1].map(n => ({ t: '⭐'.repeat(n), d: ['Péssimo', 'Ruim', 'Ok', 'Bom', 'Excelente'][n - 1], cmd: `avaliar @${dL} ${n}` })) }], [['⭐⭐⭐⭐⭐', `avaliar @${dL} 5`]]); }
+          catch (e) { return reply('❌ ' + e.message); }
+        }
+        if (command === 'visitar' && kL) {
+          const e = econ.users[kL]?.empresa; if (!EMPR_MOD.temProdutos(e)) return reply('❌ Essa pessoa não tem um estabelecimento aberto.');
+          const ps = EMPR_MOD.produtos(e);
+          return escolherOpcao(`${EMPR_MOD.TIPOS[e.tipo].emoji} *${e.nome.toUpperCase()}*\nde @${dL} · ${e.vendas || 0} venda(s) · ${CID.estrelas(e)}${e.estoque !== undefined && e.estoque <= 0 ? '\n⚠️ Sem estoque!' : ''}${CID.prefeitura && isGroup && global.__astaCidImposto?.(from) ? `\n🏛️ Imposto da cidade: ${global.__astaCidImposto(from)}%` : ''}\n\n${ps.map(x => `${x.emoji} *${x.nome}* — ${ECOPRO.fmt(x.preco)}\n   ${CONS.descricao(x.ef)}`).join('\n')}\n\n💼 Sua carteira: ${ECOPRO.fmt(me.wallet)}`, '🛒 Comprar', [{ titulo: 'Cardápio', itens: ps.map(x => ({ t: `${x.emoji} ${x.nome}`, d: `${ECOPRO.fmt(x.preco)} · ${CONS.descricao(x.ef)}`.slice(0, 72), cmd: `consumir @${dL} ${x.k}` })) }], ps.slice(0, 3).map(x => [`${x.emoji} ${x.nome}`.slice(0, 20), `consumir @${dL} ${x.k}`]));
+        }
+        const tipoF = Object.keys(EMPR_MOD.TIPOS).find(t => t === String(args[0] || '').toLowerCase() || EMPR_MOD.TIPOS[t].nome.toLowerCase().startsWith(String(args[0] || '-').toLowerCase()));
+        const l = EMPR_MOD.estabelecimentos(econ, tipoF || null).sort((a, b) => (CID.naCidade(b.e, from) ? 1 : 0) - (CID.naCidade(a.e, from) ? 1 : 0));
+        if (!l.length) return reply(`🏪 Nenhum estabelecimento ${tipoF ? `do tipo ${EMPR_MOD.TIPOS[tipoF].nome} ` : ''}aberto ainda.\n\n💡 Abra um: ${prefix}empresa abrir cafeteria (também: ${Object.entries(EMPR_MOD.TIPOS).filter(([, t]) => t.produtos).map(([k]) => k).join(', ')})`);
+        return escolherOpcao(`🏪 *LUGARES DA CIDADE*\n\nEstabelecimentos dos jogadores — compre e ganhe bônus (o dinheiro vai para o dono):\n\n${l.slice(0, 15).map(x => `${EMPR_MOD.TIPOS[x.e.tipo].emoji} *${x.e.nome}*${CID.naCidade(x.e, from) ? ' 📍' : ''} — ${EMPR_MOD.TIPOS[x.e.tipo].nome} de @${String(x.donoId).split('@')[0]} · ${x.e.aval?.n ? '⭐ ' + CID.nota(x.e).toFixed(1).replace('.', ',') : 'novo'}\n   ${EMPR_MOD.produtos(x.e).map(p => `${p.emoji} ${ECOPRO.abrev(p.preco)}`).join(' · ')}`).join('\n')}\n\n💡 ${prefix}lugares cafeteria · bar · academia · hotel...`, '🚪 Entrar', [{ titulo: 'Lugares', itens: l.slice(0, 10).map(x => ({ t: `${EMPR_MOD.TIPOS[x.e.tipo].emoji} ${x.e.nome}`, d: `${EMPR_MOD.TIPOS[x.e.tipo].nome} · ${x.vendas} venda(s)`, cmd: `visitar @${String(x.donoId).split('@')[0]}` })) }], []);
+      }
+      case 'aprimorar': case 'aprimoramentos': case 'upgradeempresa': return __astaAprimorar(args);
+      // ═════════════ 💳 CARTÕES DO MEU BANCO (dono de banco) ═════════════
+      case 'cartoesbanco': case 'cartõesbanco': case 'cartaobanco': {
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const e = me.empresa; const meuId = IDENT.canon(sender); const fm = ECOPRO.fmt, ab = ECOPRO.abrev; const P = prefix;
+        if (!EMPR_MOD.ehBanco(e)) return reply(`🏦 Só quem tem banco emite cartões. Abra um: ${P}empresa abrir cooperativa`);
+        EMPR_MOD.atualizarBanco(e); const a0 = String(args[0] || '').toLowerCase(); const c = CBANK.cfgBanco(e); const salva = () => saveEconomy(econ);
+        const __dgK = (args.join(' ').match(/@(\d{8,16})/) || [])[1]; const alvoK = (menc_jid2 && menc_jid2[0]) || (__dgK ? await __astaParaLid(/^55\d{10,11}$/.test(__dgK) ? `${__dgK}@s.whatsapp.net` : `${__dgK}@lid`) : null);
+        try {
+          if (a0 === 'ligar' || a0 === 'desligar') { CBANK.salvarCfgBanco(e, { ativo: a0 === 'ligar' }); salva(); return escolherOpcao(a0 === 'ligar' ? `✅ O *${e.nome}* agora dá cartão de crédito. Os clientes pedem com ${P}cartoes pedir` : '⏸️ Novos cartões desligados (os que já existem continuam).', '', [], [['💳 Cartões do banco', 'cartoesbanco']]); }
+          if (['limite', 'juros', 'anuidade'].includes(a0)) {
+            if (!args[1]) return pedirValor(a0 === 'limite' ? '💰 Limite máximo de cada cartão (o cliente com score alto chega nele):' : a0 === 'juros' ? '📈 Juros por dia na fatura atrasada (0 a 20%):' : '💸 Anuidade (cobrada quando o cliente pede o cartão, vai para o caixa):', `cartoesbanco ${a0} {v}`, { fixo: true });
+            const v = a0 === 'juros' ? Number(String(args[1]).replace(',', '.').replace('%', '')) : ECOPRO.lerValor(args.slice(1).join(' '), 0);
+            CBANK.salvarCfgBanco(e, { [a0 === 'limite' ? 'limiteMax' : a0 === 'juros' ? 'jurosAtrasoPct' : 'anuidade']: v }); salva(); return escolherOpcao('✅ Salvo.', '', [], [['💳 Cartões do banco', 'cartoesbanco']]);
+          }
+          if ((a0 === 'bloquear' || a0 === 'desbloquear') && alvoK) { CBANK.donoMexer(econ, meuId, IDENT.canon(alvoK), { bloquear: a0 === 'bloquear' }); salva(); return reply(`${a0 === 'bloquear' ? '🔒' : '🔓'} Cartão de @${getUserName(alvoK)} ${a0 === 'bloquear' ? 'bloqueado' : 'desbloqueado'}.`, { mentions: [alvoK] }); }
+          if (a0 === 'limitecliente' && alvoK) { const v = ECOPRO.lerValor(args.filter(x => !String(x).startsWith('@')).slice(1).join(' '), 0); if (!(v >= 0)) return reply(`Use: ${P}cartoesbanco limitecliente @pessoa 10k`); CBANK.donoMexer(econ, meuId, IDENT.canon(alvoK), { limite: v }); salva(); return reply(`✅ Limite de @${getUserName(alvoK)}: ${fm(v)}.`, { mentions: [alvoK] }); }
+          const R = CBANK.resumoBanco(econ, meuId); const l = CBANK.emitidos(econ, meuId); salva();
+          return escolherOpcao(`💳 *CARTÕES DO ${e.nome.toUpperCase()}*\n\n${c.ativo ? '🟢 Dando cartões' : '🔴 Não está dando cartões'}\n💰 Limite máximo por cliente: ${fm(c.limiteMax)}\n📈 Juros do atraso: ${String(c.jurosAtrasoPct).replace('.', ',')}%/dia\n💸 Anuidade: ${c.anuidade ? fm(c.anuidade) : 'grátis'}\n\n📊 ${R.n} cartão(ões) · limites somados ${ab(R.limites)} de ${ab(CBANK.capacidade(e))} que o caixa aguenta\n🧾 Em uso pelos clientes: ${ab(R.usado)}${R.atrasados ? `\n⚠️ ${R.atrasados} atrasado(s): ${ab(R.valorAtrasado)}` : ''}\n💹 Juros recebidos: ${ab(e.banco.cartoesJuros || 0)}\n\n${l.slice(0, 12).map(([id, k]) => `• @${getUserName(id)} · ${ab(CBANK.usado(k))}/${ab(k.limite)}${k.bloqueado ? ' 🔒' : ''}${CBANK.faturaAberta(k)?.atrasada ? ' ⚠️' : ''}`).join('\n') || 'Nenhum cliente com cartão ainda.'}`, '⚙️ Configurar', [
+            { titulo: 'Cartões', itens: [{ t: c.ativo ? '⏸️ Parar de dar cartões' : '✅ Começar a dar cartões', cmd: `cartoesbanco ${c.ativo ? 'desligar' : 'ligar'}` }, { t: '💰 Limite máximo', d: `agora ${ab(c.limiteMax)}`, cmd: 'cartoesbanco limite' }, { t: '📈 Juros do atraso', d: `agora ${c.jurosAtrasoPct}%/dia`, cmd: 'cartoesbanco juros' }, { t: '💸 Anuidade', d: c.anuidade ? ab(c.anuidade) : 'grátis', cmd: 'cartoesbanco anuidade' }] },
+            ...(l.length ? [{ titulo: 'Bloquear cliente', itens: l.slice(0, 8).map(([id, k]) => ({ t: `${k.bloqueado ? '🔓' : '🔒'} ${getUserName(id)}`, d: `${ab(CBANK.usado(k))} de ${ab(k.limite)}`, cmd: `cartoesbanco ${k.bloqueado ? 'desbloquear' : 'bloquear'} @${getUserName(id)}` })) }] : [])
+          ], [], { mentions: l.slice(0, 12).map(([id]) => id) });
+        } catch (er) { return reply('❌ ' + er.message); }
+      }
+      // ═════════════ 🏢 MINHA EMPRESA (painel do dono, tudo com botões) ═════════════
+      case 'minhaempresa': case 'gerenciarempresa': case 'painelempresa': case 'gerenciar': {
+        if (isGroup && !groupData.modorpg) return reply(`⚔️ Empresas fazem parte do Modo RPG. Um admin precisa ativar com ${prefix}modorpg`);
+        const econ = loadEconomy(); const meT = getEcoUser(econ, sender), tdE = EMPR_MOD.todasDe(meT);
+        if (/^#?[1-5]$/.test(args[0] || '')) { const nU = Number(String(args.shift()).replace('#', '')); if (tdE[nU - 1]) EMPR_MOD.usarEmpresa(meT, nU); else if (tdE.length) return reply(`Você tem ${tdE.length} empresa(s). Escolha de 1 a ${tdE.length}.`); }
+        const me = EMPR_MOD.comoUso(meT); const e = me.empresa; const P = prefix; const fm = ECOPRO.fmt, ab = ECOPRO.abrev;
+        if (!e) return escolherOpcao(`🏢 Você ainda não tem empresa.\n\nAbra uma e gerencie tudo por aqui.`, '', [], [['🏢 Abrir empresa', 'empresa'], ['💼 Vagas abertas', 'vagasempresas']]);
+        EMPR_MOD.atualizar(e); const a0 = String(args[0] || '').toLowerCase(); const CE = EMPR_MOD.cfgEmp();
+        // ---- divulgar as vagas em todos os grupos do bot (pago ao ASTABANK) ----
+        if (a0 === 'divulgartodos' || a0 === 'divulgargrupos' || a0 === 'divulgar') { // agora divulga só no grupo onde a pessoa está
+          return escolherOpcao(isGroup ? '📢 Toque para divulgar as vagas neste grupo:' : `📢 As vagas são divulgadas só no grupo onde você manda o comando. Vá ao grupo e use ${prefix}empresa divulgar`, '', [], isGroup ? [['📢 Divulgar aqui', 'empresa divulgar']] : []);
+        }
+        if (a0 === 'funcionarios' || a0 === 'equipe') {
+          const fs_ = e.funcionarios || [];
+          return escolherOpcao(`👥 *EQUIPE — ${e.nome}*\n\n${fs_.map(f => `• @${getUserName(f)} · salário ${fm(e.salarios?.[f] ?? e.salario ?? 0)}`).join('\n') || 'Ninguém ainda.'}\n\nVagas: ${fs_.length}/${EMPR_MOD.maxFuncionarios(e)} · abertas ${e.vagas || 0}`, '👥 Gerenciar', [
+            ...(fs_.length ? [{ titulo: 'Demitir', itens: fs_.slice(0, 10).map(f => ({ t: `❌ ${getUserName(f)}`, d: 'tirar da empresa', cmd: `empresa demitir @${getUserName(f)}` })) }, { titulo: 'Salário', itens: fs_.slice(0, 10).map(f => ({ t: `💵 ${getUserName(f)}`, d: 'ajustar o salário dessa pessoa', cmd: `ajustarsalario @${getUserName(f)}` })) }] : []),
+            { titulo: 'Contratar', itens: [{ t: '📝 Ver candidatos', cmd: 'empresa candidatos' }, { t: '📢 Abrir 1 vaga', cmd: 'empresa vagas 1' }, { t: '📢 Abrir 3 vagas', cmd: 'empresa vagas 3' }] }
+          ], [], { mentions: fs_ });
+        }
+        if (EMPR_MOD.ehBanco(e)) EMPR_MOD.atualizarBanco(e); else EMPR_MOD.atualizar(e);
+        const lh = EMPR_MOD.lucroHora(e), cap = lh * EMPR_MOD.horasAcumula(e), porte = EMPR_MOD.porte(e.nivel), banco = EMPR_MOD.ehBanco(e);
+        const nCand = (e.candidatos || []).length, devido = EMPR_MOD.alvaraDevido(e); saveEconomy(econ);
+        const txt = `🏢 *MINHA EMPRESA*${tdE.length > 1 ? ` (${EMPR_MOD.posEmUso(meT)} de ${tdE.length})` : ''}\n\n${EMPR_MOD.TIPOS[e.tipo].emoji} *${e.nome}*\n${porte.emoji} ${porte.nome} · nível ${e.nivel}/${EMPR_MOD.NIVEL_MAX}\n\n💰 Caixa: *${fm(e.caixa)}* de ${ab(cap)} (${Math.min(100, Math.round(e.caixa / Math.max(1, cap) * 100))}% cheio)\n📈 Lucro: ${fm(lh)}/h${(() => { const esp = EMPR_MOD.ESPECIALIDADES[EMPR_MOD.TIPOS[e.tipo].esp]; const bs = Object.entries(e.boosts || {}).filter(([, b]) => b.ate > Date.now()).map(([k, b]) => k === 'parceria' ? `parceria +${Math.round(b.pct * 100)}%` : `${(EMPR_MOD.ACOES_DONO[k]?.nome || k).toLowerCase()} +${Math.round(b.pct * 100)}%`); return `${esp ? `\n⭐ ${esp.nome}: ${esp.desc}` : ''}${bs.length ? `\n🚀 Ativo: ${bs.join(' · ')}` : ''}`; })()}\n🗺️ Franquias: ${(e.franquias || []).length}/${CID.maxFranquias(e)}${(e.franquias || []).length ? ` (+${Math.round((e.franquias || []).reduce((q, f) => q + CID.bonusFranquia(f), 0) * 100)}% de lucro)` : ''}\n💎 Vale: ${fm(EMPR_MOD.valorEmpresa(e))}\n👥 Funcionários: ${(e.funcionarios || []).length}/${EMPR_MOD.maxFuncionarios(e)} · vagas abertas ${e.vagas || 0}${nCand ? ` · 📝 ${nCand} candidato(s)` : ''}\n💵 Salário: ${e.salario > 0 ? fm(e.salario) : `${Math.round(EMPR_MOD.SALARIO_FUNC * 100)}% da coleta`}${EMPR_MOD.temProdutos(e) ? `\n📦 Estoque: ${e.estoque ?? 50}` : ''}${banco ? `\n🏦 Depósitos: ${ab(EMPR_MOD.totalDepositos(e))} de ${ab(EMPR_MOD.capacidadeBanco(e))} · juros ${String(e.banco?.juros ?? 0.2).replace('.', ',')}%/dia` : ''}${e.acoes ? `\n📊 Na bolsa: cota ${ab(EMPR_MOD.precoCota(e))}` : '\n📊 Fora da bolsa'}\n🏛️ Imposto ao ASTABANK: ${devido > 0 ? `deve ${fm(devido)}` : 'em dia'}${me.gestor?.plano && ROB.gestorAtivo(me) ? `\n🤖 Gestor ${ROB.PLANOS_GESTOR[me.gestor.plano].nome} cuidando` : ''}`;
+        const proxN = e.nivel < EMPR_MOD.NIVEL_MAX ? EMPR_MOD.custoMelhoria(e) : null;
+        return escolherOpcao(txt, '⚙️ Gerenciar empresa', [
+          { titulo: `Suas empresas (${tdE.length}/${EMPR_MOD.MAX_EMPRESAS})`, itens: [...tdE.map((x, k) => ({ t: `${k + 1}. ${x.nome}`, d: `${EMPR_MOD.TIPOS[x.tipo]?.nome || ''} · nível ${x.nivel}${x === e ? ' · em uso' : ''}`, cmd: `minhaempresa ${k + 1}` })), ...(tdE.length > 1 ? [{ t: 'Coletar todas', d: 'o caixa de todas de uma vez', cmd: 'empresa coletartodas' }] : []), ...(tdE.length < EMPR_MOD.MAX_EMPRESAS ? [{ t: 'Abrir mais uma', d: `você pode ter até ${EMPR_MOD.MAX_EMPRESAS}`, cmd: 'empresa abrir' }] : [])] },
+          { titulo: 'Dinheiro', itens: [{ t: '💰 Coletar o caixa', d: `${ab(e.caixa)} esperando`, cmd: 'empresa coletar' }, { t: '💵 Pagar salários', d: 'paga e avisa cada funcionário', cmd: 'pagarfuncionarios' }, { t: '✏️ Ajustar salário', d: 'de todos ou de um', cmd: 'ajustarsalario' }, ...(devido > 0 ? [{ t: '🏛️ Pagar imposto', d: `${ab(devido)} ao ASTABANK`, cmd: 'empresa coletar' }] : [])] },
+          { titulo: 'Crescer', itens: [{ t: '🚀 Impulsionar', d: 'promoção, campanha, fidelidade, evento, parceria', cmd: 'empresa acoes' }, ...(proxN ? [{ t: '⬆️ Subir 1 nível', d: `custa ${ab(proxN)}`, cmd: 'empresa melhorar' }, { t: '⏩ Subir 5 níveis', d: 'com taxa de urgência', cmd: 'empresa melhorar 5' }, { t: '⏫ Até o máximo', d: 'com taxa de urgência', cmd: 'empresa melhorar max' }] : []), { t: '🔧 Aprimoramentos', d: 'marketing, cofre, automação…', cmd: 'aprimorar' }] },
+          { titulo: 'Equipe e vagas', itens: [{ t: '👥 Funcionários', d: 'demitir, salário de cada um', cmd: 'minhaempresa funcionarios' }, { t: `📝 Candidatos${nCand ? ` (${nCand})` : ''}`, d: 'contratar ou recusar', cmd: 'empresa candidatos' }, { t: '📢 Abrir vagas', d: 'quantas e o salário', cmd: 'empresa vagas' }, { t: '📢 Divulgar neste grupo', d: 'anúncio com o botão Me candidatar', cmd: 'empresa divulgar' }] },
+          { titulo: 'Bolsa e sócios', itens: e.acoes ? [{ t: '📊 Minha empresa na bolsa', cmd: 'empresa ipo' }, { t: '📉 Tirar da bolsa', d: 'recompra as cotas dos sócios', cmd: 'empresa sairdabolsa' }, { t: '📈 Bolsa das empresas', cmd: 'bolsaempresas' }] : [{ t: '📊 Abrir capital (IPO)', d: 'vender cotas na bolsa', cmd: 'empresa ipo' }, { t: '📈 Bolsa das empresas', cmd: 'bolsaempresas' }] },
+          { titulo: 'Operação', itens: [...(EMPR_MOD.temProdutos(e) ? [{ t: '🏷️ Preços dos produtos', cmd: 'empresa precos' }, { t: '📦 Estoque e repor', cmd: 'estoque' }] : []), { t: '🛡️ Seguro empresarial', cmd: 'seguroempresa' }, { t: '🏪 Franquias', cmd: 'franquias' }, { t: '🤖 Robô gestor', d: 'a IA cuida da empresa', cmd: 'gestor' }, { t: '🔴 Gestor ao vivo', d: 'tudo o que ele está fazendo', cmd: 'gestor aovivo' }, ].slice(0, 10) },
+          ...(banco ? [{ titulo: 'Banco', itens: [{ t: '🏦 Clientes e crédito', d: 'depósitos, empréstimos, pedidos', cmd: 'creditobanco' }, { t: '💳 Cartões do banco', d: 'dar cartões aos clientes', cmd: 'cartoesbanco' }, { t: '📈 Juros dos depósitos', d: `agora ${String(e.banco.juros).replace('.', ',')}%/dia`, cmd: 'empresa juros' }, { t: '🤝 Crédito automático', d: 'empréstimos aos clientes', cmd: 'empresa credito' }] }] : []),
+          { titulo: 'Dono', itens: [{ t: '✏️ Mudar o nome', cmd: 'empresa nome' }, { t: '💸 Vender a empresa', cmd: 'empresa vender' }] }
+        ], [['💰 Coletar', 'empresa coletar'], ['💵 Pagar salários', 'pagarfuncionarios'], ['⬆️ Melhorar', 'empresa melhorar']]);
+      }
+      // ═════════════ 🏦 APP DO BANCO (funcs/utils/bancoApp.js) ═════════════
+      case 'app': case 'appbanco': case 'bancoapp': case 'ibank': case 'internetbanking': case 'meuapp': case 'meubanco': case 'minhaconta': case 'consultar':
+      case 'saldo': case 'saldos': case 'extrato':
+      case 'chavepix': case 'chavespix': case 'minhaschaves':
+      case 'pixchave': case 'enviarpix': case 'fazerpix':
+      case 'cobrarpix': case 'pedirpix': case 'cobrancas': case 'cobranças': case 'pagarcobranca': case 'recusarcobranca': case 'cancelarcobranca':
+      case 'mover': case 'moverdinheiro': case 'transferirentrecontas':
+      case 'cartoes': case 'cartões': case 'meucartao': case 'meuscartoes': case 'comprovante': {
+        if (isGroup && !groupData.modorpg) return reply(`⚔️ Isso faz parte do Modo RPG. Um admin precisa ativar com ${prefix}modorpg`);
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const meuId = IDENT.canon(sender); const P = prefix;
+        const fm = ECOPRO.fmt, ab = ECOPRO.abrev; const salva = () => saveEconomy(econ); const cmdB = command.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const nomeDe = (id) => ECOPRO.quem(id)?.nome || `@${getUserName(id)}`;
+        const a0 = String(args[0] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), a1 = String(args[1] || '');
+        const sim = args.map(x => String(x).toLowerCase()).includes('sim');
+        const __dgB = (args.join(' ').match(/@(\d{8,16})/) || [])[1];
+        const alvoB = (menc_jid2 && menc_jid2[0]) || (__dgB ? await __astaParaLid(/^55\d{10,11}$/.test(__dgB) ? `${__dgB}@s.whatsapp.net` : `${__dgB}@lid`) : null);
+        const meuNum = (() => { try { return ECOPRO.quem(meuId)?.num || (String(sender).endsWith('@s.whatsapp.net') ? BAPP.dig(sender) : null); } catch { return null; } })();
+        const contaNome = (k) => k === 'carteira' ? '👛 Carteira' : k === 'banco' ? '🏦 ASTABANK' : `🏛️ ${econ.users[k.slice(2)]?.empresa?.nome || 'banco'}`;
+        try {
+          // ---------- HUB ----------
+          if (['app', 'appbanco', 'bancoapp', 'ibank', 'internetbanking', 'meuapp', 'meubanco', 'minhaconta', 'consultar'].includes(cmdB)) {
+            const R = BAPP.resumo(econ, meuId); const chs = BAPP.chavesDe(meuId); const cobs = BAPP.cobrancasPara(meuId);
+            return escolherOpcao(`🏦 *ASTABANK* — olá, ${pushname || 'cliente'}!\n\n💰 *Saldo em contas:* ${fm(R.emContas)}\n${R.contas.map(c => `   ${c.emoji} ${c.nome}: ${ab(c.valor)}`).join('\n')}\n📈 Investido: ${ab(R.investido + R.poupanca + R.cdb)}\n💳 Cartão: ${ab(R.disponivel)} livre de ${ab(R.limite)}${R.fatura ? ` · fatura ${ab(R.fatura)}` : ''}${R.divida ? `\n⚠️ Dívida: ${ab(R.divida)}` : ''}${(() => { const l = CBANK.cartoesDe(econ, me); return l.length ? `\n🏛️ Cartões de bancos: ${l.map(x => `${x.banco} (${ab(CBANK.disponivel(x.k))} livre)`).join(' · ')}` : ''; })()}\n🔑 Chaves Pix: ${chs.length}${cobs.length ? `\n🔔 *${cobs.length} cobrança(s) para você pagar*` : ''}\n⭐ Score: ${R.score}`, '📱 Abrir o app', [
+              { titulo: 'Conta', itens: [{ t: '💰 Saldo completo', d: 'tudo que você tem, conta por conta', cmd: 'saldo' }, { t: '🧾 Extrato', d: 'entradas e saídas dos últimos dias', cmd: 'extrato' }, { t: '🔁 Mover dinheiro', d: 'carteira ⇄ ASTABANK ⇄ bancos de jogadores', cmd: 'mover' }] },
+              { titulo: 'Pix', itens: [{ t: '💸 Enviar Pix', d: 'por chave ou marcando a pessoa', cmd: 'enviarpix' }, { t: '📨 Cobrar alguém', d: 'a pessoa recebe um botão para pagar', cmd: 'cobrarpix' }, { t: `🔔 Cobranças${cobs.length ? ` (${cobs.length})` : ''}`, d: 'para pagar e as que você mandou', cmd: 'cobrancas' }, { t: '🔑 Minhas chaves Pix', d: 'cadastrar ou apagar chaves', cmd: 'chavepix' }] },
+              { titulo: 'Cartões', itens: [{ t: '💳 Meus cartões', d: 'ASTABANK e bancos dos jogadores', cmd: 'cartoes' }, { t: '🧾 Fatura do ASTABANK', d: 'ver e pagar', cmd: 'fatura' }, { t: '🆕 Pedir cartão de banco', d: 'cartões dos bancos dos jogadores', cmd: 'cartoes pedir' }] },
+              { titulo: 'Bancos', itens: [{ t: '🏛️ Bancos dos jogadores', d: 'abrir conta, ver juros', cmd: 'bancos' }, { t: '💹 Investimentos', d: 'bolsa, poupança, CDB', cmd: 'investimentos' }] }
+            ], [['💸 Pix', 'enviarpix'], ['💰 Saldo', 'saldo'], ['💳 Cartões', 'cartoes']]);
+          }
+          // ---------- SALDO ----------
+          if (cmdB === 'saldo' || cmdB === 'saldos') {
+            const R = BAPP.resumo(econ, meuId);
+            return escolherOpcao(`💰 *SALDO COMPLETO*\n\n*Contas*\n${R.contas.map(c => `${c.emoji} ${c.nome}: *${fm(c.valor)}*${c.juros != null ? ` (rende ${String(c.juros).replace('.', ',')}%/dia${c.semLiquidez ? ', parado' : ''})` : ''}`).join('\n')}\n\n*Investimentos*\n📈 Bolsa: ${fm(R.investido)}\n🐷 Poupança: ${fm(R.poupanca)}\n📜 CDB: ${fm(R.cdb)}\n\n*Crédito*\n💳 Limite livre: ${fm(R.disponivel)} de ${fm(R.limite)}\n🧾 Fatura: ${fm(R.fatura)}${R.divida ? `\n⚠️ Dívida: ${fm(R.divida)}` : ''}\n\n🧮 *Patrimônio líquido: ${fm(R.total)}*`, '', [], [['🔁 Mover dinheiro', 'mover'], ['🧾 Extrato', 'extrato'], ['📱 App', 'app']]);
+          }
+          // ---------- EXTRATO ----------
+          if (cmdB === 'extrato') {
+            const dias = Math.min(30, Math.max(1, parseInt(args[0]) || 3));
+            const l = ECOPRO.movimentos({ id: meuId, dias, limite: 400 }).slice(0, 25);
+            const quando = (t) => new Date(t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            const ent = l.filter(m => m.delta > 0).reduce((a, m) => a + m.delta, 0), sai = l.filter(m => m.delta < 0).reduce((a, m) => a + m.delta, 0);
+            return escolherOpcao(`🧾 *EXTRATO* — últimos ${dias} dia(s)\n\n⬆️ Entrou: ${fm(ent)}\n⬇️ Saiu: ${fm(Math.abs(sai))}\n\n${l.map(m => `${m.delta >= 0 ? '🟢 +' : '🔴 −'}${ab(Math.abs(m.delta))} ${m.delta >= 0 ? 'na' : 'da'} ${m.campo === 'banco' ? 'conta do banco' : 'carteira'}\n    ${quando(m.t)} pelo ${prefix}${m.cmd || '?'}`).join('\n') || 'Nada nesse período.'}`, '', [], [['📅 7 dias', 'extrato 7'], ['📅 30 dias', 'extrato 30'], ['📱 App', 'app']]);
+          }
+          // ---------- CHAVES PIX ----------
+          if (['chavepix', 'chavespix', 'minhaschaves'].includes(cmdB)) {
+            const tipo = Object.keys(BAPP.TIPOS_CHAVE).find(k => k === a0 || (a0 === 'telefone' && k === 'celular') || (a0 === 'numero' && k === 'celular') || (a0 === 'aleatorio' && k === 'aleatoria') || (a0 === 'e-mail' && k === 'email'));
+            if (a0 === 'apagar' || a0 === 'excluir' || a0 === 'remover') { if (!a1) { const l = BAPP.chavesDe(meuId); if (!l.length) return reply('Você não tem chaves.'); return escolherOpcao('🗑️ Qual chave apagar?', '🗑️ Escolher', [{ titulo: 'Suas chaves', itens: l.map(c => ({ t: `${BAPP.TIPOS_CHAVE[c.tipo].emoji} ${BAPP.TIPOS_CHAVE[c.tipo].nome}`, d: BAPP.mostrarChave(c), cmd: `chavepix apagar ${c.chave}` })) }], []); } const k = BAPP.apagarChave(meuId, a1); return escolherOpcao(`🗑️ Chave *${k}* apagada.`, '', [], [['🔑 Minhas chaves', 'chavepix']]); }
+            if (tipo) {
+              if ((tipo === 'apelido' || tipo === 'email') && !a1) { PERG.perguntar(from, sender, `chavepix ${tipo} {v}`, { tipo: 'texto' }); return reply(`${BAPP.TIPOS_CHAVE[tipo].emoji} Qual ${tipo === 'apelido' ? 'apelido' : 'e-mail'} você quer? Responda aqui (ex.: ${BAPP.TIPOS_CHAVE[tipo].ex}). Para desistir: cancelar`); }
+              const r = BAPP.registrarChave(meuId, tipo, a1, meuNum);
+              return escolherOpcao(`✅ *CHAVE PIX CADASTRADA!*\n\n${BAPP.TIPOS_CHAVE[tipo].emoji} ${BAPP.TIPOS_CHAVE[tipo].nome}: *${BAPP.mostrarChave(r)}*\n\nAgora qualquer um te manda Pix com: ${P}pixchave ${BAPP.mostrarChave(r)} 100`, '', [], [['🔑 Minhas chaves', 'chavepix'], ['📱 App', 'app']]);
+            }
+            const l = BAPP.chavesDe(meuId);
+            return escolherOpcao(`🔑 *MINHAS CHAVES PIX* (${l.length}/${BAPP.cfg().maxChaves})\n\n${l.map(c => `${BAPP.TIPOS_CHAVE[c.tipo].emoji} ${BAPP.TIPOS_CHAVE[c.tipo].nome}: *${BAPP.mostrarChave(c)}*`).join('\n') || 'Você ainda não tem chave. Cadastre uma: quem souber a chave te manda Pix sem precisar te marcar.'}`, '➕ Cadastrar chave', [{ titulo: 'Nova chave', itens: Object.entries(BAPP.TIPOS_CHAVE).map(([k, T]) => ({ t: `${T.emoji} ${T.nome}`, d: k === 'celular' ? 'usa o seu número' : k === 'aleatoria' ? 'o bot gera um código' : `ex.: ${T.ex}`, cmd: `chavepix ${k}` })) }, ...(l.length ? [{ titulo: 'Apagar', itens: [{ t: '🗑️ Apagar uma chave', cmd: 'chavepix apagar' }] }] : [])], []);
+          }
+          // ---------- ENVIAR PIX ----------
+          if (['pixchave', 'enviarpix', 'fazerpix'].includes(cmdB)) {
+            let dest = null, chaveTxt = '', resto = [...args];
+            if (alvoB) { dest = IDENT.canon(alvoB); resto = resto.filter(x => !String(x).startsWith('@')); }
+            else if (args[0] && !/^(banco|carteira|sim)$/i.test(args[0])) { const r = BAPP.resolver(args[0]); if (!r) return reply(`❌ Não achei a chave *${args[0]}*. Confira com a pessoa ou marque ela: ${P}enviarpix @pessoa 100`); dest = r.id; chaveTxt = BAPP.mostrarChave(r); resto = resto.slice(1); }
+            if (!dest) { PERG.perguntar(from, sender, 'pixchave {v}', { tipo: 'texto' }); return reply(`💸 *ENVIAR PIX*\n\nPara quem? Responda com a *chave Pix* da pessoa (celular, @apelido, e-mail ou chave aleatória) — ou mande ${P}enviarpix @pessoa\n\nPara desistir: cancelar`); }
+            if (dest === meuId) return reply('❌ Você não pode mandar Pix para você mesmo.');
+            getEcoUser(econ, alvoB || dest);
+            const origem = resto.some(x => /^banco$/i.test(x)) ? 'banco' : 'carteira'; const vTxt = resto.find(x => !/^(banco|carteira|sim)$/i.test(x));
+            const quemTxt = chaveTxt ? `chave ${chaveTxt}` : `@${getUserName(alvoB)}`; const cmdBase = chaveTxt ? `pixchave ${args[0]}` : `enviarpix @${getUserName(alvoB)}`;
+            const taxaP = origem === 'banco' ? BAPP.cfg().taxaPixBancoPct : BAPP.cfg().taxaPixPct;
+            if (!vTxt) return pedirValor(`💸 *PIX* para *${nomeDe(dest)}* (${quemTxt})\n\n${origem === 'banco' ? '🏦 Saindo do banco' : '👛 Saindo da carteira'}: *${fm(origem === 'banco' ? me.bank : me.wallet)}*\n⚠️ Taxa: ${taxaP}%\n\nQuanto quer mandar?`, `${cmdBase} ${origem} {v}`, { base: Math.floor((origem === 'banco' ? me.bank : me.wallet) / (1 + taxaP / 100)) });
+            const valor = ECOPRO.lerValor(vTxt, Math.floor((origem === 'banco' ? me.bank : me.wallet) / (1 + taxaP / 100)));
+            if (!(valor > 0)) return reply('❌ Valor inválido. Ex.: 500 · 2k · 1,5 mi · tudo');
+            if (!sim) return escolherOpcao(`💸 *CONFIRMAR PIX*\n\n👤 Para: *${nomeDe(dest)}*\n🔑 ${quemTxt}\n💰 Valor: *${fm(valor)}*\n⚠️ Taxa (${taxaP}%): ${fm(Math.floor(valor * taxaP / 100))}\n📤 Sai de: ${origem === 'banco' ? 'ASTABANK' : 'carteira'}`, '', [], [['✅ Confirmar Pix', `${cmdBase} ${origem} ${valor} sim`], [origem === 'banco' ? '👛 Usar a carteira' : '🏦 Usar o banco', `${cmdBase} ${origem === 'banco' ? 'carteira' : 'banco'} ${valor}`], ['❌ Cancelar', '__astacancelar']]);
+            const r = await BAPP.enviarPix(econ, meuId, dest, valor, { origem, dono: !!isOwnerOrSub }); salva();
+            const txt = BAPP.comprovante(r, nomeDe(meuId), nomeDe(dest));
+            try { if (!isGroup || !alvoB) await nazu.sendMessage(dest.endsWith('@lid') || dest.endsWith('@s.whatsapp.net') ? dest : alvoB || dest, { text: `💸 *VOCÊ RECEBEU UM PIX!*\n\n${txt}` }); } catch { }
+            return escolherOpcao(`✅ *PIX ENVIADO!*\n\n${txt}`, '', [], [['💸 Outro Pix', 'enviarpix'], ['💰 Saldo', 'saldo']]);
+          }
+          // ---------- COBRANÇAS ----------
+          if (cmdB === 'cobrarpix' || cmdB === 'pedirpix') {
+            if (!alvoB) return reply(`📨 *COBRAR ALGUÉM*\n\nMarque a pessoa e diga o valor:\n${P}cobrarpix @pessoa 500 pizza de ontem\n\nEla recebe um botão para pagar na hora.`);
+            const dest = IDENT.canon(alvoB); getEcoUser(econ, alvoB); const resto = args.filter(x => !String(x).startsWith('@'));
+            if (!resto[0]) return pedirValor(`📨 Quanto você quer cobrar de @${getUserName(alvoB)}?`, `cobrarpix @${getUserName(alvoB)} {v}`, { fixo: true });
+            const valor = ECOPRO.lerValor(resto[0], 0); if (!(valor > 0)) return reply('❌ Valor inválido.');
+            const c = BAPP.criarCobranca(meuId, dest, valor, resto.slice(1).join(' '), from);
+            const tC = `📨 *COBRANÇA PIX*\n\n@${getUserName(sender)} está cobrando *${fm(valor)}* de @${getUserName(alvoB)}${c.motivo ? `\n📝 ${c.motivo}` : ''}\n⏳ Vale por ${BAPP.cfg().cobrancaHoras}h · 🔖 ${c.id}\n\n_Só @${getUserName(alvoB)} pode pagar._`;
+            try { await sendButtons(nazu, from, { text: tC, footer: '★彡 ASTA MD 彡★', mentions: [sender, alvoB], publico: true, forcarBotoes: true, buttons: [quickReply('✅ Pagar (carteira)', `${P}pagarcobranca ${c.id}`), quickReply('🏦 Pagar (banco)', `${P}pagarcobranca ${c.id} banco`), quickReply('❌ Recusar', `${P}recusarcobranca ${c.id}`)] }); } catch { await reply(`${tC}\n\nPagar: ${P}pagarcobranca ${c.id}`, { mentions: [sender, alvoB] }); }
+            return;
+          }
+          if (cmdB === 'pagarcobranca') {
+            if (!args[0]) { const l = BAPP.cobrancasPara(meuId); if (!l.length) return reply('🎉 Ninguém está te cobrando.'); return escolherOpcao('🔔 Qual cobrança pagar?', '💸 Escolher', [{ titulo: 'Para pagar', itens: l.map(c => ({ t: `${ab(c.valor)} · ${c.id}`, d: `de ${nomeDe(c.de)}${c.motivo ? ' · ' + c.motivo : ''}`, cmd: `pagarcobranca ${c.id}` })) }], []); }
+            const { c, r } = await BAPP.pagarCobranca(econ, args[0], meuId, { origem: /^banco$/i.test(args[1] || '') ? 'banco' : 'carteira', dono: !!isOwnerOrSub }); salva();
+            const txt = BAPP.comprovante(r, nomeDe(meuId), nomeDe(c.de));
+            try { await nazu.sendMessage(c.de, { text: `✅ *COBRANÇA PAGA!*\n\n${txt}` }); } catch { }
+            return escolherOpcao(`✅ *COBRANÇA PAGA!*\n\n${txt}`, '', [], [['💰 Saldo', 'saldo'], ['📱 App', 'app']]);
+          }
+          if (cmdB === 'recusarcobranca' || cmdB === 'cancelarcobranca') { if (!args[0]) return reply(`Use: ${P}${cmdB} <código>`); const c = BAPP.recusarCobranca(args[0], meuId); try { if (c.status === 'recusada') await nazu.sendMessage(c.de, { text: `❌ ${nomeDe(meuId)} recusou a sua cobrança de ${fm(c.valor)} (${c.id}).` }); } catch { } return reply(c.status === 'recusada' ? `❌ Cobrança ${c.id} recusada.` : `🗑️ Cobrança ${c.id} cancelada.`); }
+          if (cmdB === 'cobrancas') {
+            const pp = BAPP.cobrancasPara(meuId), mm = BAPP.cobrancasDe(meuId); const st = { aberta: '⏳', paga: '✅', recusada: '❌', cancelada: '🗑️', vencida: '⌛' };
+            return escolherOpcao(`🔔 *COBRANÇAS*\n\n*Para você pagar (${pp.length})*\n${pp.map(c => `⏳ ${fm(c.valor)} para ${nomeDe(c.de)} · ${c.id}${c.motivo ? `\n    📝 ${c.motivo}` : ''}`).join('\n') || 'Nenhuma 🎉'}\n\n*Que você mandou*\n${mm.map(c => `${st[c.status] || '•'} ${fm(c.valor)} de ${nomeDe(c.para)} · ${c.id}`).join('\n') || 'Nenhuma'}`, pp.length ? '💸 Pagar' : '', pp.length ? [{ titulo: 'Pagar', itens: pp.slice(0, 10).map(c => ({ t: `${ab(c.valor)} · ${c.id}`, d: `para ${nomeDe(c.de)}`, cmd: `pagarcobranca ${c.id}` })) }] : [], [['📨 Cobrar alguém', 'cobrarpix'], ['📱 App', 'app']]);
+          }
+          // ---------- MOVER ENTRE CONTAS ----------
+          if (['mover', 'moverdinheiro', 'transferirentrecontas'].includes(cmdB)) {
+            const cs = BAPP.contas(econ, meuId); const ks = cs.map(c => c.k);
+            const acha = (x) => { x = String(x || '').toLowerCase(); if (!x) return null; if (x === 'carteira' || x === 'banco') return x; if (x.startsWith('b:')) return ks.includes(x) ? x : null; const c = cs.find(y => y.nome.toLowerCase().includes(x)); return c?.k || null; };
+            const de = acha(args[0]), para = acha(args[1]);
+            if (!de) return escolherOpcao('🔁 *MOVER DINHEIRO*\n\nDe onde sai o dinheiro?', '📤 Escolher origem', [{ titulo: 'Origem', itens: cs.map(c => ({ t: `${c.emoji} ${c.nome}`, d: `tem ${ab(c.valor)}`, cmd: `mover ${c.k}` })) }], []);
+            if (!para) return escolherOpcao(`🔁 Saindo de *${contaNome(de)}*\n\nPara onde vai?`, '📥 Escolher destino', [{ titulo: 'Destino', itens: [...cs.filter(c => c.k !== de).map(c => ({ t: `${c.emoji} ${c.nome}`, d: c.juros != null ? `rende ${String(c.juros).replace('.', ',')}%/dia` : `tem ${ab(c.valor)}`, cmd: `mover ${de} ${c.k}` })), ...Object.entries(econ.users).filter(([did, du]) => did !== meuId && EMPR_MOD.ehBanco(du?.empresa) && !ks.includes('b:' + did)).slice(0, 5).map(([did, du]) => ({ t: `🆕 ${du.empresa.nome}`, d: `abrir conta · ${String(du.empresa.banco?.juros || 0).replace('.', ',')}%/dia`, cmd: `mover ${de} b:${did}` }))] }], []);
+            const tem = (cs.find(c => c.k === de) || { valor: 0 }).valor;
+            if (!args[2]) return pedirValor(`🔁 *${contaNome(de)}* ➜ *${contaNome(para)}*\n\nDisponível: ${fm(tem)}\nQuanto quer mover?`, `mover ${de} ${para} {v}`, { base: tem });
+            const v = ECOPRO.lerValor(args[2], tem); if (!(v > 0)) return reply('❌ Valor inválido.');
+            const r = BAPP.mover(econ, meuId, de, para, v); salva();
+            return escolherOpcao(`✅ *DINHEIRO MOVIDO*\n\n${contaNome(de)} ➜ ${contaNome(para)}\n💰 ${fm(r.movido)}${r.movido < v ? `\n⚠️ O banco só tinha ${fm(r.movido)} em caixa agora.` : ''}`, '', [], [['💰 Saldo', 'saldo'], ['🔁 Mover de novo', 'mover']]);
+          }
+          // ---------- CARTÕES ----------
+          if (['cartoes', 'meucartao', 'meuscartoes'].includes(cmdB)) {
+            const SOC = await import('./funcs/utils/economiaSocial.js'); const l = BAPP.cartoesDe(me); const catK = BAPP.categoriaDe(me), cat = BAPP.CATEGORIAS_CARTAO[catK];
+            const achaBanco = (x) => { x = String(x || '').toLowerCase(); if (x.startsWith('b:')) return x.slice(2); const b = Object.entries(econ.users).find(([, du]) => EMPR_MOD.ehBanco(du?.empresa) && du.empresa.nome.toLowerCase().includes(x)); return b?.[0] || null; };
+            if (a0 === 'pedir' || a0 === 'solicitar') {
+              const d = a1 ? achaBanco(a1) : null; const lb = CBANK.bancosComCartao(econ).filter(b => b.donoId !== meuId && !me.cartoesBanco?.[b.donoId]);
+              if (!d) return escolherOpcao(`🆕 *CARTÃO DE BANCO DE JOGADOR*\n\n${lb.map(b => `🏛️ *${b.e.nome}* — limite até ${ab(b.c.limiteMax)} · juros do atraso ${String(b.c.jurosAtrasoPct).replace('.', ',')}%/dia · ${b.c.anuidade ? `anuidade ${ab(b.c.anuidade)}` : 'sem anuidade'}`).join('\n') || 'Nenhum banco está dando cartão agora.'}\n\nSeu limite depende do seu score (${ECOPRO.scoreDe(me)}).`, lb.length ? '🏛️ Escolher banco' : '', lb.length ? [{ titulo: 'Bancos', itens: lb.slice(0, 10).map(b => ({ t: `🏛️ ${b.e.nome}`, d: `seu limite: ~${ab(CBANK.limitePara(me, b.c))}${b.c.anuidade ? ` · anuidade ${ab(b.c.anuidade)}` : ''}`, cmd: `cartoes pedir b:${b.donoId}` })) }] : [], []);
+              const r = CBANK.pedir(econ, me, meuId, d); salva(); try { await nazu.sendMessage(d, { text: `💳 ${nomeDe(meuId)} pediu o cartão do *${r.e.nome}* (limite ${fm(r.limite)}).${r.anuidade ? `\n💰 Anuidade de ${fm(r.anuidade)} entrou no caixa.` : ''}\nGerencie em .cartoesbanco` }); } catch { }
+              return escolherOpcao(`✅ *CARTÃO APROVADO!*\n\n🏛️ ${r.e.nome}\n💳 •••• ${r.num.slice(-4)}\n💰 Limite: *${fm(r.limite)}*${r.anuidade ? `\n💸 Anuidade paga: ${fm(r.anuidade)}` : ''}\n\nPara pagar compras com ele: toque em *Usar este cartão*.`, '', [], [['✅ Usar este cartão', `cartoes usar b:${d}`], ['💳 Meus cartões', 'cartoes']]);
+            }
+            if (a0 === 'usar' || a0 === 'padrao') { const v = String(a1 || '').toLowerCase(); if (!v || v === 'astabank') { delete me.cartaoPadrao; salva(); return reply('💳 As compras no crédito vão para o cartão do ASTABANK.'); } const d = achaBanco(v); if (!d || !me.cartoesBanco?.[d]) return reply('Você não tem cartão desse banco.'); me.cartaoPadrao = 'b:' + d; salva(); return reply(`💳 As compras no crédito agora vão para o cartão do *${econ.users[d]?.empresa?.nome}*.`); }
+            if (a0 === 'fatura' || a0 === 'pagar') {
+              const d = achaBanco(a1); const k = d ? CBANK.cartao(me, d) : null; if (!k) return reply('Você não tem cartão desse banco.'); const nb = econ.users[d]?.empresa?.nome || 'banco'; const f = CBANK.faturaAberta(k); const falta = f ? f.valor - f.pago : k.gasto;
+              if (a0 === 'fatura' || !args[2]) return f || k.gasto ? pedirValor(`🧾 *FATURA — ${nb}*\n\n${f ? `📅 Fatura de ${f.mes}: *${fm(falta)}*${f.atrasada ? ' (ATRASADA — juros todo dia)' : ` · vence ${new Date(f.vence).toLocaleDateString('pt-BR')}`}` : `🧾 Gasto do mês (ainda aberto): *${fm(k.gasto)}*`}\n💼 Carteira: ${fm(me.wallet)}\n\nQuanto quer pagar?`, `cartoes pagar b:${d} {v}`, { base: Math.min(falta, me.wallet) }) : reply(`🎉 Nada para pagar no cartão do ${nb}.`);
+              const v = ECOPRO.lerValor(args[2], Math.min(falta, me.wallet)); const r = CBANK.pagarFatura(econ, me, d, v); salva(); return escolherOpcao(`✅ Pagou ${fm(r.pago)} ao *${r.banco}*.${r.falta > 0 ? `\nFalta: ${fm(r.falta)}` : '\n🎉 Fatura quitada!'}`, '', [], [['💳 Meus cartões', 'cartoes']]);
+            }
+            if (a0 === 'cancelarbanco') { const d = achaBanco(a1); if (!d) return reply('Diga o banco.'); CBANK.cancelar(me, d); salva(); return reply('🗑️ Cartão cancelado.'); }
+            if (a0 === 'virtual' || a0 === 'criar' || a0 === 'novo') { const c = BAPP.criarVirtual(me, args.slice(1).join(' ')); salva(); return escolherOpcao(`✅ Cartão virtual *${c.apelido}* criado: ${BAPP.mascarar(c.num)}\nEle usa o mesmo limite do seu cartão.`, '', [], [['💳 Meus cartões', 'cartoes']]); }
+            if (a0 === 'bloquear' || a0 === 'desbloquear') { const c = BAPP.bloquear(me, a1, a0 === 'bloquear'); salva(); return escolherOpcao(`${a0 === 'bloquear' ? '🔒' : '🔓'} Cartão *${c.apelido}* ${a0 === 'bloquear' ? 'bloqueado' : 'desbloqueado'}.${BAPP.creditoTravado(me) ? '\n⚠️ Todos os seus cartões estão bloqueados: compras no crédito ficam travadas.' : ''}`, '', [], [['💳 Meus cartões', 'cartoes']]); }
+            if (a0 === 'apagar' || a0 === 'excluir') { const c = BAPP.apagarVirtual(me, a1); salva(); return reply(`🗑️ Cartão virtual *${c.apelido}* apagado.`); }
+            if (a0 === 'categoria' || a0 === 'upgrade' || a0 === 'subir') {
+              const k = String(a1 || '').toLowerCase();
+              if (!BAPP.CATEGORIAS_CARTAO[k]) return escolherOpcao(`⭐ *CATEGORIAS DO CARTÃO*\nA sua: *${cat.nome}* · score ${ECOPRO.scoreDe(me)}\n\n${BAPP.ORDEM_CARTAO.map(x => { const C2 = BAPP.CATEGORIAS_CARTAO[x]; return `${x === catK ? '✅' : '•'} *${C2.nome}* — limite ×${String(C2.mult).replace('.', ',')} · score ${C2.score}+ · ${C2.anuidade ? fm(BAPP.anuidade(x)) : 'grátis'}`; }).join('\n')}`, '⭐ Subir categoria', [{ titulo: 'Categorias', itens: BAPP.ORDEM_CARTAO.slice(BAPP.ORDEM_CARTAO.indexOf(catK) + 1).map(x => ({ t: `⭐ ${BAPP.CATEGORIAS_CARTAO[x].nome}`, d: `limite ×${BAPP.CATEGORIAS_CARTAO[x].mult} · score ${BAPP.CATEGORIAS_CARTAO[x].score}+ · ${ab(BAPP.anuidade(x))}`, cmd: `cartoes categoria ${x}` })) }].filter(x => x.itens.length), []);
+              if (!sim) return escolherOpcao(`⭐ Subir para *${BAPP.CATEGORIAS_CARTAO[k].nome}*?\n\n💳 Limite ×${BAPP.CATEGORIAS_CARTAO[k].mult}\n💸 Custa ${fm(BAPP.anuidade(k))} (sai da carteira)`, '', [], [['✅ Subir', `cartoes categoria ${k} sim`]]);
+              const r = BAPP.subirCategoria(econ, me, k); salva(); return escolherOpcao(`🎉 Seu cartão agora é *${r.C.nome}*!\n💳 Novo limite: ${fm(SOC.limiteCartao(me))}`, '', [], [['💳 Meus cartões', 'cartoes']]);
+            }
+            const ver = a0 === 'ver' ? (l.find(c => c.id === a1) || l[0]) : l[0]; salva();
+            const f = SOC.faturaAberta(me);
+            const txt0 = `💳 *MEUS CARTÕES* — ${cat.nome}\n\n💰 Limite: ${fm(SOC.limiteCartao(me))}\n✅ Disponível: ${fm(SOC.disponivelCartao(me))}\n🧾 Gasto no mês: ${fm(SOC.cartao(me).gasto)}${f ? `\n📅 Fatura aberta: ${fm(f.valor - f.pago)}${f.atrasada ? ' (ATRASADA)' : ''}` : ''}\n\n${l.map(c => `${c.bloqueado ? '🔒' : '🟢'} *${c.apelido}* (${c.tipo}) · ${BAPP.mascarar(c.num)}`).join('\n')}`;
+            const lbk = CBANK.cartoesDe(econ, me); const padrao = String(me.cartaoPadrao || '').startsWith('b:') ? me.cartaoPadrao.slice(2) : null;
+            const txtB = lbk.length ? `\n\n*Cartões de bancos de jogadores*\n${lbk.map(x => { const f = CBANK.faturaAberta(x.k); return `${padrao === x.donoId ? '⭐' : '🏛️'} *${x.banco}* · •••• ${x.k.num.slice(-4)}${x.k.bloqueado ? ' 🔒' : ''}\n    livre ${ab(CBANK.disponivel(x.k))} de ${ab(x.k.limite)}${f ? ` · fatura ${ab(f.valor - f.pago)}${f.atrasada ? ' ATRASADA' : ''}` : x.k.gasto ? ` · gasto ${ab(x.k.gasto)}` : ''}`; }).join('\n')}\n${padrao ? '⭐ = usado nas compras' : '⭐ As compras usam o cartão do ASTABANK'}` : '';
+            const sec = [{ titulo: 'Cartões', itens: l.map(c => ({ t: `${c.bloqueado ? '🔒' : '💳'} ${c.apelido}`, d: `final ${c.num.slice(-4)} · ver imagem`, cmd: `cartoes ver ${c.id}` })) }, ...(lbk.length ? [{ titulo: 'Cartões de bancos', itens: lbk.slice(0, 4).flatMap(x => [{ t: `🧾 Fatura ${x.banco}`, d: `livre ${ab(CBANK.disponivel(x.k))}`, cmd: `cartoes fatura b:${x.donoId}` }, { t: `${padrao === x.donoId ? '✅' : '⭐'} Usar ${x.banco}`, d: 'nas compras no crédito', cmd: `cartoes usar b:${x.donoId}` }]).concat(padrao ? [{ t: '⭐ Usar o ASTABANK', cmd: 'cartoes usar astabank' }] : []).slice(0, 10) }] : []), { titulo: 'Ações', itens: [{ t: '➕ Cartão virtual', d: 'até 3, mesmo limite', cmd: 'cartoes virtual' }, { t: '⭐ Subir categoria', d: 'Gold, Platinum, Black', cmd: 'cartoes categoria' }, { t: '🆕 Cartão de banco', d: 'de um banco de jogador', cmd: 'cartoes pedir' }, { t: '🧾 Ver / pagar fatura', cmd: 'fatura' }, ...l.map(c => ({ t: `${c.bloqueado ? '🔓 Desbloquear' : '🔒 Bloquear'} ${c.apelido}`, cmd: `cartoes ${c.bloqueado ? 'desbloquear' : 'bloquear'} ${c.id}` })).slice(0, 4)] }];
+            const txt = txt0 + txtB;
+            try { const img = await BAPP.cartaoPng(me, pushname || nomeDe(meuId), ver); await nazu.sendMessage(from, { image: img, caption: `💳 ${ver.apelido} · ${ver.bloqueado ? 'bloqueado' : 'ativo'}` }, { quoted: info }); } catch { }
+            return escolherOpcao(txt, '💳 Opções do cartão', sec, []);
+          }
+          if (cmdB === 'comprovante') {
+            const l = [...(me.pixEnviados || []), ...(me.pixRecebidos || [])].sort((a, b) => b.t - a.t);
+            const r = args[0] ? l.find(x => x.codigo.toLowerCase() === String(args[0]).toLowerCase()) : null;
+            if (r) return reply(BAPP.comprovante(r, nomeDe(r.de), nomeDe(r.para)));
+            return escolherOpcao(`🧾 *ÚLTIMOS PIX*\n\n${l.slice(0, 12).map(x => `${x.de === meuId ? '🔴 enviado' : '🟢 recebido'} ${fm(x.valor)} · ${x.de === meuId ? 'para ' + nomeDe(x.para) : 'de ' + nomeDe(x.de)}\n    🔖 ${x.codigo}`).join('\n') || 'Nenhum Pix ainda.'}`, l.length ? '🧾 Ver comprovante' : '', l.length ? [{ titulo: 'Comprovantes', itens: l.slice(0, 10).map(x => ({ t: `${x.de === meuId ? '🔴' : '🟢'} ${ab(x.valor)}`, d: x.codigo, cmd: `comprovante ${x.codigo}` })) }] : [], []);
+          }
+          return reply(`Use ${P}app`);
+        } catch (er) { return reply('❌ ' + er.message); }
+      }
+      case 'robo': case 'robô': case 'roboinvestidor': case 'trader': case 'iatrader': {
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const fm = ECOPRO.fmt, ab = ECOPRO.abrev; const P = prefix; const salva = () => saveEconomy(econ);
+        const tira = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const a0 = tira(args[0]), a1 = tira(args[1]); const R = me.robo; const ativo = ROB.roboAtivo(me);
+        const pc = (v, c = 1) => `${Number(v).toFixed(c).replace('.', ',')}%`;
+        const planos = () => `🤖 *ROBÔ INVESTIDOR*\n\nVocê aplica um valor e o robô faz ele render *a cada segundo*. O rendimento sobe quando a bolsa está boa e *nunca fica negativo*.\n\n${ROB.planosLista('robo').map(p => `${p.emoji} *${p.nome}* — ${fm(p.preco)}/semana\n   Rende ${pc(p.min)} a ${pc(p.max)} ao dia · aplica até ${ab(p.teto)}`).join('\n\n')}\n\n💡 Contratar: ${P}robo assinar pro`;
+        const secPl = () => [{ titulo: 'Planos do robô', itens: ROB.planosLista('robo').map(p => ({ t: `${p.emoji} ${p.nome}`, d: `${ab(p.preco)}/semana · ${pc(p.min)} a ${pc(p.max)} ao dia`, cmd: `robo assinar ${p.k}` })) }];
+        try {
+          if (!a0 || a0 === 'status' || a0 === 'planos') {
+            if (!R?.plano || !ROB.planoDe('robo', R.plano) || a0 === 'planos') return escolherOpcao(planos(), '📋 Ver planos', secPl(), []);
+            if (!ativo) return escolherOpcao(`🤖 Seu *${ROB.PLANOS_ROBO[R.plano].nome}* venceu. O dinheiro aplicado voltou para o seu banco.\n\n${planos()}`, '📋 Ver planos', secPl(), [[`🔁 Renovar (${ab(ROB.precoPlano(R.plano))})`, 'robo renovar']]);
+            return escolherOpcao(ROB.textoRobo(me, P), '', [], [['💼 Aplicar tudo', 'robo aplicar tudo'], ['🏦 Resgatar', 'robo resgatar'], ['📝 Histórico', 'robo historico'], [R.ligado === false ? '▶️ Ligar' : '⏸️ Pausar', R.ligado === false ? 'robo ligar' : 'robo pausar']]);
+          }
+          if (['assinar', 'comprar', 'contratar', 'renovar'].includes(a0) || ROB.PLANOS_ROBO[a0]) {
+            const pl = ROB.PLANOS_ROBO[a0] ? a0 : ROB.PLANOS_ROBO[a1] ? a1 : (a0 === 'renovar' && R?.plano && ROB.PLANOS_ROBO[R.plano]) ? R.plano : null;
+            if (!pl) return escolherOpcao(planos(), '📋 Ver planos', secPl(), []);
+            const p = ROB.planosLista('robo').find(x => x.k === pl);
+            if (!args.map(x => x.toLowerCase()).includes('sim')) return escolherOpcao(`${p.emoji} *${p.nome}*\n\n📈 Rende de ${pc(p.min)} a ${pc(p.max)} ao dia (nunca negativo)\n💼 Aplica até ${fm(p.teto)}\n✅ Vale a pena aplicando a partir de ${ab(p.valer)}\n\n💸 *${fm(p.preco)}* por 7 dias${R?.plano === pl && ativo ? '\n⏳ Soma mais 7 dias ao que você já tem' : ''}`, '', [], [['✅ Contratar', `robo assinar ${pl} sim`]]);
+            const r = ROB.assinar(econ, me, 'robo', pl); salva();
+            return escolherOpcao(`${r.P.emoji} *${r.P.nome.toUpperCase()} ATIVADO!*\n\n💸 Pagou ${fm(r.valor)}\n⏳ Até ${new Date(r.ate).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}\n\nAgora aplique o valor que quer fazer render: ${P}robo aplicar 10k (ou tudo)`, '', [], [['💼 Aplicar tudo', 'robo aplicar tudo'], ['🤖 Robô', 'robo']]);
+          }
+          if (!R?.plano || !ROB.planoDe('robo', R.plano)) return escolherOpcao(`🤖 Você ainda não tem o robô investidor.\n\n${planos()}`, '📋 Ver planos', secPl(), []);
+          if (a0 === 'aplicar' || a0 === 'investir' || a0 === 'depositar') {
+            const tem = Math.max(0, Math.floor(me.wallet || 0)) + Math.max(0, Math.floor(me.bank || 0)); const cabe = Math.max(0, Math.floor(ROB.tetoRobo(R.plano) - (R.aplicado || 0)));
+            const v = /^(tudo|all|max)$/.test(a1) ? Math.min(tem, cabe) : ECOPRO.lerValor(args.slice(1).join(' '), tem);
+            if (!(v > 0)) return reply(`💼 Quanto aplicar? Ex.: ${P}robo aplicar 10k (ou tudo)\nCabe mais ${fm(cabe)} · você tem ${fm(tem)} (carteira + banco)`);
+            const r = ROB.aplicar(me, v); salva();
+            return escolherOpcao(`💼 Aplicou *${fm(r.v)}* no robô.${r.limitado ? '\n(foi o máximo que cabia ou o que você tinha)' : ''}\nAplicado agora: ${fm(r.aplicado)} de ${ab(r.teto)}\n📈 Rendendo ${pc(ROB.taxaAgora(R.plano), 2)} ao dia`, '', [], [['🤖 Robô', 'robo']]);
+          }
+          if (a0 === 'resgatar' || a0 === 'sacar' || a0 === 'tirar') {
+            const v = /^(tudo|all|max)$/.test(a1) ? Math.floor(R.aplicado || 0) : ECOPRO.lerValor(args.slice(1).join(' '), Math.floor(R.aplicado || 0));
+            if (!(v > 0)) return escolherOpcao(`🏦 Quanto resgatar? Aplicado: ${fm(R.aplicado || 0)}\nEx.: ${P}robo resgatar 10k`, '', [], [['🏦 Resgatar tudo', 'robo resgatar tudo']]);
+            const r = ROB.resgatar(me, v); salva(); return escolherOpcao(`🏦 Resgatou *${fm(r.v)}* para o seu banco.\nAinda aplicado: ${fm(r.aplicado)}`, '', [], [['🤖 Robô', 'robo']]);
+          }
+          if (a0 === 'historico' || a0 === 'log') return escolherOpcao(`📝 *O QUE O ROBÔ FEZ*\n\n${(R.log || []).slice(-15).reverse().map(([t, x]) => `• ${new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })} ${x}`).join('\n') || 'Nada ainda.'}`, '', [], [['🤖 Robô', 'robo']]);
+          if (a0 === 'pausar' || a0 === 'desligar' || a0 === 'off') { R.ligado = false; salva(); return escolherOpcao('⏸️ Robô pausado: enquanto estiver pausado, o dinheiro aplicado não rende (o plano continua contando).', '', [], [['▶️ Ligar', 'robo ligar']]); }
+          if (a0 === 'ligar' || a0 === 'on' || a0 === 'retomar') { R.ligado = true; R.ultimo = Date.now(); salva(); return escolherOpcao('▶️ Robô ligado de novo.', '', [], [['🤖 Robô', 'robo']]); }
+          if (a0 === 'cancelar') { if (!args.map(x => x.toLowerCase()).includes('sim')) return escolherOpcao('⚠️ Cancelar o robô? Ele para agora, o dinheiro aplicado volta para o seu banco e o que foi pago não volta.', '', [], [['✅ Cancelar robô', 'robo cancelar sim']]); const t = ROB.cancelar(me, 'robo'); salva(); return reply(`🛑 ${t}`); }
+          if (a0 === 'tarefa' || a0 === 'tarefas') {
+            const t = Object.keys(ROB.TAREFAS_ROBO).find(k => a1 && k.startsWith(a1)); const pl = ROB.PLANOS_ROBO[R.plano];
+            if (!t) return reply(`🧾 *Tarefas do robô*\n\n${pl.tarefas.map(k => `${ROB.tarefaOn(R, 'robo', k) ? '✅' : '⬜'} *${k}*: ${ROB.TAREFAS_ROBO[k]}`).join('\n')}\n\nDesligar: ${P}robo tarefa ${pl.tarefas[0]} off`);
+            if (!pl.tarefas.includes(t)) return reply(`🔒 "${t}" não está no seu plano.`); const off = /off|nao|desl/.test(tira(args[2]));
+            R.desligadas = off ? [...new Set([...(R.desligadas || []), t])] : (R.desligadas || []).filter(x => x !== t); salva(); return reply(`${off ? '⬜ Desligado' : '✅ Ligado'}: ${ROB.TAREFAS_ROBO[t]}`);
+          }
+          return escolherOpcao(`🤖 Comandos: ${P}robo · ${P}robo planos · ${P}robo assinar pro · ${P}robo aplicar 10k · ${P}robo resgatar tudo · ${P}robo historico · ${P}robo tarefa · ${P}robo pausar · ${P}robo cancelar`, '', [], [['🤖 Robô', 'robo']]);
+        } catch (er) { return reply('❌ ' + er.message); }
+      }
+      case 'gestor': case 'gerente': case 'roboempresa': case 'gestoria': case 'gestorempresa': {
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const fm = ECOPRO.fmt, ab = ECOPRO.abrev; const P = prefix; const salva = () => saveEconomy(econ);
+        const tira = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const a0 = tira(args[0]), a1 = tira(args[1]); const G = me.gestor; const ativo = ROB.gestorAtivo(me); const num = Number(String(args[1] || '').replace(',', '.').replace('%', ''));
+        const planos = () => `🧑‍💼 *GESTOR DE EMPRESA*\n\nTrabalha *a cada 1 segundo* em todas as suas empresas: coleta só o lucro, paga salários e imposto, repõe estoque e contrata. Nunca mexe no seu banco.\n\n${ROB.planosLista('gestor').map(p => `${p.emoji} *${p.nome}* — ${fm(p.preco)}/semana\n   ${p.desc}`).join('\n\n')}\n\n💡 Contratar: ${P}gestor assinar ceo`;
+        const secPl = () => [{ titulo: 'Planos do gestor', itens: ROB.planosLista('gestor').map(p => ({ t: `${p.emoji} ${p.nome}`, d: `${ab(p.preco)}/semana · ${p.desc}`, cmd: `gestor assinar ${p.k}` })) }];
+        try {
+          if (!EMPR_MOD.todasDe(me).length) return escolherOpcao(`🏢 O gestor cuida de empresas, e você ainda não tem nenhuma.\n💡 Abra uma: ${P}empresa abrir`, '', [], [['🏢 Empresas', 'empresa']]);
+          if (!a0 || a0 === 'status' || a0 === 'planos') {
+            if (!G?.plano || !ROB.planoDe('gestor', G.plano) || a0 === 'planos') return escolherOpcao(planos(), '📋 Ver planos', secPl(), []);
+            if (!ativo) return escolherOpcao(`🧑‍💼 Seu *${ROB.PLANOS_GESTOR[G.plano].nome}* venceu.\n\n${planos()}`, '📋 Ver planos', secPl(), [[`🔁 Renovar (${ab(ROB.precoPlano(G.plano, 'gestor'))})`, 'gestor renovar']]);
+            return escolherOpcao(ROB.textoGestor(me), '', [], [['⚡ Rodar agora', 'gestor agora'], ['⚙️ Ajustes', 'gestor config'], [G.ligado === false ? '▶️ Ligar' : '⏸️ Pausar', G.ligado === false ? 'gestor ligar' : 'gestor pausar']]);
+          }
+          if (['assinar', 'contratar', 'comprar', 'renovar'].includes(a0) || ROB.PLANOS_GESTOR[a0]) {
+            const pl = ROB.PLANOS_GESTOR[a0] ? a0 : ROB.PLANOS_GESTOR[a1] ? a1 : (a0 === 'renovar' && G?.plano && ROB.PLANOS_GESTOR[G.plano]) ? G.plano : null;
+            if (!pl) return escolherOpcao(planos(), '📋 Ver planos', secPl(), []);
+            const pp = ROB.PLANOS_GESTOR[pl];
+            if (!args.map(x => x.toLowerCase()).includes('sim')) return escolherOpcao(`${pp.emoji} *${pp.nome}*\n\n${pp.desc}\n\nFaz sozinho:\n${pp.tarefas.map(t => `• ${ROB.TAREFAS_GESTOR[t]}`).join('\n')}\n\n💸 *${fm(ROB.precoPlano(pl, 'gestor'))}* por 7 dias`, '', [], [['✅ Contratar', `gestor assinar ${pl} sim`]]);
+            const r = ROB.assinar(econ, me, 'gestor', pl); salva();
+            return escolherOpcao(`${r.P.emoji} *${r.P.nome.toUpperCase()} CONTRATADO!*\n\n💸 Pagou ${fm(r.valor)}\n⏳ Até ${new Date(r.ate).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}\n🏢 Cuida de ${EMPR_MOD.todasDe(me).length} empresa(s)`, '', [], [['⚡ Rodar agora', 'gestor agora'], ['🧑‍💼 Gestor', 'gestor']]);
+          }
+          if (!G?.plano || !ROB.planoDe('gestor', G.plano)) return escolherOpcao(`🧑‍💼 Você ainda não contratou o gestor.\n\n${planos()}`, '📋 Ver planos', secPl(), []);
+          if (a0 === 'relatorio' || a0 === 'historico' || a0 === 'log') return escolherOpcao(ROB.textoGestor(me), '', [], [['⚙️ Ajustes', 'gestor config'], ['🏢 Empresa', 'empresa']]);
+          if (a0 === 'pausar' || a0 === 'off' || a0 === 'desligar') { G.ligado = false; for (const e of EMPR_MOD.todasDe(me)) ROB.aplicarBonus(e, G); salva(); return escolherOpcao('⏸️ Gestor pausado (os bônus do plano ficam desligados enquanto isso).', '', [], [['▶️ Ligar', 'gestor ligar']]); }
+          if (a0 === 'ligar' || a0 === 'on') { G.ligado = true; for (const e of EMPR_MOD.todasDe(me)) ROB.aplicarBonus(e, G); salva(); return reply('▶️ Gestor trabalhando de novo.'); }
+          if (a0 === 'cancelar') { if (!args.map(x => x.toLowerCase()).includes('sim')) return escolherOpcao('⚠️ Dispensar o gestor? Ele para agora e o que foi pago não volta. A verba separada volta para o seu banco.', '', [], [['✅ Dispensar', 'gestor cancelar sim']]); const t = ROB.cancelar(me, 'gestor'); salva(); return reply(`🛑 ${t}`); }
+          if (a0 === 'agora' || a0 === 'rodar') {
+            if (!ativo) return reply(`🧑‍💼 O plano venceu. Renove: ${P}gestor renovar`);
+            if (G.agoraEm && Date.now() - G.agoraEm < 60e3) return reply('⏳ Espere um minuto para pedir de novo.');
+            await ROB.carregarModulos(); G.agoraEm = Date.now(); const id = Object.keys(econ.users).find(k => econ.users[k] === me) || IDENT.canon(sender);
+            const f = ROB.rodarGestor(econ, id, me, { forcar: true }); salva();
+            return escolherOpcao(`🧑‍💼 *O que o gestor fez agora*\n\n${f.slice(0, 10).map(x => `• ${x}`).join('\n') || 'Tudo em dia: nada para fazer agora.'}`, '', [], [['🧑‍💼 Gestor', 'gestor'], ['🏢 Empresa', 'empresa']]);
+          }
+          if (a0 === 'config' || a0 === 'configurar' || a0 === 'ajustes') {
+            const pl = ROB.PLANOS_GESTOR[G.plano];
+            return escolherOpcao(`⚙️ *AJUSTES DO GESTOR*\n\n💵 Paga os salários às: *${G.horaSalario ?? 18}h*\n    Mudar: ${P}gestor hora 18\n🏦 Guarda o lucro: *${G.destino === 'carteira' ? 'na carteira' : 'no banco'}*\n    Mudar: ${P}gestor destino ${G.destino === 'carteira' ? 'banco' : 'carteira'}${pl.tarefas.includes('crescer') ? `\n🏗️ Separa para crescer: *${G.verbaPct || 0}%* de cada coleta (verba: ${fm(G.verba || 0)})\n    Mudar: ${P}gestor verba 20` : ''}\n\n*O que ele faz*\n${pl.tarefas.map(t => `${ROB.tarefaOn(G, 'gestor', t) ? '✅' : '⬜'} ${ROB.TAREFAS_GESTOR[t]} _(${t})_`).join('\n')}\n\nDesligar uma: ${P}gestor tarefa ${pl.tarefas[0]} off`, '', [], [['⚡ Rodar agora', 'gestor agora'], ['🧑‍💼 Gestor', 'gestor']]);
+          }
+          if (a0 === 'hora') { if (!(num >= 0 && num <= 23)) return reply(`Use: ${P}gestor hora 18 (0 a 23)`); G.horaSalario = Math.floor(num); salva(); return reply(`💵 Salários pagos todo dia a partir das ${G.horaSalario}h.`); }
+          if (a0 === 'verba') { if (!ROB.PLANOS_GESTOR[G.plano].tarefas.includes('crescer')) return reply('🔒 Fazer a empresa crescer é a partir do plano CEO.'); if (!(num >= 0 && num <= 90)) return reply(`Use: ${P}gestor verba 20 (0% a 90%)`); G.verbaPct = num; salva(); return reply(num ? `🏗️ ${num}% de cada coleta vira verba para subir o nível da empresa.` : '🏗️ Verba desligada: todo o lucro vai para você.'); }
+          if (a0 === 'destino') { G.destino = a1 === 'carteira' ? 'carteira' : 'banco'; salva(); return reply(`🏦 O lucro coletado vai para ${G.destino === 'banco' ? 'o banco' : 'a carteira'}.`); }
+          if (a0 === 'tarefa' || a0 === 'tarefas') { const t = Object.keys(ROB.TAREFAS_GESTOR).find(k => a1 && k.startsWith(a1)); if (!t) return reply(`Tarefas: ${Object.keys(ROB.TAREFAS_GESTOR).join(', ')}`); if (!ROB.PLANOS_GESTOR[G.plano].tarefas.includes(t)) return reply(`🔒 "${t}" não está no seu plano.`); const off = /off|nao|desl/.test(tira(args[2])); G.desligadas = off ? [...new Set([...(G.desligadas || []), t])] : (G.desligadas || []).filter(x => x !== t); salva(); return reply(`${off ? '⬜ Desligado' : '✅ Ligado'}: ${ROB.TAREFAS_GESTOR[t]}`); }
+          return escolherOpcao(`🧑‍💼 Comandos: ${P}gestor · ${P}gestor planos · ${P}gestor assinar ceo · ${P}gestor config · ${P}gestor agora · ${P}gestor pausar · ${P}gestor cancelar`, '', [], [['🧑‍💼 Gestor', 'gestor']]);
+        } catch (er) { return reply('❌ ' + er.message); }
+      }
+      case 'tempoaulas': case 'aulasemtempo': case 'tempoestudo': {
+        if (!isOwner) return reply('🚫 Só o dono do bot.');
+        const a0 = String(args[0] || '').toLowerCase(); const atual = !!ECOPRO.cfg().aulaSemTempo;
+        if (!a0) return escolherOpcao(`📚 *TEMPO ENTRE AULAS*\n\nAgora: ${atual ? '⚡ *desligado* — cada .estudar já é uma aula' : '⏳ *ligado* — espera os minutos de cada curso'}`, '', [], [[atual ? '⏳ Ligar o tempo' : '⚡ Desligar o tempo', `tempoaulas ${atual ? 'on' : 'off'}`]]);
+        const semTempo = /off|desl|nao|sem/.test(a0); ECOPRO.salvarCfg({ aulaSemTempo: semTempo });
+        return reply(semTempo ? '⚡ Tempo entre aulas *desligado*: agora dá para estudar sempre que usar o .estudar.' : '⏳ Tempo entre aulas *ligado* de novo (os minutos de cada curso, editáveis no painel).');
+      }
+      case 'ajustarsalario': case 'ajustarsalário': case 'mudarsalario': {
+        const econ = loadEconomy(); const me = EMPR_MOD.comoUso(getEcoUser(econ, sender)); const e = me.empresa; if (!e) return reply('Você não tem empresa.');
+        const __dgA = (q.match(/@(\d{8,16})/) || [])[1]; const jA = (menc_jid2 && menc_jid2[0]) || (__dgA ? await __astaParaLid(/^55\d{10,11}$/.test(__dgA) ? `${__dgA}@s.whatsapp.net` : `${__dgA}@lid`) : null);
+        const kA = jA ? (e.funcionarios || []).find(x => x === jA || IDENT.mesmaPessoa?.(x, jA)) : null; const valTxt = args.filter(x => !x.startsWith('@'))[0];
+        if (jA && !kA) return reply('❌ Essa pessoa não trabalha na sua empresa.');
+        if (!valTxt) { const fsA = e.funcionarios || []; return escolherOpcao(`✏️ *SALÁRIOS — ${e.nome}*\n\nPadrão: ${e.salario > 0 ? ECOPRO.fmt(e.salario) : 'não definido'}\n${fsA.map(f => `• @${String(f).split('@')[0]}: ${ECOPRO.fmt(Number(e.salarios?.[f] ?? e.salario) || 0)}${e.salarios?.[f] != null ? ' (próprio)' : ''}`).join('\n') || 'Sem funcionários.'}\n\n${prefix}ajustarsalario <valor> — muda o de todos\n${prefix}ajustarsalario @pessoa <valor> — só de uma pessoa`, '', [], [['💵 Pagar todos', 'pagarfuncionarios']], { mentions: fsA }); }
+        const v = Math.round(ECOPRO.lerValor(valTxt)); if (!(v >= 0) || !Number.isFinite(v)) return reply('❌ Valor inválido. Ex.: 5k, 20 mil, 1kk');
+        if (kA) { e.salarios = { ...(e.salarios || {}), [kA]: v }; saveEconomy(econ); try { await nazu.sendMessage(kA, { text: `✏️ Seu salário na *${e.nome}* mudou para *${ECOPRO.fmt(v)}*.` }); } catch { } return reply(`✅ Salário de @${String(kA).split('@')[0]}: *${ECOPRO.fmt(v)}*`, { mentions: [kA] }); }
+        e.salario = v; e.salarios = {}; saveEconomy(econ); return escolherOpcao(`✅ Salário de todos na *${e.nome}*: *${ECOPRO.fmt(v)}*\n💡 Com salário fixo, os funcionários não recebem mais a % da coleta: pague com ${prefix}pagarfuncionarios`, '', [], [['💵 Pagar agora', 'pagarfuncionarios']]);
+      }
+      case 'vagasempresas':
+      case 'contratando':
+      case 'candidatar': case 'transferencia': case 'transferência': case 'pedirtransferencia':
+      case 'pagarfuncionarios':
+      case 'pagarfuncionario':
+      case 'pagarsalarios':
+      case 'sairdaempresa': {
+        if (!groupData.modorpg) return reply(`⚔️ O Modo RPG está desligado neste grupo. Um admin liga com ${prefix}modorpg`);
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const eu = IDENT.canon(sender);
+        try {
+          if (['pagarfuncionarios', 'pagarfuncionario', 'pagarsalarios'].includes(command)) {
+            const r = EMPR_MOD.pagarFuncionarios(me, econ); saveEconomy(econ);
+            const ms = r.pagos.map(([id]) => id); const salDeI = (id) => Math.round(Number(r.e.salarios?.[id] ?? r.e.salario) || 0);
+            // avisa cada funcionário no privado que o dinheiro caiu
+            for (const [id, v] of r.pagos) { if (!(v > 0)) continue; try { await nazu.sendMessage(id, { text: `💵 *SALÁRIO NA CONTA!*\n\nA *${r.e.nome}* acabou de te pagar *${ECOPRO.fmt(v)}*${v < salDeI(id) ? ` (parcial: o combinado é ${ECOPRO.fmt(salDeI(id))})` : ''}.\n💼 Sua carteira agora: ${ECOPRO.fmt(econ.users[id]?.wallet || 0)}` }); } catch { } await new Promise(rr => setTimeout(rr, 800)); }
+            return escolherOpcao(`💵 *SALÁRIOS PAGOS* — ${r.e.nome}\n\n${r.pagos.map(([id, v]) => `• @${String(id).split('@')[0]}: ${ECOPRO.fmt(v)}${v < salDeI(id) ? ' (parcial)' : ''}`).join('\n')}\n\n💰 Total: *${ECOPRO.fmt(r.total)}* (do caixa e da sua carteira)${r.faltou ? `\n⚠️ Faltou ${ECOPRO.fmt(r.faltou)} — colete a empresa ou junte dinheiro` : ''}\n📩 Cada funcionário recebeu o aviso no privado.\n\n✏️ Ajustar: ${prefix}ajustarsalario @pessoa <valor> · ${prefix}ajustarsalario <valor> (todos)`, '✏️ Ajustar salário', [{ titulo: 'Ajustar de quem?', itens: ms.slice(0, 10).map(id => ({ t: `✏️ ${String(id).split('@')[0]}`, d: `hoje: ${ECOPRO.fmt(salDeI(id))}`, cmd: `ajustarsalario @${String(id).split('@')[0]}` })) }], [], { mentions: ms });
+          }
+          if (command === 'sairdaempresa') {
+            const ond = EMPR_MOD.empregoDe(econ, eu); if (!ond) { delete me.empregadoEm; saveEconomy(econ); return reply('Você não trabalha em nenhuma empresa de jogador.'); }
+            ond.e.funcionarios = ond.e.funcionarios.filter(x => x !== eu); if (ond.e.cargos) delete ond.e.cargos[eu]; delete me.empregadoEm; saveEconomy(econ); try { await nazu.sendMessage(ond.donoId, { text: `👋 @${eu.split('@')[0]} pediu demissão da *${ond.e.nome}*.`, mentions: [eu] }); } catch { }
+            return reply(`👋 Você pediu demissão da *${ond.e.nome}*.`);
+          }
+          if (['transferencia', 'transferência', 'pedirtransferencia'].includes(command)) { command = 'candidatar'; if (!args.some(x => /^mudar$/i.test(x))) args.push('mudar'); }
+          if (command === 'candidatar') {
+            const __dgC2 = (q.match(/@(\d{8,16})/) || [])[1]; const jC = (menc_jid2 && menc_jid2[0]) || (__dgC2 ? await __astaParaLid(/^55\d{10,11}$/.test(__dgC2) ? `${__dgC2}@s.whatsapp.net` : `${__dgC2}@lid`) : null);
+            const kC = jC ? Object.keys(econ.users).find(x => x === jC || IDENT.mesmaPessoa?.(x, jC)) : null;
+            if (!kC || !econ.users[kC]?.empresa) return reply(`Use: ${prefix}candidatar @dono · veja quem está contratando em ${prefix}vagasempresas`);
+            if (kC === eu) return reply('A empresa é sua. 😄');
+            const atualC = EMPR_MOD.empregoDe(econ, eu); const querMudar = args.some(x => /^(mudar|sim|transferir|transferencia)$/i.test(x));
+            if (atualC && atualC.e === econ.users[kC].empresa) return reply(`Você já trabalha na *${atualC.e.nome}*. 😄`);
+            if (atualC && !querMudar) { const mC = EMPR_MOD.multaSaida(atualC.e); return escolherOpcao(`*VOCÊ JÁ TRABALHA NA ${atualC.e.nome.toUpperCase()}*\nCargo: ${EMPR_MOD.cargoDe(atualC.e, eu).nome}\n\nPara mudar para a *${econ.users[kC].empresa.nome}* você paga a multa de saída da empresa atual: *${ECOPRO.fmt(mC)}* (só se o novo patrão te contratar).\nSua carteira: ${ECOPRO.fmt(me.wallet)}`, '', [], [[`Mudar (multa ${ECOPRO.abrev(mC)})`, `candidatar @${String(kC).split('@')[0]} mudar`], ['Ficar onde estou', 'meuemprego']]); }
+            if (atualC && (Number(me.wallet) || 0) < EMPR_MOD.multaSaida(atualC.e)) return reply(`❌ A multa para sair da ${atualC.e.nome} é ${ECOPRO.fmt(EMPR_MOD.multaSaida(atualC.e))} e você tem ${ECOPRO.fmt(me.wallet)} na carteira.`);
+            const e = EMPR_MOD.candidatar(econ.users[kC].empresa, eu, !!atualC); saveEconomy(econ);
+            const tC = `📝 *NOVA CANDIDATURA* — ${e.nome}\n\n@${getUserName(sender)} quer trabalhar com você.\n📊 Score ${ECOPRO.scoreDe(me)} · nível profissional ${Math.floor((me.xpTrabalho || 0) / 3)}${e.salario > 0 ? `\n💵 Salário da vaga: ${ECOPRO.fmt(e.salario)}` : ''}\n\n@${String(kC).split('@')[0]}, contrata?`;
+            let foiPv = false; try { await sendButtons(nazu, kC, { text: tC + (isGroup ? `\n\n📍 Pedido feito no grupo ${groupName}` : ''), footer: '★彡 ASTA MD 彡★', mentions: [sender, kC], publico: true, forcarBotoes: true, buttons: [quickReply('🤝 Contratar', `${prefix}empresa contratar @${String(eu).split('@')[0]}`), quickReply('❌ Recusar', `${prefix}empresa recusar @${String(eu).split('@')[0]}`)] }); foiPv = true; } catch { try { await nazu.sendMessage(kC, { text: `${tC}\n\n${prefix}empresa contratar @${String(eu).split('@')[0]}\n${prefix}empresa recusar @${String(eu).split('@')[0]}`, mentions: [sender, kC] }); foiPv = true; } catch { } }
+            return reply(foiPv ? `📝 Candidatura enviada no privado de @${String(kC).split('@')[0]}! Você recebe a resposta por aqui ou no privado.` : tC, { mentions: [kC, sender] });
+          }
+          const l = EMPR_MOD.vagasAbertas(econ);
+          if (!l.length) return reply(`📢 Nenhuma empresa de jogador está contratando agora.\n💡 Donos: ${prefix}empresa vagas <quantas> <salário>\n💼 Empregos do bot: ${prefix}vagas`);
+          return escolherOpcao(`📢 *EMPRESAS CONTRATANDO*\n\n${l.slice(0, 15).map(x => `${EMPR_MOD.TIPOS[x.e.tipo].emoji} *${x.e.nome}* — ${x.livres} vaga(s)\n   💵 ${x.salario ? ECOPRO.fmt(x.salario) + ' por pagamento' : `${Math.round(EMPR_MOD.SALARIO_FUNC * 100)}% de cada coleta`} · de @${String(x.donoId).split('@')[0]}`).join('\n')}\n\n💡 Funcionário também aumenta o lucro da empresa em ${Math.round(EMPR_MOD.BONUS_FUNC * 100)}%.`, '📝 Me candidatar', [{ titulo: 'Vagas', itens: l.slice(0, 10).map(x => ({ t: `${EMPR_MOD.TIPOS[x.e.tipo].emoji} ${x.e.nome}`, d: `${x.livres} vaga(s) · ${x.salario ? ECOPRO.fmt(x.salario) : '% da coleta'}`, cmd: `candidatar @${String(x.donoId).split('@')[0]}` })) }], []);
+        } catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'mochila':
+      case 'usar':
+      case 'bonus':
+      case 'meusbonus':
+      case 'compraritem': {
+        if (!groupData.modorpg) return reply(`⚔️ O Modo RPG está desligado neste grupo. Um admin liga com ${prefix}modorpg`);
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        try {
+          if (command === 'compraritem') { const k = CONS.acharItem(args[0]); if (!k) return reply(`❌ Item não encontrado. Veja a ${prefix}loja`); const r = CONS.comprar(me, k, parseInt(args[1], 10) || 1); saveEconomy(econ); return escolherOpcao(`✅ Comprou ${r.qtd}x ${r.it.emoji} *${r.it.nome}* por ${ECOPRO.fmt(r.total)}\n🎒 Está na sua mochila.\n💼 Carteira: ${ECOPRO.fmt(me.wallet)}`, '', [], [[`✨ Usar agora`, `usar ${k}`], ['🎒 Mochila', 'mochila']]); }
+          if (command === 'usar') { const k = CONS.acharItem(args.join(' ')); if (!k) { const ks = Object.keys(me.mochila || {}).filter(x => CONS.CATALOGO[x]); if (!ks.length) return reply(`🎒 Sua mochila está vazia. Compre na ${prefix}loja`); return escolherOpcao('✨ *USAR ITEM*\n\nQual?', '✨ Escolher', [{ titulo: 'Mochila', itens: ks.map(x => ({ t: `${CONS.CATALOGO[x].emoji} ${CONS.CATALOGO[x].nome}`, d: `${me.mochila[x]}x · ${CONS.descricao(CONS.CATALOGO[x].ef)}`.slice(0, 72), cmd: `usar ${x}` })) }], []); } const r = CONS.usar(me, k); saveEconomy(econ); return reply(`${r.it.emoji} *${r.it.nome}*\n\n✨ ${r.txt}${me.mochila?.[k] ? `\n🎒 Ainda tem ${me.mochila[k]}` : ''}`); }
+          if (command === 'bonus' || command === 'meusbonus') { const a = CONS.ativos(me); return reply(a.length ? `✨ *SEUS BÔNUS ATIVOS*\n\n${a.map(b => `${CONS.BUFFS[b.tipo]}: +${b.v}% · ${b.nome} · faltam ${b.minRest} min`).join('\n')}` : `✨ Nenhum bônus ativo.\n💡 Compre na ${prefix}loja ou nos ${prefix}lugares da cidade.`); }
+          const ks = Object.keys(me.mochila || {}).filter(x => CONS.CATALOGO[x]);
+          if (!ks.length) return escolherOpcao(`🎒 *MOCHILA*\n\nVazia. Compre itens na loja.`, '', [], [['🛍️ Abrir a loja', 'loja']]);
+          return escolherOpcao(`🎒 *MOCHILA*\n\n${ks.map(x => `${CONS.CATALOGO[x].emoji} ${CONS.CATALOGO[x].nome} ×${me.mochila[x]}\n   ${CONS.descricao(CONS.CATALOGO[x].ef)}`).join('\n')}`, '✨ Usar', [{ titulo: 'Usar', itens: ks.map(x => ({ t: `${CONS.CATALOGO[x].emoji} ${CONS.CATALOGO[x].nome}`, d: `${me.mochila[x]}x`, cmd: `usar ${x}` })) }], ks.slice(0, 3).map(x => [`✨ ${CONS.CATALOGO[x].nome}`.slice(0, 20), `usar ${x}`]));
+        } catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'temporadaeco':
+      case 'rankingeco':
+      case 'ligaeco': {
+        const econ = loadEconomy(); TEMP.garantirTemporada(econ); const r = await TEMP.ranking(econ); const st = TEMP.estadoT(); const pr = TEMP.premiosAgora();
+        const fimMes = new Date(); fimMes.setMonth(fimMes.getMonth() + 1, 1); fimMes.setHours(0, 0, 0, 0); const dias = Math.max(0, Math.ceil((fimMes - Date.now()) / 864e5));
+        const bloco = (k, l, val) => `${TEMP.CATS[k]}\n${l.slice(0, 5).map((x, i) => `${['🥇', '🥈', '🥉', '4º', '5º'][i]} ${x.nome} — ${val(x)}`).join('\n') || '   ninguém ainda'}`;
+        const txt = `🏆 *TEMPORADA ${String(st.mes || '...').split('-').reverse().join('/')}*\nAcaba em ${dias} dia(s)\n\n*Prêmios de cada ranking*\n🥇 ${ECOPRO.fmt(pr[0])}\n🥈 ${ECOPRO.fmt(pr[1])}\n🥉 ${ECOPRO.fmt(pr[2])}\n\n${bloco('rico', r.rico, x => ECOPRO.fmt(x.pat))}\n\n${bloco('cresceu', r.cresceu, x => '+' + ECOPRO.fmt(x.cresceu))}\n\n${bloco('empresa', r.empresa, x => `${x.empNome} (${ECOPRO.abrev(x.empresa)})`)}`;
+        try { const img = await TEMP.podioPng({ cats: { rico: r.rico.slice(0, 3), cresceu: r.cresceu.slice(0, 3), empresa: r.empresa.slice(0, 3) } }, `Temporada ${st.mes || ''}`); return nazu.sendMessage(from, { image: img, caption: txt }, { quoted: info }); } catch (e) { console.error('[TEMPORADA] imagem:', e.message); }
+        return reply(txt);
+      }
+      case 'minhasemana':
+      case 'resumosemana': {
+        const econ = loadEconomy(); const r = await TEMP.resumoSemana(econ, IDENT.canon(sender));
+        if (!r) return reply('📅 Ainda não tenho dados seus.');
+        return reply(TEMP.textoResumo(r, pushname));
+      }
+      case 'metas':
+      case 'resgatarmetas': {
+        const eu = IDENT.canon(sender);
+        if (command === 'resgatarmetas') { const econ = loadEconomy(); try { const r = TEMP.resgatar(econ, eu); saveEconomy(econ); return reply(`🎯 *METAS RESGATADAS!*\n\n${r.pegas.map(x => `✅ ${x}`).join('\n')}\n\n💰 Recebeu *${ECOPRO.fmt(r.total)}*`); } catch (e) { return reply('❌ ' + e.message); } }
+        const m = TEMP.metasDe(eu); const bar = (p, a) => '▰'.repeat(Math.round(p / a * 8)) + '▱'.repeat(8 - Math.round(p / a * 8));
+        const lin = (x) => `${x.pega ? '✅' : x.feita ? '🎁' : '⏳'} ${x.nome}\n   ${bar(x.prog, x.alvo)} ${x.prog}/${x.alvo} · prêmio ${ECOPRO.fmt(x.premio)}${x.pega ? ' (pego)' : ''}`;
+        const pronto = [...m.dia, ...m.sem].some(x => x.feita && !x.pega);
+        const txt = `🎯 *METAS DA ECONOMIA*\n\n📅 *Hoje*\n${m.dia.map(lin).join('\n')}\n\n🗓️ *Esta semana*\n${m.sem.map(lin).join('\n')}\n\n💡 Mudam todo dia (as semanais toda segunda).`;
+        if (pronto) { try { await sendButtons(nazu, from, { text: txt, footer: '★彡 ASTA MD 彡★', quoted: info, buttons: [quickReply('🎁 Resgatar prêmios', `${prefix}resgatarmetas`)] }); return; } catch { } }
+        return reply(txt + (pronto ? `\n\n🎁 ${prefix}resgatarmetas` : ''));
+      }
+      case 'aprovarcredito':
+      case 'recusarcredito': {
+        const pd = CRED.pedido(args[0]); if (!pd) return reply('❌ Pedido não encontrado ou já expirou (vale 10 minutos).');
+        if (!(IDENT.mesmaPessoa?.(pd.donoId, sender) || pd.donoId === IDENT.canon(sender))) return reply('🚫 Só o dono do banco pode responder esse pedido.');
+        if (command === 'recusarcredito') { CRED.recusar(pd.id); return reply(`❌ O banco recusou o empréstimo de @${String(pd.clienteId).split('@')[0]}.`, { mentions: [pd.clienteId] }); }
+        const econ = loadEconomy();
+        try { const r = CRED.aprovar(pd.id, econ); saveEconomy(econ); return reply(`✅ *EMPRÉSTIMO APROVADO* pelo ${r.e.nome}\n\n👤 @${String(pd.clienteId).split('@')[0]} recebeu *${ECOPRO.fmt(pd.valor)}*\n🧾 ${pd.n}x de ${ECOPRO.fmt(pd.parcela)} (total ${ECOPRO.fmt(pd.total)})\n🏦 As parcelas voltam para o banco · cobrança automática no vencimento\n💰 Disponível para emprestar: ${ECOPRO.fmt(EMPR_MOD.podeEmprestar(r.e))}`, { mentions: [pd.clienteId] }); }
+        catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'creditobanco':
+      case 'meubancoempresa': case 'gerenciarbanco': {
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const e = me.empresa;
+        if (!EMPR_MOD.ehBanco(e)) return reply(`🏦 Você não tem banco. Abra um: ${prefix}empresa abrir cooperativa`);
+        EMPR_MOD.atualizarBanco(e); const cr = EMPR_MOD.creditoBanco(e); const meuId = IDENT.canon(sender);
+        const clientes = Object.entries(econ.users).filter(([, u]) => u?.divida?.plano?.credor === meuId && u.divida.valor > 0);
+        const pend = CRED.pedidosDoBanco(meuId); saveEconomy(econ);
+        return reply(`🏦 *${e.nome.toUpperCase()}*\n\n💰 Caixa: ${ECOPRO.fmt(e.caixa)}\n🏦 Depósitos dos clientes: ${ECOPRO.fmt(EMPR_MOD.totalDepositos(e))} (paga ${String(e.banco.juros).replace('.', ',')}%/dia)\n📤 Emprestado (dos depósitos): ${ECOPRO.fmt(e.banco.emprestado || 0)}${e.banco.perdas ? ` · 💥 perdas com calote: ${ECOPRO.fmt(e.banco.perdas)}` : ''}\n✅ Disponível para emprestar: *${ECOPRO.fmt(EMPR_MOD.podeEmprestar(e))}*\n📥 Já recebeu de parcelas: ${ECOPRO.fmt(e.banco.recebido || 0)}\n🛡️ Fundo garantidor pago: ${ECOPRO.fmt(e.banco.fgcPago || 0)}\n\n💳 Crédito: ${cr.ativo ? '🟢 ligado' : '🔴 desligado'} · juros ${String(cr.mult).replace('.', ',')}× a tabela do bot${cr.autoScore ? ` · aprova sozinho score ${cr.autoScore}+` : ''}${cr.max ? ` · máx ${ECOPRO.fmt(cr.max)}` : ''}\n👥 Clientes pagando: ${clientes.length}${clientes.length ? '\n' + clientes.slice(0, 10).map(([id, u]) => `• @${String(id).split('@')[0]} — falta ${ECOPRO.fmt(u.divida.valor)}${PARC.bloqueado(u) ? ' 🚫' : ''}`).join('\n') : ''}${pend.length ? `\n\n⏳ Pedidos esperando: ${pend.map(p => `${p.id} (${ECOPRO.fmt(p.valor)})`).join(', ')}` : ''}\n\n⚙️ ${prefix}empresa credito on|off · juros <0,5 a 2> · auto <score|0> · max <valor>`, { mentions: clientes.slice(0, 10).map(([id]) => id) });
+      }
+      case 'investirbanco':
+      case 'acoesbancos':
+      case 'bancosnabolsa': {
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const lb = EMPR_MOD.bancosNaBolsa(econ); saveEconomy(econ);
+        if (!lb.length) return reply(`🏦 Nenhum banco está na bolsa ainda.\n\n💡 Quem tem um banco/cooperativa e mais de *${ECOPRO.fmt(EMPR_MOD.minimoIpoBanco())}* pode abrir o capital: ${prefix}empresa ipo <cotas> <preço>`);
+        const txt = `🏦 *BANCOS NA BOLSA*\n\nCompre ações e receba dividendos toda vez que o dono coletar o lucro.\n💼 Sua carteira: ${ECOPRO.fmt(me.wallet)}\n\n${lb.map((b, i) => `${i + 1}. *${b.nome}* — ${ECOPRO.fmt(b.preco)}/ação ${b.var24h > 0.005 ? '🟢▲' : b.var24h < -0.005 ? '🔴▼' : '⚪'} ${b.var24h >= 0 ? '+' : ''}${b.var24h.toFixed(2).replace('.', ',')}%\n   de @${getUserName(b.donoId)} · ${b.aVenda} à venda · ${b.socios} sócio(s) · paga ${String(b.juros).replace('.', ',')}%/dia a quem deposita`).join('\n\n')}\n\n💡 ${prefix}comprarcota @dono <qtd> · ${prefix}vendercota @dono <qtd> · ${prefix}minhascotas`;
+        return escolherOpcao(txt, '🏦 Comprar ações', [{ titulo: 'Bancos na bolsa', itens: lb.filter(b => b.aVenda > 0).map(b => ({ t: `${b.nome}`, d: `${ECOPRO.fmt(b.preco)} por ação · ${b.aVenda} à venda`, cmd: `comprarcota @${String(b.donoId).split('@')[0]}` })) }], lb.filter(b => b.aVenda > 0).slice(0, 2).map(b => [`📈 ${b.nome}`.slice(0, 20), `comprarcota @${String(b.donoId).split('@')[0]} 1`]));
+      }
       case 'investir':
-      case 'invest': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
+      case 'invest':
+      case 'comprarativo': {
+        if (!groupData.modorpg) return reply(`⚔️ Investimentos funcionam em grupos com o Modo RPG ligado (${prefix}modorpg).`);
+        const k = ECOPRO.acharAtivo(args[0]);
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        // bancos e empresas dos jogadores que abriram capital também entram no .investir
+        const __semAc = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const naBolsaI = Object.entries(econ.users || {}).flatMap(([dn, u]) => EMPR_MOD.todasDe(u).filter(e0 => e0?.acoes).map(e0 => { const e = EMPR_MOD.atualizar(e0); return { id: EMPR_MOD.chaveEmp(dn, u, e0), dono: dn, u, e, preco: EMPR_MOD.precoCota(e), banco: EMPR_MOD.ehBanco(e) }; })).sort((x, y) => (y.banco - x.banco) || (y.preco - x.preco));
+        if (!k && naBolsaI.length && (args[0] || (menc_jid2 && menc_jid2[0]))) {
+          const __dgI = (q.match(/@(\d{8,16})/) || [])[1];
+          const __jI = (menc_jid2 && menc_jid2[0]) || (__dgI ? await __astaParaLid(/^55\d{10,11}$/.test(__dgI) ? `${__dgI}@s.whatsapp.net` : `${__dgI}@lid`) : null);
+          const __nomeI = __semAc(args.filter(x => !/^@/.test(x) && !/^\d+$/.test(x)).join(' '));
+          const alvoI = __jI ? naBolsaI.find(x => x.id === __jI || IDENT.mesmaPessoa?.(x.dono, __jI)) : (__nomeI.length >= 3 ? naBolsaI.find(x => __semAc(x.e.nome).includes(__nomeI)) : null);
+          if (alvoI) {
+            if (IDENT.mesmaPessoa?.(alvoI.dono, sender) || alvoI.dono === IDENT.canon(sender)) return reply('Essa empresa é sua. 😄');
+            const qtdI = parseInt(args.find(x => /^\d+$/.test(x)), 10);
+            const dI = String(alvoI.dono).split('@')[0];
+            if (!qtdI) return pedirValor(`${alvoI.banco ? '🏦' : '📈'} *INVESTIR EM ${alvoI.e.nome.toUpperCase()}*\n\n💰 ${ECOPRO.fmt(alvoI.preco)} por cota · ${alvoI.e.acoes.aVenda || 0} à venda\n📊 Cada cota = 1% dos dividendos a cada coleta (lucra ${ECOPRO.fmt(EMPR_MOD.lucroHora(alvoI.e))}/h)\n💼 Sua carteira: ${ECOPRO.fmt(me.wallet)}\n\nQuantas cotas você quer?`, `comprarcota ${alvoI.e.acoes.ticker || '@' + dI} {v}`, { sugestoes: ['1', '5', '10'], fixo: true, dica: 'quantidade de cotas' });
+            try {
+              const r = EMPR_MOD.comprarCota(me, IDENT.canon(sender), alvoI.u, qtdI, alvoI.id); saveEconomy(econ);
+              return reply(`✅ *INVESTIMENTO FEITO*\n\n${alvoI.banco ? '🏦' : '📈'} ${r.e.nome}\n🎫 ${qtdI} cota(s) a ${ECOPRO.fmt(r.preco)} = *${ECOPRO.fmt(r.total)}*\n📊 Você tem ${r.e.acoes.donos[IDENT.canon(sender)] || qtdI} cota(s) = ${r.e.acoes.donos[IDENT.canon(sender)] || qtdI}% dos dividendos de cada coleta\n💼 Carteira: ${ECOPRO.fmt(me.wallet)}\n\n💡 ${prefix}minhascotas · ${prefix}vendercota @${dI} <qtd>`);
+            } catch (e) { return reply('❌ ' + e.message); }
+          }
+        }
+        if (!k) {
+          const qsI = ECOPRO.cotacoes();
+          return escolherOpcao(`📈 *INVESTIR*\n\nEm que você quer investir?\n💼 Sua carteira: *${ECOPRO.fmt(me.wallet)}* moedas\n💸 Taxa: ${ECOPRO.cfg().taxaInvestPct}% para comprar e para vender${naBolsaI.length ? `\n\n🏦 *Bancos e empresas da galera na bolsa:*\n${naBolsaI.slice(0, 6).map(x => `${x.banco ? '🏦' : '📈'} ${x.e.nome} — ${ECOPRO.fmt(x.preco)}/cota (${x.e.acoes.aVenda || 0} à venda)`).join('\n')}\n💡 ${prefix}investir @dono <cotas> ou ${prefix}investir <nome> <cotas>` : ''}`, '📊 Escolher ativo',
+            [...(naBolsaI.length ? [{ titulo: '🏦 Bancos e empresas da galera', itens: naBolsaI.slice(0, 10).map(x => ({ t: `${x.banco ? '🏦' : (EMPR_MOD.TIPOS[x.e.tipo]?.emoji || '📈')} ${x.e.nome}`, d: `${ECOPRO.fmt(x.preco)} por cota · ${x.e.acoes.aVenda || 0} à venda${x.banco ? ' · banco' : ''}`, cmd: `investir @${String(x.id).split('@')[0]}` })) }] : []), ...Object.entries(ECOPRO.CATEGORIAS).map(([c, n]) => ({ titulo: n, itens: qsI.filter(q => q.cat === c).map(q => ({ t: `${q.emoji} ${q.nome}`, d: `${ECOPRO.fmtPreco(q.preco)} moedas · 24h ${q.var24h >= 0 ? '+' : ''}${q.var24h.toFixed(2).replace('.', ',')}%${q.fixo ? ' · protege da inflação' : ''}`, cmd: `investir ${q.apelidos[0]}` })) }))],
+            [['💵 Dólar', 'investir dolar'], ['₿ Bitcoin', 'investir bitcoin']]);
+        }
+        const v = ECOPRO.lerValor(args[1], me.wallet);
+        if (!v) { const aI = ECOPRO.ATIVOS[k]; return pedirValor(`${aI.emoji} *INVESTIR EM ${aI.nome.toUpperCase()}*\n\n🏷️ Preço agora: *${ECOPRO.fmtPreco(ECOPRO.preco(k))}* moedas\n💼 Sua carteira: *${ECOPRO.fmt(me.wallet)}*\n\nQuanto você quer investir?`, `investir ${aI.apelidos[0]} {v}`, { sugestoes: ['1k', '10k', 'metade', 'tudo'] }); }
+        try {
+          const r = ECOPRO.investir(me, k, v); saveEconomy(econ);
+          const a = ECOPRO.ATIVOS[k];
+          return reply(`╭━━━⊱ ✅ *INVESTIMENTO FEITO* ⊱━━━╮\n\n${a.emoji} ${a.nome}\n💰 Valor: ${ECOPRO.fmt(v)} moedas\n📦 Comprou: ${r.qtd.toLocaleString('pt-BR', { maximumFractionDigits: 6 })} ${k}\n🏷️ Preço: ${ECOPRO.fmtPreco(r.preco)}\n💸 Taxa: ${ECOPRO.fmt(r.taxa)}\n💼 Carteira: ${ECOPRO.fmt(me.wallet)}\n\n📌 Por causa da taxa (${ECOPRO.cfg().taxaInvestPct}% na compra e ${ECOPRO.cfg().taxaInvestPct}% na venda), o investimento começa em *-${ECOPRO.cfg().taxaInvestPct}%*. Para empatar, ${a.nome} precisa subir uns *${((1 / Math.pow(1 - ECOPRO.cfg().taxaInvestPct / 100, 2) - 1) * 100).toFixed(1).replace('.', ',')}%*.\n💡 Acompanhe: ${prefix}investimentos\n╰━━━━━━━━━━━━━━━━━━━━╯`);
+        } catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'resgatar':
+      case 'venderativo':
+      case 'sacarinvest': {
+        if (!groupData.modorpg) return reply(`⚔️ Investimentos funcionam em grupos com o Modo RPG ligado (${prefix}modorpg).`);
+        const k = ECOPRO.acharAtivo(args[0]);
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        if (!k) {
+          const lR = ECOPRO.carteiraInvest(me);
+          if (!lR.length) return reply(`💰 Você não tem investimentos para resgatar.\n💡 ${prefix}investir`);
+          return escolherOpcao(`💰 *RESGATAR*\n\nQual investimento você quer vender?`, '📦 Meus investimentos', [{ titulo: 'Seus investimentos', itens: lR.map(x => ({ t: `${x.emoji} ${x.nome}`, d: `vale ${ECOPRO.fmt(x.atual)} · ${x.pct >= 0 ? '+' : ''}${x.pct.toFixed(1).replace('.', ',')}%`, cmd: `resgatar ${x.apelidos[0]}` })) }], lR.length === 1 ? [[`💰 Vender tudo de ${lR[0].nome}`.slice(0, 20), `resgatar ${lR[0].apelidos[0]} tudo`]] : []);
+        }
+        const tem = me.carteiraInvest?.[k]?.qtd || 0;
+        if (!args[1]) { const aR = ECOPRO.ATIVOS[k]; if (!tem) return reply(`❌ Você não tem ${aR.nome}.`); return pedirValor(`${aR.emoji} *RESGATAR ${aR.nome.toUpperCase()}*\n\n📦 Você tem: *${tem.toLocaleString('pt-BR', { maximumFractionDigits: 6 })}* (vale ${ECOPRO.fmt(tem * ECOPRO.preco(k))} moedas)\n\nQuanto quer vender?`, `resgatar ${aR.apelidos[0]} {v}`, { sugestoes: ['tudo', 'metade'], fixo: true, dica: 'Exemplos: 5 mil (em moedas), metade ou tudo' }); }
+        // "5k" / "10 mil" = valor em moedas; "0,5" = quantidade do ativo (se a pessoa tiver isso); "50%" = parte
+        const pTx = args.slice(1).join(' ').trim().toLowerCase(), pNum = Number(pTx.replace(',', '.')), valeR = tem * ECOPRO.preco(k); let pedido = /^(tudo|all|todo)$/.test(pTx) ? 'tudo' : pTx === 'metade' ? tem / 2 : /^\d+([.,]\d+)?%$/.test(pTx) ? tem * Math.min(100, parseFloat(pTx.replace(',', '.'))) / 100 : pNum > 0 && pNum <= tem ? pNum : null;
+        if (pedido === null && tem) { const vR = ECOPRO.lerValor(pTx, 0); if (!(vR > 0)) return reply(`❌ Não entendi o valor. Exemplos: ${prefix}resgatar ${args[0]} 5 mil, metade ou tudo.`); if (vR > valeR * 1.001) return reply(`❌ Você tem ${ECOPRO.fmt(valeR)} em ${ECOPRO.ATIVOS[k].nome}. Para vender tudo: ${prefix}resgatar ${args[0]} tudo`); pedido = vR >= valeR ? 'tudo' : vR / ECOPRO.preco(k); }
+        try {
+          const r = ECOPRO.resgatar(me, k, pedido); saveEconomy(econ);
+          const a = ECOPRO.ATIVOS[k];
+          return reply(`╭━━━⊱ 💰 *RESGATE FEITO* ⊱━━━╮\n\n${a.emoji} ${a.nome}\n📦 Vendeu: ${r.qtd.toLocaleString('pt-BR', { maximumFractionDigits: 6 })} ${k}\n🏷️ Preço: ${ECOPRO.fmtPreco(r.preco)}\n💵 Recebeu: ${ECOPRO.fmt(r.liquido)} (taxa ${ECOPRO.fmt(r.taxa)})\n${r.lucro >= 0 ? '📈 Lucro' : '📉 Prejuízo'}: ${ECOPRO.fmt(Math.abs(r.lucro))}\n💼 Carteira: ${ECOPRO.fmt(me.wallet)}\n╰━━━━━━━━━━━━━━━━━━━━╯`);
+        } catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'investimentos':
+      case 'meusinvestimentos':
+      case 'portfolio': {
+        const econ = loadEconomy(); const alvoI = (menc_jid2 && menc_jid2[0]) || sender; const u = getEcoUser(econ, alvoI);
+        const lista = ECOPRO.carteiraInvest(u);
+        const PORTI = await import('./funcs/utils/portfolio.js'); const pfI = PORTI.portfolio(econ, Object.keys(econ.users).find(k => econ.users[k] === u) || alvoI); if (pfI) pfI.serie = PORTI.serieDe(Object.keys(econ.users).find(k => econ.users[k] === u) || alvoI, '7d');
+        // link da página pessoal (gráficos e tudo detalhado) — só para a própria pessoa, no privado
+        const mandarLinkI = async () => {
+          if (alvoI !== sender) return;
+          try {
+            const LP = await import('./funcs/utils/linkPublico.js'); const base = await LP.garantirLink();
+            if (!base) return;
+            const idI = Object.keys(econ.users).find(k => econ.users[k] === u) || sender;
+            const lk = LP.linkCarteira(base, idI);
+            await nazu.sendMessage(sender, { text: `📊 *SUA CONTA NO SITE*\n\nVeja seu dinheiro e administre empresas, banco, investimentos e robôs:\n\n🔗 ${lk}\n\n🔐 Na primeira vez que for mexer em algo, eu mando um código aqui.\n🔒 Este link é só seu, não mande para ninguém.\n♻️ Se parar de abrir, mande ${prefix}investimentos de novo: o endereço muda quando o bot reinicia.\n📈 A bolsa completa: ${base}/bolsa` });
+            if (isGroup) await reply('📩 Mandei no seu privado o link da sua carteira com gráficos e tudo detalhado.');
+          } catch (eL) { console.error('[LINK] carteira:', eL.message); }
+        };
+        if (!lista.length && !(pfI?.total > 0)) return reply(`📊 ${alvoI === sender ? 'Você não tem' : 'Essa pessoa não tem'} investimentos.\n💡 ${prefix}bolsa · ${prefix}investir dolar 1000 · ${prefix}poupanca · ${prefix}cdb`);
+        let t = `╭━━━⊱ 📊 *INVESTIMENTOS* ⊱━━━╮\n\n`; let tc = 0, ta = 0;
+        for (const x of lista) { tc += x.custo; ta += x.atual; t += `${x.emoji} *${x.nome}*: ${x.qtd.toLocaleString('pt-BR', { maximumFractionDigits: 6 })}\n   Vale ${ECOPRO.fmt(x.atual)} · pagou ${ECOPRO.fmt(x.custo)}\n   ${x.lucro >= 0 ? '📈' : '📉'} ${x.lucro >= 0 ? '+' : '-'}${ECOPRO.fmt(Math.abs(x.lucro))} (${x.pct >= 0 ? '+' : ''}${x.pct.toFixed(1).replace('.', ',')}%)\n\n`; }
+        t += `💼 Total: *${ECOPRO.fmt(ta)}* (pagou ${ECOPRO.fmt(tc)})\n${ta >= tc ? '📈 Lucro' : '📉 Prejuízo'}: ${ECOPRO.fmt(Math.abs(ta - tc))}\n╰━━━━━━━━━━━━━━━━━━━━╯`;
+        try {
+          const nmI = alvoI === sender ? pushname : (ECOPRO.quem(alvoI).nome || ECOPRO.quem(alvoI).num || 'Investidor');
+          const img = await ECOPRO.cartaoInvestPng(u, nmI || 'Investidor', pfI);
+          await nazu.sendMessage(from, { image: img, caption: `📊 Tudo investido: *${ECOPRO.fmt(pfI?.total ?? ta)}*${lista.length ? ` · bolsa ${ta >= tc ? '📈 lucro' : '📉 prejuízo'} de ${ECOPRO.fmt(Math.abs(ta - tc))}` : ''}\n💡 ${prefix}resgatar <ativo> tudo · ${prefix}bolsa${alvoI === sender ? '\n🔗 O link com gráficos chega no seu privado' : ''}` }, { quoted: info });
+          mandarLinkI(); return;
+        } catch (e) { console.error('[INVEST] cartão:', e.message); }
+        mandarLinkI();
+        return reply(t);
+      }
+      case 'grafico':
+      case 'gráfico':
+      case 'graficobolsa': {
+        const k = ECOPRO.acharAtivo(args[0]);
+        if (!k) { const qsG = ECOPRO.cotacoes(); return escolherOpcao(`📈 *GRÁFICO*\n\nDe qual ativo?`, '📊 Escolher ativo', Object.entries(ECOPRO.CATEGORIAS).map(([c, n]) => ({ titulo: n, itens: qsG.filter(q => q.cat === c).map(q => ({ t: `${q.emoji} ${q.nome}`, d: `${ECOPRO.fmtPreco(q.preco)} · 24h ${q.var24h >= 0 ? '+' : ''}${q.var24h.toFixed(2).replace('.', ',')}%`, cmd: `grafico ${q.apelidos[0]} 24h` })) })), [['💵 Dólar 24h', 'grafico dolar 24h'], ['₿ Bitcoin 7d', 'grafico bitcoin 7d']]); }
+        const per = ['1h', '24h', '7d', '30d', '1a'].find(p => (args[1] || '').toLowerCase() === p) || '24h';
+        try { const img = await ECOPRO.graficoPng(k, per); return nazu.sendMessage(from, { image: img, caption: `📈 ${ECOPRO.ATIVOS[k].nome} · ${per}\n💡 ${prefix}grafico <dolar|euro|bitcoin|ouro|astacoin> <1h|24h|7d|30d>` }, { quoted: info }); }
+        catch (e) { return reply('❌ Não consegui montar o gráfico: ' + e.message); }
+      }
+      case 'emprestimo':
+      case 'empréstimo':
+      case 'pegaremprestimo': {
+        if (!groupData.modorpg) return reply(`⚔️ Empréstimos funcionam em grupos com o Modo RPG ligado (${prefix}modorpg).`);
+        if (PARC.cfg().ligado) {
+          const econ = loadEconomy(); const me = getEcoUser(econ, sender); const PC = PARC.cfg();
+          if (PARC.temPlano(me)) { PARC.atualizar(me); saveEconomy(econ); return sendButtons(nazu, from, { text: PARC.textoCarne(me, pushname), footer: '★彡 ASTA MD 彡★', quoted: info, buttons: [quickReply('💳 Pagar parcela', `${prefix}pagarparcela`), quickReply('✅ Quitar com desconto', `${prefix}quitaremprestimo`), quickReply('🧾 Carnê em imagem', `${prefix}parcelas`)] }).catch(() => reply(PARC.textoCarne(me, pushname))); }
+          if (me.divida?.valor > 0) { ECOPRO.aplicarJuros(me); saveEconomy(econ); return reply(`💳 Você ainda deve *${ECOPRO.fmt(me.divida.valor)}* de um empréstimo antigo.\nPague antes de pegar um novo: ${prefix}pagardivida tudo`); }
+          const lim = ECOPRO.limiteEmprestimo(me);
+          if (lim < 100) return reply(`🏦 Seu limite de empréstimo está zerado agora.\n📊 Ele sobe com o score (${prefix}score), o nível e o dinheiro guardado.`);
+          const v = ECOPRO.lerValor(args[0], lim);
+          const nP = parseInt(String(args[1] || '').replace(/x$/i, ''), 10);
+          const __dgF = (q.match(/@(\d{8,})/g) || []).map(x => x.slice(1)).find(Boolean);
+          const fiadorJ = (menc_jid2 && menc_jid2[0]) || (__dgF ? await __astaParaLid(/^55\d{10,11}$/.test(__dgF) ? `${__dgF}@s.whatsapp.net` : `${__dgF}@lid`) : null);
+          const ex = PARC.opcoes(me, Math.min(lim, 10000 * (ECOPRO.indice?.() || 1)));
+          if (!v) return pedirValor(`🏦 *EMPRÉSTIMO PARCELADO*\n\n💳 Seu limite: *${ECOPRO.fmt(lim)}*\n📊 Score ${ECOPRO.scoreDe(me)} (${ECOPRO.faixaScore(ECOPRO.scoreDe(me))[0]})\n\n📋 Juros no total (quanto mais parcelas, mais caro):\n${ex.map(o => `• ${o.n}x → +${String(o.pct).replace('.', ',')}%`).join('\n')}\n\n⏱️ Uma parcela a cada ${PC.intervaloH >= 24 ? `${PC.intervaloH / 24} dia(s)` : `${PC.intervaloH} h`} · cobrança automática\n🤝 Com fiador: juros ${PC.fiadorDescontoPct}% menores\n🚫 Não pagou: comandos bloqueados até pagar\n\nQuanto você quer pegar?`, `emprestimo {v}`, { sugestoes: ['1k', '5k', 'metade', 'tudo'].filter(x => x !== 'tudo' || lim > 0), max: lim, tipo: 'emprestimo' });
+          if (v > lim) return reply(`❌ Seu limite agora é *${ECOPRO.fmt(lim)}*.`);
+          if (!nP) {
+            const ops = PARC.opcoes(me, v, !!fiadorJ);
+            return escolherOpcao(`🏦 *EMPRÉSTIMO DE ${ECOPRO.fmt(v).toUpperCase()}*\n\nEm quantas parcelas?${fiadorJ ? '\n🤝 Com fiador (juros menores)' : ''}\n\n${ops.map(o => `• *${o.n}x* de ${ECOPRO.fmt(o.parcela)} — total ${ECOPRO.fmt(o.total)} (+${String(o.pct).replace('.', ',')}%)`).join('\n')}\n\n💡 Com fiador os juros caem ${PC.fiadorDescontoPct}%: ${prefix}emprestimo ${args[0]} 6x @amigo`, '📋 Escolher parcelas', [{ titulo: 'Parcelas', itens: ops.map(o => ({ t: `${o.n}x de ${ECOPRO.fmt(o.parcela)}`, d: `total ${ECOPRO.fmt(o.total)} · +${String(o.pct).replace('.', ',')}% de juros`, cmd: `emprestimo ${v} ${o.n}x${fiadorJ ? ` @${String(fiadorJ).split('@')[0]}` : ''}` })) }], ops.slice(0, 3).map(o => [`${o.n}x de ${ECOPRO.abrev(o.parcela)}`.slice(0, 20), `emprestimo ${v} ${o.n}x${fiadorJ ? ` @${String(fiadorJ).split('@')[0]}` : ''}`]));
+          }
+          const __iBanco = args.findIndex(x => /^banco$/i.test(x)), __viaBot = args.some(x => /^bot$/i.test(x));
+          if (__iBanco >= 0 || (!__viaBot && !fiadorJ)) {
+            const lbC = CRED.bancosComCredito(econ).filter(b => b.donoId !== IDENT.canon(sender) && b.disponivel >= v);
+            if (__iBanco >= 0) {
+              const bJ = fiadorJ; const bK = bJ ? Object.keys(econ.users).find(k => k === bJ || IDENT.mesmaPessoa?.(k, bJ)) : null;
+              if (!bK) return reply(`🏦 Marque o dono do banco: ${prefix}emprestimo ${args[0]} ${nP}x banco @dono\n💡 Bancos emprestando: ${prefix}bancos`);
+              try {
+                const { p: pd, auto } = CRED.pedir({ gid: from, clienteId: IDENT.canon(sender), cliente: me, donoId: bK, donoU: econ.users[bK], valor: v, n: nP });
+                if (auto) { const r = CRED.aprovar(pd.id, econ); saveEconomy(econ); return reply(`🏦 *EMPRÉSTIMO APROVADO NA HORA* pelo ${r.e.nome}\n\n💰 Recebeu: *${ECOPRO.fmt(v)}*\n🧾 ${pd.n}x de ${ECOPRO.fmt(pd.parcela)} (total ${ECOPRO.fmt(pd.total)}, +${String(pd.pct).replace('.', ',')}%)\n🏦 Credor: *${r.e.nome}* (as parcelas vão para o banco)\n🤖 Cobrança automática no vencimento · ${prefix}parcelas`); }
+                const txtP = `🏦 *PEDIDO DE EMPRÉSTIMO* (${pd.id})\n\n@${getUserName(sender)} quer *${ECOPRO.fmt(v)}* em *${pd.n}x* de ${ECOPRO.fmt(pd.parcela)} (+${String(pd.pct).replace('.', ',')}%) no *${econ.users[bK].empresa.nome}*.\n\n${CRED.textoPerfil(pd.perfil)}\n\n@${String(bK).split('@')[0]}, aprova? (vale 10 min)`;
+                try { await sendButtons(nazu, from, { text: txtP, footer: '★彡 ASTA MD 彡★ · crédito', mentions: [sender, bK], buttons: [quickReply('✅ Aprovar', `${prefix}aprovarcredito ${pd.id}`), quickReply('❌ Recusar', `${prefix}recusarcredito ${pd.id}`)] }); } catch { await reply(`${txtP}\n\n${prefix}aprovarcredito ${pd.id} · ${prefix}recusarcredito ${pd.id}`, { mentions: [sender, bK] }); }
+                nazu.sendMessage(bK, { text: `🏦 *Pedido de empréstimo no seu banco* (${pd.id})\n\n${ECOPRO.fmt(v)} em ${pd.n}x · ${CRED.textoPerfil(pd.perfil)}\n\nResponda no grupo: ${prefix}aprovarcredito ${pd.id} · ${prefix}recusarcredito ${pd.id}` }).catch(() => { });
+                return;
+              } catch (e) { return reply('❌ ' + e.message); }
+            }
+            if (lbC.length) {
+              const opB = PARC.opcoes(me, v).find(o => o.n === nP);
+              if (opB) return escolherOpcao(`🏦 *EMPRÉSTIMO DE ${ECOPRO.fmt(v).toUpperCase()} EM ${nP}x*\n\nDe qual banco?\n\n🏛️ ASTABANK: ${nP}x de ${ECOPRO.fmt(opB.parcela)} (+${String(opB.pct).replace('.', ',')}%) · aprovado na hora\n${lbC.slice(0, 6).map(b => { const pc = Math.round(opB.pct * b.cr.mult * 10) / 10; const tt = Math.ceil(v * (1 + pc / 100)); return `🏦 ${b.e.nome}: ${nP}x de ${ECOPRO.fmt(Math.ceil(tt / nP))} (+${String(pc).replace('.', ',')}%)${b.cr.autoScore ? ` · na hora com score ${b.cr.autoScore}+` : ' · o dono aprova'}`; }).join('\n')}`, '🏦 Escolher banco', [{ titulo: 'Bancos', itens: [{ t: '🏛️ ASTABANK', d: `+${String(opB.pct).replace('.', ',')}% · aprovado na hora`, cmd: `emprestimo ${v} ${nP}x bot` }, ...lbC.slice(0, 8).map(b => ({ t: `🏦 ${b.e.nome}`, d: `+${String(Math.round(opB.pct * b.cr.mult * 10) / 10).replace('.', ',')}% · ${ECOPRO.abrev(b.disponivel)} disponível`, cmd: `emprestimo ${v} ${nP}x banco @${String(b.donoId).split('@')[0]}` }))] }], [['🏛️ ASTABANK', `emprestimo ${v} ${nP}x bot`]]);
+            }
+          }
+          if (fiadorJ && PC.fiador) {
+            if (IDENT.mesmaPessoa?.(fiadorJ, sender) || fiadorJ === sender) return reply('❌ Você não pode ser seu próprio fiador.');
+            const op = PARC.opcoes(me, v, true).find(o => o.n === nP); if (!op) return reply(`❌ Parcelas disponíveis: ${Object.keys(PC.juros).join(', ')}.`);
+            PARC.pedirFiador(from, IDENT.canon(sender), IDENT.canon(fiadorJ), v, nP);
+            const txtF = `🤝 *PEDIDO DE FIADOR*\n\n@${getUserName(sender)} quer pegar *${ECOPRO.fmt(v)}* em *${nP}x* de ${ECOPRO.fmt(op.parcela)} e chamou @${getUserName(fiadorJ)} para ser fiador.\n\n⚠️ Se @${getUserName(sender)} atrasar mais de ${PC.fiadorCobrarAposH} h, a cobrança automática tira do fiador.\n⏳ 3 minutos para responder`;
+            try { await sendButtons(nazu, from, { text: txtF, footer: '★彡 ASTA MD 彡★', mentions: [sender, fiadorJ], buttons: [quickReply('✅ Aceito ser fiador', `${prefix}fiador aceitar`), quickReply('❌ Recusar', `${prefix}fiador recusar`)] }); } catch { await reply(`${txtF}\n\n${prefix}fiador aceitar · ${prefix}fiador recusar`, { mentions: [sender, fiadorJ] }); }
+            return;
+          }
+          try {
+            const r = PARC.tomar(me, v, nP, { gid: from }); saveEconomy(econ);
+            const txtE = `╭━━━⊱ 🏦 *EMPRÉSTIMO APROVADO* ⊱━━━╮\n\n💰 Recebeu: *${ECOPRO.fmt(v)}*\n🧾 ${r.n}x de *${ECOPRO.fmt(r.parcela)}* (total ${ECOPRO.fmt(r.total)}, +${String(r.pct).replace('.', ',')}%)\n📅 1ª parcela: ${new Date(r.parcelas[0].vence).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}\n💼 Carteira: ${ECOPRO.fmt(me.wallet)}\n\n🤖 No vencimento o bot cobra sozinho da carteira${PC.cobrarDoBanco ? ' e do banco' : ''}.\n🚫 Sem saldo: seus comandos ficam bloqueados até pagar.\n💡 Pagar antes com desconto: ${prefix}quitaremprestimo\n╰━━━━━━━━━━━━━━━━━━━━╯`;
+            try { await sendButtons(nazu, from, { text: txtE, footer: '★彡 ASTA MD 彡★', quoted: info, buttons: [quickReply('🧾 Ver carnê', `${prefix}parcelas`), quickReply('💳 Adiantar parcela', `${prefix}pagarparcela`)] }); } catch { await reply(txtE); }
+            return;
+          } catch (e) { return reply('❌ ' + e.message); }
+        }
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const c = ECOPRO.cfg();
+        ECOPRO.aplicarJuros(me);
+        const lim = ECOPRO.limiteEmprestimo(me);
+        const v = ECOPRO.lerValor(args[0], lim);
+        if (!v && lim > 0) return pedirValor(`🏦 *EMPRÉSTIMO*\n\n💳 Seu limite: *${ECOPRO.fmt(lim)}* moedas\n📈 Juros: *${c.jurosDia}% ao dia* · prazo *${c.prazoDias} dias*\n⚠️ Não pagou no prazo: *negativado*${me.divida?.valor > 0 ? `\n💳 Você já deve: *${ECOPRO.fmt(me.divida.valor)}*` : ''}\n\nQuanto você quer pegar?`, 'emprestimo {v}', { base: lim });
+        if (!v) return reply(`🏦 *EMPRÉSTIMO*\n\n💳 Seu limite: *${ECOPRO.fmt(lim)}* moedas\n📈 Juros: *${c.jurosDia}% ao dia*\n⏳ Prazo: *${c.prazoDias} dias*\n⚠️ Não pagou no prazo: *negativado* (+${c.multaAtrasoPct}% de multa, comandos bloqueados e ${c.descontoGanhosPct}% dos ganhos vão para a dívida)\n${me.divida?.valor > 0 ? `\n💳 Você já deve: *${ECOPRO.fmt(me.divida.valor)}*\n` : ''}\n💡 ${prefix}emprestimo 5000 (ou 5k, tudo)`);
+        try {
+          const d = ECOPRO.tomarEmprestimo(me, v); saveEconomy(econ);
+          return reply(`╭━━━⊱ 🏦 *EMPRÉSTIMO APROVADO* ⊱━━━╮\n\n💰 Recebeu: ${ECOPRO.fmt(v)} moedas\n💳 Dívida total: *${ECOPRO.fmt(d.valor)}*\n📈 Juros: ${c.jurosDia}% ao dia\n⏳ Pagar até: *${new Date(d.vence).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}*\n💼 Carteira: ${ECOPRO.fmt(me.wallet)}\n\n💡 ${prefix}pagardivida <valor|tudo>\n╰━━━━━━━━━━━━━━━━━━━━╯`);
+        } catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'parcelas':
+      case 'carne':
+      case 'carnê':
+      case 'meuemprestimo': {
+        const econ = loadEconomy(); const alvoP = (menc_jid2 && menc_jid2[0]) || sender; const u = getEcoUser(econ, alvoP);
+        if (!PARC.temPlano(u)) return reply(`🧾 ${alvoP === sender ? 'Você não tem' : 'Essa pessoa não tem'} empréstimo parcelado.\n💡 ${prefix}emprestimo · ${prefix}simularemprestimo 10k`);
+        if (PARC.atualizar(u)) saveEconomy(econ);
+        const nmP = alvoP === sender ? pushname : (ECOPRO.quem(alvoP).nome || 'Jogador');
+        const btsP = alvoP === sender ? [quickReply('💳 Pagar parcela', `${prefix}pagarparcela`), quickReply('✅ Quitar com desconto', `${prefix}quitaremprestimo`), ...(PARC.bloqueado(u) && PARC.cfg().renegociar ? [quickReply('🔁 Renegociar', `${prefix}renegociar`)] : [])] : [];
+        try { const img = await PARC.carnePng(u, nmP || 'Jogador'); await nazu.sendMessage(from, { image: img, caption: PARC.textoCarne(u, nmP).split('\n').slice(0, 6).join('\n') }, { quoted: info }); if (btsP.length) await sendButtons(nazu, from, { text: '👇 O que fazer?', footer: '★彡 ASTA MD 彡★', buttons: btsP }).catch(() => { }); return; }
+        catch (e) { console.error('[CARNÊ]', e.message); }
+        return reply(PARC.textoCarne(u, nmP));
+      }
+      case 'pagarparcela':
+      case 'pagarparcelas': {
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        if (!PARC.temPlano(me)) return reply(`🧾 Você não tem empréstimo parcelado.${me.divida?.valor > 0 ? `\n💳 Dívida antiga: ${prefix}pagardivida` : ''}`);
+        if (/^(tudo|todas|quitar)$/i.test(args[0] || '')) { args[0] = ''; }
+        PARC.atualizar(me);
+        const eP = PARC.estado(me); const qtdP = Math.max(1, parseInt(args[0], 10) || (eP.atrasadas.length || 1));
+        try {
+          const r = PARC.pagarParcelas(me, qtdP); saveEconomy(econ);
+          if (r.quitou) return reply(`🎉 *EMPRÉSTIMO QUITADO!*\n\n💸 Pagou: ${ECOPRO.fmt(r.pago)}\n✅ Nome limpo e score lá em cima!`);
+          return reply(`🧾 *PARCELA PAGA*\n\n💸 Pagou: *${ECOPRO.fmt(r.pago)}*${r.faltou > 0 ? ` (faltou ${ECOPRO.fmt(r.faltou)})` : ''}\n📊 Pagas: ${r.e.pagas}/${r.e.pl.n} · falta ${ECOPRO.fmt(r.e.resta)}\n${PARC.bloqueado(me) ? `🚫 Ainda bloqueado: falta ${ECOPRO.fmt(r.e.valorAtrasado)} atrasado` : r.e.proxima ? `📅 Próxima: ${ECOPRO.fmt(r.e.proxima.falta)} em ${new Date(r.e.proxima.vence).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : ''}${eP.atrasadas.length && !PARC.bloqueado(me) ? '\n✅ *Desbloqueado!*' : ''}`);
+        } catch (e) { saveEconomy(econ); return reply('❌ ' + e.message); }
+      }
+      case 'quitaremprestimo': {
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        if (!PARC.temPlano(me)) return reply('🧾 Você não tem empréstimo parcelado.');
+        PARC.atualizar(me); const qv = PARC.valorQuitacao(me);
+        if (!/^(sim|confirmar|ok)$/i.test(args[0] || '')) {
+          const tq = `✅ *QUITAR O EMPRÉSTIMO*\n\n💳 Falta: ${ECOPRO.fmt(qv.total)}\n🎁 Desconto nos juros das parcelas futuras: *-${ECOPRO.fmt(qv.desconto)}*\n💸 Paga agora: *${ECOPRO.fmt(qv.pagar)}*\n💼 Carteira ${ECOPRO.fmt(me.wallet)} · banco ${ECOPRO.fmt(me.bank)}`;
+          try { await sendButtons(nazu, from, { text: tq, footer: '★彡 ASTA MD 彡★', quoted: info, buttons: [quickReply(`✅ Quitar por ${ECOPRO.abrev(qv.pagar)}`.slice(0, 20), `${prefix}quitaremprestimo sim`), quickReply('🧾 Ver carnê', `${prefix}parcelas`)] }); } catch { await reply(`${tq}\n\n${prefix}quitaremprestimo sim`); }
+          return;
+        }
+        try { const r = PARC.quitar(me); saveEconomy(econ); return reply(`🎉 *EMPRÉSTIMO QUITADO!*\n\n💸 Pagou: ${ECOPRO.fmt(r.pagar)} (economizou ${ECOPRO.fmt(r.desconto)})\n✅ Nome limpo · +30 de score`); }
+        catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'simularemprestimo': {
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        const lim = ECOPRO.limiteEmprestimo(me); const v = ECOPRO.lerValor(args[0], lim) || Math.max(1000, Math.min(lim, 10000));
+        const ops = PARC.opcoes(me, v), opsF = PARC.opcoes(me, v, true);
+        return reply(`🧮 *SIMULAÇÃO: ${ECOPRO.fmt(v).toUpperCase()}*\n📊 Score ${ECOPRO.scoreDe(me)} · limite ${ECOPRO.fmt(lim)}\n\n${ops.map((o, i) => `*${o.n}x* de ${ECOPRO.fmt(o.parcela)} · total ${ECOPRO.fmt(o.total)} (+${String(o.pct).replace('.', ',')}%)\n      🤝 com fiador: ${ECOPRO.fmt(opsF[i].parcela)} · total ${ECOPRO.fmt(opsF[i].total)}`).join('\n')}\n\n💡 Score maior = juros menores. Pegar: ${prefix}emprestimo ${ECOPRO.abrev(v).replace(/\s/g, '')} 6x`);
+      }
+      case 'renegociar': {
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender); const PC = PARC.cfg();
+        if (!PARC.temPlano(me)) return reply('🧾 Você não tem empréstimo parcelado.');
+        PARC.atualizar(me); const eR = PARC.estado(me);
+        const nR = parseInt(String(args[0] || '').replace(/x$/i, ''), 10);
+        if (!nR) {
+          const lst = Object.keys(PC.juros).map(Number).sort((a, b) => a - b).map(n => { const t = Math.ceil(eR.resta * (1 + PC.renegociarJurosPct / 100)); return { n, t, p: Math.ceil(t / n) }; });
+          return escolherOpcao(`🔁 *RENEGOCIAR*\n\n💳 Falta: ${ECOPRO.fmt(eR.resta)}${eR.valorAtrasado ? ` (${ECOPRO.fmt(eR.valorAtrasado)} atrasado)` : ''}\n➕ Acréscimo: +${PC.renegociarJurosPct}% sobre o que falta\n🔓 Desbloqueia na hora · ${PC.renegociarVezes - (eR.pl.renegociacoes || 0)} renegociação(ões) restante(s) · -15 de score\n\nEm quantas parcelas novas?`, '🔁 Escolher', [{ titulo: 'Novas parcelas', itens: lst.map(o => ({ t: `${o.n}x de ${ECOPRO.fmt(o.p)}`, d: `total ${ECOPRO.fmt(o.t)}`, cmd: `renegociar ${o.n}` })) }], []);
+        }
+        try { const r = PARC.renegociar(me, nR); saveEconomy(econ); return reply(`🔁 *RENEGOCIADO!*\n\n🧾 ${r.n}x de *${ECOPRO.fmt(r.parcela)}* (total ${ECOPRO.fmt(r.total)}, +${ECOPRO.fmt(r.acrescimo)})\n✅ Desbloqueado. A 1ª nova parcela vence em ${PC.intervaloH >= 24 ? `${PC.intervaloH / 24} dia(s)` : `${PC.intervaloH} h`}.`); }
+        catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'fiador': {
+        const op = (args[0] || '').toLowerCase(); const pF = PARC.pedidoFiador(from, IDENT.canon(sender));
+        if (!pF) return reply(`🤝 Nenhum pedido de fiador para você agora.\n💡 Para pedir: ${prefix}emprestimo <valor> <parcelas>x @amigo`);
+        if (/^(recusar|nao|não)/.test(op)) { PARC.recusarFiador(from, IDENT.canon(sender)); return reply(`❌ @${getUserName(sender)} recusou ser fiador.`, { mentions: [sender] }); }
+        if (!/^(aceitar|aceito|sim)/.test(op)) return reply(`🤝 ${prefix}fiador aceitar · ${prefix}fiador recusar`);
+        const econ = loadEconomy(); const dev = econ.users?.[pF.devedor] || getEcoUser(econ, pF.devedor);
+        try {
+          const r = PARC.tomar(dev, pF.valor, pF.n, { gid: from, fiador: pF.fiador }); PARC.recusarFiador(from, IDENT.canon(sender)); saveEconomy(econ);
+          return reply(`🤝 *EMPRÉSTIMO COM FIADOR APROVADO*\n\n👤 @${String(pF.devedor).split('@')[0]} recebeu *${ECOPRO.fmt(pF.valor)}*\n🧾 ${r.n}x de ${ECOPRO.fmt(r.parcela)} (total ${ECOPRO.fmt(r.total)}, +${String(r.pct).replace('.', ',')}%)\n🛡️ Fiador: @${getUserName(sender)}`, { mentions: [pF.devedor, sender] });
+        } catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'historicoemprestimos': {
+        const econ = loadEconomy(); const alvoH = (menc_jid2 && menc_jid2[0]) || sender; const u = getEcoUser(econ, alvoH); const h = u.historicoEmp || [];
+        if (!h.length) return reply(`📜 ${alvoH === sender ? 'Você ainda não terminou' : 'Essa pessoa ainda não terminou'} nenhum empréstimo parcelado.`);
+        return reply(`📜 *HISTÓRICO DE EMPRÉSTIMOS*\n\n${h.slice(0, 10).map(x => `${x.perdoado ? '🕊️' : x.atrasos ? '⚠️' : '✅'} ${ECOPRO.fmt(x.tomado)} em ${x.n}x (+${String(x.juros).replace('.', ',')}%) · ${new Date(x.fim).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}${x.atrasos ? ` · ${x.atrasos} atraso(s)` : ''}${x.reneg ? ' · renegociado' : ''}${x.perdoado ? ' · perdoado' : ''}`).join('\n')}\n\n📊 Score atual: ${ECOPRO.scoreDe(u)}`);
+      }
+      case 'emprestimoconfig':
+      case 'configemprestimo': {
+        if (!isOwnerOrSub) return reply('🚫 Só o dono e subdonos.');
+        const PC = PARC.cfg(); const k = (args[0] || '').toLowerCase(), val = args.slice(1).join(' ');
+        const num = (x) => Number(String(x).replace(',', '.'));
+        const mapa = { intervalo: 'intervaloH', carencia: 'carenciaH', multa: 'multaPct', atraso: 'jurosAtrasoDia', bloqueio: 'bloqueioAposH', desconto: 'descontoQuitacaoPct', lembrete: 'lembreteH', renegjuros: 'renegociarJurosPct', renegvezes: 'renegociarVezes', fiadordesconto: 'fiadorDescontoPct', fiadorapos: 'fiadorCobrarAposH' };
+        if (k === 'on' || k === 'off') { PARC.salvarCfg({ ligado: k === 'on' }); return reply(`🏦 Empréstimo parcelado ${k === 'on' ? '*ligado*' : '*desligado* (volta o empréstimo antigo com juros por dia)'}.`); }
+        if (k === 'banco') { PARC.salvarCfg({ cobrarDoBanco: /^(on|sim)/i.test(val) }); return reply(`🤖 Cobrança automática ${/^(on|sim)/i.test(val) ? 'também tira do banco' : 'só tira da carteira'}.`); }
+        if (k === 'juros') { // juros 1=5 3=13 6=25 12=55
+          const t = {}; for (const m of val.matchAll(/(\d+)\s*[=:x]\s*([\d.,]+)/g)) t[+m[1]] = num(m[2]);
+          if (!Object.keys(t).length) return reply(`📋 Use: ${prefix}emprestimoconfig juros 1=5 2=9 3=13 6=25 12=55\n(parcelas=juros% no total)`);
+          PARC.salvarCfg({ juros: t }); return reply(`✅ Tabela de juros:\n${Object.entries(t).map(([n, p]) => `• ${n}x → +${p}%`).join('\n')}`);
+        }
+        if (mapa[k]) { const n = num(val); if (!(n >= 0)) return reply('❌ Número inválido.'); PARC.salvarCfg({ [mapa[k]]: n }); return reply(`✅ ${k} = ${n}`); }
+        return reply(`⚙️ *EMPRÉSTIMO PARCELADO*\n\n${PC.ligado ? '🟢 Ligado' : '🔴 Desligado'}\n📋 Juros: ${Object.entries(PC.juros).map(([n, p]) => `${n}x +${p}%`).join(' · ')}\n⏱️ Parcela a cada ${PC.intervaloH} h · carência ${PC.carenciaH} h\n⚠️ Atraso: multa ${PC.multaPct}% + ${PC.jurosAtrasoDia}%/dia · bloqueia após ${PC.bloqueioAposH} h\n🎁 Quitar antes: -${PC.descontoQuitacaoPct}% dos juros futuros\n🔁 Renegociar: +${PC.renegociarJurosPct}% · até ${PC.renegociarVezes}x\n🤝 Fiador: -${PC.fiadorDescontoPct}% juros · paga após ${PC.fiadorCobrarAposH} h\n🤖 Cobra do banco: ${PC.cobrarDoBanco ? 'sim' : 'não'}\n\n${prefix}emprestimoconfig on|off\n${prefix}emprestimoconfig juros 1=5 3=13 6=25 12=55\n${prefix}emprestimoconfig intervalo|carencia|multa|atraso|bloqueio|desconto|lembrete|renegjuros|renegvezes|fiadordesconto|fiadorapos <número>\n${prefix}emprestimoconfig banco on|off\n\n🖥️ Tudo isso também no painel: Economia › Empréstimos`);
+      }
+      case 'prorrogar': {
+        if (!isOwnerOrSub) return reply('🚫 Só o dono e subdonos.');
+        const alvoR = menc_jid2 && menc_jid2[0]; if (!alvoR) return reply(`📅 Use: ${prefix}prorrogar @pessoa [quantas parcelas de prazo] · ${prefix}prorrogar @pessoa perdoar (tira multas e juros de atraso)`);
+        const econ = loadEconomy(); const u = getEcoUser(econ, alvoR);
+        try {
+          if (/perdoar/i.test(q)) { const t = PARC.perdoarAtraso(u); PARC.atualizar(u); saveEconomy(econ); return reply(`🕊️ Tirei ${ECOPRO.fmt(t)} de multas e juros de atraso de @${getUserName(alvoR)}.`, { mentions: [alvoR] }); }
+          const nI = parseInt(args.find(a => /^\d+$/.test(a)), 10) || 1; const e = PARC.prorrogar(u, nI); saveEconomy(econ);
+          return reply(`📅 Dei mais ${nI} parcela(s) de prazo para @${getUserName(alvoR)}.\n${PARC.bloqueado(u) ? '🚫 Ainda bloqueado' : '✅ Desbloqueado'} · próxima: ${e.proxima ? new Date(e.proxima.vence).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—'}`, { mentions: [alvoR] });
+        } catch (e) { return reply('❌ ' + e.message); }
+      }
+      case 'emprestimos':
+      case 'cobrarparcelas': {
+        if (!isOwnerOrSub) return reply('🚫 Só o dono e subdonos.');
+        const econ = loadEconomy(); let cob = 0, nC = 0; const lst = [];
+        for (const [id, u] of Object.entries(econ.users || {})) { if (!PARC.temPlano(u)) continue; if (command === 'cobrarparcelas') { const r = PARC.cobrarAuto(u, econ); if (r?.tirou) { cob += r.tirou; nC++; } } PARC.atualizar(u); if (PARC.temPlano(u)) { const e = PARC.estado(u); lst.push([id, e, PARC.bloqueado(u)]); } }
+        saveEconomy(econ);
+        lst.sort((a, b) => b[1].valorAtrasado - a[1].valorAtrasado || b[1].resta - a[1].resta);
+        return reply(`🏦 *EMPRÉSTIMOS PARCELADOS*${command === 'cobrarparcelas' ? `\n🤖 Cobrei agora ${ECOPRO.fmt(cob)} de ${nC} pessoa(s)` : ''}\n\n${lst.slice(0, 20).map(([id, e, bl], i) => `${i + 1}. @${String(id).split('@')[0]} — falta ${ECOPRO.fmt(e.resta)} · ${e.pagas}/${e.pl.n}${bl ? ` · 🚫 bloqueado (${ECOPRO.fmt(e.valorAtrasado)})` : e.atrasadas.length ? ' · ⚠️ atrasado' : ' · em dia'}`).join('\n') || 'Ninguém com empréstimo parcelado.'}\n\n${prefix}cobrarparcelas · ${prefix}prorrogar @pessoa · ${prefix}emprestimoconfig`, { mentions: lst.slice(0, 20).map(([id]) => id) });
+      }
+      case 'pagardivida':
+      case 'quitar':
+      case 'pagaremprestimo': {
+        const econ = loadEconomy(); const me = getEcoUser(econ, sender);
+        ECOPRO.aplicarJuros(me);
+        if (!(me.divida?.valor > 0)) { saveEconomy(econ); return reply('✅ Você não deve nada. Nome limpo!'); }
+        if (!args[0]) return pedirValor(`💳 *PAGAR DÍVIDA*\n\n📉 Você deve: *${ECOPRO.fmt(me.divida.valor)}*\n💼 Carteira: *${ECOPRO.fmt(me.wallet)}*${me.divida.negativado ? '\n🚫 Você está *negativado*' : `\n⏳ Vence: ${new Date(me.divida.vence).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}`}\n\nQuanto quer pagar?`, 'pagardivida {v}', { base: Math.min(me.divida.valor, Number(me.wallet) || 0) });
+        const v = ECOPRO.lerValor(args[0], Math.min(me.divida?.valor || 0, me.wallet || 0));
+        try {
+          const r = ECOPRO.pagarDivida(me, v || 0); saveEconomy(econ);
+          return reply(r.quitou ? `🎉 *DÍVIDA QUITADA!*\n\n💸 Pagou: ${ECOPRO.fmt(r.pago)}\n✅ Seu nome está *limpo* de novo!\n💼 Carteira: ${ECOPRO.fmt(me.wallet)}` : `💳 *PAGAMENTO FEITO*\n\n💸 Pagou: ${ECOPRO.fmt(r.pago)}\n📉 Ainda deve: *${ECOPRO.fmt(r.resta)}*\n💼 Carteira: ${ECOPRO.fmt(me.wallet)}`);
+        } catch (e) { saveEconomy(econ); return reply('❌ ' + e.message); }
+      }
+      case 'divida':
+      case 'dívida':
+      case 'minhadivida': {
+        const econ = loadEconomy(); const alvoD = (menc_jid2 && menc_jid2[0]) || sender; const u = getEcoUser(econ, alvoD);
+        if (ECOPRO.aplicarJuros(u)) saveEconomy(econ);
+        const d = u.divida;
+        if (!(d?.valor > 0)) return reply(`✅ ${alvoD === sender ? 'Você não deve' : `@${getUserName(alvoD)} não deve`} nada. Nome limpo!\n🏦 Limite de empréstimo: ${ECOPRO.fmt(ECOPRO.limiteEmprestimo(u))}`, { mentions: alvoD === sender ? [] : [alvoD] });
+        if (alvoD === sender) return escolherOpcao(`╭━━━⊱ 💳 *DÍVIDA* ⊱━━━╮\n\n👤 @${getUserName(alvoD)}\n💳 Deve: *${ECOPRO.fmt(d.valor)}* moedas\n💰 Pegou: ${ECOPRO.fmt(d.tomado || 0)}\n📈 Juros: ${d.jurosDia ?? ECOPRO.cfg().jurosDia}% ao dia\n${d.negativado ? `🚫 *NEGATIVADO* desde ${new Date(d.negativadoEm).toLocaleDateString('pt-BR')}` : `⏳ Vence: ${new Date(d.vence).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}`}\n\n💡 ${prefix}pagardivida <valor|tudo>\n╰━━━━━━━━━━━━━━━━━━━━╯`, '', [], [['💰 Pagar tudo', 'pagardivida tudo'], ['➗ Pagar uma parte', 'pagardivida'], ['🏦 Limite', 'emprestimo']], { mentions: [alvoD] });
+                return reply(`╭━━━⊱ 💳 *DÍVIDA* ⊱━━━╮\n\n👤 @${getUserName(alvoD)}\n💳 Deve: *${ECOPRO.fmt(d.valor)}* moedas\n💰 Pegou: ${ECOPRO.fmt(d.tomado || 0)}\n📈 Juros: ${d.jurosDia ?? ECOPRO.cfg().jurosDia}% ao dia\n${d.negativado ? `🚫 *NEGATIVADO* desde ${new Date(d.negativadoEm).toLocaleDateString('pt-BR')}` : `⏳ Vence: ${new Date(d.vence).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}`}\n\n💡 ${prefix}pagardivida <valor|tudo>\n╰━━━━━━━━━━━━━━━━━━━━╯`, { mentions: [alvoD] });
+      }
+      case 'negativados':
+      case 'serasa':
+      case 'devedores': {
+        const econ = loadEconomy();
+        const lista = Object.entries(econ.users || {}).filter(([, u]) => u.divida?.valor > 0).sort((a, b) => b[1].divida.valor - a[1].divida.valor).slice(0, 15);
+        if (!lista.length) return reply('✅ Ninguém está devendo. Economia saudável!');
+        return reply(`📋 *DEVEDORES*\n\n${lista.map(([id, u], i) => `${i + 1}. @${getUserName(id)} — ${ECOPRO.fmt(u.divida.valor)}${u.divida.negativado ? ' 🚫 negativado' : ''}`).join('\n')}`, { mentions: lista.map(([id]) => id) });
+      }
+      case 'inflacao':
+      case 'inflação': {
+        const inf = ECOPRO.inflacaoInfo(); const pc = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(2).replace('.', ',')}%`;
+        const tI = `🔥 *INFLAÇÃO DO ${String(nomebot).toUpperCase()}*\n\n📅 Hoje: ${pc(inf.dia)}\n🗓️ No mês: ${pc(inf.mes)}\n📆 No ano: ${pc(inf.ano)}\n💹 Índice de preços: ${inf.indice.toFixed(3).replace('.', ',')}\n\n💡 Quanto mais dinheiro circula no bot, mais os preços da loja, os salários e as cotações sobem.`;
+        if (isOwnerOrSub) return escolherOpcao(tI, '', [], [['⬇️ Baixar 10%', 'baixarinflacao 10'], ['🔥 Controle da inflação', 'baixarinflacao']]);
+        return reply(tI);
+      }
+      case 'iabolsa': case 'iadabolsa': case 'analisarbolsa': case 'analisarativo': {
+        const IAB2 = await import('./funcs/utils/iaBolsa.js'); const a0 = String(args[0] || '').toLowerCase(), P = prefix, donoI = isOwnerOrSub;
+        const bts = [['📈 Ver a bolsa', 'bolsa'], ['🧠 Ler o mercado', 'iabolsa'], ...(donoI ? [[IAB2.cfg().ligado ? '⏸️ Desligar a IA' : '▶️ Ligar a IA', `iabolsa ${IAB2.cfg().ligado ? 'desligar' : 'ligar'}`]] : [])];
+        if (!a0) return escolherOpcao(IAB2.texto(P, donoI), '', [], bts.filter(b => b[1] !== 'iabolsa'));
+        if (['ligar', 'on', 'desligar', 'off', 'moedas', 'conferir'].includes(a0)) {
+          if (!donoI) return reply('🚫 Só o dono do bot (ou subdono) muda a IA da Bolsa.');
+          if (a0 === 'conferir') { const x = IAB2.conferir(); return reply(x.consertos ? `🔧 Consertei ${x.consertos} gráfico(s): ${x.txt}` : '✅ Conferi todos os gráficos: está tudo certo.'); }
+          if (a0 === 'moedas') { const on = /^(on|ligar|sim)$/i.test(args[1] || ''), off = /^(off|desligar|nao|não)$/i.test(args[1] || ''); if (!on && !off) return reply(`💱 Movimento próprio das moedas e criptos: *${IAB2.cfg().proprias ? 'ligado' : 'desligado'}*\n\nLigado: cada uma se mexe do seu jeito, em volta da cotação de verdade.\nDesligado: copiam a cotação de verdade e podem cair todas juntas.\n\n${P}iabolsa moedas on\n${P}iabolsa moedas off`); IAB2.salvarCfg({ proprias: on }); return reply(on ? '💱 Pronto! Cada moeda e cripto agora tem o seu próprio movimento, em volta da cotação de verdade.' : '💱 Pronto! Moedas e criptos agora copiam a cotação de verdade.'); }
+          const on = a0 === 'ligar' || a0 === 'on'; IAB2.salvarCfg({ ligado: on }); return reply(on ? '🧠 IA da Bolsa ligada. Ela equilibra o mercado e cuida dos gráficos.' : '⏸️ IA da Bolsa desligada. Os preços seguem sozinhos.');
+        }
+        const kI = ECOPRO.acharAtivo(args.join(' ')) || ECOPRO.acharAtivo(args.join('')) || ECOPRO.acharAtivo(a0); if (kI) return escolherOpcao(IAB2.textoAtivo(kI), '', [], bts.slice(0, 2));
+        const BEi = await import('./funcs/utils/bolsaEmp.js'), xI = BEi.achar(loadEconomy(), args.join(' ')); if (xI) { const an = IAB2.analisar(xI.e.acoes.hist, { nome: xI.e.nome }); return escolherOpcao(`🧠 *${xI.e.nome}*: ${an.titulo}\n\n${an.texto}${an.risco ? `\n\n• Risco: ${an.risco}` : ''}\n\nÉ uma leitura do gráfico, não uma garantia.`, '', [], bts.slice(0, 2)); }
+        return reply(`❌ Não achei esse ativo.\n\nExemplo: ${P}iabolsa bitcoin`);
+      }
+      case 'iabanco': case 'iaastabank': case 'astabankia': case 'bancocentral': case 'iabc': {
+        if (!isOwnerOrSub) return reply('🚫 Só o dono do bot (ou subdono) mexe na IA do ASTABANK.');
+        const IAB = await import('./funcs/utils/iaBanco.js'); IAB.iniciar(); const a0 = String(args[0] || '').toLowerCase(); const a1 = args.slice(1).join(' ');
+        const econ = loadEconomy(); const C = IAB.cfg(); const P = prefix; const onoff = (k) => C[k] ? '✅' : '❌';
+        if (!a0 || a0 === 'status' || a0 === 'painel') return escolherOpcao(IAB.texto(econ), '🤖 Comandos da IA', [
+          { titulo: 'Controle', itens: [{ t: C.ligado ? '⏸️ Desligar a IA' : '▶️ Ligar a IA', cmd: `iabanco ${C.ligado ? 'desligar' : 'ligar'}` }, { t: '⚡ Rodar agora', d: 'faz uma rodada na hora', cmd: 'iabanco agora' }, { t: '📜 Registro completo', cmd: 'iabanco log' }] },
+          { titulo: 'O que ela faz', itens: [['guardia', '🛡️ Guardiã (confere e conserta tudo)'], ['bancosJog', '🏦 Bancos de jogadores'], ['robosGest', '🤖 Robôs e gestores'], ['bolsa', '📈 Bolsa'], ['inflacao', '🔥 Segura a inflação'], ['selic', '🏛️ Juros (Selic)'], ['emitir', '🖨️ Repõe a reserva do cofre'], ['impostos', '🧾 Coleta impostos'], ['empresas', '🏢 Imposto das empresas'], ['debito', '⚖️ Débito automático'], ['regularDividas', '📉 Baixa juros abusivos'], ['taxas', '💸 Taxa do Pix'], ['credito', '🏦 Limite de crédito'], ['estimulo', '🎁 Auxílio'], ['relatorio', '📊 Relatório diário']].map(([k, t]) => ({ t: `${onoff(k)} ${t}`, d: 'toque para ligar/desligar', cmd: `iabanco alternar ${k}` })) },
+          { titulo: 'Ajustes', itens: [{ t: '🎯 Meta da inflação', d: `agora ${String(C.metaIndice).replace('.', ',')}`, cmd: 'iabanco meta' }, { t: '🏦 Reserva do cofre', d: `${String(C.reservaPct).replace('.', ',')}% de todo o dinheiro`, cmd: 'iabanco reserva' }, { t: '🕛 Hora dos impostos', d: `${C.impostosHora}h`, cmd: 'iabanco hora' }] }
+        ], [[C.ligado ? '⏸️ Desligar' : '▶️ Ligar', `iabanco ${C.ligado ? 'desligar' : 'ligar'}`], ['⚡ Rodar agora', 'iabanco agora']]);
+        if (['ligar', 'on', 'ativar'].includes(a0)) { IAB.salvarCfg({ ligado: true }); return escolherOpcao('🤖 *IA do ASTABANK ligada!*', '', [], [['⚡ Rodar agora', 'iabanco agora'], ['🤖 Painel da IA', 'iabanco']]); }
+        if (['desligar', 'off', 'desativar', 'pausar'].includes(a0)) { IAB.salvarCfg({ ligado: false }); return escolherOpcao('⏸️ IA do ASTABANK desligada.', '', [], [['▶️ Ligar', 'iabanco ligar']]); }
+        const kAlt = Object.keys(IAB.PADRAO).find(k => k.toLowerCase() === String(args[1] || '').toLowerCase());
+        if (a0 === 'alternar' && kAlt && typeof IAB.PADRAO[kAlt] === 'boolean') { const n = IAB.salvarCfg({ [kAlt]: !C[kAlt] }); return escolherOpcao(`${n[kAlt] ? '✅ Ligado' : '❌ Desligado'}: ${IAB.CAMPOS[kAlt][1]}`, '', [], [['🤖 Painel da IA', 'iabanco']]); }
+        if (a0 === 'agora' || a0 === 'rodar') {
+          if (!global.__astaIMP) global.__astaIMP = await import('./funcs/utils/impostos.js');
+          const r = IAB.rodada(econ, { forcar: true }); saveEconomy(econ); let tI = null; if (r.infl) tI = await IAB.aplicarInflacao(r.infl);
+          const l = [...r.feito, ...(tI ? [tI] : [])];
+          return escolherOpcao(`*RODADA DA IA DO ASTABANK*\n\n${AGRU.linhas(l, 10).map(x => `• ${x}`).join('\n') || 'Tudo em ordem: inflação na meta e cofre com reserva.'}`, '', [], [['🤖 Painel da IA', 'iabanco']]);
+        }
+        if (a0 === 'log' || a0 === 'registro' || a0 === 'historico') { const R = IAB.resumo(econ); const hm = (t) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }); return escolherOpcao(`📜 *REGISTRO DA IA DO ASTABANK*\n\n${R.log.slice(0, 30).map(([t, x]) => `• ${hm(t)} ${x}`).join('\n') || 'Nada ainda.'}`, '', [], [['🤖 Painel da IA', 'iabanco']]); }
+        const AJ = { meta: ['metaIndice', '🎯 Meta do índice de preços (1 = preços originais)', [['0,9', '0.9'], ['1', '1'], ['1,2', '1.2']]], reserva: ['reservaPct', '🏦 Reserva do cofre (% de todo o dinheiro do bot)', [['2%', '2'], ['3%', '3'], ['5%', '5']]], hora: ['impostosHora', '🕛 Hora da coleta dos impostos', [['9h', '9'], ['12h', '12'], ['18h', '18']]], faixa: ['faixaPct', '📏 Tolerância da meta (%)', [['3%', '3'], ['5%', '5'], ['10%', '10']]] };
+        if (AJ[a0]) {
+          const [k, rot, ops] = AJ[a0];
+          if (!a1) return escolherOpcao(`${rot}\n\nAgora: *${String(C[k]).replace('.', ',')}*\n\nEscolha ou digite: ${P}iabanco ${a0} <valor>`, '', [], ops.map(([l, v]) => [l, `iabanco ${a0} ${v}`]));
+          try { const n = IAB.salvarCfg({ [k]: a1 }); return escolherOpcao(`✅ ${rot}: *${String(n[k]).replace('.', ',')}*`, '', [], [['🤖 Painel da IA', 'iabanco']]); } catch (e) { return reply('❌ ' + e.message); }
+        }
+        return escolherOpcao(`🤖 *IA DO ASTABANK* — comandos\n\n${P}iabanco · ligar · desligar · agora · log\n${P}iabanco meta 1 · reserva 3 · hora 12 · faixa 5\n${P}iabanco alternar ${Object.keys(IAB.PADRAO).filter(k => typeof IAB.PADRAO[k] === 'boolean' && k !== 'ligado').join('|')}`, '', [], [['🤖 Painel da IA', 'iabanco']]);
+      }
+      case 'baixarinflacao': case 'baixarinflação': case 'descerinflacao': case 'controleinflacao': case 'subirinflacao': {
+        if (!isOwnerOrSub) return reply('🚫 Só o dono do bot (ou subdono) mexe na inflação.');
+        const inf = ECOPRO.inflacaoInfo(); const a0 = String(args[0] || '').toLowerCase().replace('%', '').replace(',', '.');
+        const sobe = command === 'subirinflacao';
+        if (!a0) return escolherOpcao(`🔥 *CONTROLE DA INFLAÇÃO* (ASTABANK)\n\n💹 Índice de preços agora: *${inf.indice.toFixed(3).replace('.', ',')}*\n🗓️ No mês: ${inf.mes >= 0 ? '+' : ''}${inf.mes.toFixed(2).replace('.', ',')}%\n⚙️ Inflação automática: ${ECOPRO.cfg().inflacao ? 'ligada' : 'congelada'}\n\nBaixar a inflação deixa preços da loja, cursos, empresas e robôs mais baratos (o dinheiro das pessoas vale mais).`, '🔥 Escolher', [
+          { titulo: 'Baixar', itens: [[5, 'leve'], [10, 'médio'], [25, 'forte'], [50, 'muito forte']].map(([n, d]) => ({ t: `⬇️ Baixar ${n}%`, d: `preços ${n}% mais baratos (${d})`, cmd: `baixarinflacao ${n}` })).concat([{ t: '🔄 Voltar ao índice 1', d: 'preços originais', cmd: 'baixarinflacao zerar' }]) },
+          { titulo: 'Outros', itens: [{ t: ECOPRO.cfg().inflacao ? '🧊 Congelar a inflação' : '🔥 Ligar a inflação', d: ECOPRO.cfg().inflacao ? 'os preços param de subir sozinhos' : 'volta a seguir o dinheiro no bot', cmd: `baixarinflacao ${ECOPRO.cfg().inflacao ? 'congelar' : 'ligar'}` }, { t: '⬆️ Subir 10%', d: 'preços mais caros', cmd: 'subirinflacao 10' }] }
+        ], [['⬇️ Baixar 10%', 'baixarinflacao 10'], ['🔄 Índice 1', 'baixarinflacao zerar']]);
+        if (a0 === 'congelar' || a0 === 'ligar') { ECOPRO.salvarCfg({ inflacao: a0 === 'ligar' }); return reply(a0 === 'ligar' ? '🔥 Inflação automática ligada de novo.' : '🧊 Inflação congelada: os preços não sobem mais sozinhos (o dono ainda pode baixar ou subir na mão).'); }
+        const zerar = /^(zerar|zero|1|reset|normal)$/.test(a0); const n = Number(a0);
+        if (!zerar && !(n > 0 && n <= 90)) return reply(`💡 ${prefix}${command} 10  (de 1 a 90%) · ${prefix}baixarinflacao zerar`);
+        const r = await ECOPRO.ajustarInflacao(zerar ? { zerar: true } : { pct: sobe ? -n : n });
+        return escolherOpcao(`${r.depois < r.antes ? '⬇️ *INFLAÇÃO BAIXADA!*' : r.depois > r.antes ? '⬆️ *INFLAÇÃO SUBIU*' : '🔄 Índice já estava assim'}\n\n💹 Índice: ${r.antes.toFixed(3).replace('.', ',')} ➜ *${r.depois.toFixed(3).replace('.', ',')}*\n🏷️ Preços: ${r.variacao >= 0 ? '+' : ''}${r.variacao.toFixed(1).replace('.', ',')}%\n\nA loja, os cursos, as empresas e os robôs já usam os preços novos. A inflação automática continua a partir daqui.`, '', [], [['🔥 Inflação', 'inflacao'], ['⬇️ Baixar mais 10%', 'baixarinflacao 10']]);
+      }
+      case 'perdoardivida':
+      case 'limparnome': {
+        if (!isOwnerOrSub) return reply('🚫 Só o dono do bot (ou subdono) pode perdoar dívidas.');
+        const alvoP = (menc_jid2 && menc_jid2[0]) || (menc_prt || null);
+        if (!alvoP) return reply(`💡 ${prefix}perdoardivida @pessoa`);
+        const econ = loadEconomy(); const u = getEcoUser(econ, alvoP);
+        if (!(u.divida?.valor > 0)) return reply('Essa pessoa não deve nada.');
+        const era = u.divida.valor; ECOPRO.limparNome(u); saveEconomy(econ);
+        return reply(`🕊️ Dívida de @${getUserName(alvoP)} (${ECOPRO.fmt(era)}) perdoada. Nome limpo!`, { mentions: [alvoP] });
+      }
+      case 'avisosmercado':
+      case 'alertasbolsa': {
+        if (!isGroup) return reply('Use num grupo.');
+        if (!isGroupAdmin && !isOwnerOrSub) return reply('🚫 Só admins.');
+        const on = args[0] ? /^(on|ligar|sim|1)$/i.test(args[0]) : groupData.avisosMercado !== true;
+        groupData.avisosMercado = on; writeJsonFile(buildGroupFilePath(from), groupData); try { optimizer.invalidateGroup(from); } catch { }
+        return reply(`📈 Avisos automáticos do mercado neste grupo: *${on ? 'LIGADOS' : 'DESLIGADOS'}*\n💡 Cada tipo de aviso (notícias, eventos, bolsa, loteria, temporada) também precisa estar ligado no painel do dono › Dinheiro › Controle › Banco central.`);
+      }
+
+      // Sistema de Investimentos (antigo: ações fixas)
+      case 'acoesantigas': {
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -15003,7 +17626,7 @@ Ou mande *cancelar*.`);
             const owned = me.investments.stocks[key] || 0;
             text += `${stock.emoji} *${stock.name}*\n`;
             text += `┌─────────────────\n`;
-            text += `│ 💰 Preço: ${price.toLocaleString()}\n`;
+            text += `│ 💰 Preço: ${ECOPRO.fmt(price)}\n`;
             text += `│ 📊 Você tem: ${owned}\n`;
             text += `└─────────────────\n\n`;
           }
@@ -15027,7 +17650,7 @@ Ou mande *cancelar*.`);
         const totalCost = price * amount;
 
         if (me.wallet < totalCost) {
-          return reply(`💰 Você precisa de ${totalCost.toLocaleString()} moedas!`);
+          return reply(`💰 Você precisa de ${ECOPRO.fmt(totalCost)} moedas!`);
         }
 
         me.wallet -= totalCost;
@@ -15039,8 +17662,8 @@ Ou mande *cancelar*.`);
         text += `✅ Investimento realizado!\n\n`;
         text += `📊 Ação: ${stockType.toUpperCase()}\n`;
         text += `📈 Quantidade: ${amount}\n`;
-        text += `💰 Valor: ${totalCost.toLocaleString()}\n`;
-        text += `💼 Total investido: ${me.investments.totalInvested.toLocaleString()}`;
+        text += `💰 Valor: ${ECOPRO.fmt(totalCost)}\n`;
+        text += `💼 Total investido: ${ECOPRO.fmt(me.investments.totalInvested)}`;
 
         saveEconomy(econ);
         return reply(text);
@@ -15049,7 +17672,6 @@ Ou mande *cancelar*.`);
 
       case 'vender':
       case 'sell': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -15079,8 +17701,8 @@ Ou mande *cancelar*.`);
         text += `✅ Ações vendidas!\n\n`;
         text += `📊 Ação: ${stockType.toUpperCase()}\n`;
         text += `📈 Quantidade: ${amount}\n`;
-        text += `💰 Recebido: ${totalValue.toLocaleString()}\n`;
-        text += `💼 Lucro total: ${me.investments.totalProfit.toLocaleString()}`;
+        text += `💰 Recebido: ${ECOPRO.fmt(totalValue)}\n`;
+        text += `💼 Lucro total: ${ECOPRO.fmt(me.investments.totalProfit)}`;
 
         saveEconomy(econ);
         return reply(text);
@@ -15088,9 +17710,8 @@ Ou mande *cancelar*.`);
       }
 
       // Sistema de Apostas/Cassino - NERFADO
-      case 'dados':
-      case 'dice': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
+      case 'velho_dados':
+      case 'velho_dice': {
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -15129,14 +17750,14 @@ Ou mande *cancelar*.`);
           text += `│\n`;
           text += `│ 🎉 *VITÓRIA RARA!*\n`;
           text += `│\n`;
-          text += `│ 💰 Ganhou: *+${(win - bet).toLocaleString()}*\n`;
+          text += `│ 💰 Ganhou: *+${ECOPRO.fmt(win - bet)}*\n`;
           text += `│\n`;
         } else if (playerRoll < botRoll) {
           me.wallet -= bet;
           text += `│\n`;
           text += `│ 😢 *VOCÊ PERDEU!*\n`;
           text += `│\n`;
-          text += `│ 💸 Perdeu: *-${bet.toLocaleString()}*\n`;
+          text += `│ 💸 Perdeu: *-${ECOPRO.fmt(bet)}*\n`;
           text += `│ 🎲 Os dados parecem viciados...\n`;
           text += `│\n`;
         } else {
@@ -15146,7 +17767,7 @@ Ou mande *cancelar*.`);
           text += `│\n`;
           text += `│ 🤝 *EMPATE!*\n`;
           text += `│\n`;
-          text += `│ 💸 Taxa de empate: *-${loss.toLocaleString()}*\n`;
+          text += `│ 💸 Taxa de empate: *-${ECOPRO.fmt(loss)}*\n`;
           text += `│\n`;
         }
 
@@ -15157,9 +17778,8 @@ Ou mande *cancelar*.`);
         break;
       }
 
-      case 'coinflip':
-      case 'moeda': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
+      case 'velho_coinflip':
+      case 'velho_moeda': {
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -15200,11 +17820,11 @@ Ou mande *cancelar*.`);
           const win = Math.floor(bet * 1.5); // ganha apenas 1.5x (era 2x)
           me.wallet += win - bet;
           text += `🎉 *VITÓRIA RARA!*\n\n`;
-          text += `💰 +${win.toLocaleString()}`;
+          text += `💰 +${ECOPRO.fmt(win)}`;
         } else {
           me.wallet -= bet;
           text += `😢 *VOCÊ PERDEU!*\n\n`;
-          text += `💸 -${bet.toLocaleString()}\n🪙 A moeda parece viciada...`;
+          text += `💸 -${ECOPRO.fmt(bet)}\n🪙 A moeda parece viciada...`;
         }
 
         saveEconomy(econ);
@@ -15212,8 +17832,7 @@ Ou mande *cancelar*.`);
         break;
       }
 
-      case 'crash': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
+      case 'velho_crash': {
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -15254,11 +17873,11 @@ Ou mande *cancelar*.`);
           const win = Math.floor(bet * (parseFloat(userExit) - 1)); // ganha apenas a diferença, não o total
           me.wallet += win;
           text += `🎉 *VOCÊ GANHOU!*\n\n`;
-          text += `💰 +${win.toLocaleString()}`;
+          text += `💰 +${ECOPRO.fmt(win)}`;
         } else {
           me.wallet -= bet;
           text += `💥 *CRASHED!*\n\n`;
-          text += `💸 -${bet.toLocaleString()}\n🚀 O foguete explodiu cedo demais...`;
+          text += `💸 -${ECOPRO.fmt(bet)}\n🚀 O foguete explodiu cedo demais...`;
         }
 
         saveEconomy(econ);
@@ -15269,7 +17888,6 @@ Ou mande *cancelar*.`);
       // Sistema de Streaks
       case 'streak':
       case 'serie': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -15352,7 +17970,6 @@ Ou mande *cancelar*.`);
 
       case 'reivindicar':
       case 'claim': {
-        if (!isGroup) return reply('⚔️ Este comando funciona apenas em grupos com Modo RPG ativo.');
         if (!groupData.modorpg) return reply(`⚔️ Modo RPG desativado! Use ${prefix}modorpg para ativar.`);
 
         const econ = loadEconomy();
@@ -15397,7 +18014,7 @@ Ou mande *cancelar*.`);
             me.streak.rewards.push(reward.days);
             totalClaimed += reward.amount;
             claimed = true;
-            text += `🔥 Streak ${reward.days} dias: +${reward.amount.toLocaleString()}\n`;
+            text += `🔥 Streak ${reward.days} dias: +${ECOPRO.fmt(reward.amount)}\n`;
           }
         }
 
@@ -15422,7 +18039,7 @@ Ou mande *cancelar*.`);
         }
 
         if (claimed) {
-          text += `\n💰 Total recebido: ${totalClaimed.toLocaleString()}`;
+          text += `\n💰 Total recebido: ${ECOPRO.fmt(totalClaimed)}`;
           saveEconomy(econ);
           return reply(text);
         } else {
@@ -17152,7 +19769,7 @@ Seja específico e recomende opções variadas (populares e menos conhecidas). F
           const numPerguntas = parseInt(args.find(arg => !isNaN(parseInt(arg)))) || 5;
 
           if (numPerguntas < 3 || numPerguntas > 20) {
-            return reply('❌ Número de perguntas inválido! Use entre 3 e 20 perguntas.\n\n💡 Exemplo: ${prefix}dueloquiz @usuario 10');
+            return reply(`❌ Número de perguntas inválido! Use entre 3 e 20 perguntas.\n\n💡 Exemplo: ${prefix}dueloquiz @usuario 10`);
           }
 
           if (global.dueloQuizChallenges[gameKey] || global.dueloQuizGames[gameKey]) {
@@ -23808,24 +26425,38 @@ Se não definir cores, a API usa padrão automaticamente.`
         break;
 
       case 'painelweb':
+      case 'web':
+      case 'linkweb':
+      case 'linkpainel':
+      case 'versaoweb':
         try {
           if (!isOwner) return reply("Este comando é apenas para o meu dono 💔");
           if (isGroup) return reply('🔒 Use este comando no meu privado (o link tem uma senha).');
           const cfgP = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
           const v = (args[0] || '').toLowerCase();
+          const PAS = await import('./funcs/painel/autoStart.js');
           if (v === 'off') {
             delete cfgP.painelPorta; delete cfgP.painelToken;
             salvarConfig(cfgP);
-            await startAstaPainel(0, null);
-            return reply('✅ Painel web desligado.');
+            await PAS.desligarPainel();
+            return reply(`✅ Painel web desligado. Para ligar de novo: ${prefix}painelweb on`);
           }
-          if (v !== 'on') return reply(`🖥️ *Painel web:* ${cfgP.painelPorta ? `ligado na porta ${cfgP.painelPorta}` : 'desligado'}\nUma página no navegador com status, conexão, fila, divulgação e últimos erros e com controle: mandar transmissão para todos os grupos, ligar/desligar funções e reiniciar o bot (protegida por senha no link).\n\n💡 ${prefix}painelweb on [porta] — padrão 3000\n💡 ${prefix}painelweb off`);
-          const porta = Math.max(1024, Math.min(65535, parseInt(args[1], 10) || Number(cfgP.painelPorta) || 3000));
-          const token = crypto.randomBytes(12).toString('hex');
-          await startAstaPainel(porta, token);
-          cfgP.painelPorta = porta; cfgP.painelToken = token;
-          salvarConfig(cfgP);
-          await reply(`✅ Painel ligado!\n\n🖥️ No computador do bot:\nhttp://localhost:${porta}/?t=${token}\n\n📱 De outro aparelho na mesma rede: troque "localhost" pelo IP do computador.\n🔒 Não compartilhe este link (ele é a senha). ${prefix}painelweb on gera uma senha nova.`);
+          if (v !== 'on' && v !== 'novasenha') {
+            const pI = PAS.lerPainel();
+            return reply(global.__astaPainel && global.__astaPainelLink
+              ? `🖥️ *Painel web: LIGADO*\n\nNo computador do bot:\n${global.__astaPainelLink}\n\n📱 De outro aparelho na mesma rede: troque "localhost" pelo IP do computador.\n🔒 Não compartilhe este link (ele é a senha).\n\n• ${prefix}painelweb novasenha — troca a senha do link\n• ${prefix}painelweb off — desliga`
+              : `🖥️ *Painel web: ${pI.desligado ? 'DESLIGADO' : 'não abriu'}*\n\n• ${prefix}painelweb on — liga (porta ${pI.porta})\n• ${prefix}painelweb on 3001 — liga em outra porta`);
+          }
+          if (v === 'on' || v === 'novasenha') {
+            const pN = PAS.lerPainel();
+            if (args[1]) pN.porta = Math.max(1024, Math.min(65535, parseInt(args[1], 10) || pN.porta));
+            if (v === 'novasenha') pN.token = crypto.randomBytes(12).toString('hex');
+            PAS.gravarPainel({ ...pN, desligado: false });
+            delete cfgP.painelPorta; delete cfgP.painelToken; salvarConfig(cfgP);
+            const srvN = await PAS.ligarPainelPadrao({ forcar: true });
+            if (!srvN) return reply(`❌ Não consegui abrir o painel (a porta pode estar em uso; tente ${prefix}painelweb on 3010)`);
+            return reply(`✅ Painel ligado!\n\n🖥️ No computador do bot:\n${global.__astaPainelLink}\n\n📱 De outro aparelho na mesma rede: troque "localhost" pelo IP do computador.\n🔒 Não compartilhe este link (ele é a senha).`);
+          }
         } catch (e) {
           console.error('[PAINEL]', e);
           await reply(`❌ Não consegui abrir o painel: ${e?.message || e}\n(a porta pode estar em uso; tente ${prefix}painelweb on 3001)`);
@@ -30282,7 +32913,7 @@ break;
           const tits = PLUS.LOJA_TITULOS.map(t => `${uL.titulos.includes(t.id) ? '✅' : '▫️'} *${t.id}.* ${t.nome} — ${t.preco} 💰`).join('\n');
           const cores = Object.keys(PLUS.LOJA_CORES).map(c => `${uL.cores.includes(c) ? '✅' : '▫️'} ${c}`).join(' · ');
           const status = [uL.escudoAte > agora ? `🛡️ Escudo até ${hora(uL.escudoAte)}` : '', uL.dobroAte > agora ? `⚡ Dobro até ${hora(uL.dobroAte)}` : ''].filter(Boolean).join('\n');
-          const txtL = `🛍️ *LOJINHA ASTA MD*\n💰 Sua carteira: *${meL.wallet || 0}*\n\n🏷️ *TÍTULOS* (aparecem no seu cartão)\n${tits}\n➜ ${prefix}lojinha comprar titulo 3\n\n🎨 *COR DO PERFIL* — ${PLUS.PRECO_COR} 💰 cada\n${cores}\n➜ ${prefix}lojinha comprar cor roxo\n\n🎁 *ITENS*\n🛡️ Escudo contra roubo (24h) — ${PLUS.LOJA_ITENS.escudo.preco} 💰\n⚡ Bônus em dobro de 💰 (1h) — ${PLUS.LOJA_ITENS.dobro.preco} 💰\n➜ ${prefix}lojinha comprar escudo · ${prefix}lojinha comprar dobro${status ? `\n\n📌 *Ativos:*\n${status}` : ''}\n\n🪪 Seu cartão: ${prefix}meuperfil`;
+          const txtL = `🛍️ *LOJINHA ASTA MD*\n💰 Sua carteira: *${ECOPRO.fmt(meL.wallet || 0)}*\n\n🏷️ *TÍTULOS* (aparecem no seu cartão)\n${tits}\n➜ ${prefix}lojinha comprar titulo 3\n\n🎨 *COR DO PERFIL* — ${PLUS.PRECO_COR} 💰 cada\n${cores}\n➜ ${prefix}lojinha comprar cor roxo\n\n🎁 *ITENS*\n🛡️ Escudo contra roubo (24h) — ${PLUS.LOJA_ITENS.escudo.preco} 💰\n⚡ Bônus em dobro de 💰 (1h) — ${PLUS.LOJA_ITENS.dobro.preco} 💰\n➜ ${prefix}lojinha comprar escudo · ${prefix}lojinha comprar dobro${status ? `\n\n📌 *Ativos:*\n${status}` : ''}\n\n🪪 Seu cartão: ${prefix}meuperfil`;
           try { await sendButtons(nazu, from, { text: txtL, footer: '★彡 ASTA MD 彡★', buttons: [quickReply('🛡️ ESCUDO 24H', `${prefix}lojinha comprar escudo`), quickReply('⚡ DOBRO 1H', `${prefix}lojinha comprar dobro`), quickReply('🪪 MEU PERFIL', `${prefix}meuperfil`)] }); }
           catch { await reply(txtL); }
           return;
@@ -30814,14 +33445,26 @@ break;
             cfgGI.gruposInativosAuto = v === 'on'; salvarCfg();
             return reply(v === 'on' ? `⚠️ Saída automática LIGADA: grupos com ${diasGI}+ dias parados serão deixados sem perguntar (você recebe um aviso depois).` : '✅ Saída automática desligada: eu pergunto antes de sair.');
           }
-          if (['sair', 'continuar', 'manter', 'desmanter'].includes(subGI)) {
+          if (subGI === 'prazo') {
+            const n = parseInt(args[1], 10);
+            if (!(n >= 1 && n <= 30)) return reply(`💡 ${prefix}${command} prazo 2  (dias que o grupo tem para responder ao aviso, de 1 a 30)`);
+            cfgGI.gruposInativosPrazo = n; salvarCfg(); return reply(`✅ Depois do aviso, o grupo tem *${n} dia(s)* para alguém mandar mensagem.`);
+          }
+          if (['sair', 'continuar', 'manter', 'desmanter', 'avisar'].includes(subGI)) {
             const g = alvoGI(args[1]);
             if (!g || !todos[g]) return reply('ℹ️ Não estou mais nesse grupo (ou o número está errado). Veja a lista: ' + `${prefix}${command}`);
             if (subGI === 'sair') {
               const ok = await sair(g); astaGpAtivSalvar(true);
               return reply(ok ? `🚪 Saí do grupo *${nomeG(g)}*.` : `❌ Não consegui sair de *${nomeG(g)}*.`);
             }
-            if (subGI === 'continuar') { d[g].last = agora; delete d[g].avisado; astaGpAtivSalvar(true); return reply(`✅ Vou continuar em *${nomeG(g)}*.\nSe ficar mais ${diasGI} dias sem mensagens, eu pergunto de novo.`); }
+            if (subGI === 'avisar') {
+              const prazo = Math.max(1, Number(cfgGI.gruposInativosPrazo) || 2), dias = astaDiasParado(d[g], agora);
+              const ok = await nazu.sendMessage(g, { text: `⚠️ *AVISO*\n\nEste grupo está há *${dias} dias* sem mensagens.\nSe ninguém conversar aqui nos próximos *${prazo} dia(s)*, eu vou sair do grupo.\n\n💬 Para eu ficar, é só mandar qualquer mensagem.` }).then(() => true).catch(() => false);
+              if (!ok) return reply(`❌ Não consegui mandar o aviso em *${nomeG(g)}*.`);
+              d[g].avisoGrupo = agora; d[g].avisado = agora; astaGpAtivSalvar(true);
+              return reply(`📢 Avisei o grupo *${nomeG(g)}*.\nSe ninguém falar em ${prazo} dia(s), eu te pergunto de novo se devo sair.\nPrazo: ${prefix}${command} prazo ${prazo}`);
+            }
+            if (subGI === 'continuar') { d[g].last = agora; delete d[g].avisoGrupo; delete d[g].avisado; astaGpAtivSalvar(true); return reply(`✅ Vou continuar em *${nomeG(g)}*.\nSe ficar mais ${diasGI} dias sem mensagens, eu pergunto de novo.`); }
             if (subGI === 'manter') { d[g].manter = true; delete d[g].avisado; astaGpAtivSalvar(true); return reply(`📌 *${nomeG(g)}* nunca vai ser contado como parado.\nPara desfazer: ${prefix}${command} desmanter ${g}`); }
             delete d[g].manter; astaGpAtivSalvar(true); return reply(`✅ *${nomeG(g)}* volta a ser verificado.`);
           }
@@ -30832,6 +33475,12 @@ break;
             const txtT = `⚠️ *SAIR DE ${parados.length} GRUPO(S) PARADO(S)?*\n\n${parados.slice(0, 30).map((g, i) => `${i + 1}. ${nomeG(g)} — ${astaDiasParado(d[g], agora)} dias`).join('\n')}\n\nVale por 3 minutos.\nSem botões: ${prefix}${command} confirmar ${t.token}`;
             try { await sendButtons(nazu, from, { text: txtT, footer: '★彡 ASTA MD 彡★', buttons: [quickReply(`🚪 CONFIRMAR (${parados.length})`, `${prefix}${command} confirmar ${t.token}`), quickReply('❌ CANCELAR', `${prefix}${command} cancelar`)] }); } catch { await reply(txtT); }
             return;
+          }
+          if (subGI === 'avisartodos') {
+            const l = parados.filter(g => !d[g].avisoGrupo); if (!l.length) return reply('📢 Todos os grupos parados já foram avisados.');
+            const prazo = Math.max(1, Number(cfgGI.gruposInativosPrazo) || 2); await reply(`📢 Avisando ${l.length} grupo(s)... (uns segundos entre cada um)`); let ok = 0;
+            for (const g of l) { const dias = astaDiasParado(d[g], agora); if (await nazu.sendMessage(g, { text: `⚠️ *AVISO*\n\nEste grupo está há *${dias} dias* sem mensagens.\nSe ninguém conversar aqui nos próximos *${prazo} dia(s)*, eu vou sair do grupo.\n\n💬 Para eu ficar, é só mandar qualquer mensagem.` }).then(() => true).catch(() => false)) { d[g].avisoGrupo = agora; d[g].avisado = agora; ok++; } await new Promise(r => setTimeout(r, 2500 + Math.floor(Math.random() * 1500))); }
+            astaGpAtivSalvar(true); return reply(`📢 Avisei ${ok} de ${l.length} grupo(s). Se continuarem parados por ${prazo} dia(s), eu te pergunto de novo.`);
           }
           if (subGI === 'cancelar') { global.__astaGpSairTodos = null; return reply('❌ Cancelado. Não saí de nenhum grupo.'); }
           if (subGI === 'confirmar') {
@@ -30848,13 +33497,13 @@ break;
           // lista
           astaGpAtivSalvar(true);
           const cab = `😴 *GRUPOS PARADOS* (${diasGI}+ dias sem mensagens de pessoas)\n⚙️ Aviso: ${cfgGI.gruposInativos === false ? 'desligado' : 'ligado'} · Saída automática: ${cfgGI.gruposInativosAuto ? 'LIGADA' : 'desligada'}\n📊 Estou em ${Object.keys(todos).length} grupo(s)`;
-          const ajuda = `• ${prefix}${command} sair 1 · continuar 1 · manter 1\n• ${prefix}${command} todos → sai de todos (pede confirmação)\n• ${prefix}${command} dias 5 · auto on/off · on/off`;
+          const ajuda = `• ${prefix}${command} avisar 1 → avisa o grupo que vou sair se ninguém falar\n• ${prefix}${command} prazo 2 → dias que o grupo tem depois do aviso\n• ${prefix}${command} sair 1 · continuar 1 · manter 1\n• ${prefix}${command} todos → sai de todos (pede confirmação)\n• ${prefix}${command} dias 5 · auto on/off · on/off`;
           if (!parados.length) return reply(`${cab}\n\n🎉 Nenhum grupo parado agora.\n\nℹ️ Eu conto a partir da última mensagem de alguém no grupo (ou de quando esta função foi instalada).\n\n${ajuda}`);
-          const linhas = parados.slice(0, 40).map((g, i) => `*${i + 1}.* ${nomeG(g)}\n    👥 ${todos[g]?.participants?.length || '?'} · ⏳ ${astaDiasParado(d[g], agora)} dias${d[g].last ? '' : ' (sem mensagem desde a instalação)'}`);
+          const linhas = parados.slice(0, 40).map((g, i) => `*${i + 1}.* ${nomeG(g)}\n    👥 ${todos[g]?.participants?.length || '?'} · ⏳ ${astaDiasParado(d[g], agora)} dias${d[g].last ? '' : ' (sem mensagem desde a instalação)'}${d[g].avisoGrupo ? `\n    📢 avisado ${new Date(d[g].avisoGrupo).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}` : ''}`);
           const txtL = `${cab}\n\n${linhas.join('\n')}${parados.length > 40 ? `\n... e mais ${parados.length - 40}` : ''}\n\n${ajuda}`;
           const rows = (acao, emoji) => parados.slice(0, 10).map((g, i) => ({ header: '', title: `${emoji} ${i + 1}. ${String(nomeG(g)).slice(0, 20)}`, description: `${astaDiasParado(d[g], agora)} dias parado`, id: `${prefix}${command} ${acao} ${g}` }));
           try {
-            await sendButtons(nazu, from, { text: txtL, footer: '★彡 ASTA MD 彡★', buttons: [listButton('📋 ESCOLHER GRUPO', [{ title: '🚪 Sair do grupo', rows: rows('sair', '🚪') }, { title: '✅ Continuar no grupo', rows: rows('continuar', '✅') }]), ...(parados.length > 1 ? [quickReply(`🚪 SAIR DE TODOS (${parados.length})`, `${prefix}${command} todos`)] : [])] });
+            await sendButtons(nazu, from, { text: txtL, footer: '★彡 ASTA MD 彡★', buttons: [listButton('📋 ESCOLHER GRUPO', [{ title: '📢 Avisar o grupo', rows: rows('avisar', '📢') }, { title: '🚪 Sair do grupo', rows: rows('sair', '🚪') }, { title: '✅ Continuar no grupo', rows: rows('continuar', '✅') }]), ...(parados.length > 1 ? [quickReply(`📢 AVISAR TODOS (${parados.length})`, `${prefix}${command} avisartodos`), quickReply(`🚪 SAIR DE TODOS (${parados.length})`, `${prefix}${command} todos`)] : [])] });
           } catch { await reply(txtL); }
         } catch (e) { console.error('[GRUPOS PARADOS] Erro:', e); await reply('❌ Erro ao ver os grupos parados.'); }
         break;
@@ -32259,7 +34908,7 @@ break;
           if (!data.mark) {
             data.mark = {};
           }
-          let membros = AllgroupMembers.filter(m => !['0', 'games'].includes(data.mark[m]));
+          let membros = AllgroupMembers.filter(m => !['0', 'games'].includes((data.mark || {})[m]));
           if (!membros.length) return reply('❌ Nenhum membro para mencionar.');
 
           // Registra uso para grupos grandes (proteção anti-ban) se estiver ativa
@@ -32834,7 +35483,7 @@ A mensagem será enviada todos os dias às ${normalizedTime} (horário de São P
           let path = pathz.join(GRUPOS_DIR, `${from}.json`);
           // Otimização: Usar cache para leitura de arquivo
           let data = await optimizer.loadJsonWithCache(path, { mark: {} });
-          let membros = AllgroupMembers.filter(m => !['0', 'marca'].includes(data.mark[m]));
+          let membros = AllgroupMembers.filter(m => !['0', 'marca'].includes((data.mark || {})[m]));
           if (membros.length < 2) return reply('❌ Preciso de pelo menos 2 membros válidos no grupo para realizar o sorteio!');
           let numVencedores = parseInt(q) || 1;
           if (numVencedores < 1) return reply('❌ O número de vencedores deve ser maior que 0!');
@@ -32881,7 +35530,7 @@ A mensagem será enviada todos os dias às ${normalizedTime} (horário de São P
 
           let membros = AllgroupMembers.filter(
             m =>
-              !['0', 'marca'].includes(data.mark[m]) &&
+              !['0', 'marca'].includes((data.mark || {})[m]) &&
               m !== botNumber &&
               !groupAdmins.includes(m)
           );
@@ -32992,7 +35641,7 @@ A mensagem será enviada todos os dias às ${normalizedTime} (horário de São P
           if (!data.mark) {
             data.mark = {};
           }
-          var MRC_TD4 = AllgroupMembers.filter(m => !['0', 'games'].includes(data.mark[m]));
+          var MRC_TD4 = AllgroupMembers.filter(m => !['0', 'games'].includes((data.mark || {})[m]));
           // figurinha com som: reenvia com o áudio e marcando todos
           if (figu_d4 && figu_d4.audioMessage && !aud_d4) {
             const webpHt = await getFileBuffer(figu_d4, 'sticker');
@@ -33915,25 +36564,25 @@ Exemplos:
           if (!isGroup) return reply("isso so pode ser usado em grupo 💔");
           if (!isGroupAdmin) return reply("você precisa ser adm 💔");
           const groupFilePath = buildGroupFilePath(from);
-          // ===== MODELO DA IMAGEM: !bemvindo 1 (mostra os modelos) · !bemvindo modelo <0-30> =====
+          // ===== MODELO DA IMAGEM: !bemvindo 1 (mostra os modelos) · !bemvindo modelo <0-60> =====
           const subBV = (args[0] || '').toLowerCase();
           if (['1', 'modelo', 'modelos', 'imagem', 'foto'].includes(subBV)) {
             const nBV = /^\d+$/.test(args[1] || '') ? Number(args[1]) : null;
             if (nBV === null) {
               await reply('🎨 Montando a prévia dos modelos com a sua foto...');
-              return astaMostrarModelos(nazu, from, info, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Novo membro', grupo: groupName, numero: groupMetadata?.participants?.length || 1, cmd: `${prefix}bemvindo modelo`, atual: groupData.bvModelo === undefined ? (Number(config.bvModeloPadrao) || 0) : (Number(groupData.bvModelo) || 0), titulo: `👋 *MODELOS DAS BOAS-VINDAS*\n\nQuem entrar no grupo recebe a imagem com a *foto de perfil dele* e o texto do ${prefix}legendabv como legenda.${groupData.bvModelo === undefined && Number(config.bvModeloPadrao) ? `\n\n⭐ Este grupo está usando o *modelo padrão do dono* (${config.bvModeloPadrao}). Escolha um abaixo para trocar só aqui.` : ''}` });
+              return astaMostrarModelos(nazu, from, info, { contexto: 'bv', telefone: astaTelDe(sender), foto: await astaFotoDe(nazu, sender), nome: pushname || 'Novo membro', grupo: groupName, numero: groupMetadata?.participants?.length || 1, cmd: `${prefix}bemvindo modelo`, atual: groupData.bvModelo === undefined ? (Number(config.bvModeloPadrao) || 0) : (Number(groupData.bvModelo) || 0), titulo: `👋 *MODELOS DAS BOAS-VINDAS*\n\nQuem entrar no grupo recebe a imagem com a *foto de perfil dele* e o texto do ${prefix}legendabv como legenda.${groupData.bvModelo === undefined && Number(config.bvModeloPadrao) ? `\n\n⭐ Este grupo está usando o *modelo padrão do dono* (${config.bvModeloPadrao}). Escolha um abaixo para trocar só aqui.` : ''}` });
             }
-            if (nBV < 0 || (nBV && !(await import('./funcs/utils/bvModelos.js')).MODELOS_BV[nBV])) return reply(`❌ Escolha um modelo de 0 a 30.\n💡 ${prefix}bemvindo 1 → ver os modelos`);
+            if (nBV < 0 || nBV > 60) return reply(`❌ Escolha um modelo de 0 a 60.\n💡 ${prefix}bemvindo 1 → ver os modelos`);
             groupData.bvModelo = nBV;
             if (nBV) groupData.bemvindo = true;
             writeJsonFile(groupFilePath, groupData);
             optimizer?.invalidateGroup?.(from);
             if (!nBV) return reply('✅ Modelo desligado. As boas-vindas voltam a usar a imagem antiga.');
-            const BVM = await import('./funcs/utils/bvModelos.js');
-            const prevBV = await BVM.gerarModeloBV(nBV, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Novo membro', grupo: groupName, numero: groupMetadata?.participants?.length || 1 });
+            const MOLBV = await import('./funcs/utils/molduras.js');
+            const prevBV = await MOLBV.gerarMoldura(nBV, { contexto: 'bv', foto: await astaFotoDe(nazu, sender), nome: pushname || 'Novo membro', telefone: astaTelDe(sender), grupo: groupName, numero: groupMetadata?.participants?.length || 1 });
             const legBV = String(groupData.textbv || '✨ Seja bem-vindo(a) ao grupo #nomedogp#! ✨').replace(/#numerodele#/g, `@${sender.split('@')[0]}`).replace(/#nomedogp#/g, groupName || '').replace(/#desc#/g, groupMetadata?.desc || 'Nenhuma').replace(/#membros#/g, groupMetadata?.participants?.length || 1);
             await nazu.sendMessage(from, { image: prevBV, caption: legBV, mentions: [sender] }, { quoted: info });
-            return reply(`✅ *Modelo ${nBV} — ${BVM.MODELOS_BV[nBV].nome}* escolhido e boas-vindas ligadas!\nA imagem acima é uma prévia com a sua foto. Quem entrar recebe com a foto dele.\n\n📝 Legenda: ${prefix}legendabv <texto>\n🔁 Trocar modelo: ${prefix}bemvindo 1`);
+            return reply(`✅ *Modelo ${nBV} — ${await MOLBV.nomeModelo(nBV)}* escolhido e boas-vindas ligadas!\nA imagem acima é uma prévia com a sua foto. Quem entrar recebe com a foto dele.\n\n📝 Legenda: ${prefix}legendabv <texto>\n🔁 Trocar modelo: ${prefix}bemvindo 1`);
           }
           if (!groupData.bemvindo || groupData.bemvindo === undefined) {
 
@@ -35409,7 +38058,7 @@ ${prefix}antistickerplus remover → remove usuário e apaga mensagem
         catch { reply(`${txtV0}\n\n${prefix}vod verdade · ${prefix}vod desafio`); }
         break;
       }
-      case 'caraoucoroa': {
+      case 'velho_caraoucoroa': {
         const ladoC = Math.random() < 0.5 ? 'cara' : 'coroa';
         const escC = ['cara', 'coroa'].find(l => (q || '').toLowerCase().includes(l));
         const valC = parseInt((q || '').replace(/\D+/g, ' ').trim().split(' ')[0], 10) || 0;
@@ -35694,18 +38343,18 @@ Marcar mina: ${prefix}minado flag b3`);
           if (!isOwner) return reply('🚫 Só o dono escolhe o modelo padrão das boas-vindas.');
           const cfgBP = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
           const nBP = /^\d+$/.test(args[0] || '') ? Number(args[0]) : null;
-          const BVP = await import('./funcs/utils/bvModelos.js');
+          const BVP = await import('./funcs/utils/molduras.js');
           if (nBP === null) {
             await reply('🎨 Montando a prévia dos modelos com a sua foto...');
-            return astaMostrarModelos(nazu, from, info, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Novo membro', grupo: isGroup ? groupName : nomebot, numero: isGroup ? (groupMetadata?.participants?.length || 1) : 128, cmd: `${prefix}bvpadrao`, atual: Number(cfgBP.bvModeloPadrao) || 0, titulo: `⭐ *MODELO PADRÃO DAS BOAS-VINDAS*\n\nVale para *todos os grupos* que ainda não escolheram um modelo com ${prefix}bemvindo 1.\nOs grupos que já escolheram continuam com o deles.\n💡 Sem botões: ${prefix}bvpadrao <número>  ·  ${prefix}bvpadrao 0 = sem padrão` });
+            return astaMostrarModelos(nazu, from, info, { contexto: 'bv', telefone: astaTelDe(sender), foto: await astaFotoDe(nazu, sender), nome: pushname || 'Novo membro', grupo: isGroup ? groupName : nomebot, numero: isGroup ? (groupMetadata?.participants?.length || 1) : 128, cmd: `${prefix}bvpadrao`, atual: Number(cfgBP.bvModeloPadrao) || 0, titulo: `⭐ *MODELO PADRÃO DAS BOAS-VINDAS*\n\nVale para *todos os grupos* que ainda não escolheram um modelo com ${prefix}bemvindo 1.\nOs grupos que já escolheram continuam com o deles.\n💡 Sem botões: ${prefix}bvpadrao <número>  ·  ${prefix}bvpadrao 0 = sem padrão` });
           }
-          if (nBP && !BVP.MODELOS_BV[nBP]) return reply(`❌ Escolha um modelo de 0 a 30.\n💡 ${prefix}bvpadrao → ver os modelos`);
+          if (nBP && !BVP.existe(nBP)) return reply(`❌ Escolha um modelo de 0 a ${BVP.TOTAL}.\n💡 ${prefix}bvpadrao → ver os modelos`);
           cfgBP.bvModeloPadrao = nBP;
           salvarConfig(cfgBP);
           config.bvModeloPadrao = nBP;
           if (!nBP) return reply('✅ Modelo padrão desligado. Grupos sem modelo próprio voltam a usar a imagem antiga.');
-          const prevBP = await BVP.gerarModeloBV(nBP, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Novo membro', grupo: isGroup ? groupName : nomebot, numero: isGroup ? (groupMetadata?.participants?.length || 1) : 128 });
-          await nazu.sendMessage(from, { image: prevBP, caption: `⭐ *Modelo ${nBP} — ${BVP.MODELOS_BV[nBP].nome}* agora é o *padrão* das boas-vindas!\n\nVale para todos os grupos com boas-vindas ligadas que não escolheram um modelo próprio.\nCada adm ainda pode trocar no grupo dele com ${prefix}bemvindo 1.` }, { quoted: info });
+          const prevBP = await BVP.gerarMoldura(nBP, { contexto: 'bv', foto: await astaFotoDe(nazu, sender), nome: pushname || 'Novo membro', telefone: astaTelDe(sender), grupo: isGroup ? groupName : nomebot, numero: isGroup ? (groupMetadata?.participants?.length || 1) : 128 });
+          await nazu.sendMessage(from, { image: prevBP, caption: `⭐ *Modelo ${nBP} — ${await BVP.nomeModelo(nBP)}* agora é o *padrão* das boas-vindas!\n\nVale para todos os grupos com boas-vindas ligadas que não escolheram um modelo próprio.\nCada adm ainda pode trocar no grupo dele com ${prefix}bemvindo 1.` }, { quoted: info });
         } catch (e) {
           console.error(e);
           reply('Ocorreu um erro 💔');
@@ -35719,21 +38368,15 @@ Marcar mina: ${prefix}minado flag b3`);
           const nRM = /^\d+$/.test(args[0] || '') ? Number(args[0]) : null;
           if (nRM === null) {
             await reply('🎨 Montando a prévia dos modelos com a sua foto...');
-            return astaMostrarModelos(nazu, from, info, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Usuário', grupo: nomebot, numero: '0001', registro: true, pro: true, cmd: `${prefix}registromodelo`, atual: Number(cfgRM.registroModelo) || 0, titulo: `🪪 *MODELO DO REGISTRO*\n\nQuando alguém terminar o ${prefix}registrar no privado, recebe esta imagem com a *foto de perfil dele*.\n💡 Sem botões: ${prefix}registromodelo <número>` });
+            return astaMostrarModelos(nazu, from, info, { contexto: 'registro', telefone: astaTelDe(sender), foto: await astaFotoDe(nazu, sender), nome: pushname || 'Usuário', grupo: nomebot, numero: '0001', registro: true, cmd: `${prefix}registromodelo`, atual: Number(cfgRM.registroModelo) || 0, titulo: `🪪 *MODELO DO REGISTRO*\n\nQuando alguém terminar o ${prefix}registrar no privado, recebe esta imagem com a *foto de perfil dele*.\n💡 Sem botões: ${prefix}registromodelo <número>` });
           }
-          if (nRM && nRM > 50 || (nRM && nRM <= 30 && !(await import('./funcs/utils/bvModelos.js')).MODELOS_BV[nRM])) return reply(`❌ Escolha um modelo de 0 a 50.\n💡 ${prefix}registromodelo → ver os modelos`);
+          if (nRM < 0 || nRM > 60) return reply(`❌ Escolha um modelo de 0 a 60.\n💡 ${prefix}registromodelo → ver os modelos`);
           cfgRM.registroModelo = nRM;
           salvarConfig(cfgRM);
           if (!nRM) return reply('✅ Modelo desligado. O registro volta a usar o cartão antigo.');
-          if (nRM >= 31) {
-            const RPR = await import('./funcs/utils/registroPro.js');
-            const prevPro = await RPR.gerarRegistroPro(nRM - 30, { tipo: 'user', foto: await astaFotoDe(nazu, sender), nome: pushname || 'Usuário', numero: '0001', bot: nomebot });
-            await nazu.sendMessage(from, { image: prevPro, caption: `✅ *Modelo ${nRM} — ${RPR.MODELOS_PRO[nRM - 30].nome}* escolhido para o registro!\nPrévia com a sua foto. Quem se registrar recebe com a foto dele.` }, { quoted: info });
-            break;
-          }
-          const BVR = await import('./funcs/utils/bvModelos.js');
-          const prevRM = await BVR.gerarModeloBV(nRM, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Usuário', grupo: nomebot, numero: '0001', registro: true });
-          await nazu.sendMessage(from, { image: prevRM, caption: `✅ *Modelo ${nRM} — ${BVR.MODELOS_BV[nRM].nome}* escolhido para o registro!\nPrévia com a sua foto. Quem se registrar recebe com a foto dele.` }, { quoted: info });
+          const MOLRM = await import('./funcs/utils/molduras.js');
+          const prevRM = await MOLRM.gerarMoldura(nRM, { contexto: 'registro', foto: await astaFotoDe(nazu, sender), nome: pushname || 'Usuário', telefone: astaTelDe(sender), grupo: nomebot, bot: nomebot, numero: '0001' });
+          await nazu.sendMessage(from, { image: prevRM, caption: `✅ *Modelo ${nRM} — ${await MOLRM.nomeModelo(nRM)}* escolhido para o registro!\nPrévia com a sua foto, nome e número. Quem se registrar recebe com os dados dele.` }, { quoted: info });
         } catch (e) {
           console.error(e);
           reply('Ocorreu um erro 💔');
@@ -36918,21 +39561,21 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
         try {
           if (!isGroup) return reply('👥 Só em grupos.');
           if (!isGroupAdmin && !isOwnerOrSub) return reply('🛡️ Só admins podem mudar isso.');
-          const BVS = await import('./funcs/utils/bvModelos.js');
+          const BVS = await import('./funcs/utils/molduras.js');
           const nS = parseInt(args[0]);
           groupData.exit = groupData.exit || {};
           if (!isNaN(nS)) {
-            if (nS !== 0 && !BVS.MODELOS_BV[nS]) return reply('❌ Escolha um modelo de 0 a 30.');
+            if (nS !== 0 && !BVS.existe(nS)) return reply(`❌ Escolha um modelo de 0 a ${BVS.TOTAL}.`);
             groupData.exit.modelo = nS;
             if (nS) groupData.exit.enabled = true;
             nfSalvarGp();
             if (!nS) return reply('✅ Imagem de despedida desligada (volta a mensagem normal).');
             let fotoS = null; try { const u = await nazu.profilePictureUrl(sender, 'image'); fotoS = (await axios.get(u, { responseType: 'arraybuffer', timeout: 15000 })).data; } catch { }
-            const prevS = await BVS.gerarModeloBV(nS, { foto: fotoS ? Buffer.from(fotoS) : null, nome: pushname || 'Ex-membro', grupo: groupName || '', numero: groupMetadata?.participants?.length || 1, saida: true });
-            return nazu.sendMessage(from, { image: prevS, caption: `✅ *Despedida modelo ${nS} — ${BVS.MODELOS_BV[nS].nome}* ligada!\nPrévia com a sua foto. Quem sair do grupo ganha a imagem com a foto dele.\n\n📝 Texto da saída: ${prefix}legendasaiu <texto> · desligar: ${prefix}saidamodelo 0` }, { quoted: info });
+            const prevS = await BVS.gerarMoldura(nS, { contexto: 'saida', foto: fotoS ? Buffer.from(fotoS) : null, nome: pushname || 'Ex-membro', telefone: astaTelDe(sender), grupo: groupName || '', numero: groupMetadata?.participants?.length || 1 });
+            return nazu.sendMessage(from, { image: prevS, caption: `✅ *Despedida modelo ${nS} — ${await BVS.nomeModelo(nS)}* ligada!\nPrévia com a sua foto. Quem sair do grupo ganha a imagem com a foto dele.\n\n📝 Texto da saída: ${prefix}legendasaiu <texto> · desligar: ${prefix}saidamodelo 0` }, { quoted: info });
           }
-          await reply('🖼️ Montando as prévias dos 30 modelos de despedida...');
-          return astaMostrarModelos(nazu, from, info, { foto: await astaFotoDe(nazu, sender), nome: pushname || 'Ex-membro', grupo: groupName || '', numero: groupMetadata?.participants?.length || 1, saida: true, cmd: `${prefix}${command}`, atual: Number(groupData.exit.modelo) || 0, titulo: `👋 *IMAGEM DE DESPEDIDA*\nOs mesmos 30 modelos das boas-vindas, com textos de "saiu do grupo".` });
+          await reply('🖼️ Montando as prévias dos 60 modelos de despedida...');
+          return astaMostrarModelos(nazu, from, info, { contexto: 'saida', telefone: astaTelDe(sender), foto: await astaFotoDe(nazu, sender), nome: pushname || 'Ex-membro', grupo: groupName || '', numero: groupMetadata?.participants?.length || 1, saida: true, cmd: `${prefix}${command}`, atual: Number(groupData.exit.modelo) || 0, titulo: `👋 *IMAGEM DE DESPEDIDA*\nAs mesmas 60 molduras das boas-vindas, com textos de "saiu do grupo".` });
         } catch (e) { console.error('[SAIDAMODELO]', e); await reply('❌ Não consegui gerar a despedida.'); }
         break;
       case 'memoriagp':
@@ -37330,26 +39973,11 @@ ${prefix}setpersonalidade kuudere | Você é uma garota fria e inteligente chama
           const nRM2 = Number(args[0]);
           const dPrev = { foto: isGroup ? await astaFotoDe(nazu, from) : await astaFotoDe(nazu, sender), nome: isGroup ? groupName : 'Meu Grupo', membros: isGroup ? (groupMetadata?.participants?.length || 0) : 128, admins: isGroup ? (groupMetadata?.participants || []).filter(p => p.admin).length : 5, quem: pushname || 'Dono', data: new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }), codigo: 'GRP-ABC12', bot: nomebot };
           if (!nRM2) {
-            const RPG2 = await import('./funcs/utils/registroPro.js');
-            const dPro2 = { ...dPrev, tipo: 'grupo' };
-            await reply('🎨 Montando a prévia dos 30 modelos...');
-            if (global.__astaEconomia) {
-              await nazu.sendMessage(from, { image: await RPG2.folhaRegistroPro([1, 4, 8, 11, 16, 20], dPro2, 'Alguns modelos profissionais (modo economia)', 10) }, { quoted: info });
-            } else {
-              await nazu.sendMessage(from, { image: await REGGP.folhaRegistroGrupo([1, 2, 3, 4, 5], dPrev, 'Registro de grupo — modelos 1 a 5') }, { quoted: info });
-              await nazu.sendMessage(from, { image: await REGGP.folhaRegistroGrupo([6, 7, 8, 9, 10], dPrev, 'Registro de grupo — modelos 6 a 10') });
-              await nazu.sendMessage(from, { image: await RPG2.folhaRegistroPro([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], dPro2, 'Modelos 11 a 20 — profissionais', 10) });
-              await nazu.sendMessage(from, { image: await RPG2.folhaRegistroPro([11, 12, 13, 14, 15, 16, 17, 18, 19, 20], dPro2, 'Modelos 21 a 30 — profissionais', 10) });
-            }
-            const atualRM2 = Number(cfgRM2.registroGrupoModelo) || 1;
-            const rowsRM2 = Object.entries(REGGP.MODELOS_REG_GRUPO).map(([n, m]) => ({ title: `${n} — ${m.nome}${Number(n) === atualRM2 ? ' ✅' : ''}`, id: `${groupPrefix}registrogrupomodelo ${n}` }));
-            const rowsPro2 = Object.entries(RPG2.MODELOS_PRO).map(([n, m]) => ({ title: `${Number(n) + 10} — ${m.nome}${Number(n) + 10 === atualRM2 ? ' ✅' : ''}`, description: 'registro profissional', id: `${groupPrefix}registrogrupomodelo ${Number(n) + 10}` }));
-            try { await sendButtons(nazu, from, { text: `🪪 *MODELO DO REGISTRO DE GRUPO*\nAtual: *${atualRM2} — ${await astaRegGrupoNome(atualRM2)}*\n\nEscolha abaixo ou mande ${groupPrefix}registrogrupomodelo <1-30>`, footer: '★彡 ASTA MD 彡★', buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '🎨 ESCOLHER MODELO', sections: [{ title: 'Clássicos (1-10)', rows: rowsRM2 }, { title: 'Profissionais (11-20)', rows: rowsPro2.slice(0, 10) }, { title: 'Profissionais (21-30)', rows: rowsPro2.slice(10, 20) }] }) }] }); }
-            catch { await reply(`💡 Escolha com ${groupPrefix}registrogrupomodelo <1-30>`); }
-            break;
+            await reply('🎨 Montando a prévia dos 60 modelos...');
+            return astaMostrarModelos(nazu, from, info, { contexto: 'grupo', foto: dPrev.foto, nome: dPrev.nome, grupo: dPrev.nome, membros: dPrev.membros, admins: dPrev.admins, numero: dPrev.membros, cmd: `${groupPrefix}registrogrupomodelo`, atual: astaRegGrupoNum(cfgRM2), titulo: '🪪 *MODELO DO REGISTRO DE GRUPO*\n\nA imagem que o grupo recebe quando o registro é aprovado.' });
           }
-          if (!Number.isInteger(nRM2) || nRM2 < 1 || nRM2 > 30) return reply('❌ Escolha um modelo de 1 a 30.');
-          cfgRM2.registroGrupoModelo = nRM2; salvarConfig(cfgRM2); config.registroGrupoModelo = nRM2;
+          if (!Number.isInteger(nRM2) || nRM2 < 1 || nRM2 > 60) return reply('❌ Escolha um modelo de 1 a 60.');
+          cfgRM2.registroGrupoMoldura = nRM2; salvarConfig(cfgRM2); config.registroGrupoMoldura = nRM2;
           await nazu.sendMessage(from, { image: await astaRegGrupoGerar(nRM2, dPrev), caption: `✅ Modelo *${nRM2} — ${await astaRegGrupoNome(nRM2)}* escolhido para o registro de grupos!` }, { quoted: info });
         } catch (e) { console.error('[REG GRUPO MODELO]', e); await reply('Ocorreu um erro 💔'); }
         break;
@@ -37873,34 +40501,28 @@ ${prefix}uno sair - Sair da partida
 
         const tipoBox = args[0]?.toLowerCase();
         if (!tipoBox) {
-          return reply(`🎁 *Sistema de Caixas*
-
-${prefix}caixa diaria - Abre caixa diária grátis
-${prefix}caixa rara - Abre caixa rara (500 gold)
-${prefix}caixa lendaria - Abre caixa lendária (2000 gold)
-
-Use ${prefix}inventario para ver seus itens!`);
+          return escolherOpcao(`🎁 *CAIXAS*\n\n📦 Diária — grátis, 1 por dia\n💎 Rara — ${ECOPRO.fmt(Math.round(500 * ECOPRO.indice()))}\n👑 Lendária — ${ECOPRO.fmt(Math.round(2000 * ECOPRO.indice()))}\n\nOs itens vão para o ${prefix}inventario`, '', [], [['📦 Diária (grátis)', 'caixa diaria'], ['💎 Rara', 'caixa rara'], ['👑 Lendária', 'caixa lendaria']]);
         }
 
         // Precisa do sistema de economia para caixas pagas
-        const userEco = getEcoUser(sender);
+        const econBox = loadEconomy(); const userEco = getEcoUser(econBox, sender); const precoRara = Math.round(500 * ECOPRO.indice()), precoLend = Math.round(2000 * ECOPRO.indice());
 
         let resultBox;
         if (tipoBox === 'diaria' || tipoBox === 'daily') {
           resultBox = gifts.openDailyBox(sender);
         } else if (tipoBox === 'rara' || tipoBox === 'rare') {
-          if (userEco.gold < 500) return reply("❌ Você precisa de 500 gold para abrir uma caixa rara!");
+          if ((Number(userEco.wallet) || 0) < precoRara) return reply(`❌ A caixa rara custa ${ECOPRO.fmt(precoRara)} — você tem ${ECOPRO.fmt(userEco.wallet)} na carteira.`);
           resultBox = gifts.openBox(sender, 'rara');
           if (resultBox.success) {
-            userEco.gold -= 500;
-            saveEconomy();
+            userEco.wallet -= precoRara;
+            saveEconomy(econBox);
           }
         } else if (tipoBox === 'lendaria' || tipoBox === 'legendary') {
-          if (userEco.gold < 2000) return reply("❌ Você precisa de 2000 gold para abrir uma caixa lendária!");
+          if ((Number(userEco.wallet) || 0) < precoLend) return reply(`❌ A caixa lendária custa ${ECOPRO.fmt(precoLend)} — você tem ${ECOPRO.fmt(userEco.wallet)} na carteira.`);
           resultBox = gifts.openBox(sender, 'lendaria');
           if (resultBox.success) {
-            userEco.gold -= 2000;
-            saveEconomy();
+            userEco.wallet -= precoLend;
+            saveEconomy(econBox);
           }
         } else {
           return reply(`❌ Tipo inválido! Use: diaria, rara ou lendaria`);
@@ -39113,7 +41735,7 @@ ${tempo.includes('nunca') ? '😂 Brincadeira! Nunca desista dos seus sonhos!' :
           let path = buildGroupFilePath(from);
           // Otimização: Usar cache para leitura de arquivo
           let data = await optimizer.loadJsonWithCache(path, { mark: {} });
-          let membros = AllgroupMembers.filter(m => !['0', 'marca'].includes(data.mark[m]));
+          let membros = AllgroupMembers.filter(m => !['0', 'marca'].includes((data.mark || {})[m]));
           const membro1 = membros[Math.floor(Math.random() * membros.length)];
           let membro2 = membros[Math.floor(Math.random() * membros.length)];
           while (membro2 === membro1) {
@@ -39170,7 +41792,7 @@ ${tempo.includes('nunca') ? '😂 Brincadeira! Nunca desista dos seus sonhos!' :
           let path = buildGroupFilePath(from);
           // Otimização: Usar cache para leitura de arquivo
           let data = await optimizer.loadJsonWithCache(path, { mark: {} });
-          let membros = AllgroupMembers.filter(m => !['0', 'marca'].includes(data.mark[m]));
+          let membros = AllgroupMembers.filter(m => !['0', 'marca'].includes((data.mark || {})[m]));
           let par = membros[Math.floor(Math.random() * membros.length)];
           while (par === menc_os2) {
             par = membros[Math.floor(Math.random() * membros.length)];
@@ -39601,7 +42223,7 @@ ${nivelSorte >= 70 ? '🎉 Hoje é seu dia de sorte!' : nivelSorte >= 40 ? '🤔
           let path = buildGroupFilePath(from);
           // Otimização: Usar cache para leitura de arquivo
           let data = await optimizer.loadJsonWithCache(path, { mark: {} });
-          let membros = AllgroupMembers.filter(m => !['0', 'marca'].includes(data.mark[m]));
+          let membros = AllgroupMembers.filter(m => !['0', 'marca'].includes((data.mark || {})[m]));
           var context;
           context = frasekk[Math.floor(Math.random() * frasekk.length)];
           var ABC;
@@ -40011,7 +42633,7 @@ ${nivelSorte >= 70 ? '🎉 Hoje é seu dia de sorte!' : nivelSorte >= 40 ? '🤔
           let data = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path)) : {
             mark: {}
           };
-          let membros = AllgroupMembers.filter(m => !['0', 'marca'].includes(data.mark[m]));
+          let membros = AllgroupMembers.filter(m => !['0', 'marca'].includes((data.mark || {})[m]));
           if (membros.length < 5) return reply('❌ Membros insuficientes para formar um ranking.');
           let top5 = membros.sort(() => Math.random() - 0.5).slice(0, 5);
           let cleanedCommand = command.endsWith('s') ? command.slice(0, -1) : command;
@@ -40093,7 +42715,7 @@ ${nivelSorte >= 70 ? '🎉 Hoje é seu dia de sorte!' : nivelSorte >= 40 ? '🤔
           let data = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path)) : {
             mark: {}
           };
-          let membros = AllgroupMembers.filter(m => !['0', 'marca'].includes(data.mark[m]));
+          let membros = AllgroupMembers.filter(m => !['0', 'marca'].includes((data.mark || {})[m]));
           if (membros.length < 5) return reply('❌ Membros insuficientes para formar um ranking.');
           let top5 = membros.sort(() => Math.random() - 0.5).slice(0, 5);
           let cleanedCommand = command.endsWith('s') ? command.slice(0, -1) : command;
@@ -40228,7 +42850,7 @@ Motivo: ${reason}`;
             fs.writeFileSync(groupFile, JSON.stringify(groupData, null, 2));
             await reply(`👋 Bem-vindo(a) de volta! Seu status AFK foi removido.`);
           } else {
-            await reply("Você não estava AFK.");
+            if (!/^\W*(voltei|back|desafk)/i.test(String(command)) || !global.__astaVoltou || global.__astaVoltou !== info.key.id) await reply("Você não estava ausente.");
           }
         } catch (e) {
           console.error('Erro no comando voltei:', e);

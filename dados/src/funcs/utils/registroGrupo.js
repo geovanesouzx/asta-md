@@ -4,7 +4,7 @@
  *   • 10 modelos de imagem do "certificado" do grupo registrado
  */
 import sharp from 'sharp';
-import { texto as X, medir } from './textoCurvas.js';
+import { texto as X, medir, registrarNome } from './textoCurvas.js';
 
 export const TERMOS_GRUPO = (nomebot, prefix) => `📜 *TERMOS DE USO — ${nomebot}*
 
@@ -79,27 +79,49 @@ ${Array.from({ length: 2 }, (_, i) => X('<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 };
 export const MODELOS_REG_GRUPO = Object.fromEntries(Object.entries(TEMAS).map(([n, t]) => [n, { nome: t.nome }]));
 
+// títulos quando a moldura é de uma PESSOA (boas-vindas, saída, registro no privado)
+const TIT_PESSOA = {
+  bv: ['CERTIFICADO DE BOAS-VINDAS', 'CARTEIRA DE NOVO MEMBRO', 'NOVO MEMBRO VERIFICADO', 'NOVO MEMBRO CONECTADO', 'NOVO AVENTUREIRO NA GUILDA', 'NOVO MEMBRO PREMIUM', 'BEM-VINDO(A)', 'PASSAPORTE DE ENTRADA', 'NOVA ESTRELA NO GRUPO', 'ENTRADA LIBERADA'],
+  saida: ['CERTIFICADO DE DESPEDIDA', 'CARTEIRA DE EX-MEMBRO', 'MEMBRO SAIU', 'MEMBRO DESCONECTADO', 'AVENTUREIRO DEIXOU A GUILDA', 'ATÉ LOGO', 'ATÉ LOGO', 'PASSAPORTE DE SAÍDA', 'UMA ESTRELA PARTIU', 'SAÍDA DO GRUPO'],
+  registro: ['CERTIFICADO DE REGISTRO', 'CARTEIRA DE MEMBRO OFICIAL', 'MEMBRO VERIFICADO', 'MEMBRO CONECTADO', 'AVENTUREIRO REGISTRADO', 'MEMBRO PREMIUM', 'MEMBRO REGISTRADO', 'PASSAPORTE DO MEMBRO', 'NOVA ESTRELA REGISTRADA', 'ACESSO LIBERADO']
+};
+
 /**
- * d = { foto, nome, membros, admins, quem, data, codigo }
+ * d = { foto, nome, membros, admins, quem, data, codigo }            → registro de GRUPO (como antes)
+ * d = { contexto: 'bv'|'saida'|'registro', foto, nome, grupo, numero } → moldura de uma PESSOA
  */
 export async function gerarRegistroGrupo(n, d) {
   const t = TEMAS[n] || TEMAS[1];
+  const pessoa = ['bv', 'saida', 'registro'].includes(d.contexto);
   const W = 1000, H = 620, A = 230, fx = 70, fy = 175;
   const forma = t.forma === 'hex' || t.forma === 'escudo' ? 'redondo' : t.forma;
-  const nomeG = limpar(d.nome, 40) || 'Grupo';
+  const nomeG = limpar(d.nome, 40) || (pessoa ? (d.contexto === 'saida' ? 'Ex-membro' : d.contexto === 'bv' ? 'Novo membro' : 'Usuário') : 'Grupo');
+  registrarNome(nomeG, nomeG.toUpperCase());
+  const titulo = pessoa ? TIT_PESSOA[d.contexto][(Number(n) || 1) - 1] || t.titulo : t.titulo;
+  const data = d.data || new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  const codigo = d.codigo || String(Math.abs([...`${nomeG}${d.numero || ''}`].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7))).slice(0, 8).padStart(8, '0');
+  const grupoL = limpar(d.grupo, 34) || 'o grupo';
+  const linhas = !pessoa
+    ? [['MEMBROS · ADMS', `${d.membros || 0} membros · ${d.admins || 0} adms`], ['REGISTRADO POR', d.quem], ['DATA DO REGISTRO', d.data], ['CÓDIGO', d.codigo]]
+    : d.contexto === 'bv' ? [['GRUPO', grupoL], ['MEMBRO Nº', `#${d.numero || 1}`], ['DATA DE ENTRADA', data], ['CÓDIGO', codigo]]
+      : d.contexto === 'saida' ? [['SAIU DE', grupoL], ['AGORA SOMOS', `${d.numero || 0} membros`], ['DATA DA SAÍDA', data], ['CÓDIGO', codigo]]
+        : [['REGISTRADO NO', grupoL], ['Nº DE REGISTRO', `#${d.numero || 1}`], ['DATA DO REGISTRO', data], ['CÓDIGO', codigo]];
   const tx = 370, largura = (n === 10 ? W - 220 : W - 60) - tx;
-  const linha = (y, rot, val) => `${X(rot, tx, y, { fonte: 'poppinsSemi', tam: 16, cor: t.rot, espaco: 2 })}${X(limpar(val, 34) || '-', tx, y + 30, { fonte: 'poppinsBold', tam: 24, cor: t.txt, max: largura })}`;
+  const linha = (y, rot, val) => `${X(rot, tx, y, { fonte: 'poppinsSemi', tam: 15, cor: t.rot, espaco: 2.5 })}${X(limpar(val, 34) || '-', tx, y + 29, { fonte: 'poppinsBold', tam: 23, cor: t.txt, max: largura })}`;
+  const corNome = t.tit === '#fff' || t.tit === '#fff7ed' ? '#fff' : t.destaque;
   const corpo = `<rect width="${W}" height="${H}" fill="url(#bg)"/>${t.enfeite(W, H)}
-${X(t.titulo, n === 2 ? 40 : W / 2, n === 2 ? 46 : 92, { fonte: t.fonteT, tam: n === 2 ? 26 : 36, cor: t.tit, ancora: n === 2 ? 'start' : 'middle', espaco: 3, max: W - 120 })}
-${n === 2 ? '' : `<line x1="${W / 2 - 160}" y1="114" x2="${W / 2 + 160}" y2="114" stroke="${t.destaque}" stroke-width="2"/>`}
-${X(nomeG, tx, 190, { fonte: t.fonteN, tam: 46, cor: t.tit === '#fff' || t.tit === '#fff7ed' ? '#fff' : t.destaque, max: largura })}
-${linha(230, 'MEMBROS · ADMS', `${d.membros || 0} membros · ${d.admins || 0} adms`)}
-${linha(305, 'REGISTRADO POR', d.quem)}
-${linha(380, 'DATA DO REGISTRO', d.data)}
-${linha(455, 'CÓDIGO', d.codigo)}
+<rect width="${W}" height="${H}" fill="url(#luz)"/>
+${X(titulo, n === 2 ? 40 : W / 2, n === 2 ? 46 : 92, { fonte: t.fonteT, tam: n === 2 ? 26 : 36, cor: t.tit, ancora: n === 2 ? 'start' : 'middle', espaco: 3, max: W - 120 })}
+${n === 2 ? '' : `<line x1="${W / 2 - 160}" y1="114" x2="${W / 2 + 160}" y2="114" stroke="${t.destaque}" stroke-width="2"/><circle cx="${W / 2}" cy="114" r="4" fill="${t.destaque}"/>`}
+${X(nomeG, tx, 200, { fonte: t.fonteN, tam: 48, cor: corNome, max: largura })}
+<rect x="${tx}" y="236" width="56" height="4" rx="2" fill="${t.destaque}" opacity=".9"/>
+${linhas.map(([r, v], i) => linha(272 + i * 70, r, v)).join('\n')}
+<circle cx="${fx + A / 2}" cy="${fy + A / 2}" r="${A / 2 + 34}" fill="${t.destaque}" opacity=".16" filter="url(#brilho)"/>
 <rect x="${fx - 8}" y="${fy - 8}" width="${A + 16}" height="${A + 16}" rx="${t.forma === 'circulo' ? (A + 16) / 2 : t.forma === 'quadrado' ? 14 : 44}" fill="${t.destaque}"/>
-${X(limpar(d.bot, 24) || 'ASTA MD', fx + A / 2, fy + A + 60, { fonte: 'poppinsSemi', tam: 18, cor: t.rot, ancora: 'middle', max: A + 40 })}`;
-  const defs = `<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.fundo}"/><stop offset="1" stop-color="${t.fundo2}"/></linearGradient>`;
+${X(limpar(d.bot, 24) || 'ASTA MD', fx + A / 2, fy + A + 60, { fonte: 'poppinsSemi', tam: 18, cor: t.rot, ancora: 'middle', max: A + 40, espaco: 2 })}`;
+  const defs = `<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.fundo}"/><stop offset="1" stop-color="${t.fundo2}"/></linearGradient>
+<radialGradient id="luz" cx=".22" cy=".45" r=".7"><stop offset="0" stop-color="#ffffff" stop-opacity=".10"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<filter id="brilho" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>`;
   const av = await fotoForma(d.foto, A, nomeG, t.destaque, forma);
   return sharp(Buffer.from(svgDoc(W, H, corpo, defs))).composite([{ input: av, left: fx, top: fy }]).jpeg({ quality: 90 }).toBuffer();
 }

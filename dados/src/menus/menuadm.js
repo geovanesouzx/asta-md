@@ -32,7 +32,7 @@ export default async function menuadm(prefix, botName = 'MeuBot', userName = 'Us
     {
       t: '👋 ENTRADA E SAÍDA', i: [
         'bemvindo — boas-vindas com a foto de perfil de quem entrou',
-        'bemvindo 1 — escolher o modelo da imagem (10 modelos)',
+        'bemvindo 1 — escolher a moldura (60 modelos com nome e número)',
         'bemvindo2 — boas-vindas só texto',
         'legendabv — escolher a legenda padrão das boas-vindas (nº, texto ou padrao)',
         'legendabvmodelos — 30 legendas de boas-vindas prontas',
@@ -54,7 +54,7 @@ export default async function menuadm(prefix, botName = 'MeuBot', userName = 'Us
         'relatoriogp — cartão com o resumo da semana do grupo',
         'backupgp · restaurargp — salva e restaura as configurações do grupo',
         'memoriagp add <fato> — o que a IA do grupo sempre sabe',
-        'saidamodelo [nº] — imagem de despedida (30 modelos)',
+        'saidamodelo [nº] — imagem de despedida (60 molduras)',
         'saida — mensagem de saída',
         'legendasaiu <texto>',
         'fotosaiu · rmfotosaiu',
@@ -156,7 +156,10 @@ export default async function menuadm(prefix, botName = 'MeuBot', userName = 'Us
     {
       t: '⚡ MODOS DO GRUPO', i: [
         'modobn — brincadeiras',
-        'modorpg — RPG e economia',
+        'modorpg on|off — RPG e economia (já vem ligado)',
+        'iamoderar on|off — a IA apaga spam e ofensas (o dono libera no painel › IA)',
+        'avisosmercado on/off — avisos quando a bolsa sobe/cai',
+        'cobrancasgrupo on/off — deixa o dono cobrar dívidas aqui',
         'modolite — esconde conteúdo +18',
         'soadm — só admins usam o bot',
         'autodl — baixa links sozinho',

@@ -142,6 +142,42 @@ export default async function menuDono(prefix, botName = 'MeuBot', userName = 'U
       ]
     },
     {
+      t: '💰 ECONOMIA (DONO)', i: [
+        'rpgadd @user <valor> [banco] — aceita 2kk, 3m, 1b, 2tri (até 1 quatrilhão)',
+        'rpgremove @user <valor|tudo> [banco]',
+        'cobrarimposto — gerar e cobrar nos grupos/PV (botões)',
+        'cobrarimposto lembrar [pv] · coletar (tira de todo mundo na hora) · cancelar',
+        'impostoconfig [faixas|prazo|multa|base|auto|dia|hora]',
+        'eventoeco <crise|boom|feirao|happyhour|bolha|petroleo|bonus|encerrar>',
+        'autoexclusao liberar @user',
+        'cobrar — escolha o devedor nos botões',
+        'coletardividas [vencidas|todas|@user] — tira a dívida direto do dinheiro da pessoa, sem confirmação · coletardividas auto <on|off>',
+        'cobrar @user pv · grupos · grupo · penhorar · negativar · leilao <empresa|investimentos>',
+        'impostoconfig atraso <bloqueio|divida> · multadia <%> · penhora <dias>',
+        'linkpublico [on|off|url <https://…>|novo] — página da bolsa e carteiras',
+        'linkpublico acoes <on|off> — deixar ou não os jogadores mexerem na conta pelo site',
+        'formatovalores <extenso|numero> — 2,5 mil ou 2.500',
+        'noticia — publica uma notícia do mercado agora (mexe nas cotações)',
+        'tempoaulas on|off — liga/desliga a espera entre as aulas dos cursos',
+        'baixarinflacao [5|10|25|zerar|congelar] · subirinflacao 10 — controle da inflação (preços do bot)',
+        'semEmojis on/off — tira os emojis de todas as mensagens do bot',
+        'iabolsa <ligar|desligar|conferir> · iabolsa moedas <on|off> — IA que equilibra a bolsa e cuida dos gráficos',
+        'iabanco — IA que administra o ASTABANK sozinha (inflação, juros, bolsa, impostos, socorro a bancos) · iabanco aovivo',
+        'solicitacoesempresa · aprovarempresa <código> · recusarempresa <código> [motivo]',
+        'tirardabolsa <código ou @dono> · voltarbolsa <nome>',
+        'emprestimos · cobrarparcelas — quem está pagando e cobrar agora',
+        'prorrogar @user [n] · prorrogar @user perdoar — prazo / tirar multas',
+        'emprestimoconfig [on|off|juros 1=5 6=25|intervalo|multa|bloqueio…]',
+        'cobrar todos pv · grupos — no privado ou em cada grupo',
+        'perdoardivida @user — limpa o nome',
+        'cassino fechar · cassino abrir — tranca ou libera todos os jogos',
+        'painel web › Economia — tudo o que entra e sai, ao vivo, com quem fez'
+      ]
+    },
+    {
+      t: '🧠 IA (GEMINI E GROQ)', i: ['ia <pedido> — conversa e faz qualquer coisa do bot por você', 'iastatus · iaesquecer', 'chave, modelo e permissões: painel › Mais › IA', 'sem comando: marque o bot, responda ele, comece com o nome dela ou fale no privado']
+    },
+    {
       t: '🤖 SUB-BOTS', i: ['addsubbot · removesubbot · listarsubbots', 'conectarsubbot · gerarcodigo']
     },
     {

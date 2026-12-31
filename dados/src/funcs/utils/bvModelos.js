@@ -11,6 +11,9 @@
  */
 import sharp from 'sharp';
 import { TEMAS2, MODELOS_BV2, textosTema2 } from './bvModelos2.js';
+import { texto as XT, registrarNome, injetarTelSvg, medir } from './textoCurvas.js';
+// SVG -> imagem passando pela regra "telefone embaixo do nome"
+const svgB = (s) => Buffer.from(typeof s === 'string' ? injetarTelSvg(s) : s);
 
 const FONTE = "DejaVu Sans, Arial, Helvetica, sans-serif";
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
@@ -48,7 +51,7 @@ async function fotoBase(foto, tam, nome, cor = '#7c3aed') {
   const dentro = ini
     ? `<text x="50%" y="54%" font-family="${FONTE}" font-size="${Math.round(tam * 0.42)}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="middle">${esc(ini)}</text>`
     : `<g fill="#fff" opacity=".9"><circle cx="${tam / 2}" cy="${tam * 0.38}" r="${tam * 0.17}"/><path d="M${tam * 0.18} ${tam} C${tam * 0.2} ${tam * 0.66} ${tam * 0.36} ${tam * 0.6} ${tam / 2} ${tam * 0.6} C${tam * 0.64} ${tam * 0.6} ${tam * 0.8} ${tam * 0.66} ${tam * 0.82} ${tam} Z"/></g>`;
-  return sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${tam}" height="${tam}"><rect width="100%" height="100%" fill="${cor}"/>${dentro}</svg>`)).png().toBuffer();
+  return sharp(svgB(`<svg xmlns="http://www.w3.org/2000/svg" width="${tam}" height="${tam}"><rect width="100%" height="100%" fill="${cor}"/>${dentro}</svg>`)).png().toBuffer();
 }
 async function recortar(buf, tam, forma = 'circulo', raio = 0) {
   const m = forma === 'circulo'
@@ -75,7 +78,7 @@ const semente = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.im
 async function recortarForma(buf, w, h, forma) {
   return sharp(buf).resize(w, h, { fit: 'cover' }).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${forma}</svg>`), blend: 'dest-in' }]).png().toBuffer();
 }
-const montar = async (svg, camadas) => jpg(await sharp(Buffer.from(svg)).composite(camadas).png().toBuffer());
+const montar = async (svg, camadas) => jpg(await sharp(svgB(svg)).composite(camadas).png().toBuffer());
 const hexPts = (cx, cy, r) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 180 * (60 * i - 90); return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
 
 function textosTema(registro) {
@@ -411,17 +414,20 @@ ${coracao(px, 52)}${coracao(px + 45, 52)}${coracao(px + 90, 52)}
   }
 };
 
-export async function gerarModeloBV(n, { foto, nome, grupo, numero, registro = false, saida = false }) {
+export async function gerarModeloBV(n, { foto, nome, grupo, numero, registro = false, saida = false, grupoReg = false }) {
   n = Number(n) || 1;
   // registro no privado: os textos mudam ("Registro nº", "se registrou no ...")
   let R = registro
     ? { membro: 'Registro nº', MEMBRO: 'REGISTRO Nº', entrou: 'se registrou no', acabou: 'acabou de se registrar no', topo: 'REGISTRADO(A)', player: '&gt; NOVO REGISTRO', cart: 'CARTEIRINHA DE REGISTRO', grupo: 'BOT', data: 'REGISTRADO EM', id: 'REGISTRO' }
     : { membro: 'Membro nº', MEMBRO: 'MEMBRO Nº', entrou: 'entrou em', acabou: 'acabou de entrar em', topo: 'BEM-VINDO(A)', player: '&gt; NOVO PLAYER', cart: 'CARTEIRINHA DE MEMBRO', grupo: 'GRUPO', data: 'ENTROU EM', id: 'MEMBRO' };
+  // registro de GRUPO (a moldura é do grupo, não de uma pessoa)
+  if (grupoReg) R = { membro: 'Registro nº', MEMBRO: 'REGISTRO Nº', entrou: 'foi registrado no', acabou: 'acabou de ser registrado no', topo: 'GRUPO REGISTRADO', player: '&gt; NOVO GRUPO', cart: 'CARTEIRINHA DO GRUPO', grupo: 'BOT', data: 'REGISTRADO EM', id: 'GRUPO' };
   // despedida (v10.36): mesmos modelos, textos de "saiu"
   const S_R = { membro: 'Agora somos', MEMBRO: 'AGORA SOMOS', entrou: 'saiu de', acabou: 'acabou de sair de', topo: 'ATÉ LOGO!', player: '&gt; PLAYER SAIU', cart: 'CARTEIRINHA DE EX-MEMBRO', grupo: 'GRUPO', data: 'SAIU EM', id: 'EX-MEMBRO' };
   const S_T = { sakura: 'ATÉ LOGO', sakuraSub: 'deixou o jardim de', lvl: 'UM MEMBRO SAIU DA PARTY', lvlGuild: 'GUILDA', gal: 'UMA ESTRELA PARTIU', galSub: 'deixou de brilhar em', grim: 'UM MAGO SEGUIU VIAGEM', grimSub: 'devolveu o grimório de', natal: 'BOAS FESTAS E ATÉ LOGO', natalSub: 'partiu de trenó de', synth: 'DESCONECTADO', synthSub: 'saiu da frequência de', ticket: 'SAÍDA', ticketSub: 'DEIXOU O GRUPO', fut: 'FIM DE CONTRATO', futSub: 'deixou o time', pixel: 'PLAYER SAIU!', pixelSub: 'GAME OVER EM', vol: 'FIM', manga: 'ATÉ LOGO!!', mangaSub: 'ÚLTIMO CAPÍTULO EM' };
-  const S_T2 = { cyber: 'USUÁRIO DESCONECTADO', cyberSt: 'OFFLINE', carta: 'CARTA REMOVIDA DO DECK', vidro: 'Até logo', vidroSub: 'acabou de sair de', patch: 'ATÉ LOGO', zine: ['T', 'C', 'H', 'A', 'U', '!'], zineSub: 'saiu de', revista: 'ÚLTIMA EDIÇÃO', revistaSub: 'se despediu de', deco: 'ATÉ LOGO', decoSub: 'deixou de fazer parte de', aurora: 'UMA LUZ SE APAGOU', auroraSub: 'deixou o céu de', hack: 'userdel', hackOk: 'acesso removido', ano: 'ATÉ O PRÓXIMO ANO', anoSub: 'saiu de' };
+  const S_T2 = { cyberTopo: 'ATÉ LOGO', hackTopo: 'ATÉ LOGO,', cyberSub: 'saiu de', cartaHab: ['Habilidade: Saída Discreta', 'Ao sair de', 'deixou saudade em todos.'], cyber: 'USUÁRIO DESCONECTADO', cyberSt: 'OFFLINE', carta: 'CARTA REMOVIDA DO DECK', vidro: 'Até logo', vidroSub: 'acabou de sair de', patch: 'ATÉ LOGO', zine: ['T', 'C', 'H', 'A', 'U', '!'], zineSub: 'saiu de', revista: 'ÚLTIMA EDIÇÃO', revistaSub: 'se despediu de', deco: 'ATÉ LOGO', decoSub: 'deixou de fazer parte de', aurora: 'UMA LUZ SE APAGOU', auroraSub: 'deixou o céu de', hack: 'userdel', hackOk: 'acesso removido', ano: 'ATÉ O PRÓXIMO ANO', anoSub: 'saiu de' };
   const nomeL = curto(limpar(nome, 40) || (saida ? 'Ex-membro' : 'Novo membro'), 22);
+  registrarNome(nomeL, nomeL.toUpperCase(), curto(nomeL.toUpperCase(), 20));
   const grupoL = curto(limpar(grupo, 60) || 'o grupo', 30);
   const num = String(numero || 1);
   if (TEMAS2[n]) {
@@ -432,44 +438,66 @@ export async function gerarModeloBV(n, { foto, nome, grupo, numero, registro = f
   if (saida) R = S_R;
   if (TEMAS[n]) return TEMAS[n]({ foto, nome, nomeL, grupoL, num, R, T: saida ? S_T : textosTema(registro), registro, hoje: new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) });
 
-  /* ---------------- SÓ A FOTO ---------------- */
+  /* ---------------- SÓ A FOTO (agora com o nome e o número) ---------------- */
+  const svgDoc = (w, h, corpo, defs = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs>${defs}</defs>${corpo}</svg>`;
   if (n === 1) {
-    return jpg(await fotoBase(foto, 640, nome));
+    // foto inteira com rodapé escuro e o nome por cima
+    const S = 720;
+    const base = await sharp(await fotoBase(foto, S, nome)).png().toBuffer();
+    const placa = svgDoc(S, S, `<rect y="${S - 230}" width="${S}" height="230" fill="url(#g)"/>
+<rect x="${S / 2 - 46}" y="${S - 176}" width="92" height="4" rx="2" fill="#fff" opacity=".85"/>
+${XT(R.topo.replace('&gt;', '>'), S / 2, S - 140, { fonte: 'poppinsSemi', tam: 20, cor: '#ffffff', ancora: 'middle', espaco: 5, extra: 'opacity=".85"' })}
+${XT(nomeL, S / 2, S - 62, { fonte: 'poppinsBold', tam: 50, cor: '#ffffff', ancora: 'middle', max: S - 80 })}`,
+      `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity=".88"/></linearGradient>`);
+    return jpg(await sharp(base).composite([{ input: svgB(placa) }]).png().toBuffer());
   }
   if (n === 2) {
-    const S = 720, A = 460;
-    const bg = await desfocado(foto, S, S, nome);
-    const anel = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><circle cx="${S / 2}" cy="${S / 2}" r="${A / 2 + 16}" fill="url(#g)"/><circle cx="${S / 2}" cy="${S / 2}" r="${A / 2 + 6}" fill="#111"/></svg>`;
+    const W = 720, H = 860, A = 440, cy = 330;
+    const bg = await desfocado(foto, W, H, nome, 0.5);
+    const anel = svgDoc(W, H, `<circle cx="${W / 2}" cy="${cy}" r="${A / 2 + 18}" fill="url(#g)"/><circle cx="${W / 2}" cy="${cy}" r="${A / 2 + 7}" fill="#111"/>
+${XT(R.topo.replace('&gt;', '>'), W / 2, cy + A / 2 + 90, { fonte: 'poppinsSemi', tam: 20, cor: '#f5d0fe', ancora: 'middle', espaco: 6 })}
+${XT(nomeL, W / 2, cy + A / 2 + 170, { fonte: 'poppinsBold', tam: 54, cor: '#ffffff', ancora: 'middle', max: W - 90 })}`,
+      `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>`);
     const av = await recortar(await fotoBase(foto, A, nome), A);
-    return jpg(await sharp(bg).composite([{ input: Buffer.from(anel) }, { input: av, left: (S - A) / 2, top: (S - A) / 2 }]).png().toBuffer());
+    return jpg(await sharp(bg).composite([{ input: svgB(anel) }, { input: av, left: (W - A) / 2, top: cy - A / 2 }]).png().toBuffer());
   }
   if (n === 3) {
-    const W = 720, H = 820, P = 560;
-    const card = `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="720"><rect x="0" y="0" width="620" height="720" rx="10" fill="#fdfdf8"/></svg>`;
+    // polaroid: o nome escrito à mão na borda de baixo
+    const W = 760, H = 900, P = 560;
+    const card = svgDoc(620, 760, `<rect x="0" y="0" width="620" height="760" rx="8" fill="#fdfdf8"/>
+${XT(nomeL, 310, 672, { fonte: 'marker', tam: 46, cor: '#1f2937', ancora: 'middle', max: 540 })}`);
     const av = await fotoBase(foto, P, nome);
-    const pol = await sharp(Buffer.from(card)).composite([{ input: av, left: 30, top: 30 }]).png().toBuffer();
+    const pol = await sharp(svgB(card)).composite([{ input: av, left: 30, top: 30 }]).png().toBuffer();
     const rot = await sharp(pol).rotate(-4, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
     const meta = await sharp(rot).metadata();
-    const bg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2118"/><stop offset="1" stop-color="#47362a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
-    return jpg(await sharp(Buffer.from(bg)).composite([{ input: rot, left: Math.round((W - meta.width) / 2), top: Math.round((H - meta.height) / 2) }]).png().toBuffer());
+    const bg = svgDoc(W, H, `<rect width="100%" height="100%" fill="url(#g)"/><rect x="${W / 2 - 60}" y="40" width="120" height="34" rx="4" fill="#fde68a" opacity=".85" transform="rotate(-3 ${W / 2} 57)"/>`,
+      `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2118"/><stop offset="1" stop-color="#4a3829"/></linearGradient>`);
+    const fita = svgDoc(W, H, `<rect x="${W / 2 - 70}" y="${Math.round((H - meta.height) / 2) - 8}" width="140" height="40" rx="3" fill="#fef3c7" opacity=".8" transform="rotate(-4 ${W / 2} ${Math.round((H - meta.height) / 2) + 12})"/>`);
+    return jpg(await sharp(svgB(bg)).composite([{ input: rot, left: Math.round((W - meta.width) / 2), top: Math.round((H - meta.height) / 2) }, { input: Buffer.from(fita) }]).png().toBuffer());
   }
   if (n === 4) {
-    const S = 720, A = 540, R = 60;
-    const bg = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}"><defs><filter id="f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter></defs><rect width="100%" height="100%" fill="#07070d"/>
-<rect x="${(S - A) / 2 - 8}" y="${(S - A) / 2 - 8}" width="${A + 16}" height="${A + 16}" rx="${R + 8}" fill="none" stroke="#22d3ee" stroke-width="16" filter="url(#f)"/>
-<rect x="${(S - A) / 2 - 8}" y="${(S - A) / 2 - 8}" width="${A + 16}" height="${A + 16}" rx="${R + 8}" fill="none" stroke="#a5f3fc" stroke-width="5"/></svg>`;
-    const av = await recortar(await fotoBase(foto, A, nome), A, 'quadrado', R);
-    return jpg(await sharp(Buffer.from(bg)).composite([{ input: av, left: (S - A) / 2, top: (S - A) / 2 }]).png().toBuffer());
+    // moldura neon com o nome em letreiro neon embaixo
+    const W = 720, H = 900, A = 520, R0 = 60, fy = 70;
+    const bg = svgDoc(W, H, `<rect width="100%" height="100%" fill="url(#bg)"/>
+<rect x="${(W - A) / 2 - 8}" y="${fy - 8}" width="${A + 16}" height="${A + 16}" rx="${R0 + 8}" fill="none" stroke="#22d3ee" stroke-width="16" filter="url(#f)"/>
+<rect x="${(W - A) / 2 - 8}" y="${fy - 8}" width="${A + 16}" height="${A + 16}" rx="${R0 + 8}" fill="none" stroke="#a5f3fc" stroke-width="5"/>
+<g filter="url(#f2)">${XT(nomeL, W / 2, fy + A + 140, { fonte: 'orbitronBlack', tam: 46, cor: '#f0abfc', ancora: 'middle', max: W - 80 })}</g>
+${XT(R.topo.replace('&gt;', '>'), W / 2, fy + A + 62, { fonte: 'orbitron', tam: 20, cor: '#67e8f9', ancora: 'middle', espaco: 5 })}`,
+      `<radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#140a2a"/><stop offset="1" stop-color="#05050b"/></radialGradient><filter id="f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter><filter id="f2" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
+    const av = await recortar(await fotoBase(foto, A, nome), A, 'quadrado', R0);
+    return jpg(await sharp(svgB(bg)).composite([{ input: av, left: (W - A) / 2, top: fy }]).png().toBuffer());
   }
   if (n === 5) {
-    const W = 720, H = 1280, A = 600;
-    const bg = await desfocado(foto, W, H, nome, 0.35);
-    const sombra = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><filter id="f"><feGaussianBlur stdDeviation="22"/></filter></defs><rect x="${(W - A) / 2}" y="${(H - A) / 2 + 18}" width="${A}" height="${A}" rx="40" fill="#000" opacity=".55" filter="url(#f)"/></svg>`;
+    const W = 720, H = 1280, A = 580, fy = 300;
+    const bg = await desfocado(foto, W, H, nome, 0.4);
+    const sombra = svgDoc(W, H, `<rect x="${(W - A) / 2}" y="${fy + 18}" width="${A}" height="${A}" rx="40" fill="#000" opacity=".55" filter="url(#f)"/>
+${XT(R.topo.replace('&gt;', '>'), W / 2, fy - 60, { fonte: 'poppinsSemi', tam: 26, cor: '#ffffff', ancora: 'middle', espaco: 8, extra: 'opacity=".9"' })}
+${XT(nomeL, W / 2, fy + A + 120, { fonte: 'poppinsBold', tam: 60, cor: '#ffffff', ancora: 'middle', max: W - 80 })}
+${XT(grupoL, W / 2, fy + A + 230, { fonte: 'poppins', tam: 26, cor: '#ffffff', ancora: 'middle', max: W - 100, extra: 'opacity=".8"' })}`,
+      `<filter id="f"><feGaussianBlur stdDeviation="22"/></filter>`);
     const av = await recortar(await fotoBase(foto, A, nome), A, 'quadrado', 40);
-    return jpg(await sharp(bg).composite([{ input: Buffer.from(sombra) }, { input: av, left: (W - A) / 2, top: (H - A) / 2 }]).png().toBuffer());
+    return jpg(await sharp(bg).composite([{ input: svgB(sombra) }, { input: av, left: (W - A) / 2, top: fy }]).png().toBuffer());
   }
-
-  /* ---------------- CARTÕES ---------------- */
   if (n === 6) {
     const W = 1000, H = 420, A = 230;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0b0f"/><stop offset="1" stop-color="#5b0000"/></linearGradient></defs>
@@ -482,7 +510,7 @@ export async function gerarModeloBV(n, { foto, nome, grupo, numero, registro = f
 <rect x="360" y="290" width="${270 + num.length * 18}" height="62" rx="31" fill="#ff2a2a" opacity=".18"/>
 <text x="388" y="332" font-family="${FONTE}" font-size="30" font-weight="700" fill="#fff">${R.membro} ${esc(num)}</text></svg>`;
     const av = await recortar(await fotoBase(foto, A, nome, '#ff2a2a'), A);
-    return jpg(await sharp(Buffer.from(svg)).composite([{ input: av, left: 70, top: Math.round(H / 2 - A / 2) }]).png().toBuffer());
+    return jpg(await sharp(svgB(svg)).composite([{ input: av, left: 70, top: Math.round(H / 2 - A / 2) }]).png().toBuffer());
   }
   if (n === 7) {
     const W = 1000, H = 560, A = 220, cx = 80;
@@ -495,7 +523,7 @@ export async function gerarModeloBV(n, { foto, nome, grupo, numero, registro = f
 <text x="${W - 185}" y="422" font-family="${FONTE}" font-size="28" font-weight="700" fill="#fff" text-anchor="middle">#${esc(num)}</text>
 <text x="${W - 70}" y="${H - 30}" font-family="${FONTE}" font-size="20" fill="#80848e" text-anchor="end">${R.topo}</text></svg>`;
     const av = await recortar(await fotoBase(foto, A, nome, '#5865f2'), A);
-    return jpg(await sharp(Buffer.from(svg)).composite([{ input: av, left: cx, top: 230 - A / 2 }, { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><circle cx="30" cy="30" r="24" fill="#23a55a" stroke="#1e1f22" stroke-width="8"/></svg>`), left: cx + A / 2 + 48, top: 230 + 48 }]).png().toBuffer());
+    return jpg(await sharp(svgB(svg)).composite([{ input: av, left: cx, top: 230 - A / 2 }, { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><circle cx="30" cy="30" r="24" fill="#23a55a" stroke="#1e1f22" stroke-width="8"/></svg>`), left: cx + A / 2 + 48, top: 230 + 48 }]).png().toBuffer());
   }
   if (n === 8) {
     const W = 1000, H = 440, A = 250;
@@ -508,7 +536,7 @@ export async function gerarModeloBV(n, { foto, nome, grupo, numero, registro = f
 <text x="${170 + A}" y="270" font-family="${FONTE}" font-size="24" fill="#6b6253">${esc(grupoL)}</text>
 <text x="${170 + A}" y="330" font-family="${FONTE}" font-size="22" fill="#b0603c" letter-spacing="2">${R.MEMBRO} ${esc(num)}</text></svg>`;
     const av = await recortar(await fotoBase(foto, A, nome, '#b0603c'), A);
-    return jpg(await sharp(Buffer.from(svg)).composite([{ input: av, left: 90, top: Math.round(H / 2 - A / 2) }]).png().toBuffer());
+    return jpg(await sharp(svgB(svg)).composite([{ input: av, left: 90, top: Math.round(H / 2 - A / 2) }]).png().toBuffer());
   }
   if (n === 9) {
     const W = 1000, H = 440, A = 240;
@@ -526,7 +554,7 @@ export async function gerarModeloBV(n, { foto, nome, grupo, numero, registro = f
 <rect x="380" y="300" width="${300 + num.length * 16}" height="56" fill="none" stroke="#22d3ee" stroke-width="2"/>
 <text x="400" y="338" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="26" fill="#22d3ee">ID://${R.id}_${esc(num)}</text></svg>`;
     const av = await recortar(await fotoBase(foto, A, nome, '#7c3aed'), A);
-    return jpg(await sharp(Buffer.from(svg)).composite([{ input: av, left: 80, top: Math.round(H / 2 - A / 2) }]).png().toBuffer());
+    return jpg(await sharp(svgB(svg)).composite([{ input: av, left: 80, top: Math.round(H / 2 - A / 2) }]).png().toBuffer());
   }
   // 10 — carteirinha
   const W = 1000, H = 600, AW = 240, AH = 290;
@@ -548,7 +576,7 @@ export async function gerarModeloBV(n, { foto, nome, grupo, numero, registro = f
 <text x="${W - 90}" y="${H - 72}" font-family="${FONTE}" font-size="18" fill="#a8a29e" text-anchor="end">válida enquanto seguir as regras</text></svg>`;
   const ft = await sharp(await fotoBase(foto, AH, nome, '#0f766e')).resize(AW, AH, { fit: 'cover' }).png().toBuffer();
   const ftR = await sharp(ft).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${AW}" height="${AH}"><rect width="${AW}" height="${AH}" rx="10" fill="#fff"/></svg>`), blend: 'dest-in' }]).png().toBuffer();
-  return jpg(await sharp(Buffer.from(svg)).composite([{ input: ftR, left: 90, top: 200 }]).png().toBuffer());
+  return jpg(await sharp(svgB(svg)).composite([{ input: ftR, left: 90, top: 200 }]).png().toBuffer());
 }
 
 /** Folha com a prévia de vários modelos lado a lado (para o adm/dono escolher). */

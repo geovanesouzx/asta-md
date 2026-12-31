@@ -1676,3 +1676,481 @@ v10.49.0 — PROTEÇÃO DAS TRANSMISSÕES + 3 AVISOS ANTES DA ADVERTÊNCIA + .LO
 - Atalhos novos: .aposta .dinheiro .antilink .antispam .fecha .itens .citar .filho .habilidade .doardinheiro e outros.
 ====================================================================
 
+v10.50.0 — CONEXÃO NOVA (BAILEYS 7.2.1) + DIAGNÓSTICO
+- Baileys 7.0.0-rc14 -> 7.2.1. Com a versão antiga o bot recebia os comandos mas as respostas não chegavam
+  (o WhatsApp mudou o protocolo em nov/dez). Ao iniciar, o bot instala a versão nova sozinho (1 minuto).
+- dados/database/diagnostico/AAAA-MM-DD.log: respostas que falharam/demoraram, erros e quedas de conexão.
+- .diagnostico mostra respostas enviadas/falhas e a versão do Baileys.
+- IMPORTANTE ao atualizar: extraia o zip POR CIMA da pasta asta-md. NÃO apague a pasta antes:
+  a pasta dados\database (sessão, economia, grupos) não vem no zip e seria perdida.
+====================================================================
+
+v10.50.1 — RECUSAS DO WHATSAPP APARECEM
+- Quando o WhatsApp recusa uma resposta (ex.: código 463 = conta restrita), aparece em vermelho no terminal
+  e em dados/database/diagnostico/. Ao conectar, o bot consulta se a conta está restrita e até quando.
+====================================================================
+
+v10.50.2 — PAUSA AUTOMÁTICA NA RESTRIÇÃO
+- Conta do bot restrita pelo WhatsApp: o bot para de tentar responder até a restrição acabar e volta sozinho.
+====================================================================
+
+v10.51.0 — LIVE PHOTO NAS FIGURINHAS + .LOW EM FOTO REFEITO
+- Live Photo (foto com movimento) marcada ou com o comando na legenda vira figurinha ANIMADA nos comandos
+  .s .s2 .sc .sl .squadrado .scorte .slote .low — com som (soff / "mudo" = sem som).
+  O bot guarda o vídeo das Live Photos por 3 dias (dados/database/livePhotos.json).
+- .low em foto: borrado estilo "foto pequena esticada", mantendo as cores (antes virava quadrados cinza).
+====================================================================
+
+
+v10.52.0 — 60 MOLDURAS EM TODOS OS SISTEMAS, COM NOME E NÚMERO
+- Boas-vindas, saída, registro no privado e registro de grupo usam o mesmo catálogo de 60 molduras
+  (.bemvindo 1, .bvpadrao, .saidamodelo, .registromodelo, .registrogrupomodelo e painel web).
+- Toda moldura mostra o nome da pessoa e o número embaixo; no registro de grupo, membros e adms.
+- O bot guarda o nome de quem manda mensagem (dados/database/nomes.json) para usar quando a pessoa
+  entra ou sai do grupo. Quem nunca falou perto do bot aparece como "Novo membro"/"Ex-membro" + número.
+- Modelos 1 a 5 refeitos, registro de grupo mais bonito, textos de saída/registro corrigidos.
+- O modelo de registro de grupo antigo é convertido sozinho (1–10 -> 51–60, 11–30 -> 31–50).
+====================================================================
+
+v10.52.1 — NOME DE QUEM ENTRA NO GRUPO NAS MOLDURAS
+- Quem entra pelo link, pede para entrar ou sai sozinho: o nome do perfil vem na notificação do grupo
+  e aparece na moldura (o bot espera até 4 segundos por ele).
+- Quando um ADM adiciona alguém, a notificação traz o nome do ADM, não o da pessoa: aí aparece o nome
+  guardado (se a pessoa já falou perto do bot) ou "Novo membro" + número.
+- O bot também aprende nomes pelos contatos sincronizados (contacts.upsert/update).
+====================================================================
+
+v10.52.2 — PAINEL WEB, REGISTROS E IA
+- Painel web liga sozinho com o bot e mostra o link no terminal (dados/database/painel.json guarda
+  porta e senha). .web / .linkweb / .painelweb mostram o link · .painelweb off desliga.
+- Registro de grupo (.registrogrupo) e registro no PV (.registropv) vêm ligados.
+- IA: o modelo meta/llama-3.3-70b-instruct saiu do ar (NVIDIA, 26/08/2026). Quando um modelo sai do
+  ar, o bot passa para o próximo da lista sozinho (.resumir, .corrigir, .traduzir, canal etc.).
+====================================================================
+
+v10.53.0 — PAINEL WEB NOVO (LIQUID GLASS) + FUNÇÕES NOVAS
+- Visual todo refeito: vidro fosco, fundo de luz animado, menu flutuante, barra de baixo no celular.
+- Aparência: fundos, cores, vidro forte/leve/sem, fundo animado/parado, cantos, espaçamento, texto.
+- Novas páginas: Registros, Conta e diagnóstico, Comandos bloqueados, Sub-bots.
+- Registros: aprovar/recusar/registrar/remover grupos (o grupo recebe a moldura), registrar todos de
+  uma vez, termos e validade do registro.
+- Conta: restrição do WhatsApp, envios/recusas, versões, IA, diagnóstico do dia, copiar link e trocar
+  a senha do painel.
+- Configurações: barra de progresso, modo economia, limite de comandos e outras opções novas.
+====================================================================
+
+v10.53.1 — ECONOMIA (DOAR/PIX), FIGURINHAS FLUIDAS E PAINEL CLÁSSICO
+- .doar @pessoa <valor> (ou respondendo a pessoa): o dinheiro vai para a carteira dela, sem taxa.
+  .doar <valor> sem marcar ninguém = doação para o tesouro do RPG (a resposta avisa).
+- Marcação pelo número de telefone caía numa conta separada (o dinheiro "sumia"): agora toda
+  marcação/resposta é ligada à conta certa da pessoa (vale para pix, transferir, doar, presente, roubar...).
+- .presente lê o item certo com a marcação antes; .inventario mostra ingredientes e materiais.
+- Figurinhas animadas: 15 a 24 quadros por segundo (antes 9 a 13), qualidade um pouco menor.
+- Painel web: voltou o visual clássico, com as páginas e opções novas mantidas.
+====================================================================
+
+v10.54.0 — ECONOMIA COMPLETA (PAINEL, BOLSA, INFLAÇÃO, DÍVIDA)
+- Painel web › Economia: visão geral, movimentações ao vivo (nome, número, comando, grupo e quem fez),
+  pessoas (ficha com dar/tirar/definir/perdoar/negativar/zerar), mercado, dívidas e ajustes.
+  Os registros ficam em dados/database/economia/ (90 dias). Início mostra "Economia agora".
+- Bolsa: dólar, euro e bitcoin com cotação real (AwesomeAPI) + Ouro e AstaCoin simulados.
+  .bolsa · .investir <ativo> <valor> · .resgatar <ativo> <qtd|tudo> · .investimentos · .grafico <ativo>
+  Avisos nos grupos RPG quando sobe/cai muito (.avisosmercado on/off; máx. 4 por dia, 8h às 22h).
+- Inflação: preços da loja, salários e cotações acompanham o dinheiro em circulação (.inflacao).
+- Empréstimo: .emprestimo <valor> · .pagardivida <valor|tudo> · .divida · .devedores
+  Negativado: multa, comandos bloqueados (apostar, pix, comprar...) e 50% dos ganhos vão para a dívida.
+  Dono: .perdoardivida @pessoa (ou pelo painel).
+- Valores até 1 quatrilhão: 1.000.000 · 5k · 2kk · 3m · 1b · 2tri (bot e painel).
+- Correções: brincadeiras (.casal, .rankinfiel...) em grupos novos; pix/doar para LID de 13 dígitos.
+====================================================================
+
+v10.55.0 — CASSINO, BOTÕES COM PERGUNTA, 54 EMPREGOS, 20 ATIVOS E PAINEL AO VIVO
+- Cassino (.cassino): dobro ou nada, cara ou coroa, dado, roleta, double, crash, plinko, tigrinho
+  (jackpot), raspadinha, caixa misteriosa, jogo do bicho, corrida, mines, blackjack, loteria (sorteio
+  diário) e bets da Liga ASTA (rodadas a cada 2h). A casa fica com ~3% em média (ajustável no painel).
+  Os jogos antigos (que quase nunca pagavam) foram trocados. Negativados não jogam.
+- Botões com pergunta: .investir → escolhe o ativo → o bot pergunta o valor. Só quem pediu responde;
+  "cancelar" desiste; vale 2 minutos. Também em resgatar, grafico, emprestimo, pagardivida, dep, sacar,
+  pix @pessoa e nos jogos.
+- Empregos: 54 profissões, cargos (Júnior, Pleno, Sênior, Chefe, Lenda), nível profissional (sobe
+  trabalhando), cursos (.cursos / .estudar), .carreira, .horaextra, .bico, .salarios, .rankcarreira.
+  Quem era "gerente" no sistema antigo virou vendedor com nível profissional 5.
+- Bolsa: 20 ativos (moedas reais, criptos, commodities e do RPG). O Real protege da inflação.
+  .bolsa e .investimentos mandam um cartão em imagem; .bolsa cripto / moedas / commodities / rpg.
+- Painel: página Economia refeita (aba Cassino e Banco central novas) e TODAS as páginas atualizam
+  sozinhas quando um dado muda.
+====================================================================
+
+v10.55.1 — COBRANÇA DE DÍVIDAS (DONO)
+- .cobrar: lista os devedores em botões. Escolhendo alguém: cobrar no privado (a pessoa recebe
+  botões para pagar), cobrar no grupo, negativar (com multa) ou penhorar.
+- Penhora: tira à força da carteira, depois do banco, depois vende a bolsa, até quitar a dívida.
+  A pessoa é avisada no privado. Sobra da venda volta para a carteira dela.
+- .cobrar todos: no privado de cada devedor (2,5 s entre cada) ou numa mensagem no grupo.
+- Painel › Economia › Dívidas e ficha da pessoa: botões Cobrar, Penhorar e Cobrar todos;
+  coluna com quantas cobranças cada um já recebeu.
+====================================================================
+
+v10.55.2 — COBRANÇA NOS GRUPOS
+- .cobrar @pessoa grupos: a cobrança (marcando a pessoa, com botões para pagar) vai em todos os
+  grupos em que ela está junto com o bot.
+- .cobrar todos grupos: em cada grupo, uma mensagem com os devedores que estão lá.
+- Um grupo de cada vez (3 s entre eles, até 40 grupos); o bot avisa quando terminar.
+- Admins: .cobrancasgrupo off desliga as cobranças no grupo (o privado continua).
+- Painel › Economia › Dívidas: botões "Nos grupos" (por pessoa) e "Cobrar nos grupos" (todos).
+====================================================================
+
+v10.55.3 — VALORES NOS BOTÕES E VALOR DIGITADO
+- Os botões de valor agora saem do saldo da pessoa (10%, 25%, metade) + lista "Outros valores"
+  (75%, tudo e valores redondos). Sacar usa o banco; empréstimo, o limite; pagar dívida, o que dá
+  para pagar.
+- Resposta digitada aceita qualquer formato: 750 · 2.500 · 2,5k · 5 mil · 1 milhão · R$ 300 ·
+  300 moedas · .2500 · tudo · metade. Acima do saldo: avisa e deixa tentar de novo.
+====================================================================
+
+v10.56.0 — IMPOSTO, SCORE, POUPANÇA/CDB/SEGURO, EMPRESAS, EVENTOS, X1, ROLETA AO VIVO, BACKUP AUTOMÁTICO
+- IMPOSTO: .cobrarimposto (dono) gera um boleto para cada pessoa conforme o que ela tem
+  (carteira + banco, faixas progressivas). Anuncia em cada grupo quanto cada um deve, com botão
+  para pagar, ou manda no privado. .imposto (ver boleto) · .pagarimposto [valor|tudo].
+  Não pagou até o vencimento: vira dívida + multa. Lembrete automático antes de vencer.
+  Cobrança automática por mês (dia e hora). Ajustes: .impostoconfig ou painel › Economia › Impostos.
+  O que é pago vai para o tesouro.
+- SCORE (.score): 300 a 1000. Pagar em dia sobe, atrasar/negativar cai. Muda limite e juros.
+- POUPANÇA (.poupanca): rende 0,3% ao dia. CDB (.cdb): 7/15/30 dias a 3/8/20%.
+  SEGURO (.seguro): cassino (devolve 10% das perdas), patrimônio (protege metade na penhora), completo.
+- EMPRESAS (.empresa): 8 tipos, lucro por hora (até 24h no caixa), nível até 10, contratar jogadores
+  (+12% de lucro cada; recebem 6% de cada coleta). .empresas = ranking.
+- EVENTOS (.eventoeco): crise, boom, feirão de juros, happy hour, bolha, petróleo, dia do trabalhador.
+  Acontecem sozinhos (das 9h às 22h) e são avisados nos grupos RPG. O dono pode forçar um.
+- CASSINO: .x1 @pessoa <valor> [dados|moeda] (aceitar/recusar), .roletaaovivo (rodada de 45 s para
+  todos), .autoexclusao <1d|7d|30d> (o dono pode liberar com .autoexclusao liberar @pessoa).
+- BACKUP AUTOMÁTICO: todo dia às 4h em dados/backups-auto (guarda 7). Painel › Sistema › Backups.
+- SEGURANÇA: a chave da IA NVIDIA agora fica no config.json (apikey_nvidia), não no código.
+====================================================================
+
+v10.57.0 — VISUAL NOVO, LINK PÚBLICO E ECONOMIA COMPLETA
+- VISUAL "PREGÃO DO REINO": imagens novas do .bolsa (mapa de calor), .investimentos (extrato com
+  gráfico) e .grafico. No painel, a paleta Reino vira o padrão (troca em Aparência).
+- LINK PÚBLICO: .investimentos manda no privado um link só da pessoa com a carteira ao vivo e
+  gráficos; .bolsa manda o link da bolsa. Na primeira vez o bot baixa o cloudflared para dados/bin
+  (túnel grátis do Cloudflare). Só leitura; o painel do dono continua só no seu PC.
+  Dono: .linkpublico on|off · .linkpublico url https://seudominio · .linkpublico novo
+- VALORES POR EXTENSO (2,5 mil · 3 milhões · 1,2 bilhão). Voltar ao número exato: .formatovalores numero
+- BOLSA: mudar "moedas por real" não faz mais parecer que a bolsa subiu (o histórico é ajustado
+  e os saltos antigos foram consertados na primeira vez que o bot liga).
+- IMPOSTO: só para quem está em grupo com Modo RPG; quem atrasa fica com a economia travada em
+  níveis até a penhora. .impostoconfig atraso|multadia|penhora
+- NOVOS: .cofre · .vaquinha · .emprestar · .contratos · .leiloes · .lance · .cartaocredito ·
+  .fatura · .bolsaempresas · .comprarcota · .vendercota · .bancos · .depositarbanco · .sacarbanco
+- PROTEÇÃO: alertas no seu privado, limite diário de pix/doação e registro dos donos/subdonos
+  (painel › Economia › Proteção). EDITOR de salários, cursos, loja e prêmios no painel.
+====================================================================
+
+v10.58.0 — EMPRÉSTIMO PARCELADO COM COBRANÇA AUTOMÁTICA
+- .emprestimo <valor> <parcelas>x — juros pela tabela do painel (Economia › Empréstimos): mais
+  parcelas = mais caro. Uma parcela a cada 24 h (ajustável).
+- No vencimento o bot cobra sozinho (carteira e banco). Sem saldo: BLOQUEADO — só funcionam os
+  comandos de pagar e de ganhar dinheiro até pagar. Multa + juros por dia na parcela atrasada.
+- .parcelas (carnê em imagem) · .pagarparcela · .quitaremprestimo (desconto) · .renegociar ·
+  .simularemprestimo · .historicoemprestimos · fiador: .emprestimo 5k 6x @amigo → .fiador aceitar
+- Dono: .emprestimos · .cobrarparcelas · .prorrogar @pessoa [n|perdoar] · .emprestimoconfig
+- Quem já tinha dívida antiga continua no sistema antigo até pagar (.pagardivida).
+- Página do link refeita no estilo do painel; o link só é enviado quando já está funcionando.
+====================================================================
+
+v10.59.0 — BANCOS NA BOLSA, CONTAS, IMPOSTO DE EMPRESAS E PAINEL ARRUMADO
+- Banco/cooperativa só entra na bolsa com mais de 100 milhões de patrimônio (.empresa ipo).
+  Ações dos bancos: .investirbanco (e no .bolsa). Mínimo ajustável no painel › Empresas e bancos.
+- .abrirconta @dono · .minhascontas · .fecharconta — o .depositar e o .sacar perguntam em qual banco.
+- Imposto de empresas e bancos na coleta (lucro + alvará diário). .impostoempresa
+- Painel: sem pular para o topo, sem trocar de aba sozinho, visual original de volta.
+====================================================================
+
+v10.59.1 — o .investir mostra os bancos e empresas que abriram capital (.investir @dono <cotas>).
+====================================================================
+
+v10.60.0 — RPG LIGADO POR PADRÃO, ESTABELECIMENTOS, VAGAS, LOJA NOVA E MUITO MAIS
+- Modo RPG vem ligado em todos os grupos e no privado (adm desliga com .modorpg off).
+  Todo mundo que manda mensagem já começa com 1 mil moedas.
+- Estabelecimentos (cafeteria, bar, boate, academia, hotel...): .lugares · .visitar @dono · .consumir @dono <produto>
+  Dono: .empresa precos · .empresa preco <produto> <valor>
+- Empregos nas empresas: .empresa vagas <qtd> <salário> · .empresa salario · .empresa candidatos
+  .vagasempresas · .candidatar @dono · .pagarfuncionarios · .sairdaempresa
+- Loja nova com botões: .loja · .compraritem · .mochila · .usar · .bonus
+- Crédito dos bancos, fundo garantidor, ordens automáticas, notícias, mercado de cotas,
+  compra de empresas, temporada mensal, resumo da semana e metas.
+- Painel: empresas na Bolsa, aba Tesouro, exportar planilha, dar dinheiro na carteira/banco do bot/banco de jogador.
+====================================================================
+
+v10.61.0 — PAINEL NOVO (ESTILO APP DE BANCO) E GRÁFICOS NOVOS
+- 5 áreas: Início, Dinheiro, Gráficos, Grupos e Mais (barra lateral no PC, barra embaixo no celular).
+- Área Gráficos: Dinheiro, Uso do bot, Por pessoa e Por grupo (7, 14, 30 ou 60 dias).
+- "Ver gráficos" na ficha da pessoa e "Gráficos" na janela do grupo.
+====================================================================
+
+v10.62.0 — A CIDADE, VAGAS COM BOTÃO NO PRIVADO E BOTÕES EM TODOS OS COMANDOS
+- Estoque (.estoque/.repor), fornecedores, franquias, avaliações, seguro empresarial e imprevistos.
+- Falência e leilão de empresas (.leiloesempresas), prefeito do grupo (.prefeito), imóveis (.imoveis).
+- Conta conjunta (.conjunta), roubo e polícia (.roubar/.denunciar), troféus, .perfileco, .campeonato.
+- .empresa divulgar: o botão "Me candidatar" manda o pedido para o privado do dono.
+- Painel: menu da Economia em 2 níveis, abas Cidade e Mapa, alertas no seu privado.
+====================================================================
+
+v10.63.0 — IA (GOOGLE GEMINI E GROQ) QUE CONTROLA O BOT
+- Painel › Mais › IA: chave, modelo (com lista), nome, personalidade, quando responde, permissões e teste.
+- .ia <pedido> · .iastatus · .iaesquecer · .iamoderar on|off (adm)
+- Sem comando: marcando/respondendo o bot, começando com o nome dela, ou no privado.
+- Ela roda os comandos em nome de quem pediu (as permissões continuam valendo).
+- As chaves ficam em dados/database/ia-agente.json (fora do zip e do GitHub).
+====================================================================
+
+v10.63.1 — CORREÇÕES
+- Avisos automáticos (notícias, eventos, loteria, temporada) só saem se ligados no painel e no grupo (.avisosmercado on).
+- Troféus: sem spam ao ligar o bot; aviso só para quem usou o bot nas últimas 24h, 1 por dia.
+====================================================================
+
+v10.64.0 — PAINEL NOVO E GRÁFICOS NOVOS
+- Todos os botões na barra lateral; conteúdo usa 100% da tela; bolsa em tabela.
+- Gráficos de linha com uPlot: régua, legenda com valores e zoom arrastando (2 cliques volta).
+- .pagarfuncionarios avisa cada funcionário no privado; .ajustarsalario <valor> ou @pessoa <valor>.
+- Dica: aperte Ctrl+F5 no painel na primeira vez, para o navegador baixar o visual novo.
+====================================================================
+
+v10.64.1 — PAINEL MELHORADO
+- Início reorganizado; Pessoas em tabela; velas na Bolsa; comparar com o período anterior nos gráficos.
+====================================================================
+
+v10.65.0 — EMPRESAS ATÉ O NÍVEL 50, APRIMORAMENTOS E BANCOS COM LIMITE MAIOR
+- .empresa melhorar até o nível 50 (5 portes). .aprimorar [item] para marketing, automação, cofre, segurança, armazém, cofre-forte, agências, mesa de crédito.
+- Limite de depósitos dos bancos bem maior (e multiplicador no painel). Fundo garantidor: 100 milhões por cliente.
+====================================================================
+
+v10.65.1 — AULAS MAIS RÁPIDAS
+- Tempo entre aulas: padrão 10 min (antes 20). Editável por curso no painel › Editor › Cursos.
+====================================================================
+
+v10.66.0 — ROBÔS DE IA + VÁRIOS NÍVEIS + COLETAR IMPOSTOS
+- .robo: robô investidor pago por semana (Básico/Pro/Elite). Stop, alvo, notícias, proteção no Real, usa carteira e bancos.
+- Vida financeira automática: impostos, parcelas, dívidas, aluguéis, guardar no banco, banco que rende mais.
+- .gestor: robô que administra a empresa (Gestor/Executivo/CEO): caixa, salários diários, estoque, seguro, crescimento, contratação, bolsa, juros.
+- .pilototal: Trader Elite + Gestor CEO com 20% de desconto.
+- .empresa melhorar 5|max e .aprimorar <item> 3|max: vários níveis de uma vez com taxa de urgência.
+- .tempoaulas on|off (dono) ou painel › Banco central › Estudos: estudar sem esperar.
+- Impostos: botão "Coletar todos agora" no painel e .cobrarimposto coletar.
+- Painel: aba Dinheiro › Robôs de IA.
+====================================================================
+
+v10.67.0 — ROBÔS AO VIVO + MAIS MODELOS DE ROBÔ
+- Robô: Básico 250 mil/semana; novos Plus, Master (devolve 25% do prejuízo) e Lendário (devolve 50%).
+- Gestor: novos Estagiário, Presidente (preços, imposto da empresa, +10% lucro) e Magnata (franquias, +25% lucro).
+- Quem tinha Elite/CEO foi promovido de graça para Lendário/Magnata.
+- Painel › Robôs de IA › Configurar cada modelo: todas as opções de cada modelo.
+- Ao vivo: robôs e gestores rodam todo minuto (cada modelo com seu ritmo). .robo aovivo / .gestor aovivo = mensagem que se atualiza sozinha. Painel: feed 'Ao vivo agora'. Avisos no PV juntos a cada 30 min.
+- Painel: investimentos e preços grandes em mil/milhões/bilhões/quatrilhões.
+====================================================================
+
+v10.67.1 — ROBÔS PELA METADE DO PREÇO
+- Robô: Básico 125 mil · Plus 1,5 mi · Pro 7,5 mi · Elite 30 mi · Master 90 mi · Lendário 250 mi (por semana).
+- Gestor: Estagiário 200 mil · Gestor 4 mi · Executivo 20 mi · CEO 75 mi · Presidente 200 mi · Magnata 500 mi.
+- Se você mudou o preço de algum modelo no painel, o valor que você pôs continua valendo.
+====================================================================
+
+v10.68.0 — PÁGINA WEB DOS JOGADORES NOVA
+- Link pessoal (.investimentos) e página da bolsa refeitos do zero: cédula com o patrimônio, tema claro/escuro, abas (Resumo, Bolsa, Renda fixa, Empresa, Robôs, Extrato).
+- Bolsa: termômetro do mercado, busca, filtros, ordenação e folha com gráfico de cada ativo.
+- Fonte nova: Bricolage Grotesque (licença OFL, em funcs/painel/assets).
+====================================================================
+
+v10.68.1 — IMAGENS NOVAS + PÁGINA DA BOLSA
+- Imagens do .bolsa e .investimentos no estilo cédula (funcs/utils/cartoesEco.js).
+- Página web da bolsa refeita; carteira no celular sem textos cortados.
+- Mais de 3 opções de botão viram um menu em janela (.robo e .gestor mostram todos os modelos).
+====================================================================
+
+v10.69.0 — APP DO BANCO (ASTA BANK)
+- .app (hub com botões) · .saldo · .extrato · .chavepix · .enviarpix/.pixchave · .comprovante
+- .cobrarpix @pessoa valor (botões Pagar/Recusar) · .cobrancas · .pagarcobranca · .recusarcobranca
+- .mover (carteira ⇄ banco do bot ⇄ bancos de jogadores) · .cartoes (virtuais, bloquear, Gold/Platinum/Black)
+- Dados novos em dados/database/economia: pix-chaves.json, cobrancas.json, bancoapp-config.json
+====================================================================
+
+v10.69.1 — EDITOR DE EMPRESAS + PREÇOS DOS ROBÔS
+- Painel › Empresas e bancos: Criar empresa e Editar (tudo: nível, caixa, aprimoramentos, produtos, juros, promover, transferir, gestor, demitir, fechar).
+- Painel › Robôs de IA › Preços dos modelos: aceita 125 mil, 3 milhões, 2,5 bi...
+====================================================================
+
+v10.70.0 — MINHA EMPRESA + ASTABANK
+- .minhaempresa: painel do dono com botões (caixa, salários, níveis, aprimoramentos, equipe, vagas, IPO, estoque, seguro, gestor...).
+- .minhaempresa divulgartodos: anúncio de vagas em todos os grupos com RPG, taxa paga ao ASTABANK.
+- O banco do bot virou ASTABANK (banco central). Painel › ASTABANK: cofre, arrecadação, impostos das empresas, correntistas, bancos, taxas e juros.
+====================================================================
+
+v10.70.1 — BOLSA NO EDITOR DE EMPRESAS
+- Painel › Empresas: botão Bolsa (25 cotas), e no Editar: pôr na bolsa, cotas à venda, preço, sócios, tirar da bolsa. Criar empresa já na bolsa.
+====================================================================
+
+v10.71.0 — ROBÔS MAIS ATIVOS + PAINEL ESTÁVEL
+- Robô investidor: mais compras, trava lucro, reduz posição em queda, dinheiro parado vai para o Real.
+- Gestor: coleta mais cedo, abre vagas, divulga vagas (CEO+), põe na bolsa (Presidente+); planos menores fazem mais coisas.
+- Painel só se redesenha depois de 15 s sem mexer (máximo a cada 10 s).
+====================================================================
+
+v10.71.1 — CONTROLE DA INFLAÇÃO
+- .baixarinflacao (menu com botões) · .baixarinflacao 10 · .subirinflacao 5 · .baixarinflacao zerar|congelar|ligar
+- Painel › ASTABANK: botões de inflação.
+====================================================================
+
+v10.72.0 — CARTÕES DOS BANCOS DOS JOGADORES + .MEUBANCO
+- .meubanco = conta do usuário (app). Dono de banco: .creditobanco e a seção Banco no .minhaempresa.
+- .cartoesbanco (dono de banco): liga cartões, limite, juros do atraso, anuidade, bloquear cliente.
+- .cartoes pedir · .cartoes usar <banco> · .cartoes fatura <banco> (clientes).
+====================================================================
+
+v10.73.0 — IAs investem em empresas + gestor ao vivo + botões
+- Robô: compra/vende cotas das empresas dos jogadores, pechinchas, CDB, seguro patrimônio.
+- Gestor: age sozinho no intervalo do plano, resumo no PV, .gestor aovivo; CEO+ compra cotas de outras empresas; Presidente/Magnata recompra cotas próprias.
+- .minhaempresa divulgartodos: escolha a quantidade de grupos (preço varia); anúncio sempre com botão Me candidatar.
+- Botões: valores 25%/Metade/Tudo sem menu; .divida, .caixa, .doar e .x1 com botões; botões do mesmo assunto no lugar de só "Menu".
+=====
+
+v10.74.0 — IA do ASTABANK + gestores na hora + botões
+- .iabanco: IA do banco central (inflação/meta, juros, bolsa com o cofre, emissão, impostos diários, socorro a bancos, auxílio opcional). Painel › ASTABANK › IA do banco central.
+- Gestores: Estagiário a cada 15 min, os outros todo minuto; bônus de lucro, desconto de imposto e horas extras de caixa por plano.
+- Respostas a confirmações mantêm os botões dos próximos passos.
+=====
+
+v10.75.0 — IA do ASTABANK a cada 1s (24h) + mais funções nos robôs + painel com ícones SVG
+- IA do ASTABANK: ligada por padrão, checa a cada 1 segundo; taxa do Pix e crédito pela inflação, débito automático de negativados, resgate antes de emitir, relatório diário.
+- Robô: cartão, poupança, aporte diário, rebalancear, compra na queda. Gestor: salário justo, fechar vagas, cartões do banco, quitar socorro, segurança.
+- Painel e página pública: emojis trocados por ícones SVG (Lucide).
+=====
+
+v10.76.0 — relatórios limpos + 66 ativos + cédulas + IAs protegem empresas
+- Relatórios dos robôs agrupados (sem repetição, sem emojis). Proteção no Real 1x/hora.
+- Bolsa com 66 ativos: moedas, criptos, bolsas do mundo, ações, commodities, RPG. Preço na moeda oficial.
+- .cedulas: cédulas ilustradas de 16 moedas + câmbio.
+- Gestor: anti-falência, sustentar ação, capitalizar. IA do ASTABANK: fundo de estabilização e resgate de empresas.
+=====
+
+v10.77.0 — robôs/gestores a cada segundo + editor de velocidade + ASTABANK segura a bolsa
+- Básico e Estagiário: 1 min; os outros planos: a cada segundo.
+- Painel › Editor › Robôs e gestores: velocidade (s) e preço; quem contratou recebe aviso no PV a cada mudança.
+- IA do ASTABANK: segura quedas da bolsa (ativos simulados); negociar para lucrar ficou opcional (desligado).
+=====
+
+v10.77.1 — painel: faixa de cotações mais lenta (dá para ler com 66 ativos)
+=====
+
+v10.77.2 — painel: Ao vivo dos robôs refeito (maior, em tempo real, filtros e contadores)
+=====
+
+v10.78.0 — 51 tipos de empresa + especialidades + ações do dono
+- +25 tipos de empresa; lista do .empresa abrir por tamanho.
+- Especialidade de cada ramo (noite, dia, fim de semana, clientela fiel, estável, eventos, tecnologia).
+- .empresa acoes: promoção, campanha, fidelidade, evento do dia, parceria (.empresa parceria @dono / aceitarparceria / desfazerparceria).
+- Gestor Executivo+ impulsiona sozinho; Presidente/Magnata fazem o evento do dia.
+=====
+
+v10.79.0 — robôs com crédito + licitações + greves + concorrência + sem emojis
+- Robô: alavancar, empréstimo de emergência, pagar dívida. Gestor: crédito para crescer, pagar dívida, tesouraria, negociar greve, licitar.
+- .licitacoes, .missaodupla @amigo, .semEmojis on/off (dono).
+- .empresa depositar · retirar · dividendo · negociar · mercado.
+=====
+
+v10.79.1 — franquias de qualquer lugar (lista de cidades, fechar, limite por nível) + banco corrigido no .minhaempresa
+=====
+
+v10.79.2 — vagas divulgadas só no grupo onde a pessoa está (sem divulgação paga em todos os grupos)
+=====
+
+v10.80.0 — até 5 empresas + cargos + transferência com multa
+- .minhasempresas / .empresa trocar N / .empresa coletartodas; gestor cuida de todas.
+- .empresa promover · rebaixar · cargo · cargos · multa.
+- Já empregado: botão Mudar de emprego (paga a multa da empresa atual) · .transferencia @dono.
+=====
+
+v10.80.1 — robôs protegem o dinheiro: stop sem taxa/inflação, 30 min mínimos, 4 compras/h, escudo no banco, trava do dia, Lendário devolve 100%
+=====
+
+v10.81.0 — .bolsa e site no visual de corretora (cores do cartão ASTABANK, velas, mercados, ranking com raridade, onde a galera investe); robô e gestor guardam tudo no banco quando o plano acaba (.robo aofim / .gestor aofim); .anunciarempresa, .empresasavenda, .comprarempresa <código>; compra/leilão/transferência para quem já tem empresa (até 5); painel: trocar dono com busca, vender por preço, vender para alguém, leilão, tornar principal, empresas extras; correção do log do gestor
+=====
+
+v10.82.0 — bolsa das empresas completa: códigos (LABO3), preço com humor (lucro, procura, greve, leilão...), .acaoempresa com ficha em imagem, .bolsaempresas com imagem, .ordemcota (ordens automáticas), .alertacota, .noticiasempresas, .minhascotas com lucro e dividendos; empresa com sócios pode ir para quem já tem empresa (vira a principal)
+=====
+
+v10.83.0 — gráficos com valores, horários e máxima/mínima (imagens, painel e site); desenho do cartão ASTABANK no fundo azul do painel; painel: dar robô/gestor/Piloto Total de presente, +7 dias, pausar, encerrar; robô: relatório do dia, vigia, coletar empresas, troco na poupança; gestor: promover equipe, dividendo extra
+=====
+
+v10.84.0 — pedir empresa de graça: .solicitarempresa (tipo + nome), status, cancelar; o dono aprova/recusa no PV (.aprovarempresa/.recusarempresa/.solicitacoesempresa) ou no painel, onde pode editar tipo, nome, nível, caixa e vagas antes de aprovar
+=====
+
+v10.84.1 — .solicitarempresa: a pessoa responde a mensagem com o nome da empresa (sem botão de nome pronto)
+=====
+
+v10.85.0 — nomes no painel: também do contador dos grupos, do registro, do dono e da outra forma (LID/número); sem nomes em branco; "Jogador 1234" em vez do LID com +; nomes em membros, advertências, ranking de figurinhas, subdonos e estatísticas
+=====
+
+v10.86.0 — painel: dar robô/gestor/Piloto Total para várias pessoas, todo mundo, quem tem empresa, quem não tem o plano ou um grupo (todos avisados no PV); doar empresas: criar, divulgar em grupos escolhidos com o botão "Obter empresa", .empresasgratis, .obterempresa
+=====
+
+v10.87.0 — robôs: cotas no máximo 15% e só depois da bolsa, diversificação por mercado, escudo por mercado, mais compras por hora, trava do dia 3%, o dinheiro guardado no banco volta a ser investido; robô e gestor já começam ligados e com tudo no máximo ao assinar ou ganhar
+=====
+
+v10.88.0 — correção: robô travava na 1ª compra; modo Ativo (padrão, investe em tudo como antes, até 60 compras/h) ou Protegido no painel; gestor coleta mais, usa a verba do banco e sobe de nível quando se paga em menos de 4 dias
+=====
+
+v10.88.1 — presente de robô/gestor pelo painel não avisa mais no PV; a pessoa descobre no .robo / .gestor ("Surpresa!" na primeira vez)
+=====
+
+v10.88.2 — gráficos e variações da bolsa sem o efeito da inflação (antes todos pulavam juntos e ficavam iguais); histórico antigo consertado sozinho
+=====
+
+v10.88.3 — cada ativo simulado anda sozinho (tendência própria, oscilação maior, notícias só dele); IA do ASTABANK não empurra mais todos os ativos juntos
+=====
+
+v10.88.4 — empresa na bolsa com cotistas pode ficar nas extras (chave dono#TICKER); IA do ASTABANK reguladora: inflação rápida, saúde da bolsa, impostos e dívidas; moedas sem o -0,5% falso
+=====
+
+v10.89.0 — painel web e páginas dos jogadores (bolsa e carteira) refeitos do zero: sete áreas na barra de cima, páginas da área na lateral, abas no celular; bolsa com lista e ficha do ativo lado a lado; carteira em tabelas com pago, valor e resultado; tema claro, escuro ou automático e quatro cores; configurações com "Salvar tudo"; correção: trocar de página rápido não mistura mais o conteúdo
+=====
+
+v10.90.1 — imagens do .bolsa, .investimentos, .moedas, .bolsaempresas e .acaoempresa no visual do site; site dos jogadores refeito para o celular, com barra embaixo e sem passar da largura da tela; menus, busca de pessoas e calendário próprios no lugar dos do navegador; botão de voltar do celular e do PC em telas, janelas e menus; telas sem pulos ao atualizar; de volta: ranking, raridade, resumo por mercado, faixa de cotações, cor do fundo, cantos e posição do menu; doze cores que valem para painel, site e imagens
+v10.91.0 — tirar empresas da bolsa pelo painel e com .tirardabolsa / .voltarbolsa; até 5 empresas por pessoa funcionando (.empresa 2, .empresa trocar 2, .empresa 2 coletar); painel sem piscar nem pular para o fim; textos e tabelas alinhados.
+v10.92.0 — todas as respostas mais fáceis de ler (uma informação por linha, plural certo, sem molduras); botões com nome claro; resumo do robô e do gestor refeito; .resgatar com valor em moedas ou % (antes 5k vendia tudo); dividendo só com sócios.
+v10.93.0 — site dos jogadores virou app: empresas, Pix, banco, investimentos, robôs, trabalho e imóveis por lá, liberado com código no privado (.codigosite, .sairdosite; dono: .linkpublico acoes on/off); robôs e gestores compram menos e melhor, com limite de 5% em cotas.
+v10.94.0 — IA da Bolsa (.iabolsa): equilibra o mercado, conserta e explica os gráficos; moedas e criptos não caem mais todas juntas (.iabolsa moedas on/off); gráficos das empresas sem o efeito da inflação e com 7 dias de verdade; sem quedas falsas ao ligar o bot.
+v10.95.0 — coleta de dívidas sem confirmação da pessoa (painel, aba Dívidas, ou .coletardividas), na hora ou automática (.coletardividas auto on/off), escolhendo de onde tirar e deixando uma reserva.
+=====
+
+v10.95.1 — código do site (.codigosite / site) chega no privado com botão "Copiar código"
+=====
+
+v10.96.0 — visual roxo e branco no site dos jogadores, no painel e nas imagens (cor padrão Roxo); site: Pergunte à Asta, atalhos fixáveis, caixinhas com meta, avisos no sino, extrato com filtros e olho para esconder valores
+=====
+
+v10.96.1 — robôs e gestores não mandam mais nada no PV (painel: Robôs de IA > Ajustes > Mensagens no privado)
+=====
+
+v10.97.0 — bot mais rápido (datas com formatador reaproveitado, robôs de 17% para 3% de CPU); visual do site, painel e imagens de volta ao da v10.95 (caixinhas continuam)
+=====
+
+v10.97.1 — painel: versão dos arquivos calculada pelo conteúdo, o navegador não mostra mais visual velho guardado
+=====
+
+v10.98.0 — site do link vira app de banco (Pix com todos os contatos, cobrar, cartões virtuais, bloquear, categorias, pedir mais limite, empréstimo, caixinhas, investir, empresas, robôs, extrato); painel com barra branca
+=====
+
+v10.98.1 — link: Cloudflare em HTTP/2 e registro no diagnóstico; painel: a aba Link dos jogadores liga o link sozinha e mostra o link da bolsa e o do seu banco, com Abrir e Copiar
+=====
+
+v10.99.0 — robô, gestor, IA do ASTABANK, IA da Bolsa e bancos de jogadores refeitos do zero (sem prejuízo); devolução dos planos e robô/gestor máximo por 4 semanas; coleta das empresas corrigida (aporte sem imposto); site antigo removido e tudo no app; imagens novas da bolsa e dos investimentos
+=====
+
+v10.99.1 — robôs, gestores e IA ao vivo a cada 1 s; IA do ASTABANK guardiã (confere tudo e nunca tira dinheiro); inflação só segura a subida; app: cartão Patrimônio com tudo somado (contas, bancos de jogadores, investimentos, robô e empresas) e "Onde está seu dinheiro"; patrimônio conta os bancos de jogadores
+=====
+
+v10.99.2 — gestor e robô trabalham a cada 1 segundo em todos os planos; grupos parados com botão Avisar o grupo (prazo para responder); histórico com resumo por minuto; registros gravados em lote
+=====
+
+v10.99.3 — app: campos de valor com teclado normal (aceita 1k, 2m, 3b)
+=====

@@ -1,3 +1,8 @@
+import './utils/intlCache.js'; /* v10.97: datas rápidas — precisa vir antes de tudo */
+import { aprender as aprenderNome, nomeDe as nomeConhecido, esperarNome, aprenderContatos } from './funcs/utils/nomesMemoria.js';
+import { aprender as aprenderLive } from './funcs/utils/livePhoto.js';
+import { diag as astaDiag, vigiarEnvio, vigiarEntrega, consultarConta } from './utils/diagLog.js';
+global.__astaDiag = astaDiag;
 import './utils/restaurarConfig.js';
 import { verificarDependencias } from './utils/dependencias.js';
 import { aplicarPatchBaileys } from './utils/patchBaileys.js';
@@ -581,17 +586,27 @@ async function createGroupMessage(NazunaSock, groupMetadata, participants, setti
   let padraoBV = 0;
   try { padraoBV = Number(JSON.parse(fsSync.readFileSync(path.join(__dirname, 'config.json'), 'utf-8')).bvModeloPadrao) || 0; } catch { }
   const modeloBV = settings.bvModelo === undefined || settings.bvModelo === null ? padraoBV : (Number(settings.bvModelo) || 0);
-  if (isWelcome && modeloBV >= 1 && modeloBV <= 30 && settings.photo !== false) {
-    // ===== MODELO DE IMAGEM ESCOLHIDO NO !bemvindo 1 (foto de perfil do membro + legenda do !legendabv) =====
+  // nome + número de quem entrou/saiu (o WhatsApp não manda o nome: usa o que o bot já aprendeu)
+  const astaPessoa = async (p0) => {
+    const part = (groupMetadata?.participants || []).find(x => x.id === p0 || x.lid === p0 || x.phoneNumber === p0);
+    const extra = (settings.__participantes || []).find(x => x && (x.id === p0 || x.lid === p0 || x.phoneNumber === p0)) || {};
+    let pn = String(part?.phoneNumber || extra.phoneNumber || (String(p0).endsWith('@s.whatsapp.net') ? p0 : '')).split('@')[0];
+    if (!pn) { try { pn = global.__astaLidPn?.get(String(p0).split('@')[0]) || ''; } catch { } }
+    const ids = [p0, part?.id, part?.lid, part?.phoneNumber, extra.id, extra.lid, extra.phoneNumber, pn];
+    // quem entrou pelo link / pediu para entrar / saiu sozinho: o nome vem na notificação do grupo (espera até 4s)
+    const nome = nomeConhecido(...ids) || await esperarNome(ids, 4000) || part?.notify || part?.name || (extra.username ? `@${String(extra.username).replace(/^@/, '')}` : null);
+    return { pn, nome };
+  };
+  const astaFotoPessoa = async (p0) => { try { const u = await NazunaSock.profilePictureUrl(p0, 'image'); const r = await fetch(u); return Buffer.from(await r.arrayBuffer()); } catch { return null; } };
+  if (isWelcome && modeloBV >= 1 && modeloBV <= 60 && settings.photo !== false) {
+    // ===== MOLDURA ESCOLHIDA NO !bemvindo (foto, nome e número de quem entrou + legenda do !legendabv) =====
     try {
-      const { gerarModeloBV } = await import('./funcs/utils/bvModelos.js');
+      const { gerarMoldura } = await import('./funcs/utils/molduras.js');
       const p0 = participants[0];
-      let foto = null;
-      try { const u = await NazunaSock.profilePictureUrl(p0, 'image'); const r = await fetch(u); foto = Buffer.from(await r.arrayBuffer()); } catch { }
-      const part = (groupMetadata?.participants || []).find(x => x.id === p0 || x.lid === p0 || x.phoneNumber === p0);
-      const pn = String(part?.phoneNumber || (String(p0).endsWith('@s.whatsapp.net') ? p0 : '')).split('@')[0];
-      const nome = participants.length > 1 ? `${participants.length} novos membros` : (pn ? `+${pn}` : 'Novo membro');
-      message.image = await gerarModeloBV(modeloBV, { foto, nome, grupo: groupMetadata?.subject || '', numero: groupMetadata?.participants?.length || 1 });
+      const foto = await astaFotoPessoa(p0);
+      const pes = await astaPessoa(p0);
+      const nome = participants.length > 1 ? `${participants.length} novos membros` : (pes.nome || 'Novo membro');
+      message.image = await gerarMoldura(modeloBV, { contexto: 'bv', foto, nome, telefone: participants.length > 1 ? '' : pes.pn, grupo: groupMetadata?.subject || '', numero: groupMetadata?.participants?.length || 1 });
       message.caption = text;
       delete message.text;
       // !bvvideo: a imagem do modelo vira um vídeo curto
@@ -603,18 +618,17 @@ async function createGroupMessage(NazunaSock, groupMetadata, participants, setti
     } catch (e) { console.log('⚠️ modelo de boas-vindas:', e.message); }
   }
 
-  // ===== IMAGEM DE DESPEDIDA no estilo dos modelos de boas-vindas (!saidamodelo) =====
+  // ===== IMAGEM DE DESPEDIDA com as mesmas molduras (!saidamodelo) =====
   const modeloSaida = Number(settings.modelo) || 0;
-  if (!isWelcome && modeloSaida >= 1 && modeloSaida <= 30) {
+  if (!isWelcome && modeloSaida >= 1 && modeloSaida <= 60) {
     try {
-      const { gerarModeloBV } = await import('./funcs/utils/bvModelos.js');
+      const { gerarMoldura } = await import('./funcs/utils/molduras.js');
       const p0 = participants[0];
-      let foto = null;
-      try { const u = await NazunaSock.profilePictureUrl(p0, 'image'); const r = await fetch(u); foto = Buffer.from(await r.arrayBuffer()); } catch { }
-      const part = (groupMetadata?.participants || []).find(x => x.id === p0 || x.lid === p0 || x.phoneNumber === p0);
-      const pn = String(part?.phoneNumber || (String(p0).endsWith('@s.whatsapp.net') ? p0 : '')).split('@')[0];
-      const nome = participants.length > 1 ? `${participants.length} membros` : (pn ? `+${pn}` : 'Ex-membro');
-      message.image = await gerarModeloBV(modeloSaida, { foto, nome, grupo: groupMetadata?.subject || '', numero: (groupMetadata?.participants || []).filter(x => !participants.includes(x.id) && !participants.includes(x.lid) && !participants.includes(x.phoneNumber)).length, saida: true });
+      const foto = await astaFotoPessoa(p0);
+      const pes = await astaPessoa(p0);
+      const nome = participants.length > 1 ? `${participants.length} membros` : (pes.nome || 'Ex-membro');
+      const restantes = (groupMetadata?.participants || []).filter(x => !participants.includes(x.id) && !participants.includes(x.lid) && !participants.includes(x.phoneNumber)).length;
+      message.image = await gerarMoldura(modeloSaida, { contexto: 'saida', foto, nome, telefone: participants.length > 1 ? '' : pes.pn, grupo: groupMetadata?.subject || '', numero: restantes });
       message.caption = text;
       delete message.text;
       return message;
@@ -687,6 +701,8 @@ async function handleGroupParticipantsUpdate(NazunaSock, inf) {
 
         const botId = NazunaSock.user.id.split(':')[0];
 
+        // guarda os dados originais (número e @usuario de quem entrou/saiu) para as molduras
+        const participantesOrig = inf.participants.filter(p => p && typeof p === 'object');
         inf.participants = inf.participants.map(isValidParticipant).filter(Boolean);
         if (inf.participants.some(p => p.startsWith(botId))) return;
 
@@ -878,7 +894,7 @@ if (groupSettings?.x9 && inf.author && !entradaPorLink) {
                         NazunaSock,
                         groupMetadata,
                         membersToWelcome,
-                        { ...(groupSettings.welcome || {}), textbv: groupSettings.textbv, bvModelo: groupSettings.bvModelo }
+                        { ...(groupSettings.welcome || {}), textbv: groupSettings.textbv, bvModelo: groupSettings.bvModelo, __participantes: participantesOrig }
                     );
 
                     await NazunaSock.sendMessage(from, message);
@@ -1003,7 +1019,7 @@ if (groupSettings?.x9 && inf.author && !entradaPorLink) {
                         NazunaSock,
                         groupMetadata,
                         inf.participants,
-                        groupSettings.exit,
+                        { ...groupSettings.exit, __participantes: participantesOrig },
                         false
                     );
 
@@ -1733,7 +1749,10 @@ async function createBotSocket(authDir) {
     });
 
     envolverEnvio(NazunaSock); // link de foto/vídeo fora do ar não derruba mais o comando
+    vigiarEnvio(NazunaSock); // anota em dados/database/diagnostico/ toda resposta que falhar ou demorar
+    vigiarEntrega(NazunaSock); // e toda resposta que o WhatsApp RECUSAR depois (ex.: conta restrita, código 463)
     currentSock = NazunaSock;
+    try { (await import('./funcs/utils/semEmoji.js')).envolver(NazunaSock); } catch { } // modo sem emojis (.semEmojis on)
     global.__nazunaSock = NazunaSock;
     const isCurrent = () => myGeneration === sockGeneration;
 
@@ -2028,12 +2047,16 @@ async function createBotSocket(authDir) {
             if (messagesListenerAttached) return;
             messagesListenerAttached = true;
 
+            NazunaSock.ev.on('contacts.upsert', (c) => aprenderContatos(c)); // nome do perfil (usado nas molduras)
+            NazunaSock.ev.on('contacts.update', (c) => aprenderContatos(c));
             NazunaSock.ev.on('lid-mapping.update', (u) => { try { for (const x of [].concat(u || [])) aprenderPar(x.lid, x.pn); } catch { } });
             NazunaSock.ev.on('messages.upsert', async (m) => {
                 if (!isCurrent()) return;
                 if (!m.messages || !Array.isArray(m.messages)) return;
 
                 for (const info of m.messages) aprenderMensagem(info); // LID <-> telefone (para os @ funcionarem)
+                for (const info of m.messages) aprenderLive(info); // vídeo das Live Photos (figurinha animada)
+                for (const info of m.messages) aprenderNome(info); // nome de quem fala (aparece nas molduras de boas-vindas)
                 // guarda TODAS as mensagens (inclusive as do bot) para o getMessage/reenvio
                 for (const info of m.messages) {
                     if (info?.key?.id && info.key.remoteJid && info.message) {
@@ -2133,6 +2156,29 @@ async function createBotSocket(authDir) {
             }
 
             if (connection === 'open') {
+                // painel web ligado por padrão: abre junto com o bot e mostra o link aqui no terminal
+                import('./funcs/painel/autoStart.js').then(m => m.ligarPainelPadrao()).catch(e => console.error('[PAINEL]', e.message));
+                // economia: juros das dívidas, cotações (dólar, euro, bitcoin), inflação e avisos da bolsa
+                import('./funcs/utils/economiaPro.js').then(m => m.iniciar()).catch(e => console.error('[ECONOMIA]', e.message));
+                import('./funcs/utils/cassino.js').then(m => m.iniciar()).catch(e => console.error('[CASSINO]', e.message));
+                import('./funcs/utils/impostos.js').then(m => m.iniciar()).catch(e => console.error('[IMPOSTO]', e.message));
+                import('./funcs/utils/financas.js').then(m => m.iniciar()).catch(e => console.error('[EVENTOS]', e.message));
+                import('./funcs/utils/backupAuto.js').then(m => m.iniciar()).catch(e => console.error('[BACKUP AUTO]', e.message));
+                import('./funcs/utils/economiaSocial.js').then(m => m.iniciar()).catch(e => console.error('[SOCIAL]', e.message));
+                import('./funcs/utils/protecao.js').then(m => m.iniciar()).catch(e => console.error('[PROTEÇÃO]', e.message));
+                import('./funcs/utils/portfolio.js').then(m => m.iniciar()).catch(e => console.error('[CARTEIRA]', e.message));
+                import('./funcs/utils/parcelado.js').then(m => m.iniciar()).catch(e => console.error('[PARCELAS]', e.message));
+                import('./funcs/utils/coletaDividas.js').then(m => m.iniciar()).catch(e => console.error('[COLETA]', e.message));
+                import('./funcs/utils/bancosCredito.js').then(m => m.iniciar()).catch(e => console.error('[CRÉDITO BANCOS]', e.message));
+                import('./funcs/utils/ordens.js').then(m => m.iniciar()).catch(e => console.error('[ORDENS]', e.message));
+                import('./funcs/utils/temporada.js').then(m => m.iniciar()).catch(e => console.error('[TEMPORADA]', e.message));
+                import('./funcs/utils/cidade.js').then(m => m.iniciar()).catch(e => console.error('[CIDADE]', e.message));
+                import('./funcs/utils/robos.js').then(m => m.iniciar()).catch(e => console.error('[ROBÔS]', e.message));
+                import('./funcs/utils/iaBanco.js').then(m => m.iniciar()).catch(e => console.error('[IA BANCO]', e.message));
+                import('./funcs/utils/extrasEmp.js').then(m => m.iniciar()).catch(e => console.error('[EXTRAS EMP]', e.message));
+                import('./funcs/utils/linkPublico.js').then(m => { if (m.cfg().urlFixa) m.servidor().catch(() => { }); else if (m.cfg().ligado && !process.env.ASTA_SEM_TUNEL) setTimeout(() => m.garantirLink().catch(() => { }), 30e3); }).catch(() => { });
+                try { astaDiag('CONEXÃO', `conectado como ${NazunaSock?.user?.id || '?'} — envios até agora: ${JSON.stringify(global.__astaEnvio || {})}`); } catch { }
+                setTimeout(() => { consultarConta(NazunaSock).catch(() => { }); }, 8000); // a conta está restrita pelo WhatsApp?
                 clearConnectWatchdog();
                 if (version) salvarVersaoQueFunciona(version);
                 global.__astaStats.versaoWA = version ? { v: version.join('.'), fonte: _waVersionSource || 'Baileys' } : { v: 'a do Baileys', fonte: 'Baileys' };
@@ -2430,7 +2476,7 @@ async function createBotSocket(authDir) {
 
                 // 401 = o WhatsApp realmente desconectou o aparelho
                 if (reason === DisconnectReason.loggedOut) {
-                    console.log(`❌ Conexão fechada. Código: ${reason} | Motivo: ${reasonMessage}`);
+                    console.log(`❌ Conexão fechada. Código: ${reason} | Motivo: ${reasonMessage}`); try { astaDiag('CONEXÃO', `❌ Conexão fechada. Código: ${reason} | Motivo: ${reasonMessage}`); } catch { }
                     console.log('🚪 O aparelho foi desconectado no WhatsApp. Apagando sessão para gerar novo QR Code...');
                     await clearAuthDir(authDir);
                     scheduleReconnect(5000);
@@ -2444,7 +2490,7 @@ async function createBotSocket(authDir) {
                     const esperas403 = [60_000, 3 * 60_000, 10 * 60_000, 30 * 60_000, 60 * 60_000];
                     const espera403 = esperas403[Math.min(forbidden403Attempts - 1, esperas403.length - 1)] + Math.floor(Math.random() * 15_000);
                     const quando = espera403 >= 60_000 ? `${Math.round(espera403 / 60_000)} min` : `${Math.round(espera403 / 1000)}s`;
-                    console.log(`❌ Conexão fechada. Código: 403 | ${reasonMessage} (vez ${forbidden403Attempts}) → tentando de novo em ${quando}. A sessão NÃO foi apagada.`);
+                    console.log(`❌ Conexão fechada. Código: 403 | ${reasonMessage} (vez ${forbidden403Attempts}) → tentando de novo em ${quando}. A sessão NÃO foi apagada.`); try { astaDiag('CONEXÃO', `❌ Conexão fechada. Código: 403 | ${reasonMessage} (vez ${forbidden403Attempts}) → tentando de novo em ${quando}. A sessão NÃO foi apagada.`); } catch { }
                     if (forbidden403Attempts === 3) {
                         console.log('⚠️ O WhatsApp está recusando a conexão várias vezes seguidas. Isso costuma ser:');
                         console.log('   • limite temporário do WhatsApp (muitas reconexões ou muitas mensagens em pouco tempo), ou');
@@ -2460,7 +2506,7 @@ async function createBotSocket(authDir) {
                 if (reason === DisconnectReason.unavailableService) {
                     consecutiveCloses++;
                     const espera503 = Math.min(20_000 * Math.pow(2, Math.max(0, consecutiveCloses - 1)), 5 * 60_000) + Math.floor(Math.random() * 5000);
-                    console.log(`❌ Conexão fechada. Código: 503 | Motivo: ${reasonMessage} (o servidor do WhatsApp está ocupado) → reconectando em ${Math.round(espera503 / 1000)}s (tentativa ${consecutiveCloses})`);
+                    console.log(`❌ Conexão fechada. Código: 503 | Motivo: ${reasonMessage} (o servidor do WhatsApp está ocupado) → reconectando em ${Math.round(espera503 / 1000)}s (tentativa ${consecutiveCloses})`); try { astaDiag('CONEXÃO', `❌ Conexão fechada. Código: 503 | Motivo: ${reasonMessage} (o servidor do WhatsApp está ocupado) → reconectando em ${Math.round(espera503 / 1000)}s (tentativa ${consecutiveCloses})`); } catch { }
                     scheduleReconnect(espera503);
                     return;
                 }
@@ -2499,7 +2545,7 @@ async function createBotSocket(authDir) {
                 const delay = backoffDelay(consecutiveCloses);
                 const detalheErro = String(lastDisconnect?.error?.message || '').slice(0, 120);
                 const semInternet = /ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|getaddrinfo/i.test(detalheErro);
-                console.log(`❌ Conexão fechada. Código: ${reason ?? '-'} | Motivo: ${semInternet ? 'sem acesso ao WhatsApp (internet/DNS)' : reasonMessage}${detalheErro && detalheErro !== reasonMessage ? ` (${detalheErro})` : ''} → reconectando em ${Math.round(delay / 1000)}s (tentativa ${consecutiveCloses})`);
+                console.log(`❌ Conexão fechada. Código: ${reason ?? '-'} | Motivo: ${semInternet ? 'sem acesso ao WhatsApp (internet/DNS)' : reasonMessage}${detalheErro && detalheErro !== reasonMessage ? ` (${detalheErro})` : ''} → reconectando em ${Math.round(delay / 1000)}s (tentativa ${consecutiveCloses})`); try { astaDiag('CONEXÃO', `❌ Conexão fechada. Código: ${reason ?? '-'} | Motivo: ${semInternet ? 'sem acesso ao WhatsApp (internet/DNS)' : reasonMessage}${detalheErro && detalheErro !== reasonMessage ? ` (${detalheErro})` : ''} → reconectando em ${Math.round(delay / 1000)}s (tentativa ${consecutiveCloses})`); } catch { }
                 if (semInternet && consecutiveCloses === 3) console.log('🌐 O computador não está conseguindo falar com o web.whatsapp.com. Confira a internet, desligue VPN/proxy/antivírus que bloqueie e tente de novo.');
                 scheduleReconnect(delay);
             }
